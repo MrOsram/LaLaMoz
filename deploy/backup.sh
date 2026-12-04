@@ -12,7 +12,7 @@ mkdir -p "$DIR"
 STAMP=$(date +%Y%m%d-%H%M%S)
 OUT="$DIR/aop-$TAG-$STAMP.dump"
 
-sudo -u postgres pg_dump -Fc aop > "$OUT"
+sudo -u postgres pg_dump -Fc aop > "$OUT"   # بکاپ همیشه با کاربر postgres تا به رمز/نقش اپ وابسته نباشد
 chmod 600 "$OUT"
 
 # نگهداری: ۱۴ بکاپ روزانه + ۱۰ بکاپ پیش‌ازدیپلوی
@@ -21,7 +21,8 @@ ls -1t "$DIR"/aop-predeploy-*.dump 2>/dev/null | tail -n +11 | xargs -r rm -f
 
 USE=$(df --output=pcent /var/lib/aop | tail -1 | tr -dc '0-9')
 if [[ "${USE:-0}" -gt 90 ]]; then
+  # هشدار نگهداری است، نه شکست: بکاپ گرفته شده و باید دیپلوی ادامه پیدا کند.
   echo "⚠️ هشدار: دیسک ${USE}% پر است — بکاپ‌های قدیمی یا لاگ‌ها را بررسی کنید"
-  exit 1
+  exit 0
 fi
 echo "✅ بکاپ: $OUT ($(du -h "$OUT" | cut -f1))"

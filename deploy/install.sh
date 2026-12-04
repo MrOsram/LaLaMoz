@@ -77,6 +77,9 @@ sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='aop'" | grep -
   || sudo -u postgres psql -c "CREATE ROLE aop LOGIN PASSWORD '$DB_PASS';"
 # رمز role را با .env همگام نگه دار (اجرای دوباره اسکریپت نباید رمز را عوض کند)
 sudo -u postgres psql -c "ALTER ROLE aop WITH LOGIN PASSWORD '$DB_PASS';" >/dev/null
+# PostgreSQL 15+ : اسکیمای public برای غیرمالک قابل نوشتن نیست → migrate با خطای permission متوقف می‌شود
+sudo -u postgres psql -d aop -c "ALTER SCHEMA public OWNER TO aop;" >/dev/null
+sudo -u postgres psql -d aop -c "GRANT ALL ON SCHEMA public TO aop;" >/dev/null
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='aop'" | grep -q 1 \
   || sudo -u postgres psql -c "CREATE DATABASE aop OWNER aop;"
 
