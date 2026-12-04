@@ -128,6 +128,12 @@ NAV_ALLOW = {
         (r"location\.replace\(APP_URL\)",
          "onboarding completion -> ./index.html (+hash) — same origin, constant prefix"),
     ],
+    "assets/js/auth-gate.js": [
+        (r"root\.location\.replace\('\./aop-entry\.html'\)",
+         "after login/register, route to onboarding when the profile is not initialised — ./aop-entry.html, same origin, constant"),
+        (r"location\.pathname",
+         "strip the ?reset=uid.token query from the address bar after a password reset — same path, no navigation"),
+    ],
     "assets/js/entry-restore.js": [
         (r"location\.replace\(backTo\)",
          "cancel onboarding -> new URL('./index.html', location.href) — same origin"),
@@ -135,12 +141,6 @@ NAV_ALLOW = {
     "assets/js/platform-updates.js": [
         (r"location\.replace\(url\.href\)",
          "release reload of the current document +?_aop_release= — same origin"),
-    ],
-    "assets/js/auth-gate.js": [
-        (r"location\.replace\('\./index\.html' \+ hash\)",
-         "post-login routing -> ./index.html (+hash) — same origin, constant prefix"),
-        (r"location\.replace\('\./aop-entry\.html' \+ hash\)",
-         "post-login routing -> ./aop-entry.html (+hash) — same origin, constant prefix"),
     ],
 }
 

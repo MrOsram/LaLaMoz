@@ -60,6 +60,11 @@ def csrf(request):
 @permission_classes([AllowAny])
 @throttle_classes([RegisterThrottle])
 def register(request):
+    if not settings.ALLOW_SIGNUP:  # تنظیم سرور؛ دروازهٔ ورود هم تب ثبت‌نام را پنهان می‌کند
+        return Response(
+            {"detail": "ثبت‌نام روی این سرور بسته است. با مدیر تماس بگیرید."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     ser = RegisterSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
     user = ser.save()

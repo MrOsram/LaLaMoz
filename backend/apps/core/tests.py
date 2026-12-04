@@ -14,6 +14,7 @@ class HealthTests(TestCase):
         self.assertTrue(body["db"])
         self.assertEqual(body["auth"], "required")
         self.assertIn("ai_proxy", body)
+        self.assertTrue(body["registration"])  # دروازهٔ ورود تب ثبت‌نام را نشان می‌دهد
 
 
 @override_settings(ROOT_URLCONF="apps.core.test_urls", SERVE_FRONTEND=True)

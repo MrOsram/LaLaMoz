@@ -77,15 +77,38 @@ html.aop-auth-open .aop-start-choice {
 
 .aop-auth-form { display: grid; gap: 12px; }
 .aop-auth-form[hidden] { display: none; }
-.aop-auth-form label {
-  display: grid;
-  gap: 6px;
+/* هر فیلد: برچسب + ورودی در یک ستون مستقل (dir=rtl، بدون چسبیدن به هم) */
+.aop-field { display: grid; gap: 6px; min-width: 0; }
+.aop-field > label {
   font-size: 13px;
   font-weight: 600;
   color: #b9c8de;
+  line-height: 1.7;
 }
 .aop-auth-form .aop-opt { color: #64789a; font-weight: 500; font-size: 12px; }
+.aop-field .aop-help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #64789a;
+}
+/* پیوندهای کمکی زیر دکمهٔ اصلی: تمام‌عرض، موبایل‌دوست */
+.aop-auth-links { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+.aop-auth-mode {
+  margin: 14px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 232, 255, 0.18);
+  background: rgba(59, 232, 255, 0.06);
+  color: #8aa0bf;
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+}
+.aop-auth-mode[hidden] { display: none; }
+.aop-auth-tabs.is-single { grid-template-columns: 1fr; }
 .aop-auth-form input {
+  width: 100%;
   min-height: 46px;
   padding: 10px 14px;
   border-radius: 10px;
@@ -103,6 +126,19 @@ html.aop-auth-open .aop-start-choice {
 }
 .aop-auth-form input[dir="ltr"] { text-align: left; }
 .aop-auth-form h3 { margin: 4px 0 0; font-size: 14px; color: #b9c8de; }
+/* موبایل: کارت تمام‌قد و قابل پیمایش، بدون خروج از صفحه */
+@media (max-width: 480px) {
+  .aop-auth-gate { padding: 0; align-items: stretch; }
+  .aop-auth-card {
+    width: 100%;
+    min-height: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .aop-auth-form input, .aop-auth-primary, .aop-auth-secondary, .aop-auth-danger { font-size: 16px; }
+}
 
 .aop-auth-primary,
 .aop-auth-secondary,
