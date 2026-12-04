@@ -4,6 +4,8 @@
 #   sudo bash deploy/install.sh                 ← از روی همین چکاوت ریپو
 #   sudo bash deploy/install.sh release.tar.gz  ← از آرشیو ریلیز (ساختهٔ GitHub Actions)
 #   sudo bash deploy/install.sh https://github.com/OWNER/REPO.git
+#   GIT_BRANCH=arena/xxx sudo bash deploy/install.sh <git-url>   ← شاخهٔ دلخواه (پیش‌فرض: main)
+#   برای مخزن خصوصی: https://<TOKEN>@github.com/OWNER/REPO.git  (توکن در تاریخچهٔ shell نماند)
 # ایده‌مپوتنت: اجرای دوباره داده‌ها را پاک نمی‌کند.
 set -euo pipefail
 
@@ -23,7 +25,7 @@ esac
 echo "── ۱) بسته‌های سیستم ──"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y python3-venv python3-pip postgresql nginx curl ca-certificates rsync openssl
+apt-get install -y python3-venv python3-pip postgresql nginx curl ca-certificates rsync openssl netcat-openbsd
 [[ "$SRC_MODE" == "git" ]] && apt-get install -y git
 
 echo "── ۲) کاربر و مسیرها ──"
@@ -38,7 +40,7 @@ REL="$BASE/releases/$TS"
 mkdir -p "$REL"
 case "$SRC_MODE" in
   tarball) tar -xzf "$SRC_ARG" -C "$REL" ;;
-  git) sudo -u "$APP_USER" git clone --depth 1 "$SRC_ARG" "$REL" ;;
+  git) sudo -u "$APP_USER" git clone --depth 1 --branch "${GIT_BRANCH:-main}" "$SRC_ARG" "$REL" ;;
   local)
     # فایل‌های آرشیو/ویدئوی محلی و آرتیفکت‌های QA منتشر نمی‌شوند
     rsync -a --exclude '.git' --exclude '.venv' --exclude 'backend/.env' \
@@ -50,9 +52,16 @@ esac
 chown -R "$APP_USER:$APP_USER" "$REL"
 
 echo "── ۴) محیط پایتون ──"
-[[ -d "$BASE/venv" ]] || python3 -m venv "$BASE/venv"
-sudo -u "$APP_USER" "$BASE/venv/bin/pip" install --upgrade pip
-sudo -u "$APP_USER" "$BASE/venv/bin/pip" install -r "$REL/backend/requirements.txt"
+# venv باید مالکش کاربر aop باشد، وگرنه pip با Permission denied متوقف می‌شود
+if [[ ! -x "$BASE/venv/bin/python" ]]; then
+  rm -rf "$BASE/venv"
+  sudo -u "$APP_USER" python3 -m venv "$BASE/venv" \
+    || { python3 -m venv "$BASE/venv" && chown -R "$APP_USER:$APP_USER" "$BASE/venv"; }
+fi
+chown -R "$APP_USER:$APP_USER" "$BASE/venv"
+export PIP_CACHE_DIR=/tmp/aop-pip-cache   # HOME کاربر aop قابل نوشتن نیست (shell=nologin)
+sudo -u "$APP_USER" "$BASE/venv/bin/python" -m pip install --upgrade pip
+sudo -u "$APP_USER" "$BASE/venv/bin/python" -m pip install -r "$REL/backend/requirements.txt"
 
 echo "── ۵) دیتابیس PostgreSQL ──"
 DB_PASS=$(openssl rand -hex 24)
@@ -60,8 +69,13 @@ if [[ -f "$BASE/shared/.env" ]]; then
   OLD_PASS=$(sed -n 's#^DATABASE_URL=postgres://aop:\([^@]*\)@.*#\1#p' "$BASE/shared/.env" | head -1)
   [[ -n "$OLD_PASS" ]] && DB_PASS="$OLD_PASS"
 fi
+# کلاستر باید بالا باشد (روی سرور دستی‌نصب ممکن است سرویس استارت نخورده باشد)
+pg_isready -q || systemctl start postgresql || true
+for _ in $(seq 1 15); do pg_isready -q && break; sleep 1; done
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='aop'" | grep -q 1 \
   || sudo -u postgres psql -c "CREATE ROLE aop LOGIN PASSWORD '$DB_PASS';"
+# رمز role را با .env همگام نگه دار (اجرای دوباره اسکریپت نباید رمز را عوض کند)
+sudo -u postgres psql -c "ALTER ROLE aop WITH LOGIN PASSWORD '$DB_PASS';" >/dev/null
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='aop'" | grep -q 1 \
   || sudo -u postgres psql -c "CREATE DATABASE aop OWNER aop;"
 
