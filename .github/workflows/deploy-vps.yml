@@ -167,10 +167,26 @@ jobs:
           if grep -q '^AI_UPSTREAM_KEYS=' /tmp/ai.env; then
             echo "::notice title=ai::$(grep '^AI_UPSTREAM_KEYS=' /tmp/ai.env | cut -d= -f2- | tr ',' '\n' | grep -c .) کلید در استخر"
           fi
+          # خروجی کامل در فایل می‌ماند؛ هم در issue منتشر می‌شود و هم خلاصه‌اش در
+          # annotation. دلیل: لاگ خام اکشن‌ها از این محیط/موبایل خواندنی نیست.
+          RC=0
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
             "sudo -n bash '$APP_DIR/current/deploy/write-env.sh' --stdin --restart" \
-            < /tmp/ai.env
+            < /tmp/ai.env > /tmp/ai-sync.log 2>&1 || RC=$?
           rm -f /tmp/ai.env
+          cat /tmp/ai-sync.log
+          # همان فایل را منتشرکنندهٔ لاگ هم می‌خواند تا خطا در issue دیده شود
+          cat /tmp/ai-sync.log >> /tmp/server-update.log 2>/dev/null || true
+          if [ "$RC" -ne 0 ]; then
+            echo "::error title=ai-sync::اعمال اسرار AI شکست خورد (rc=$RC)"
+            tail -5 /tmp/ai-sync.log | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=ai-sync::$(printf '%s' "$line" | cut -c1-300)"
+            done
+            exit "$RC"
+          fi
+          grep -E '^(set|backup|✓|✖|⚠️)' /tmp/ai-sync.log | while IFS= read -r line; do
+            echo "::notice title=ai-sync::$(printf '%s' "$line" | cut -c1-200)"
+          done
           echo "::notice title=ai::اسرار AI روی سرور اعمال شد (مقدار هرگز در لاگ نمی‌آید)"
 
       - name: Update (backup → migrate → restart → health check → auto rollback)
