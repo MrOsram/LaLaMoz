@@ -13,14 +13,20 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 OUT="$DIR/aop-$TAG-$STAMP.dump"
 
 DB=${AOP_DB_NAME:-aop}
-# با root: pg_dump از کاربر postgres (بدون رمز، peer). اگر با کاربر aopdeploy اجرا شد،
-# فقط زیرفرمان‌های مجاز sudoers کار می‌کنند و sudo تودرتو رمز می‌خواهد → مستقیم اجرا می‌کنیم.
-if [[ $EUID -eq 0 ]]; then PG=(sudo -u postgres); else PG=(); fi
+# این اسکریپت با root اجرا می‌شود (تایمر روزانه یا از update.sh). هر sudo تودرتو، از
+# طرف کاربر دیپلوی، رمز می‌خواهد و بکاپ را می‌کشد؛ root مستقیم با کاربر postgres کار می‌کند.
+if [[ $EUID -eq 0 ]] && id postgres >/dev/null 2>&1; then
+  PG=(setpriv --reuid=postgres --regid=postgres --init-groups)
+elif [[ $EUID -eq 0 ]]; then
+  PG=(sudo -u postgres)     # root اما postgres وجود ندارد؟ بهتر است صریح شکست بخورد
+else
+  PG=()
+fi
 echo "backup: db=$DB client=$(pg_dump --version 2>/dev/null | awk '{print $3}') server=$("${PG[@]}" psql -tAc 'show server_version' 2>/dev/null | tr -d ' ')"
 # بکاپ همیشه با کاربر postgres تا به رمز/نقش اپ وابسته نباشد؛ در صورت شکست یک تلاش دوم
-if ! "${PG[@]}" pg_dump -Fc -d "$DB" > "$OUT" 2>/tmp/aop-backup-err; then
+if ! "${PG[@]}" pg_dump -Fc -d "$DB" > "$OUT" 2>/tmp/aop-backup-err || [[ ! -s "$OUT" ]]; then
   echo "⚠️ تلاش اول pg_dump ناموفق بود:"; sed 's/^/   | /' /tmp/aop-backup-err
-  if ! "${PG[@]}" pg_dump -Fc --no-owner -d "$DB" > "$OUT" 2>>/tmp/aop-backup-err; then
+  if ! "${PG[@]}" pg_dump -Fc --no-owner -d "$DB" > "$OUT" 2>>/tmp/aop-backup-err || [[ ! -s "$OUT" ]]; then
     rm -f "$OUT"
     echo "✖ بکاپ ناموفق. علت:"; tail -5 /tmp/aop-backup-err | sed 's/^/   | /'
     echo "   بررسی: sudo -u postgres psql -l  و  systemctl status postgresql"
