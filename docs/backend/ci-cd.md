@@ -185,3 +185,57 @@ sudo -u postgres psql -d aop -c 'GRANT ALL ON SCHEMA public TO aop;'
 - پاک‌سازی ریلیزهای قدیمی با `set +e` تا شکست نگه‌داری، دیپلوی سالم را «ناموفق» اعلام نکند.
 - در صورت شکست: `deploy/ci/publish_deploy_log.py` لاگ سرور را در issue با لیبل
   `deploy-failure` می‌گذارد (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست).
+
+## ۲) اسرار و متغیرها: دیپلوی + هوش مصنوعی
+
+**بله، می‌توان کلیدهای AI را از GitHub Secrets/Variables داد** — بدون SSH دستی و بدون
+اینکه کلید هرگز در گیت یا فرانت‌اند بیاید. مسیر:
+
+```
+GitHub → Settings → Secrets and variables → Actions
+  Secrets:    AI_UPSTREAM_KEY            ← کلید واقعی (هرگز در ریپو نیست)
+  Variables:  AI_UPSTREAM_BASE=https://coarena.ai/api/v1
+              AI_PROXY_ENABLED=1
+```
+
+هر دیپلوی روی `main` این‌ها را از طریق SSH در `/opt/aop/shared/.env` می‌نویسد
+(`deploy/write-env.sh`)، آن را اعتبارسنجی می‌کند و سرویس را ری‌استارت می‌کند.
+
+قواعد امنیتی که رعایت می‌شود:
+
+- کلید **فقط** در `.env` با مالک `root:root` و مجوز `640`؛ کاربر `aopdeploy` و Nginx
+  نمی‌توانند بخوانندش.
+- کلید داخل آرشیو ریلیز نمی‌رود (`.gitignore` + ساخت tarball از `git archive`).
+- اگر secret خالی باشد، مقدار فعلی سرور **پاک نمی‌شود**؛ فقط کلیدهای موجود به‌روز می‌شوند.
+- در لاگ‌ها فقط *نام* کلید چاپ می‌شود؛ «مقدار» و «طول» هرگز.
+- وضعیت واقعی با `curl /api/v1/health/` → فیلد `ai_proxy` تأیید می‌شود و همان در
+  annotation دیپلوی هم می‌آید: `ai_proxy=[true|false]`.
+
+### صورت‌وضعیت خودکار (`deploy-inventory`)
+
+هر دیپلوی یک issue با برچسب `deploy-inventory` می‌سازد/به‌روز می‌کند که نشان می‌دهد
+کدام secret/variable تنظیم است و کدام غایب — فقط نام‌ها، بدون هیچ مقدار. برای «چه چیزی
+جا افتاده؟» همین issue کافی است.
+
+### نوشتن دستی روی سرور (از گوشی، در Termius)
+
+```
+sudo bash /opt/aop/current/deploy/write-env.sh --stdin --restart
+# خط اول را تایپ کنید:  AI_UPSTREAM_KEY=sk-...
+# (Ctrl+D) — کلید در تاریخچهٔ شل نمی‌ماند
+```
+
+یا بدون تعامل:
+
+```
+printf 'AI_PROXY_ENABLED=1\nAI_UPSTREAM_BASE=https://coarena.ai/api/v1\n' | sudo bash /opt/aop/current/deploy/write-env.sh --stdin --restart
+```
+
+### هشدارها
+
+- کلید در `Repository secrets` **نمی‌تواند** به فرانت‌اند برسد؛ فقط رانرهای Actions
+  می‌بینند و آن هم فقط برای اسکریپت همین استور.
+- اگر مخزن `Public` شود، Actions روی forkها اجرا نمی‌شوند و secretها هم منتقل نمی‌شوند؛
+  ولی هرگز کلید را در `env:` سطح workflow که به `pull_request` وابسته است قرار ندهید.
+  این workflow فقط روی `push` به `main` و `workflow_dispatch` اجرا می‌شود.
+- کلید قدیمی coarena را که قبلاً در کد بود، باطل کنید.

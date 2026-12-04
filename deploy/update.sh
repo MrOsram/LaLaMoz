@@ -10,7 +10,7 @@ set -euo pipefail
 if [[ "${1:-}" == "--install-scripts" ]]; then
   SRC_DIR="${2:?usage: update.sh --install-scripts <dir-with-deploy-files>}"
   HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-  for f in update.sh backup.sh doctor.sh from-zip.sh session-eternal.sh; do
+  for f in update.sh backup.sh doctor.sh from-zip.sh session-eternal.sh write-env.sh; do
     [[ -f "$SRC_DIR/$f" ]] || continue
     install -m 755 -o root -g root "$SRC_DIR/$f" "$HERE/$f"
     echo "installed $f"
