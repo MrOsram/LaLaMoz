@@ -133,8 +133,15 @@ jobs:
           rc=$?
           cat "$LOGF"
           if [ "$rc" -ne 0 ]; then
-            echo "::error::update.sh روی سرور شکست خورد (کد $rc)."
-            echo "::error::لاگ کامل: $APP_DIR/shared/update.log روی سرور (artifact «server-update-log» هم دارد)."
+            echo "::error::update.sh روی سرور شکست خورد (کد $rc). لاگ کامل: $APP_DIR/shared/update.log"
+            # لاگ artifactها و لاگ اکشن‌ها از میزبان blob سرو می‌شوند و در همه‌جا قابل خواندن
+            # نیستند؛ این چند خط به‌صورت annotation در api.github.com می‌مانند.
+            n=0
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              echo "::error title=update.sh::$(printf '%s' "$line" | cut -c1-800)"
+              n=$((n+1)); [ "$n" -ge 10 ] && break
+            done < <(tail -30 "$LOGF")
             exit "$rc"
           fi
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \

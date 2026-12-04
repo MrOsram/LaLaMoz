@@ -44,6 +44,19 @@ rollback_code() {
   fi
 }
 
+step "پیش‌بینی محیط (preflight)"
+echo "host=$(hostname) user=$(id -un) now=$(date -u +%FT%TZ)"
+echo "previous=$(readlink -f "$BASE/current" 2>/dev/null || echo none)"
+pg_isready -q && echo "postgres=ready" || echo "postgres=DOWN"
+PGV=$(ls /etc/postgresql 2>/dev/null | sort -n | tail -1 || echo unknown)
+echo "postgres_version=$PGV"
+echo "schema_owner=$(sudo -u postgres psql -tAc "select pg_get_userbyid(nspowner) from pg_namespace where nspname='public'" -d aop 2>&1 | head -1)"
+echo "db_tables=$(sudo -u postgres psql -tAc "select count(*) from information_schema.tables where table_schema='public'" -d aop 2>&1 | head -1)"
+echo "venv=$([[ -x "$BASE/venv/bin/python" ]] && "$BASE/venv/bin/python" -V 2>&1 || echo missing)"
+echo "disk=$(df --output=pcent /opt 2>/dev/null | tail -1 | tr -d ' ')"
+echo "free_ram_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)"
+echo "service=$(systemctl is-active aop-gunicorn 2>/dev/null || true) nginx=$(systemctl is-active nginx 2>/dev/null || true)"
+
 step "── ریلیز $TS ──"
 mkdir -p "$REL"
 tar -xzf "$TARBALL" -C "$REL"
