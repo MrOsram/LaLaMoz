@@ -394,18 +394,6 @@
       ]
     },
     {
-      "text": "آفلاین — تغییرات پس از اتصال همگام می‌شوند.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "آفلاین — همگام‌سازی بعداً",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "آماده‌ای؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -660,18 +648,6 @@
       ]
     },
     {
-      "text": "اختیاری",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "اختیاری، برای بازیابی رمز",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "ادامه",
       "sources": [
         "assets/js/aop-workout.js"
@@ -745,12 +721,6 @@
       ]
     },
     {
-      "text": "ارسال ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "از",
       "sources": [
         "assets/js/app.js"
@@ -778,12 +748,6 @@
       "text": "از برنامه‌های تمرین در خانه، برنامهٔ مناسب خودت را انتخاب کن.",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "از حساب خارج می‌شوی؟ داده‌ها روی سرور می‌مانند و با ورود بعدی برمی‌گردند.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -1152,12 +1116,6 @@
       ]
     },
     {
-      "text": "اگر ایمیل ثبت شده باشد، لینک ارسال شد.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "اگر تمرین داشتی",
       "sources": [
         "assets/js/app.js"
@@ -1185,18 +1143,6 @@
       "text": "ایده‌ها",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "ایمیل",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "ایمیل را وارد کن.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -1521,12 +1467,6 @@
       ]
     },
     {
-      "text": "بازیابی رمز عبور",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "بازیکن",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1615,12 +1555,6 @@
       "text": "بدون تجهیزات یا با حداقل تجهیزات",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "بدون حساب: داده‌ها فقط روی همین دستگاه می‌مانند. برای همگام‌سازی، صفحه را دوباره بارگذاری کن.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -1993,12 +1927,6 @@
       "text": "بستن فهرست",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "بستن پنل حساب",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -2391,18 +2319,6 @@
       ]
     },
     {
-      "text": "تغییر رمز ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "تغییرات ذخیره‌نشده",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "تقسیم بر صفر",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -2709,12 +2625,6 @@
       ]
     },
     {
-      "text": "ثبت‌نام ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "جابه‌جایی:",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -2867,12 +2777,6 @@
       ]
     },
     {
-      "text": "حجم داده از سقف سرور بیشتر است؛ چت‌های قدیمی را پاک کن.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "حذف",
       "sources": [
         "assets/js/app.js"
@@ -2900,12 +2804,6 @@
       "text": "حذف و تغییر ابعاد را در یک درخواست جداگانه انجام دهید.",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "حروف لاتین/عدد؛ نام نمایشی جدا است.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -2943,12 +2841,6 @@
       "text": "حرکت قبلی",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "حساب کاربری",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3062,12 +2954,6 @@
       ]
     },
     {
-      "text": "خروج انجام شد.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "خروج بدون ذخیره",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3155,12 +3041,6 @@
       "text": "خیلی نرم",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "دادهٔ آنبوردینگ این دستگاه پس از ورود به حساب منتقل می‌شود.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3267,12 +3147,6 @@
       ]
     },
     {
-      "text": "در حال ارسال…",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "در حال انجام…",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3333,21 +3207,9 @@
       ]
     },
     {
-      "text": "در حال ذخیره…",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "در حال ساخت برنامه",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "در حال ساخت…",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3366,12 +3228,6 @@
       "text": "در حال نوشتن؛ متن را بگویید یا «پایان دیکته» بگویید.",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در حال ورود…",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3510,12 +3366,6 @@
       "text": "دستیار آینده‌نگری",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "دست‌کم ۸ نویسه",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3716,18 +3566,6 @@
       ]
     },
     {
-      "text": "ذخیره شد ✓",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "ذخیره ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "ذخیره نشد؛ حافظهٔ مرورگر در دسترس نیست. تغییر در این نشست می‌ماند.",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3863,42 +3701,6 @@
       "text": "رفتن به کارت برنامهٔ تمرینی در همین صفحه",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رمز باید دست‌کم ۸ نویسه باشد.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "رمز تازه",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "رمز تازه ثبت شد؛ حالا وارد شو.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "رمز عبور",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "رمز عبور تغییر کرد.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "رمز فعلی",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -4073,12 +3875,6 @@
       "text": "سؤال کاربر:",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "ساخت حساب تازه",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -4764,12 +4560,6 @@
       ]
     },
     {
-      "text": "صبر کن…",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "صدا پخش نشد. صدای فارسی روی این سیستم نصب نیست؛ متن روی صفحه می‌ماند.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -5371,12 +5161,6 @@
       "text": "لوبیا گرم",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "لینک بازیابی نامعتبر است.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -6023,30 +5807,6 @@
       ]
     },
     {
-      "text": "نام نمایشی",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "نام کاربری",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "نام کاربری و رمز الزامی است.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "نام کاربری و رمز را کامل کن.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "نامشخص",
       "sources": [
         "aop-entry.html"
@@ -6158,12 +5918,6 @@
       "text": "نشانی نامعتبر یا خارج از محدوده در پاسخ AI.",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "نشست منقضی شد؛ دوباره وارد شو.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -6564,12 +6318,6 @@
       ]
     },
     {
-      "text": "همگام ✓",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "همین وزن رو سالم نگه دارم",
       "sources": [
         "aop-entry.html"
@@ -6692,24 +6440,6 @@
       "text": "ورزش منظم ۳ تا ۵ روز در هفته",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ورود به هسته",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "ورود ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "ورود یا ساخت حساب",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -7084,12 +6814,6 @@
       "text": "پروفایل تمرینی:",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پروفایل ذخیره شد.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {

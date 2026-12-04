@@ -1,0 +1,61 @@
+/* AOP Account Sync — حسابِ نامرئی: بدون مودال ورود، بدون ثبت‌نام، بدون چیپ حساب.
+ *
+ * سیاست محصول (خواستهٔ صاحب پروژه):
+ *   - «ثبت‌نام» همان آنبوردینگ است (aop-entry.html). هیچ فرم ورود/ثبت‌نامی وجود ندارد.
+ *   - چیپ/پنل حسابِ گوشهٔ صفحه هم حذف شده است؛ کاربر هیچ‌جا نام کاربری نمی‌بیند.
+ *
+ * کار این فایل فقط نگه‌داشتن همگام‌سازی است، آن هم کاملاً خاموش:
+ *   ۱) اگر کوکی نشست معتبر از قبل وجود دارد (روی همین مرورگر) → همان سند را همگام می‌کند،
+ *      با احترام به قانون «دادهٔ سرور بر دادهٔ محلی مقدم است» (importPending → سرور).
+ *   ۲) اگر نشست نداریم → هیچ درخواستی نمی‌فرستد، هیچ بنری نشان نمی‌دهد، داده محلی می‌ماند.
+ *   ۳) اگر نشست منقضی شد → ساکت به حالت محلی برمی‌گردد؛ چیزی از کاربر پرسیده نمی‌شود.
+ *
+ * هرگز: importLocal روی حساب دارای داده (بازنویسی)، هیچ نوشتن/پاک‌کردن محلی، هیچ UI.
+ */
+(function () {
+  'use strict';
+  var root = typeof window !== 'undefined' ? window : globalThis;
+  var doc = root.document;
+  if (!doc || !root.AOPApi || !root.AOPSync) return;
+
+  /* فقط پوستهٔ اصلی؛ صفحهٔ آنبوردینگ هیچ شبکه‌ای لازم ندارد. */
+  var shell = doc.body ? doc.body.getAttribute('data-aop-shell') : '';
+  if (shell !== 'main') return;
+
+  var started = false;
+
+  function silentConfigure(backend, aiProxy) {
+    try { root.AOPSync.configure({ backend: !!backend, aiProxy: !!aiProxy }); } catch (_) {}
+  }
+
+  async function boot() {
+    if (started) return;
+    started = true;
+
+    /* نشست منقضی: بی‌صدا به حالت محلی (بدون مودال، بدون پیام). */
+    try {
+      root.AOPApi.on('auth:expired', function () {
+        try { root.AOPSync.stop({ clearLocal: false }); } catch (_) {}
+        silentConfigure(false, false);
+      });
+    } catch (_) {}
+
+    var health = null;
+    try { health = await root.AOPApi.health(4000); } catch (_) { health = null; }
+    if (!health || health.status !== 'ok') { silentConfigure(false, false); return; }
+
+    var me = null;
+    try { me = await root.AOPApi.me(); } catch (_) { me = null; }
+    if (!me || !me.user) { silentConfigure(false, false); return; }
+
+    try {
+      await root.AOPSync.start(me.user);
+      silentConfigure(true, !!health.ai_proxy);
+    } catch (_) {
+      silentConfigure(false, false);
+    }
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

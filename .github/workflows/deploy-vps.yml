@@ -99,7 +99,8 @@ jobs:
             echo "── خروجی SSH ──"
             cat /tmp/ssh-check.log || true
             echo "::error::SSH به $VPS_USER@$VPS_HOST برقرار نشد (کلید/کاربر/فایروال)."
-            echo "::error::رفع: روی سرور «sudo bash deploy/setup-deploy-key.sh» را اجرا کنید، کلید خصوصی چاپ‌شده را در Secret به نام VPS_SSH_KEY بگذارید و VPS_USER را aopdeploy کنید."
+            echo "::error::رفع: روی سرور «sudo bash deploy/setup-deploy-key.sh» را اجرا کنید، کلید خصوصی چاپ‌شده را در Secret با نام VPS_SSH_KEY بگذارید و VPS_USER را aopdeploy بگذارید."
+          echo "::error::جزئیات و سه علت رایج: docs/backend/ci-cd.md بخش «فقط با گوشی»."
             exit 1
           fi
 
