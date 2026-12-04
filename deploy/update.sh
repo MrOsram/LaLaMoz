@@ -137,6 +137,21 @@ fi
 # ── نشست بی‌پایان ──
 # سیاست محصول فرم ورود ندارد؛ اگر عمر نشست ۱۴ روز بماند، تنها راه ورود بسته می‌شود.
 # مقدار .env باید پیش از ری‌استارت ست شود تا سرویس با عمر طولانی بالا بیاید. نان‌فیتال.
+# ── اسرار AI: فایلی که CI کنار آرشیو گذاشته (اختیاری) ──
+# کاربر دیپلوی اجازهٔ sudo جز همین updater را ندارد، پس اعمال .env باید همین‌جا انجام شود.
+# نام فایل با کامیت آرشیو ساخته می‌شود (نه SHA شل که اینجا نداریم)
+REL_TAG=$(printf '%s' "$TARBALL" | sed -n 's/.*aop-release-\([0-9a-f]\{7,40\}\)\.tar\.gz$/\1/p')
+AIENV="$BASE/incoming/ai-$REL_TAG.env"
+if [[ -f "$AIENV" ]]; then
+  step "── اعمال اسرار AI از فایل CI ──"
+  if bash "$BASE/current/deploy/write-env.sh" --stdin < "$AIENV"; then
+    echo "✅ اسرار AI در .env نوشته شد (فقط نام کلیدها بالا)"
+  else
+    echo "⚠️ نوشتن اسرار AI ناموفق بود — ادامه می‌دهیم"
+  fi
+  rm -f "$AIENV"
+fi
+
 step "── نشست بی‌پایان (SESSION_COOKIE_AGE) ──"
 if [[ -f "$REL/deploy/session-eternal.sh" ]]; then
   if bash "$REL/deploy/session-eternal.sh" --quiet --no-restart; then
