@@ -199,8 +199,11 @@ jobs:
           echo "$OUT"
           LIVE=$(printf '%s' "$OUT" | sed -n 's/.*live_days=\([0-9]*\).*/\1/p' | tail -1)
           ENVV=$(printf '%s' "$OUT" | sed -n 's/.*env=\([0-9]*\).*/\1/p' | tail -1)
+          # اعداد در «annotation» نوشته می‌شوند؛ annotation ها از api.github.com خوانده
+          # می‌شوند و لاگ خام اکشن‌ها نیست، پس مقدار واقعی سرور همیشه قابل بازبینی است.
+          echo "::notice title=session-lifetime::live_days=$LIVE env_value=$ENVV"
           if [ "${LIVE:-0}" -lt 3650 ]; then
-            echo "::error::نشست زندهٔ سرور $${LIVE:-?} روز است، نه ۳۶۵۰ روز — SESSION_COOKIE_AGE=$ENVV"
+            echo "::error title=session-lifetime::live_days=${LIVE:-?} env_value=$ENVV — نشست کوتاه‌تر از ۱۰ سال است"
             echo "::error::رفع: SESSION_COOKIE_AGE=315360000 در /opt/aop/shared/.env و ری‌استارت aop-gunicorn"
             exit 1
           fi
