@@ -143,16 +143,25 @@ jobs:
           RELEASE="$2"
           TARBALL="$APP_DIR/incoming/$RELEASE"
           UPD="$APP_DIR/current/deploy/update.sh"
+          BAK="$APP_DIR/current/deploy/backup.sh"
           echo "app_dir=$APP_DIR release=$RELEASE"
-          echo "── حقوق sudo برای کاربر دیپلوی ──"
-          sudo -n -l 2>&1 | tail -4 || true
-          # نسخهٔ تازهٔ update.sh را از آرشیو روی مسیر مجاز sudoers می‌گذاریم (فقط از همان
-          # فرمان مجاز استفاده می‌کنیم؛ install/sudo تودرتو رمز می‌خواهد و مجاز نیست).
           TMP=$(mktemp -d)
-          if tar -xzf "$TARBALL" -C "$TMP" ./deploy/update.sh ./deploy/backup.sh; then
-            sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || echo "   (نسخه‌گذاری اسکریپت‌ها ناموفق بود؛ با نسخهٔ موجود ادامه می‌دهیم)"
+          extract() { tar -xzf "$TARBALL" -C "$TMP" ./deploy/"$1" 2>/dev/null; }
+          # ۱) اول بکاپ: update.sh قدیمی در همین مرحله می‌مرد (sudo تودرتو)، پس بکاپ را
+          #    مستقل و از طریق قاعدهٔ مجاز «backup.sh *» اجرا می‌کنیم.
+          if extract backup.sh && sudo -n bash "$BAK" --tag "predeploy-$(date +%Y%m%d%H%M%S)"; then
+            echo "pre-deploy backup ok"
           else
-            echo "⚠️ استخراج از آرشیو ناموفق بود؛ با نسخهٔ موجود روی سرور ادامه می‌دهیم"
+            echo "⚠️ بکاپ پیش از دیپلوی ناموفق بود — ادامه می‌دهیم (لاگ بالا)"
+          fi
+          # ۲) نسخهٔ تازهٔ update.sh: اول با --install-scripts روی مسیر مجاز نصب می‌شود
+          #    (نسخهٔ قدیمی این آرگومان را نمی‌شناسد و آن را «آرشیو» می‌بیند).
+          extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
+          # ۳) اگر نصب انجام نشد (نسخهٔ قدیمی)، ریلیز را می‌آوریم؛ بعد دوباره تلاش می‌کنیم.
+          if ! grep -q 'install-scripts' "$UPD" 2>/dev/null; then
+            sudo -n bash "$UPD" "$TARBALL" 2>&1 | tee /tmp/update-run.log; rc1=${PIPESTATUS[0]}
+            echo "first pass exit=$rc1"
+            extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
           fi
           rm -rf "$TMP"
           sudo -n bash "$UPD" "$TARBALL" 2>&1 | tee /tmp/update-run.log
