@@ -32,6 +32,26 @@ sudo bash deploy/setup-ci-deploy.sh /root/id_ed25519.pub
   `bash /opt/aop/current/deploy/update.sh …` و `bash /opt/aop/current/deploy/backup.sh`;
 - پوشهٔ `/opt/aop/incoming` را برای آپلود ریلیز آماده می‌کند.
 
+### فقط با گوشی؟ کلید را روی خود سرور بسازید
+
+به‌جای ساخت کلید روی کامپیوتر و `ssh-copy-id`، یک اسکریپت آماده روی سرور این کار را می‌کند:
+
+```bash
+cd /opt/aop/current
+sudo bash deploy/setup-deploy-key.sh
+```
+
+خروجی: مقدارهای آمادهٔ `VPS_DEPLOY_ENABLED`، `VPS_HOST`، `VPS_USER=aopdeploy` و **کلید خصوصی**
+(از `-----BEGIN` تا `-----END`) را چاپ می‌کند؛ همان را در GitHub Secret با نام `VPS_SSH_KEY`
+بگذارید. بعد از اولین دیپلوی موفق، کلید را از سرور پاک کنید: `sudo bash deploy/setup-deploy-key.sh --cleanup`
+(کلید در GitHub باقی می‌ماند و کار می‌کند).
+
+> اگر workflow با پیام `SSH به … برقرار نشد` متوقف شد، تقریباً همیشه یکی از این سه است:
+> Secret `VPS_SSH_KEY` ناقص کپی شده، `VPS_USER` مقدار `root` دارد (باید `aopdeploy` باشد)،
+> یا پورت ۲۲ از بیرون به سرور نمی‌رسد.
+
+### یا با کامپیوتر
+
 کلید دیپلوی بسازید (روی ماشین خودتان، نه سرور):
 
 ```bash
