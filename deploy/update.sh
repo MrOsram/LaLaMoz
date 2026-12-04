@@ -160,6 +160,28 @@ if [[ $ok -ne 1 ]]; then
   exit 1
 fi
 
+# ── تأیید نسخهٔ زنده: Nginx باید همان کامیتی را سرو کند که تازه منتشر شد ──
+# بدون این، «دیپلوی سبز» می‌تواند یعنی سایت قدیمی سرو می‌شود (کش/ریشهٔ اشتباه).
+WANT=$(cat "$REL/assets/data/release.json" 2>/dev/null | tr -dc 'a-f0-9' || true)
+if [[ -n "$WANT" ]]; then
+  GOT=""
+  for i in $(seq 1 10); do
+    GOT=$(curl -fsS -H 'Cache-Control: no-cache' http://127.0.0.1/ 2>/dev/null \
+      | grep -o 'name="aop-release" content="[a-f0-9]*"' | grep -o '[a-f0-9]\{40\}' || true)
+    [[ "$GOT" == "$WANT" ]] && break
+    sleep 1
+  done
+  if [[ "$GOT" == "$WANT" ]]; then
+    echo "✅ نسخهٔ زنده تأیید شد: ${WANT:0:8}"
+  else
+    echo "⚠️ نسخهٔ سروشده با ریلیز یکی نیست (زنده=${GOT:0:8} انتظار=${WANT:0:8})"
+    echo "   بررسی: nginx -T | grep root   و   ls -l /opt/aop/current"
+    echo "   سلامت API سبز است، پس دیپلوی متوقف نمی‌شود؛ ولی کش Nginx/ریشهٔ سایت را ببینید."
+  fi
+else
+  echo "⚠️ assets/data/release.json در ریلیز نبود؛ تأیید نسخهٔ زنده انجام نشد"
+fi
+
 # نگهداری ۵ ریلیز آخر — هرگز با شکست خارج نشو: دیپلوی همین حالا سالم و فعال است.
 set +e
 for old in $(ls -1dt "$BASE"/releases/* 2>/dev/null | tail -n +6); do
