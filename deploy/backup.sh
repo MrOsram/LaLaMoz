@@ -38,7 +38,10 @@ chmod 600 "$OUT"
 # نگهداری: ۱۴ بکاپ روزانه + ۱۰ بکاپ پیش‌ازدیپلوی
 ls -1t "$DIR"/aop-auto-*.dump 2>/dev/null | tail -n +15 | xargs -r rm -f
 ls -1t "$DIR"/aop-predeploy-*.dump 2>/dev/null | tail -n +11 | xargs -r rm -f
+echo "backup: kept $(ls -1 "$DIR" 2>/dev/null | wc -l) dumps in $DIR"
 
+# نگه‌داری «۱۰ بکاپ آخر» فقط روی پیش‌دیپلوی‌ها نباید نسخهٔ Auto را دست بزند؛ اگر دیسک
+# در حال پر شدن است، هشدار بده ولی هرگز هیچ نسخهٔ سالمی را حذف نکن (بکاپ آخر باید بماند).
 USE=$(df --output=pcent /var/lib/aop | tail -1 | tr -dc '0-9')
 if [[ "${USE:-0}" -gt 90 ]]; then
   # هشدار نگهداری است، نه شکست: بکاپ گرفته شده و باید دیپلوی ادامه پیدا کند.

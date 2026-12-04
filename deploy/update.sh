@@ -46,7 +46,8 @@ on_exit() {
 }
 trap on_exit EXIT
 
-step() { echo; echo "══ $* ══"; }
+step() { echo; echo "══ $* ══"; set -x; }
+trap 'set +x' EXIT   # ردپای هر فرمان در لاگ سرور می‌ماند (لاگ اکشن‌ها در دسترس نیست)
 
 rollback_code() {
   if [[ -n "$PREV" && -d "$PREV" ]]; then
