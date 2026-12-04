@@ -144,10 +144,15 @@ REL_TAG=$(printf '%s' "$TARBALL" | sed -n 's/.*aop-release-\([0-9a-f]\{7,40\}\)\
 AIENV="$BASE/incoming/ai-$REL_TAG.env"
 if [[ -f "$AIENV" ]]; then
   step "── اعمال اسرار AI از فایل CI ──"
-  if bash "$BASE/current/deploy/write-env.sh" --stdin < "$AIENV"; then
+  # اسکریپت باید از همین ریلیز اجرا شود (نسخهٔ روی مسیر canonical ممکن است قدیمی باشد
+  # و write-env.sh را نداشته باشد). ست‌کردن .env باید پیش از ری‌استارت انجام شود.
+  WRITER="$REL/deploy/write-env.sh"
+  [[ -f "$WRITER" ]] || WRITER="$BASE/current/deploy/write-env.sh"
+  echo "writer=$WRITER ai_file=$AIENV"
+  if bash "$WRITER" --stdin < "$AIENV"; then
     echo "✅ اسرار AI در .env نوشته شد (فقط نام کلیدها بالا)"
   else
-    echo "⚠️ نوشتن اسرار AI ناموفق بود — ادامه می‌دهیم"
+    echo "⚠️ نوشتن اسرار AI ناموفق بود — دیپلوی ادامه می‌یابد"
   fi
   rm -f "$AIENV"
 fi
