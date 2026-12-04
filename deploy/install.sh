@@ -19,6 +19,7 @@ case "${1:-}" in
   "") SRC_MODE="local" ;;
   *.tar.gz|*.tgz) SRC_MODE="tarball"; SRC_ARG="$1" ;;
   https://*|git@*) SRC_MODE="git"; SRC_ARG="$1" ;;
+  *.zip) echo "این فایل ZIP است؛ از اسکریپت مخصوص آن استفاده کنید:"; echo "  sudo bash deploy/from-zip.sh $1"; exit 1 ;;
   *) echo "usage: install.sh [release.tar.gz | git-url]"; exit 1 ;;
 esac
 
