@@ -43,6 +43,9 @@ else
   printf '\n# نشست بی‌پایان (ده سال) — سیاست: ثبت‌نام = آنبوردینگ، هیچ فرم ورودی در UI نیست.\nSESSION_COOKIE_AGE=%s\n' "$AGE" >> "$ENVF"
 fi
 say "✓ SESSION_COOKIE_AGE=$AGE در $ENVF تنظیم شد"
+# اثبات از داخل خود فایل (این اسکریپت با root اجرا می‌شود؛ کاربر aopdeploy اجازهٔ خواندن
+# .env را ندارد، پس گزارش باید از همین‌جا بیاید و در update.log بماند).
+say "env-file: $(grep -n '^SESSION_COOKIE_AGE=' "$ENVF" | tail -1)"
 
 # ── ۲) تمدید نشست‌های موجود + ساخت نشست برای کاربران فعال ──
 cd "$BASE/current/backend"
