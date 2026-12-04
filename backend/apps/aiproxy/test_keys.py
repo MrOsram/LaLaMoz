@@ -142,20 +142,30 @@ class FailoverTests(TestCase):
 
 
 class ModelChainTests(TestCase):
-    def test_default_chain_covers_all_provider_families(self):
-        from .keys import COARENA_MODELS, default_model_chain
+    def test_gpt_6_luna_is_priority_one(self):
+        from .keys import PREFERRED_MODEL, default_model_chain
 
-        chain = default_model_chain("gpt-6-luna")
-        self.assertEqual(chain[0], "gpt-6-luna")
-        self.assertGreaterEqual(len(chain), 15)
-        families = ("gpt-", "claude-", "gemini-", "grok-", "kimi-", "qwen", "glm-", "deepseek-")
+        self.assertEqual(PREFERRED_MODEL, "gpt-6-luna")
+        self.assertEqual(default_model_chain()[0], "gpt-6-luna")
+
+    def test_priority_two_is_exactly_the_requested_order(self):
+        from .keys import SECOND_PRIORITY_MODELS, default_model_chain
+
+        chain = default_model_chain()
+        self.assertEqual(chain[1:], SECOND_PRIORITY_MODELS)
+        self.assertEqual(len(SECOND_PRIORITY_MODELS), 32)
+
+    def test_chain_covers_all_provider_families(self):
+        from .keys import SECOND_PRIORITY_MODELS, default_model_chain
+
+        chain = default_model_chain()
+        families = ("gpt-", "claude-", "gemini-", "grok-", "kimi-", "qwen", "glm-",
+                    "deepseek-", "nova-", "mistral", "ministral-", "hy4")
         for prefix in families:
             self.assertTrue(any(m.startswith(prefix) for m in chain), f"missing family {prefix}")
-        # هیچ تکراری (با حساسیت به بزرگی/کوچکی حروف)
         lowered = [m.lower() for m in chain]
         self.assertEqual(len(lowered), len(set(lowered)))
-        # همه از فهرست رسمی می‌آیند یا مدل ترجیحی‌اند
-        self.assertTrue(set(chain) <= set(COARENA_MODELS) | {"gpt-6-luna"})
+        self.assertTrue(set(chain) <= set(SECOND_PRIORITY_MODELS) | {"gpt-6-luna"})
 
     def test_explicit_fallbacks_win_over_default_chain(self):
         with override_settings(AI_MODEL_FALLBACKS=["nova-lite"], AI_PREFERRED_MODEL="gpt-6-luna"):
@@ -177,8 +187,15 @@ class ModelChainTests(TestCase):
             chain = _model_candidates({"model": "kimi-k3"})
         self.assertEqual(chain[0], "kimi-k3")
 
-    def test_chain_is_capped(self):
+    def test_chain_is_unlimited_by_default(self):
         from .views import _cap_chain
 
-        with override_settings(AI_MAX_ATTEMPTS=0, AI_MAX_MODEL_TRIES=2):
+        chain = [f"m{i}" for i in range(33)]
+        with override_settings(AI_MAX_MODEL_TRIES=0):
+            self.assertEqual(len(_cap_chain(chain, keys_len=9)), 33)
+
+    def test_chain_can_be_capped_explicitly(self):
+        from .views import _cap_chain
+
+        with override_settings(AI_MAX_MODEL_TRIES=2):
             self.assertEqual(len(_cap_chain(["a", "b", "c", "d"], keys_len=3)), 2)

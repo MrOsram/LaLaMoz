@@ -187,8 +187,9 @@ AI_MODEL_STRICT = env.bool("AI_MODEL_STRICT", default=False)  # True = مدل ک
 AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=30)        # پایه، ثانیه
 AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=600)
 AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار
-# سقف مدل‌های امتحان‌شده در یک درخواست (با تعداد کلیدها ضرب می‌شود)
-AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=3)
+# سقف مدل‌های امتحان‌شده در یک درخواست. ۰ = همهٔ زنجیره (اولویت ۱ + ۳۲ مدل اولویت ۲).
+# با ۹ کلید، بدترین حالت ۹×۳۳ تلاش است؛ برای پاسخ سریع‌تر مثلاً 3 بگذارید.
+AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=0)
 AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=120.0)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 

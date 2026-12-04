@@ -96,8 +96,13 @@ def _model_candidates(payload):
 
 
 def _cap_chain(chain, keys_len):
-    """سقف تلاش: چند مدل (پیش‌فرض ۳) × تعداد کلیدها — یک درخواستِ بدشانس نباید دقیقه‌ها طول بکشد."""
-    return chain[: max(int(getattr(settings, "AI_MAX_MODEL_TRIES", 3)), 1)]
+    """سقف تلاش برای «مدل ذخیره».
+
+    صاحب محصول خواسته کل زنجیرهٔ ۳۲ مدلی امتحان شود، پس پیش‌فرض ۰ = بدون سقف.
+    اگر کسی خواست پاسخ سریع‌تر بمیرد، `AI_MAX_MODEL_TRIES=3` بگذارد.
+    """
+    limit = int(getattr(settings, "AI_MAX_MODEL_TRIES", 0) or 0)
+    return chain[:limit] if limit > 0 else chain
 
 
 def _with_model(body: bytes, model: str) -> bytes:

@@ -83,30 +83,59 @@ class KeyPool:
 pool = KeyPool()
 
 
-# ── مدل‌ها و زنجیرهٔ پشتیبان ─────────────────────────────────────────────────
-# منبع: فهرست رسمی Coarena (GET https://coarena.ai/api/v1/models — ۳۳ مدل، ۲۰۲۶-۱۲).
-# ترتیب پیش‌فرض = «قوی‌ترین/پایدارترین اول»؛ از هر خانواده یک نماینده، تا اگر کل خانواده
-# یک سرویس‌دهنده قطع بود، بقیه پاسخ بدهند.
-COARENA_MODELS = [
-    # ترجیح کاربر
-    "gpt-6-luna",
-    # OpenAI
-    "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-2-astra", "gpt-6-astra", "gpt-6-1-sol",
-    # Anthropic
-    "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5",
-    # Google
-    "gemini-4-argon", "gemini-4-carbon", "gemini-3-8-flash",
-    # xAI / Moonshot / Alibaba / Zhipu / DeepSeek
-    "grok-4-7", "kimi-k3-1-pro", "qwen3-8-2-4t-a95b", "glm-5-3-flash", "deepseek-v4-1-flash-1017",
-    # سبک و سریع (ذخیره برای آخر)
-    "minimax-m3-1-flash", "mistral-large-3", "mimo-v2-6-pro",
+# ── مدل‌ها و زنجیرهٔ اولویت ─────────────────────────────────────────────────
+# تصمیم صاحب محصول:
+#   اولویت ۱ = gpt-6-luna  (تنها مدل اول)
+#   اولویت ۲ = فهرست کامل زیر، به همین ترتیب (۳۲ مدل رسمی Coarena)
+# منبع فهرست: GET https://coarena.ai/api/v1/models — دسامبر ۲۰۲۶.
+PREFERRED_MODEL = "gpt-6-luna"
+
+SECOND_PRIORITY_MODELS = [
+    "claude-fable-5",
+    "claude-fable-5-1",
+    "claude-fable-5-2",
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "deepseek-v4-1-flash-1017",
+    "ergo-1-0",
+    "gemini-3-8-flash",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "glm-5-3-flash",
+    "gpt-6-1-sol",
+    "gpt-6-1-terra",
+    "gpt-6-2-astra",
+    "gpt-6-2-sol",
+    "gpt-6-astra",
+    "grok-4-7",
+    "hy4",
+    "kimi-k2-5",
+    "kimi-k3",
+    "kimi-k3-1-pro",
+    "mimo-v2-6-pro",
+    "minimax-m3-1-flash",
+    "ministral-3-14b",
+    "ministral-3-3b",
+    "ministral-3-8b",
+    "mistral-large-3",
+    "nova-2-lite",
+    "nova-lite",
+    "nova-pro",
+    "qwen3-8-2-4t-a95b",
 ]
+
+# سازگاری با نسخهٔ قبل (نام قدیمی همین فهرست)
+COARENA_MODELS = SECOND_PRIORITY_MODELS
 
 
 def default_model_chain(preferred: str = "") -> list[str]:
-    """زنجیرهٔ پیش‌فرض: مدل ترجیحی اول، بعد بقیهٔ فهرست رسمی بدون تکرار."""
+    """اولویت ۱ (gpt-6-luna) و بعد اولویت ۲ با همان ترتیب ثبت‌شده.
+
+    اگر `preferred` چیز دیگری باشد، اول می‌آید و سپس همان زنجیره.
+    """
     chain: list[str] = []
-    for m in ([preferred] if preferred else []) + COARENA_MODELS:
+    for m in ([preferred or PREFERRED_MODEL] + SECOND_PRIORITY_MODELS):
         m = (m or "").strip()
         if m and m.lower() not in {x.lower() for x in chain}:
             chain.append(m)
@@ -114,9 +143,10 @@ def default_model_chain(preferred: str = "") -> list[str]:
 
 
 def is_key_failure(status: int) -> bool:
+    """خطاهایی که یعنی «این کلید الان به کار نمی‌آید» → کلید بعدی."""
     return status in KEY_FAILURE_STATUSES or status >= SERVER_ERROR_MIN
 
 
 def has_next_model(status: int) -> bool:
-    # مدل ناموجود یا در دسترس نبودن مدل روی این کلید: ارزش تلاش با مدل بعدی را دارد
+    """خطاهایی که با مدل بعدی شانس دارد (مدل ناموجود/غیرمجاز)."""
     return status in (400, 404, 422)
