@@ -14,6 +14,26 @@ TS=$(date +%Y%m%d%H%M%S)
 REL="$BASE/releases/$TS"
 PREV=$(readlink -f "$BASE/current" 2>/dev/null || true)
 
+# لاگ مرحله‌ای روی خود سرور؛ چون لاگ GitHub Actions روی این ریپو قابل دانلود نیست.
+# نتیجهٔ اجرا در /opt/aop/shared/update.log می‌ماند (ریلیز تازه این فایل را پاک نمی‌کند).
+LOG=/opt/aop/shared/update.log
+mkdir -p /opt/aop/shared
+: > "$LOG"
+exec > >(tee -a "$LOG") 2>&1
+START_TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+echo "▶ update.sh از $START_TS برای $TARBALL"
+
+on_exit() {
+  local rc=$?
+  if [[ $rc -ne 0 ]]; then
+    echo "✖ شکست در خط $LINENO (کد $rc) — $LOG"
+    echo "   آخرین ۳۰ خط لاگ:"; tail -30 "$LOG" | sed 's/^/   | /'
+  fi
+}
+trap on_exit EXIT
+
+step() { echo; echo "══ $* ══"; }
+
 rollback_code() {
   if [[ -n "$PREV" && -d "$PREV" ]]; then
     echo "⛔ شکست — بازگشت کد به نسخهٔ قبل: $PREV"
@@ -24,7 +44,7 @@ rollback_code() {
   fi
 }
 
-echo "── ریلیز $TS ──"
+step "── ریلیز $TS ──"
 mkdir -p "$REL"
 tar -xzf "$TARBALL" -C "$REL"
 chown -R "$APP_USER:$APP_USER" "$REL"
@@ -41,23 +61,23 @@ if [[ ! -f "$REL/deploy/update.sh" ]]; then
 fi
 [[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
 
-echo "── بکاپ پیش از دیپلوی ──"
+step "── بکاپ پیش از دیپلوی ──"
 bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"
 
 ln -sfn "$BASE/shared/.env" "$REL/backend/.env"
 
-echo "── وابستگی‌ها ──"
+step "── وابستگی‌ها ──"
 if ! sudo -u "$APP_USER" "$BASE/venv/bin/pip" install -r "$REL/backend/requirements.txt"; then
   rollback_code; exit 1
 fi
 
-echo "── migration ──"
+step "── migration ──"
 if ! sudo -u "$APP_USER" bash -c "set -a; source '$BASE/shared/.env'; set +a; \
     cd '$REL/backend' && '$BASE/venv/bin/python' manage.py migrate --noinput"; then
   rollback_code; exit 1
 fi
 
-echo "── collectstatic ──"
+step "── collectstatic ──"
 if ! sudo -u "$APP_USER" bash -c "set -a; source '$BASE/shared/.env'; set +a; \
     cd '$REL/backend' && '$BASE/venv/bin/python' manage.py collectstatic --noinput"; then
   rollback_code; exit 1
@@ -68,11 +88,11 @@ systemctl restart aop-gunicorn
 
 # نسخهٔ فرانت‌اند در ریلیز تازه: Nginx مستقیم از دیسک سرو می‌کند، پس فقط
 # ماندن کش مرورگر است که کاربر را روی فایل قدیمی نگه می‌دارد (?v=N مدیریت می‌شود).
-echo "── مجوز خواندن فایل‌های استاتیک برای Nginx ──"
+step "── مجوز خواندن فایل‌های استاتیک برای Nginx ──"
 # Nginx (www-data) باید index.html/assets را بخواند؛ ریلیز تازه مالکش کاربر aop است.
 chmod -R a+rX "$REL" 2>/dev/null || true
 
-echo "── بررسی سلامت (۶۰ ثانیه) ──"
+step "── بررسی سلامت (۶۰ ثانیه) ──"
 ok=0
 for i in $(seq 1 30); do
   sleep 2

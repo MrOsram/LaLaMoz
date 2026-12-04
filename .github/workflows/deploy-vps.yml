@@ -124,9 +124,18 @@ jobs:
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
           set -euo pipefail
+          set +e
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
-            "sudo bash '$APP_DIR/current/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' \
-             && rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
+            "sudo bash '$APP_DIR/current/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'; rc=\$?; \
+             echo '── — server-side updater log — ──'; sudo tail -60 '$APP_DIR/shared/update.log' 2>/dev/null; exit \$rc"
+          rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::update.sh روی سرور شکست خورد (کد $rc). لاگ کامل: $APP_DIR/shared/update.log"
+            echo "::error::روی سرور: sudo tail -80 /opt/aop/shared/update.log"
+            exit "$rc"
+          fi
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
 
       - name: Summary
         run: |

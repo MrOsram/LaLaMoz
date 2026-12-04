@@ -140,3 +140,30 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
   `/tmp/browser-logs` می‌ریزد و در صورت شکست artifact با نام `browser-test-logs` آپلود می‌شود.
 - `Deploy to VPS` تا وقتی `VPS_DEPLOY_ENABLED=true` نشده skipped می‌ماند؛
   پس merge‌ها از همان ابتدا سبز هستند و با ست‌کردن Secretها بدون تغییر کد فعال می‌شود.
+
+## ۱-ب) «SSH درست شد ولی Update شکست می‌خورد»
+
+از این نسخه، `update.sh` همه‌چیز را در `/opt/aop/shared/update.log` می‌نویسد و
+workflow هم انتهای همان لاگ را در خروجی مرحله می‌چاپد (لاگ کامل Actions روی این
+ریپو قابل دانلود نیست، پس این تنها راه دیدن علت است).
+
+```bash
+# روی سرور، هر وقت دیپلوی شکست خورد:
+sudo tail -80 /opt/aop/shared/update.log
+```
+
+علت‌های رایج و کاری که خودکار انجام می‌شود:
+
+| خط لاگ | معنی | وضعیت |
+|---|---|---|
+| `permission denied for schema public` | PostgreSQL 15+ و مالکیت اسکیما | `install.sh` جدید خودش `ALTER SCHEMA public OWNER TO aop` می‌زند؛ برای سرور فعلی یک‌بار دستی بزنید |
+| `pip install` با `Permission denied` | venv مالک root | `install.sh` جدید مالک را درست می‌کند |
+| `⚠️ هشدار: دیسک ۹۰٪ پر است` | هشدار نگهداری | قبلاً دیپلوی را می‌کشت؛ حالا فقط هشدار است |
+| `health` بعد از ۶۰ ثانیه پاسخ نداد | کد جدید بالا نیامد | rollback خودکار به ریلیز قبل + لاگ |
+
+یک‌بار روی سرور (برای رفع مالکیت اسکیما روی نصب فعلی):
+
+```bash
+sudo -u postgres psql -d aop -c 'ALTER SCHEMA public OWNER TO aop;'
+sudo -u postgres psql -d aop -c 'GRANT ALL ON SCHEMA public TO aop;'
+```
