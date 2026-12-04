@@ -142,21 +142,21 @@ jobs:
           APP_DIR="$1"
           RELEASE="$2"
           TARBALL="$APP_DIR/incoming/$RELEASE"
+          UPD="$APP_DIR/current/deploy/update.sh"
           echo "app_dir=$APP_DIR release=$RELEASE"
           echo "── حقوق sudo برای کاربر دیپلوی ──"
-          sudo -n -l 2>&1 | tail -5 || true
+          sudo -n -l 2>&1 | tail -4 || true
+          # نسخهٔ تازهٔ update.sh را از آرشیو روی مسیر مجاز sudoers می‌گذاریم (فقط از همان
+          # فرمان مجاز استفاده می‌کنیم؛ install/sudo تودرتو رمز می‌خواهد و مجاز نیست).
           TMP=$(mktemp -d)
           if tar -xzf "$TARBALL" -C "$TMP" ./deploy/update.sh ./deploy/backup.sh; then
-            sudo install -m 755 -o root -g root "$TMP/deploy/update.sh" "$APP_DIR/current/deploy/update.sh" || true
-            sudo install -m 755 -o root -g root "$TMP/deploy/backup.sh" "$APP_DIR/current/deploy/backup.sh" || true
+            sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || echo "   (نسخه‌گذاری اسکریپت‌ها ناموفق بود؛ با نسخهٔ موجود ادامه می‌دهیم)"
           else
-            echo "⚠️ استخراج از آرشیو ناموفق بود؛ با scripts موجود روی سرور ادامه می‌دهیم"
+            echo "⚠️ استخراج از آرشیو ناموفق بود؛ با نسخهٔ موجود روی سرور ادامه می‌دهیم"
           fi
           rm -rf "$TMP"
-          sudo -n bash "$APP_DIR/current/deploy/update.sh" "$TARBALL" 2>&1 | tee /tmp/update-run.log
+          sudo -n bash "$UPD" "$TARBALL" 2>&1 | tee /tmp/update-run.log
           rc=${PIPESTATUS[0]}
-          echo "── server-side updater log ──"
-          sudo -n tail -200 "$APP_DIR/shared/update.log" 2>/dev/null
           echo "── ssh stdout ──"
           tail -200 /tmp/update-run.log
           exit "$rc"

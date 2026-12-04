@@ -13,11 +13,14 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 OUT="$DIR/aop-$TAG-$STAMP.dump"
 
 DB=${AOP_DB_NAME:-aop}
-echo "backup: db=$DB client=$(pg_dump --version 2>/dev/null | awk '{print $3}') server=$(sudo -u postgres psql -tAc 'show server_version' 2>/dev/null | tr -d ' ')"
+# با root: pg_dump از کاربر postgres (بدون رمز، peer). اگر با کاربر aopdeploy اجرا شد،
+# فقط زیرفرمان‌های مجاز sudoers کار می‌کنند و sudo تودرتو رمز می‌خواهد → مستقیم اجرا می‌کنیم.
+if [[ $EUID -eq 0 ]]; then PG=(sudo -u postgres); else PG=(); fi
+echo "backup: db=$DB client=$(pg_dump --version 2>/dev/null | awk '{print $3}') server=$("${PG[@]}" psql -tAc 'show server_version' 2>/dev/null | tr -d ' ')"
 # بکاپ همیشه با کاربر postgres تا به رمز/نقش اپ وابسته نباشد؛ در صورت شکست یک تلاش دوم
-if ! sudo -u postgres pg_dump -Fc -d "$DB" > "$OUT" 2>/tmp/aop-backup-err; then
+if ! "${PG[@]}" pg_dump -Fc -d "$DB" > "$OUT" 2>/tmp/aop-backup-err; then
   echo "⚠️ تلاش اول pg_dump ناموفق بود:"; sed 's/^/   | /' /tmp/aop-backup-err
-  if ! sudo -u postgres pg_dump -Fc --no-owner -d "$DB" > "$OUT" 2>>/tmp/aop-backup-err; then
+  if ! "${PG[@]}" pg_dump -Fc --no-owner -d "$DB" > "$OUT" 2>>/tmp/aop-backup-err; then
     rm -f "$OUT"
     echo "✖ بکاپ ناموفق. علت:"; tail -5 /tmp/aop-backup-err | sed 's/^/   | /'
     echo "   بررسی: sudo -u postgres psql -l  و  systemctl status postgresql"
