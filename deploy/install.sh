@@ -109,6 +109,7 @@ EOF
   echo "نکته: پس از اتصال دامنه و SSL، مقادیر DJANGO_ALLOWED_HOSTS / CSRF_TRUSTED_ORIGINS / DJANGO_SSL را طبق docs/backend/domain-ssl.md تنظیم کنید."
 fi
 
+chmod -R a+rX "$REL"   # Nginx (www-data) باید فایل‌های فرانت‌اند را بخواند
 ln -sfn "$REL" "$BASE/current"
 ln -sfn "$BASE/shared/.env" "$BASE/current/backend/.env"
 

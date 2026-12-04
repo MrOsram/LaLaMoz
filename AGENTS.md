@@ -14,7 +14,9 @@ Two entry surfaces: `index.html` (dashboard) + `aop-entry.html` (onboarding).
 The **frontend** has no build step, no framework tooling, and no new runtime dependencies;
 it stays Vanilla HTML/CSS/JS (the bundled React app inside `app.js` is untouched).
 The **backend** (`backend/`) is Django 5.2 + DRF + PostgreSQL, served by Gunicorn behind Nginx.
-Frontend connects via `assets/js/api-client.js`, `backend-sync.js`, `auth-gate.js` (Session + CSRF).
+Frontend connects via `assets/js/api-client.js`, `backend-sync.js`, `account-sync.js` (Session + CSRF).
+There is **no login/register modal and no account chip**: signup == onboarding (`aop-entry.html`),
+and `account-sync.js` only resumes sync when a session cookie already exists.
 See `docs/backend/` for architecture, API, deployment, security and test reports.
 
 ## Hard constraints (violating these = broken deliverable)

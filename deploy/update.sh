@@ -66,6 +66,10 @@ fi
 ln -sfn "$REL" "$BASE/current"
 systemctl restart aop-gunicorn
 
+echo "── مجوز خواندن فایل‌های استاتیک برای Nginx ──"
+# Nginx (www-data) باید index.html/assets را بخواند؛ ریلیز تازه مالکش کاربر aop است.
+chmod -R a+rX "$REL" 2>/dev/null || true
+
 echo "── بررسی سلامت (۶۰ ثانیه) ──"
 ok=0
 for i in $(seq 1 30); do

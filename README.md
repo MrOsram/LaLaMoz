@@ -28,7 +28,8 @@ python manage.py migrate && python manage.py runserver 0.0.0.0:8000
 - معماری: `AppState` (سند JSON هر کاربر با revision) + جدول‌های رابطه‌ای Projection
   (`Quest`, `Goal`, `HealthDay`, `MindNode`, `MindEdge`) + CRUD مستقل.
 - فرانت‌اند بدون تغییر منطق تجاری، از طریق `assets/js/api-client.js` + `backend-sync.js` +
-  `auth-gate.js` به API وصل می‌شود (Session + CSRF).
+  `account-sync.js` به API وصل می‌شود (Session + CSRF). مودال ورود/ثبت‌نام وجود ندارد؛
+  ثبت‌نام همان آنبوردینگ است و همگام‌سازی بی‌صدا انجام می‌شود.
 - طراحی و محتوا: **[docs/design/](docs/design/)** —
   [پرامپت موتور تمدن](docs/design/civilization-engine-prompt.md) (بازی بازتاب زندگی واقعی).
 - مستندات کامل: **[docs/backend/](docs/backend/)** —

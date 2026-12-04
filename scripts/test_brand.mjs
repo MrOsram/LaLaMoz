@@ -28,13 +28,14 @@ test('brand name is LaLaMoz in titles, manifest and PWA meta', () => {
 });
 
 test('brand logo is gone from the UI and the bundle', () => {
-  for (const file of ['index.html', 'aop-entry.html', 'assets/js/app.js', 'assets/js/auth-gate.js']) {
+  for (const file of ['index.html', 'aop-entry.html', 'assets/js/app.js']) {
     assert.doesNotMatch(read(file), /aop-mark\.png/, file + ' still references the logo png');
   }
   assert.equal(existsSync(join(ROOT, 'assets/images/aop-mark.png')), false, 'logo file still shipped');
   assert.match(read('assets/js/app.js'), /function m2\([^)]*\)\{\s*\/\*[^*]*\*\/\s*return null/s, 'logo component must render nothing');
   assert.match(read('aop-entry.html'), /class="brand-word"[^>]*>LaLaMoz</, 'onboarding wordmark');
-  assert.match(read('assets/js/auth-gate.js'), /aop-auth-wordmark/, 'auth gate wordmark');
+  assert.equal(existsSync(join(ROOT, 'assets/js/auth-gate.js')), false, 'login/register gate is removed by product decision');
+  assert.doesNotMatch(read('index.html'), /auth-gate\.js|auth\.css/, 'main shell no longer loads the gate');
 });
 
 test('the old hyphen display name is not used as a brand string', () => {

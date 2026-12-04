@@ -62,6 +62,35 @@ ssh-copy-id -i ~/.ssh/lalamoz_deploy.pub aopdeploy@SERVER
 cat ~/.ssh/lalamoz_deploy      # تمام محتوا، از -----BEGIN تا -----END
 ```
 
+## ۱-الف) «merge کردم ولی سایت عوض نشد» — زنجیرهٔ انتشار
+
+انتشار فقط وقتی روی VPS می‌نشیند که **هر چهار حلقه** برقرار باشند:
+
+| # | حلقه | نشانهٔ خرابی |
+|---|---|---|
+| ۱ | Merge روی `main` | PR بسته شده ولی merge نشده |
+| ۲ | Variable `VPS_DEPLOY_ENABLED=true` | job «Ship release to VPS» کلاً *skipped* است |
+| ۳ | Secretهای `VPS_HOST` + `VPS_USER=aopdeploy` + `VPS_SSH_KEY` | مرحلهٔ «Verify SSH access» شکست می‌خورد (همین وضعیت فعلی) |
+| ۴ | کلید عمومی روی سرور در `authorized_keys` کاربر `aopdeploy` | همان مرحله با `Permission denied (publickey)` |
+
+حلقهٔ ۲/۳ یک‌بار در GitHub و حلقهٔ ۴ یک‌بار روی سرور تنظیم می‌شود؛ بعد از آن هر merge
+تا حدود ۲ دقیقه خودش منتشر می‌شود (بکاپ → migrate → restart → health → rollback در شکست).
+
+```bash
+# روی سرور: ساخت کاربر + کلید + چاپ مقدارهای آماده
+sudo bash /opt/aop/current/deploy/setup-deploy-key.sh
+```
+
+سپس Actions → **Deploy to VPS** → *Run workflow* را یک‌بار دستی بزنید تا زنجیره آزموده شود.
+
+**راه دوم (بدون GitHub، بدون کلید):** روی سرور یک تایمر سیستمی وجود ندارد که خودش کد را
+بگیرد (عمدی: سرور به GitHub دسترسی ندارد)، پس تا وقتی کلید تنظیم نشده، انتشار دستی است:
+
+```bash
+# ZIP تازه را با SFTP در /root بگذارید، بعد:
+sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
+```
+
 ## ۲) تنظیم GitHub (یک‌بار)
 
 `Repository → Settings → Secrets and variables → Actions`

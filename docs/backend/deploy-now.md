@@ -287,3 +287,18 @@ systemctl list-timers | grep aop-backup                    # تایمر روزا
   `sudo -u postgres psql -d aop -c 'ALTER SCHEMA public OWNER TO aop;'`
 - **`nginx: duplicate default server`** → اگر سایتی از قبل `default_server` دارد:
   `sudo rm -f /etc/nginx/sites-enabled/default` و `sudo nginx -t && sudo systemctl reload nginx`
+
+---
+
+## ۱۰) «ثبت‌نام با آنبوردینگ است» — سیاست حساب در نسخهٔ فعلی
+
+- در رابط کاربری **هیچ مودال ورود/ثبت‌نام و هیچ چیپ/پنل حساب** وجود ندارد.
+  `auth-gate.js` و `auth.css` حذف شده‌اند.
+- حساب کاربری از مسیر API ساخته/اداره می‌شود (`/api/v1/auth/...`)؛ برای خودتان
+  `createsuperuser` و برای کاربر عادی، ساخت حساب از پنل ادمین یا API.
+- `account-sync.js` فقط اگر کوکی نشست معتبر از قبل باشد همگام‌سازی را بی‌صدا ادامه
+  می‌دهد؛ در غیر این صورت هیچ درخواستی نمی‌فرستد و همه‌چیز محلی می‌ماند
+  (`/api/v1/health/` مقدار `auth: "required"` را نشان می‌دهد).
+- چون نشست ۱۴ روزه است، اگر خواستی کاربر تا ابد با همان مرورگر/سرور کار کند:
+  `SESSION_COOKIE_AGE = 60 * 60 * 24 * 3650` (و `SESSION_SAVE_EVERY_REQUEST=True` که هست).
+- برای بستن کامل ثبت‌نام عمومی: `ALLOW_SIGNUP=false` در `/opt/aop/shared/.env`.
