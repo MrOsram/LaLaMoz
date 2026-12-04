@@ -29,6 +29,8 @@ python manage.py migrate && python manage.py runserver 0.0.0.0:8000
   (`Quest`, `Goal`, `HealthDay`, `MindNode`, `MindEdge`) + CRUD مستقل.
 - فرانت‌اند بدون تغییر منطق تجاری، از طریق `assets/js/api-client.js` + `backend-sync.js` +
   `auth-gate.js` به API وصل می‌شود (Session + CSRF).
+- طراحی و محتوا: **[docs/design/](docs/design/)** —
+  [پرامپت موتور تمدن](docs/design/civilization-engine-prompt.md) (بازی بازتاب زندگی واقعی).
 - مستندات کامل: **[docs/backend/](docs/backend/)** —
   [API](docs/backend/api.md) · [نصب Ubuntu 24.04](docs/backend/install-ubuntu-24.04.md) ·
   [دامنه/SSL](docs/backend/domain-ssl.md) · [استقرار/CI-CD](docs/backend/deployment.md) ·
