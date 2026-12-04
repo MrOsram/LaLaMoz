@@ -5,13 +5,13 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-Sd/fBMh7IaRdLtiHOnYKfWJ95mCxW7UujwDQ3XmtpoI=' 'sha256-jPFN1ZSCpzLs6R0aKZY6O5nYxwtNlyjMXYijY3mYxYU=' 'sha256-wJOwujIAlsycakWEECO8S7rY4Ttiwav3Ez0lSXIfLDQ=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-PJvZfAWZBvukIZByZGAOm73lOvOBxjXi+vT7PfM65tU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-EI06Mb/l+cPeux5oSiGJh2kC5KwmmrcyPIteSMWVWGo=' 'sha256-jPFN1ZSCpzLs6R0aKZY6O5nYxwtNlyjMXYijY3mYxYU=' 'sha256-ntFBD6L833zAntYQFgx2//QD4sHHGk+LkbNzYvSdVUE=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-/uKmPaJ0H5IING7YY39oq8JcyWaBpzxP5R3m294T9r4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=1"></script>
 <meta name="aop-release" content="development">
-<script src="./assets/js/platform-updates.js?v=3" defer></script>
+<script src="./assets/js/platform-updates.js?v=4" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090F1A">
@@ -203,22 +203,89 @@
 
   .screen h1,.screen h2,.q-title{text-wrap:balance}
 
-  /* ---------- Welcome ---------- */
-  .welcome-hero{position:relative;overflow:hidden;padding:clamp(16px,3vw,26px) clamp(12px,2.5vw,22px) 18px}
+  /* ---------- Welcome — یک صفحه، بدون اسکرول ---------- */
+  /* ارتفاع: 100dvh منهای حاشیهٔ امن؛ هیچ‌کدام از فرزندان نباید سرریز کنند. */
+  .screen--welcome{display:flex;flex-direction:column;gap:clamp(8px,1.6dvh,14px);
+    height:calc(100dvh - var(--rail-h) - 2 * var(--edge-gap));min-height:0;max-height:none;
+    justify-content:center;overflow:hidden}
+  /* کارت هرگز از صفحه بلندتر نمی‌شود؛ اگر لازم شد فقط فهرست «اطلاعات بیشتر» داخلِ خودش اسکرول می‌شود */
+  .screen--welcome .welcome-hero{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:center;
+    margin-top:0;margin-bottom:0}
+  .screen--welcome .welcome-brand,
+  .screen--welcome .hero-duo,
+  .screen--welcome .q-head{flex:0 0 auto}
+  .screen--welcome .cta-area{flex:0 0 auto;margin-top:0;margin-bottom:0}
+  .screen--welcome .welcome-hero{flex:0 1 auto;display:flex;flex-direction:column;
+    gap:clamp(8px,1.8dvh,14px);padding:clamp(14px,3.4vw,22px) clamp(12px,3.4vw,20px)}
   .welcome-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;z-index:0}
   .welcome-hero > *:not(.welcome-bg){position:relative;z-index:1}
-  .hero-duo{display:flex;direction:ltr;justify-content:center;gap:12px;height:clamp(150px,min(46vw,32dvh),250px);margin:4px 0 18px;position:relative}
-  .hero-duo figure{height:100%;aspect-ratio:346/684;overflow:hidden;border:1px solid var(--line);position:relative;background:var(--panel2);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-  .hero-duo img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-  [data-screen="welcome"] .q-head{margin-top:4px}
-  [data-screen="welcome"] .q-head .q-title,[data-screen="welcome"] .q-head .q-sub{text-align:center}
-  .welcome-points{display:flex;flex-direction:column;gap:8px;margin:16px 0 2px}
-  .welcome-points div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;
-    background:rgba(var(--blue-rgb),.08);border:1px solid var(--line);padding:10px 14px;
-    font-size:.85rem;color:var(--ink);line-height:1.7;text-wrap:pretty;
-    clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-  .welcome-points .dot{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid rgba(var(--accent-rgb),.35);color:var(--accent);background:rgba(var(--accent-rgb),.08);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
-  .welcome-points .dot svg{width:18px;height:18px}
+
+  /* نشان برند: نقطهٔ نور + نام، بدون لوگوی تصویری (سیاست محصول) */
+  .welcome-brand{display:flex;align-items:center;justify-content:center;gap:8px}
+  .welcome-brand .brand-mark{width:22px;height:22px;display:grid;place-items:center;color:var(--accent);
+    filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.55))}
+  .welcome-brand .brand-mark svg{width:100%;height:100%}
+  .welcome-brand .brand-name{font-family:var(--font-tech);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ink);opacity:.92}
+
+  /* دو سیلوئت: قدشان کشسان است، پهنایشان از نسبت تصویر می‌آید → هیچ‌وقت سرریز نمی‌کنند */
+  .hero-duo{display:flex;direction:ltr;justify-content:center;align-items:flex-end;
+    gap:clamp(8px,2.4vw,14px);height:clamp(104px,26dvh,200px);margin:0 auto;max-width:100%}
+  .hero-duo figure{height:100%;aspect-ratio:346/684;max-height:100%;overflow:hidden;border:1px solid var(--line);
+    position:relative;background:var(--panel2);
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+  .hero-duo img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+
+  [data-screen="welcome"] .q-head{margin:0}
+  [data-screen="welcome"] .q-title{text-align:center;font-size:clamp(1.15rem,5.6vw,1.6rem);line-height:1.35}
+  [data-screen="welcome"] .q-sub{text-align:center;margin:6px auto 0;max-width:34ch;line-height:1.85}
+  .q-sub-time{white-space:nowrap;color:var(--accent);opacity:.9}
+
+  /* دکمهٔ «اطلاعات بیشتر» → همین کارت باز می‌شود (بدون مودال، بدون صفحهٔ جدید) */
+  .welcome-more{display:flex;flex-direction:column;gap:8px;margin-top:2px;
+    animation:welcomeMoreIn .22s var(--ease) both}
+  /* وقتی فهرست باز است، هنر تصویری جا می‌دهد تا همه‌چیز در یک صفحه بماند */
+  .screen--welcome.more-open .hero-duo{display:none}
+  .screen--welcome.more-open .welcome-hero{justify-content:flex-start}
+  /* فهرست باز شو داخل خودش اسکرول می‌شود تا صفحهٔ تک‌صفحه‌ای کش نیاید */
+  .welcome-more{flex:0 1 auto;min-height:0;max-height:min(54dvh,392px);overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-inline-end:2px;
+    scrollbar-width:thin}
+  .welcome-more::-webkit-scrollbar{width:4px}
+  .welcome-more::-webkit-scrollbar-thumb{background:var(--line2);border:0}
+  @media (max-height:700px){
+    .hero-duo{height:clamp(84px,18dvh,118px)}
+    .screen--welcome.more-open .welcome-hero{padding:10px}
+    /* گوشی‌های کوتاه: فهرست بلند نمی‌شود، خودش اسکرول می‌کند و صفحه تک‌صفحه می‌ماند */
+    .screen--welcome.more-open .welcome-more{max-height:min(34dvh,200px)}
+    .screen--welcome.more-open .q-sub{font-size:.8rem;line-height:1.6;margin-top:2px}
+    .wa-row{padding:6px 8px}
+    .wa-row small{line-height:1.55}
+    .wa-row small{font-size:.75rem;line-height:1.6}
+  }
+  @keyframes welcomeMoreIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .wa-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;
+    background:rgba(var(--blue-rgb),.10);border:1px solid var(--line);padding:8px 10px;
+    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+  .wa-row .dot{width:26px;height:26px;display:grid;place-items:center;flex:0 0 auto;color:var(--accent);
+    border:1px solid rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.08)}
+  .wa-row .dot svg{width:15px;height:15px}
+  .wa-row b{display:block;font-size:.8rem;color:var(--ink);line-height:1.6}
+  .wa-row small{display:block;font-size:.75rem;color:var(--mute);line-height:1.75;text-wrap:pretty}
+
+  .btn-more{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn-more .chev{width:16px;height:16px;fill:currentColor;transition:transform .18s var(--ease)}
+  .btn-more[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+  /* صفحه‌های کوتاه: پا نه لازم است؛ صفحه‌های بلند همان رفتار قبلی را دارند */
+  @media (max-height:640px){
+    .hero-duo{height:clamp(78px,20dvh,132px)}
+    .welcome-brand .brand-name{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .welcome-more{animation:none}
+    .btn-more .chev{transition:none}
+  }
 
   /* ---------- Choice cards — .frame anatomy ---------- */
   .card-grid{display:grid;gap:12px}
@@ -786,22 +853,31 @@ const screensEl = document.getElementById("screens");
 
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
-<section class="screen" data-screen="welcome">
+<section class="screen screen--welcome" data-screen="welcome">
   <div class="welcome-hero frame">
     <img class="welcome-bg" src="./assets/images/dashboard-background.webp?v=8" alt="" aria-hidden="true">
-    <div class="hero-duo"><figure><img src="${IMG_M}" alt="مرد"></figure><figure><img src="${IMG_F}" alt="زن"></figure></div>
-    <div class="q-head">
-      <h1 class="q-title">سیستم شخصیِ در حال تکامل</h1>
-      <p class="q-sub">- پلتفرم مدیریت و تکامل زندگی با هوش مصنوعی است. در دو دقیقه هستهٔ شخصی خودت را بساز.</p>
+    <div class="welcome-brand">
+      <span class="brand-mark">${I.spark}</span>
+      <span class="brand-name">LaLaMoz</span>
     </div>
-    <div class="welcome-points">
-      <div><span class="dot">${I.shield}</span>پروفایل دقیق بدن، سلامت و سبک زندگی</div>
-      <div><span class="dot">${I.bolt}</span>فقط ۲ دقیقه تا برنامهٔ شخصی‌ات</div>
-      <div><span class="dot">${I.spark}</span>هم‌سو با هدف، سبک غذایی و حساسیت‌هایت</div>
+    <div class="hero-duo" aria-hidden="true"><figure><img src="${IMG_M}" alt=""></figure><figure><img src="${IMG_F}" alt=""></figure></div>
+    <div class="q-head">
+      <h1 class="q-title">دستیارِ خونگیِ هوشمندِت</h1>
+      <p class="q-sub">لطفاً برای ساخت هستهٔ شخصی، اطلاعات اولیه را کامل کن <span class="q-sub-time">(کمتر از ۱ دقیقه)</span></p>
+    </div>
+    <div class="welcome-more" id="welcomeMore" hidden>
+      <div class="wa-row"><span class="dot">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
+      <div class="wa-row"><span class="dot">${I.bolt}</span><div><b>کمتر از یک دقیقه</b><small>چند پرسش کوتاه، بعد مستقیم می‌روی داخل.</small></div></div>
+      <div class="wa-row"><span class="dot">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در همهٔ پیشنهادها لحاظ می‌شود.</small></div></div>
+      <div class="wa-row"><span class="dot">${I.leaf}</span><div><b>خصوصی و بی‌سر‌و‌صدا</b><small>کلید هوش مصنوعی سمت سرور می‌ماند؛ هیچ کلیدی روی گوشی تو نیست.</small></div></div>
     </div>
   </div>
   <div class="cta-area">
     <button class="btn btn-primary" id="btnStart">شروع کنیم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost btn-more" id="btnMore" aria-expanded="false" aria-controls="welcomeMore">
+      <span>اطلاعات بیشتر</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+    </button>
     <button class="btn btn-ghost" id="btnResume" hidden>ادامه از مرحلهٔ قبلی</button>
   </div>
 </section>
@@ -1397,6 +1473,20 @@ enterHooks.age = () => { fitWheel(); wheelEl.scrollTop = ((S.age || 20) - AGE_MI
 /* =============== Screen wiring =============== */
 /* --- welcome --- */
 $("#btnStart").addEventListener("click", () => { trail = []; go("gender"); });
+(() => {
+  const btn = $("#btnMore");
+  const box = $("#welcomeMore");
+  if (!btn || !box) return;
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    box.hidden = open;
+    const sec = btn.closest(".screen");
+    if (sec) sec.classList.toggle("more-open", !open);
+    btn.querySelector("span").textContent = open ? "اطلاعات بیشتر" : "بستن";
+    if (typeof fitScreen === "function") requestAnimationFrame(fitScreen);
+  });
+})();
 
 /* --- gender --- */
 $$(".gender-card").forEach((c) => {
@@ -2089,6 +2179,8 @@ function fitScreen() {
 /* اگر محتوا از ارتفاع دید بلندتر شد، دکمهٔ اصلی شناور می‌شود (وگرنه در جریان عادی می‌ماند) */
 function markLongScreen(s) {
   if (!s) return;
+  /* خوش‌آمد هرگز «بلند» نمی‌شود: یک صفحهٔ ثابت است و فقط فهرست داخلی‌اش اسکرول می‌کند */
+  if (s.dataset.screen === "welcome") { s.classList.remove("is-long"); return; }
   s.classList.remove("is-long");
   const cta = s.querySelector(".cta-area");
   if (!cta) return;

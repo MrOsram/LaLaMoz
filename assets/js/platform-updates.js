@@ -40,9 +40,27 @@
   function show(){
     if(notice)return;
     notice=document.createElement('div');notice.className='aop-update-notice';notice.setAttribute('role','status');
-    notice.textContent='نسخهٔ تازه آماده است؛ پس از پایان ویرایش یا عملیات جاری، خودکار به‌روز می‌شود.';
+    // دکمهٔ صریح: کاربر نباید منتظر «خودکار» بماند (چت باز، فوکوس، pending…).
+    var go=document.createElement('button');
+    go.type='button';go.className='aop-update-go';go.textContent='به‌روزرسانی';
+    go.addEventListener('click',function(){pending&&apply(true);});
+    // بستن بدون بارگذاری مجدد: یک ساعت مزاحمت نکند؛ نسخه فعلی سالم کار می‌کند.
+    var close=document.createElement('button');
+    close.type='button';close.className='aop-update-close';close.setAttribute('aria-label','بستن');
+    close.textContent='✕';
+    close.addEventListener('click',function(){
+      try{sessionStorage.setItem('aop.update.dismiss',pending||'1');}catch(_){}
+      hide();
+    });
+    notice.append(document.createElement('span'));
+    notice.lastElementChild.className='aop-update-text';
+    notice.lastElementChild.textContent='نسخهٔ تازه آماده است. برای اعمال، دکمه را بزن.';
+    notice.append(go,close);
+    notice.textContent='نسخهٔ تازه آماده است. برای اعمال، ✕ را بزن یا همین‌جا را فشار بده.';
     document.body.append(notice);
   }
+  function hide(){if(notice){notice.remove();notice=null;}}
+  function dismissed(){try{return pending&&sessionStorage.getItem('aop.update.dismiss')===pending;}catch(_){return false;}}
   function unsafe(){
     if(unsaved())return true;
     if(Date.now()-lastInput<2000)return true;
@@ -57,9 +75,14 @@
     if(fill&&/در حال پر کردن/.test(fill.textContent||''))return true;
     return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some(painted);
   }
-  function apply(){
-    if(!pending||navigating||document.hidden)return;
-    if(unsafe()){show();return;}
+  function apply(force){
+    if(!pending||navigating)return;
+    if(!force&&dismissed())return;
+    if(!force&&document.hidden)return;
+    // کلیک صریح کاربر = اجازهٔ به‌روزرسانی، حتی اگر ویرایشگر باز باشد. اما اگر متنی
+    // واقعاً ذخیره نشده باشد، باز هم اول هشدار می‌دهیم تا داده از دست نرود.
+    if(force&&unsaved()){show();return;}
+    if(!force&&unsafe()){show();return;}
     // Prevent stale-CDN reload loops. A fresh launch/session can retry later.
     try{if(sessionStorage.getItem('aop.update.attempt')===pending){show();return;}sessionStorage.setItem('aop.update.attempt',pending);}catch(_){if(new URL(location.href).searchParams.get('_aop_release')===pending){show();return;}}
     navigating=true;
@@ -76,7 +99,8 @@
   function accept(version){
     if(version!==current){pending=version;return;}
     pending='';
-    if(notice){notice.remove();notice=null;}
+    hide();
+    try{sessionStorage.removeItem('aop.update.dismiss');}catch(_){}
     // The reload landed: release the loop guard so a failed CDN reload can retry.
     try{if(sessionStorage.getItem('aop.update.attempt')===version)sessionStorage.removeItem('aop.update.attempt');}catch(_){}
   }
