@@ -8,9 +8,10 @@ name: Deploy to VPS
 #   Repository → Settings → Secrets and variables → Actions
 #     Variables: VPS_DEPLOY_ENABLED=true            (اختیاری) VPS_APP_DIR=/opt/aop
 #     Secrets:   VPS_HOST  VPS_USER  VPS_SSH_KEY    (اختیاری) VPS_PORT=22
-#   SSH key: یک کلید مخصوص دیپلوی که کلید عمومی‌اش در authorized_keys کاربر سرور است
-#            و کاربر بتواند بدون رمز `sudo bash /opt/aop/current/deploy/update.sh` را اجرا کند.
-# پیش‌نیاز سرور: یک‌بار `sudo bash deploy/install.sh` (deploy/README).
+#   SSH key: کلید مخصوص دیپلوی؛ آماده‌سازی یک‌باره روی سرور:
+#            sudo bash deploy/install.sh && sudo bash deploy/setup-ci-deploy.sh <key.pub>
+#            (کاربر aopdeploy + sudoers محدود فقط برای update.sh/backup.sh)
+# پیش‌نیاز: دسترسی SSH ورودی به سرور؛ سرور لازم نیست به GitHub دسترسی داشته باشد.
 #
 # اگر VPS_DEPLOY_ENABLED ست نشود، این workflow فقط CI را اجرا می‌کند و منتظر می‌ماند؛
 # چیزی شکست نمی‌خورد (در GitHub Actions یک job skip شده «موفق» شمرده می‌شود).
@@ -34,21 +35,18 @@ jobs:
     name: Tests must pass first
     uses: ./.github/workflows/backend-ci.yml
 
+  # تا وقتی VPS_DEPLOY_ENABLED=true نشده، این job «skipped» است (نه failed):
+  # CI سبز می‌ماند و هیچ ریلیزی ارسال نمی‌شود. راهنما: docs/backend/ci-cd.md
   deploy:
     name: Ship release to VPS
     needs: ci
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: |
+      vars.VPS_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Explain why nothing is shipped
-        if: vars.VPS_DEPLOY_ENABLED != 'true'
-        run: |
-          echo "VPS_DEPLOY_ENABLED is not 'true' — release built but not shipped."
-          echo "Set Repository → Settings → Variables → Actions → VPS_DEPLOY_ENABLED=true"
-
       - name: Refuse to run without SSH secrets
-        if: vars.VPS_DEPLOY_ENABLED == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}

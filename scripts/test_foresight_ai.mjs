@@ -126,7 +126,10 @@ try {
   await page.setRequestInterception(true);
   page.on('request',async req=>{
     if(req.method()==='OPTIONS'&&req.url().includes('/chat/completions')){await req.respond({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'}});return;}
-    if(req.method()!=='POST'||!req.url().includes('/chat/completions')){await req.continue();return;}
+    // بدون بک‌اند، کلاینت درخواست را مستقیم به coarena.ai می‌فرستد که در CI به اینترنت نمی‌رسد؛
+    // هر درخواستی که مسیر AI را هدف بگیرد به همان mock محلی پاسخ داده می‌شود.
+    const isAiCall=req.method()==='POST'&&(req.url().includes('/chat/completions')||req.url().includes('/api/v1/ai/'));
+    if(!isAiCall){await req.continue();return;}
     calls++;
     const data=JSON.parse(req.postData()), user=JSON.parse(data.messages.at(-1).content);
     if(!user.instruction||!user.context)throw new Error('Prompt/context missing');
