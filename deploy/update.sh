@@ -66,6 +66,8 @@ fi
 ln -sfn "$REL" "$BASE/current"
 systemctl restart aop-gunicorn
 
+# نسخهٔ فرانت‌اند در ریلیز تازه: Nginx مستقیم از دیسک سرو می‌کند، پس فقط
+# ماندن کش مرورگر است که کاربر را روی فایل قدیمی نگه می‌دارد (?v=N مدیریت می‌شود).
 echo "── مجوز خواندن فایل‌های استاتیک برای Nginx ──"
 # Nginx (www-data) باید index.html/assets را بخواند؛ ریلیز تازه مالکش کاربر aop است.
 chmod -R a+rX "$REL" 2>/dev/null || true
