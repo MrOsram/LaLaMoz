@@ -29,6 +29,7 @@ concurrency:
 
 permissions:
   contents: read
+  issues: write      # فقط برای انتشار لاگ خطای دیپلوی به‌صورت issue
 
 jobs:
   ci:
@@ -140,7 +141,7 @@ jobs:
             while IFS= read -r line; do
               [ -n "$line" ] || continue
               echo "::error title=update.sh::$(printf '%s' "$line" | cut -c1-800)"
-              n=$((n+1)); [ "$n" -ge 10 ] && break
+              n=$((n+1)); [ "$n" -ge 5 ] && break
             done < <(tail -30 "$LOGF")
             exit "$rc"
           fi
