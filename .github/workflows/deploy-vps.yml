@@ -49,8 +49,12 @@ jobs:
     env:
       # اسرار فقط در حافظهٔ رانر؛ در گیت/آرشیو ریلیز نمی‌روند.
       AI_UPSTREAM_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
+      # ۹ کلید (یا هر تعداد): AI_UPSTREAM_KEYS=key1,key2,… — همه به‌صورت استخر با failover
+      AI_UPSTREAM_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
       AI_UPSTREAM_BASE: ${{ vars.AI_UPSTREAM_BASE }}
       AI_PROXY_ENABLED: ${{ vars.AI_PROXY_ENABLED }}
+      AI_PREFERRED_MODEL: ${{ vars.AI_PREFERRED_MODEL }}
+      AI_MODEL_FALLBACKS: ${{ vars.AI_MODEL_FALLBACKS }}
     steps:
       - name: Refuse to run without SSH secrets
         env:
@@ -141,13 +145,16 @@ jobs:
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
           set -uo pipefail
-          if [ -z "${AI_UPSTREAM_KEY:-}" ]; then
-            echo "::notice title=ai::AI_UPSTREAM_KEY ست نشده؛ مقدار فعلی سرور تغییر نمی‌کند"
+          if [ -z "${AI_UPSTREAM_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEYS:-}" ]; then
+            echo "::notice title=ai::هیچ کلید AI ست نشده؛ مقدار فعلی سرور تغییر نمی‌کند"
           fi
           {
             [ -n "${AI_UPSTREAM_KEY:-}" ] && printf 'AI_UPSTREAM_KEY=%s\n' "$AI_UPSTREAM_KEY"
+            [ -n "${AI_UPSTREAM_KEYS:-}" ] && printf 'AI_UPSTREAM_KEYS=%s\n' "$(printf '%s' "$AI_UPSTREAM_KEYS" | tr -d '\n\r ')"
             [ -n "${AI_UPSTREAM_BASE:-}" ] && printf 'AI_UPSTREAM_BASE=%s\n' "$AI_UPSTREAM_BASE"
             [ -n "${AI_PROXY_ENABLED:-}" ] && printf 'AI_PROXY_ENABLED=%s\n' "${AI_PROXY_ENABLED//[^0-9a-zA-Z]/}"
+            [ -n "${AI_PREFERRED_MODEL:-}" ] && printf 'AI_PREFERRED_MODEL=%s\n' "${AI_PREFERRED_MODEL//[^A-Za-z0-9._\/-]/}"
+            [ -n "${AI_MODEL_FALLBACKS:-}" ] && printf 'AI_MODEL_FALLBACKS=%s\n' "${AI_MODEL_FALLBACKS//[^A-Za-z0-9._\/,-]/}"
           } > /tmp/ai.env
           if [ ! -s /tmp/ai.env ]; then
             echo "::notice title=ai::هیچ مقدار AI برای نوشتن نبود (سرور دست‌نخورده)"
@@ -155,6 +162,9 @@ jobs:
           fi
           # فقط نام کلیدها چاپ می‌شود، هرگز مقدار
           cut -d= -f1 /tmp/ai.env | sed 's/^/syncing: /'
+          if grep -q '^AI_UPSTREAM_KEYS=' /tmp/ai.env; then
+            echo "::notice title=ai::$(grep '^AI_UPSTREAM_KEYS=' /tmp/ai.env | cut -d= -f2- | tr ',' '\n' | grep -c .) کلید در استخر"
+          fi
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
             "sudo -n bash '$APP_DIR/current/deploy/write-env.sh' --stdin --restart" \
             < /tmp/ai.env
@@ -236,9 +246,12 @@ jobs:
             | sed -n 's/.*"session_days": *\([0-9]*\).*/\1/p' | tail -1)
           STEP=$(grep -a 'env-file:\|configured: SESSION_COOKIE_AGE' /opt/aop/shared/update.log 2>/dev/null | tail -2 | tr '\n' ';')
           # وضعیت AI فقط از سرویس زنده خوانده می‌شود (کلید هرگز چاپ نمی‌شود)
-          AI=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null \
-            | sed -n 's/.*"ai_proxy": *\(true\|false\).*/\1/p' | tail -1)
-          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] log=[$STEP]"
+          AIJSON=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null)
+          AI=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_proxy": *\(true\|false\).*/\1/p' | tail -1)
+          # تعداد کلیدهای استخر و چندتا گرم‌اند (بدون افشای مقدار کلید)
+          AIKEYS=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"total": *\([0-9]*\).*/\1/p' | tail -1)
+          AIREADY=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"ready": *\([0-9]*\).*/\1/p' | tail -1)
+          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] ai_keys=[${AIKEYS:-0}/${AIREADY:-0}] log=[$STEP]"
           REMOTE
           echo "$OUT"
           echo "::notice title=session-lifetime::$(printf '%s' "$OUT" | tr -d '\r' | tail -1)"

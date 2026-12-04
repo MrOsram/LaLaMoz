@@ -14,6 +14,7 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import IsAuthenticated
 from apps.accounts.views import _FixedScopeThrottle
+from .keys import has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
 
@@ -29,14 +30,90 @@ def _disabled_response():
     )
 
 
-def _auth_headers(request):
+def _client_key(request):
+    """کلید شخصی کاربر (اگر فرستاده باشد) — همیشه بر استخر سرور مقدم است."""
+    header = request.headers.get("Authorization", "")
+    if header.startswith("Bearer ") and 8 < len(header) < 500:
+        return header[len("Bearer "):].strip()
+    return ""
+
+
+def _server_keys():
+    """کلیدهای سرور — منبع واحد حقیقت برای پروکسی و /health.
+
+    استخر (`AI_UPSTREAM_KEYS`/`_FILE`) در settings ساخته می‌شود و تک‌کلید قدیمی
+    (`AI_UPSTREAM_KEY`) هم همان‌جا و با حذف تکرار به آن اضافه می‌شود؛ اینجا فقط خوانده
+    می‌شود تا هیچ‌وقت کلید تکراری/ناشناخته به استخر اضافه نشود.
+    """
+    return [k for k in (getattr(settings, "AI_UPSTREAM_KEYS", []) or []) if k]
+
+
+def _auth_headers_with(key):
     headers = {"Accept": "application/json"}
-    client_auth = request.headers.get("Authorization", "")
-    if client_auth.startswith("Bearer ") and 8 < len(client_auth) < 500:
-        headers["Authorization"] = client_auth  # کلید شخصی خود کاربر
-    elif settings.AI_UPSTREAM_KEY:
-        headers["Authorization"] = f"Bearer {settings.AI_UPSTREAM_KEY}"
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
     return headers
+
+
+def _model_candidates(payload):
+    """مدل‌هایی که ارزش امتحان دارند: مدل خواسته‌شده، سپس ترجیحی، سپس پشتیبان‌ها."""
+    models = []
+    if isinstance(payload, dict):
+        wanted = payload.get("model")
+        if isinstance(wanted, str) and wanted.strip():
+            models.append(wanted.strip())
+    preferred = getattr(settings, "AI_PREFERRED_MODEL", "") or ""
+    if preferred:
+        models.append(preferred)
+    models += list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+    seen, out = set(), []
+    for m in models:
+        if m and m.lower() not in seen:
+            seen.add(m.lower())
+            out.append(m)
+    return out
+
+
+def _with_model(body: bytes, model: str) -> bytes:
+    try:
+        parsed = json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        return body
+    if not isinstance(parsed, dict):
+        return body
+    parsed["model"] = model
+    return json.dumps(parsed, ensure_ascii=False).encode()
+
+
+def _send_once(client, method, url, body, headers):
+    """یک تلاش به بالادست. پاسخ کامل (نه جریانی) برمی‌گرداند تا بتوان روی کد خطا تصمیم گرفت."""
+    req = client.build_request(method, url, content=body, headers=headers)
+    upstream = client.send(req, stream=True)
+    try:
+        # برای SSE باید جریان زنده بماند؛ فوراً body را نمی‌خوانیم.
+        if "text/event-stream" in upstream.headers.get("content-type", ""):
+            return upstream, None
+        return upstream, upstream.read()
+    except Exception:
+        upstream.close()
+        raise
+
+
+def _attempt_plan(payload, keys, client_key):
+    """(کلید، مدل) به ترتیب: اول همهٔ کلیدها با مدل ترجیحی، بعد مدل بعدی.
+
+    منطق: اگر کلید ۱ سهمیه‌اش تمام شده، *همان مدل* باید با کلید ۲ امتحان شود؛ مدل عوض
+    کردن زودتر فقط کیفیت را پایین می‌آورد.
+    """
+    if client_key:
+        return [(client_key, None)]      # کلید خود کاربر: هیچ failsafe سروری دخالت نمی‌کند
+    models = _model_candidates(payload) if payload else []
+    if not models:
+        models = [None]                  # مدل خواستهٔ کلاینت دست‌نخورده می‌ماند
+    ordered = pool.order(keys)
+    plan = [(key, model) for model in models for key in ordered]
+    limit = settings.AI_MAX_ATTEMPTS or len(plan)
+    return plan[: max(limit, 1)]
 
 
 def _proxy(request, path: str, method: str):
@@ -44,8 +121,8 @@ def _proxy(request, path: str, method: str):
         return _disabled_response()
     base = settings.AI_UPSTREAM_BASE.rstrip("/")
     url = f"{base}/{path}"
-    headers = _auth_headers(request)
     body = None
+    payload = None
     if method == "POST":
         body = request.body
         if len(body) > settings.AI_PROXY_MAX_BODY:
@@ -54,45 +131,138 @@ def _proxy(request, path: str, method: str):
                 status=413,
             )
         try:
-            parsed = json.loads(body)
-            if not isinstance(parsed, dict):
+            payload = json.loads(body)
+            if not isinstance(payload, dict):
                 raise ValueError()
         except (ValueError, UnicodeDecodeError):
             return JsonResponse(
                 {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
             )
-        headers["Content-Type"] = "application/json"
-    timeout = httpx.Timeout(settings.AI_PROXY_TIMEOUT, connect=15.0)
-    client = httpx.Client(timeout=timeout, follow_redirects=False)
-    try:
-        req = client.build_request(method, url, content=body, headers=headers)
-        upstream = client.send(req, stream=True)
-    except httpx.TimeoutException:
-        client.close()
-        return JsonResponse({"detail": "سرویس هوش مصنوعی پاسخ نداد؛ دوباره تلاش کن.", "code": "ai_timeout"}, status=504)
-    except httpx.HTTPError:
-        client.close()
-        logger.warning("AI upstream connection error", exc_info=True)
-        return JsonResponse({"detail": "اتصال به سرویس هوش مصنوعی برقرار نشد.", "code": "ai_upstream_error"}, status=502)
 
-    ctype = upstream.headers.get("content-type", "application/json")
-    if "text/event-stream" in ctype:
-        def stream():
-            try:
-                yield from upstream.iter_bytes(chunk_size=4096)
-            finally:
-                upstream.close()
-                client.close()
-        resp = StreamingHttpResponse(stream(), status=upstream.status_code, content_type=ctype)
-        resp["Cache-Control"] = "no-cache"
-        resp["X-Accel-Buffering"] = "no"  # Nginx بافر نکند
-        return resp
+    keys = _server_keys()
+    client_key = _client_key(request)
+    if not client_key and not keys and method == "POST":
+        return _disabled_response()
+    if not keys and method == "GET":
+        return JsonResponse(
+            {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
+            status=503,
+        )
+
+    timeout = httpx.Timeout(settings.AI_PROXY_TIMEOUT, connect=15.0)
+    plan = _attempt_plan(payload, keys, client_key) if method == "POST" else [(k, None) for k in pool.order(keys)]
+    client = httpx.Client(timeout=timeout, follow_redirects=False)
+    tried: list[dict] = []
+    last_response = None
+    last_kind = ""      # "timeout" | "connect" | ""
+    streamed = False
     try:
-        content = upstream.read()
+        for key, model in plan:
+            if (not client_key and tried and key not in pool.available(keys)
+                    and pool.available(keys)):
+                continue      # این کلید تازه سرد شد؛ با کلید گرم ادامه بده
+            headers = _auth_headers_with(key)
+            send_body = body
+            if method == "POST":
+                headers["Content-Type"] = "application/json"
+                if model:
+                    send_body = _with_model(body, model)
+            label = f"key…{key[-4:]}" if key else "no-key"
+            try:
+                upstream, content = _send_once(client, method, url, send_body, headers)
+            except httpx.TimeoutException:
+                last_kind = "timeout"
+                tried.append({"key": label, "model": model, "status": 504})
+                if key and not client_key:
+                    pool.penalize(key, 504, cooldown=settings.AI_KEY_COOLDOWN,
+                                  cap=settings.AI_KEY_COOLDOWN_MAX)
+                continue
+            except httpx.HTTPError:
+                logger.warning("AI upstream connection error", exc_info=True)
+                last_kind = "connect"
+                tried.append({"key": label, "code": "connect"})
+                if key and not client_key:
+                    pool.penalize(key, 502, cooldown=settings.AI_KEY_COOLDOWN,
+                                  cap=settings.AI_KEY_COOLDOWN_MAX)
+                continue
+
+            status = upstream.status_code
+
+            # ── پاسخ موفق: کلید گرم می‌شود و پاسخ (جریانی یا کامل) به کاربر می‌رود ──
+            if status < 400:
+                if key and not client_key:
+                    pool.reward(key)
+                ctype = upstream.headers.get("content-type", "application/json")
+                if content is None:  # SSE
+                    streamed = True
+
+                    def stream():
+                        try:
+                            yield from upstream.iter_bytes(chunk_size=4096)
+                        finally:
+                            upstream.close()
+                            client.close()
+                    resp = StreamingHttpResponse(stream(), status=status, content_type=ctype)
+                    resp["Cache-Control"] = "no-cache"
+                    resp["X-Accel-Buffering"] = "no"
+                    return resp
+                upstream.close()
+                resp = HttpResponse(content, status=status, content_type=ctype)
+                resp["X-AI-Key"] = ("key-" + key[-4:]) if key else "no-key"
+                if model:
+                    resp["X-AI-Model"] = model
+                return resp
+
+            # ── خطا: تصمیم بگیر تلاش بعدی؟ ──
+            error_body = content if content is not None else upstream.read()
+            upstream.close()
+            last_response = (status, error_body, upstream.headers.get("content-type", "application/json"))
+            tried.append({"key": label, "model": model, "status": status})
+            if client_key:
+                break                                   # کلید کاربر: پاسخ خطای خودش را ببیند
+            if is_key_failure(status):
+                pool.penalize(key, status, cooldown=settings.AI_KEY_COOLDOWN,
+                              cap=settings.AI_KEY_COOLDOWN_MAX)
+                continue                                # کلید بعدی (همان مدل)
+            if has_next_model(status):
+                continue                                # همان کلید، مدل بعدی
+            break                                       # خطای دیگر (مثلاً ۴۱۳/۵۰۰ بدنه): بازگردان
     finally:
-        upstream.close()
-        client.close()
-    return HttpResponse(content, status=upstream.status_code, content_type=ctype)
+        # در حالت SSE، بستن کلاینت به عهدهٔ خود جریان است (بدنه هنوز در حال آمدن است).
+        if not streamed:
+            try:
+                client.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    if last_response is None:
+        logger.warning("AI proxy: every key/model attempt failed: %s", tried)
+        if last_kind == "timeout":
+            return JsonResponse({"detail": "سرویس هوش مصنوعی پاسخ نداد؛ دوباره تلاش کن.",
+                                 "code": "ai_timeout"}, status=504)
+        if last_kind == "connect":
+            return JsonResponse({"detail": "اتصال به سرویس هوش مصنوعی برقرار نشد.",
+                                 "code": "ai_upstream_error"}, status=502)
+        return JsonResponse(
+            {"detail": "هیچ‌کدام از کلیدهای هوش مصنوعی پاسخ ندادند؛ چند لحظه بعد دوباره تلاش کن.",
+             "code": "ai_all_keys_failed"},
+            status=503,
+        )
+    status, error_body, ctype = last_response
+    logger.info("AI proxy final error: %s", tried)
+    # فقط وقتی «همهٔ کلیدها» واقعاً امتحان شده‌اند این پیام را می‌دهیم؛ با یک کلید،
+    # پاسخ بالادست (۴۲۹/۴۰۱) دست‌نخورده برمی‌گردد تا رفتار قبلی حفظ شود.
+    if (not client_key and is_key_failure(status) and len(keys) > 1
+            and len({t.get("key") for t in tried}) >= len(keys)):
+        # همهٔ کلیدهای استخر جواب ندادند: پیام قابل‌اقدام، نه ۴۲۹ خام از یک کلید
+        return JsonResponse(
+            {"detail": "همهٔ کلیدهای هوش مصنوعی در حال استراحت‌اند؛ چند لحظه بعد دوباره تلاش کن.",
+             "code": "ai_all_keys_failed", "attempts": len(tried)},
+            status=503,
+        )
+    resp = HttpResponse(error_body, status=status, content_type=ctype)
+    resp["X-AI-Attempts"] = str(len(tried))
+    return resp
 
 
 @api_view(["POST"])

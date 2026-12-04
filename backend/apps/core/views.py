@@ -21,6 +21,21 @@ _FRONTEND_PATTERNS = (re.compile(r"^VID_[A-Za-z0-9_]+\.mp4$"),)
 _BLOCKED = re.compile(r"(^|/)\.|^backend/|^deploy/|^docs/|^scripts/|^\.git")
 
 
+def _ai_key_health():
+    """خلاصهٔ استخر کلید برای /health — بدون افشای مقدار کلید."""
+    try:
+        from apps.aiproxy.keys import pool
+        from apps.aiproxy.views import _server_keys
+
+        # همیشه همان تعریف واحد استخر (بدون تکرار منطق).
+        keys = _server_keys()
+        if not keys:
+            return {"total": 0, "ready": 0, "items": []}
+        return pool.snapshot(keys)
+    except Exception:  # noqa: BLE001  (health هرگز نباید ۵۰۰ بدهد)
+        return {"total": 0, "ready": 0, "items": []}
+
+
 @never_cache
 @require_GET
 def health(request):
@@ -36,7 +51,12 @@ def health(request):
         "db": db_ok,
         "version": SERVICE_VERSION,
         "auth": "required",
-        "ai_proxy": bool(settings.AI_PROXY_ENABLED and settings.AI_UPSTREAM_KEY),
+        "ai_proxy": bool(
+            settings.AI_PROXY_ENABLED
+            and (getattr(settings, "AI_UPSTREAM_KEYS", []) or settings.AI_UPSTREAM_KEY)
+        ),
+        # تعداد کلیدهای استخر و چندتا «گرم» هستند (فقط عدد و ۴ کاراکتر آخر، هرگز کلید کامل)
+        "ai_keys": _ai_key_health(),
         # دروازهٔ ورود روی این مقدار تصمیم می‌گیرد (تب «ساخت حساب» وقتی بسته است پنهان شود)
         "registration": bool(getattr(settings, "ALLOW_SIGNUP", True)),
         # برای بازبینی سریع: curl /api/v1/health/ → session_days باید 3650 باشد اگر «ابد» فعال است

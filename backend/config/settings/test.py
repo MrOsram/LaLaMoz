@@ -10,6 +10,10 @@ SERVE_FRONTEND = False
 AI_PROXY_ENABLED = True
 AI_UPSTREAM_BASE = env("AI_UPSTREAM_BASE", default="http://127.0.0.1:9/v1")
 AI_UPSTREAM_KEY = "test-server-key"
+# در تست، استخر پیش‌فرض همان تک‌کلید است تا /health عدد ۱ بدهد (تست pool خودش مقدار می‌گذارد)
+AI_UPSTREAM_KEYS = [k.strip() for k in env("AI_UPSTREAM_KEYS", default="").split(",") if k.strip()] or [
+    "test-server-key"
+]
 # throttle در تست‌ها عملاً خاموش (نرخ بسیار بالا)؛ تستِ throttle نرخ را خودش patch می‌کند
 REST_FRAMEWORK = {  # noqa: F405
     **REST_FRAMEWORK,  # noqa: F405
