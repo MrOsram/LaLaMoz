@@ -190,26 +190,26 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
         run: |
           set -uo pipefail
+          # یک خط خام از سرور: هیچ پارس سمت رانر لازم نیست، خودِ مقدار در annotation می‌آید.
           OUT=$(ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes \
-            "$VPS_USER@$VPS_HOST" 'set -e
-              env_val=$(sed -n "s/^SESSION_COOKIE_AGE=//p" /opt/aop/shared/.env | tail -1)
-              live_days=$(curl -fsS http://127.0.0.1/api/v1/health/ \
-                | tr "," "\n" | sed -n "s/.*\"session_days\": *\([0-9]*\).*/\1/p")
-              echo "env=$env_val live_days=$live_days has_key=$(grep -c \"^SESSION_COOKIE_AGE=\" /opt/aop/shared/.env || true)"' 2>&1) || true
+            "$VPS_USER@$VPS_HOST" 'bash -s' <<"REMOTE" 2>&1) || true
+          set +e
+          ENV_VAL=$(sed -n 's/^SESSION_COOKIE_AGE=//p' /opt/aop/shared/.env 2>/dev/null | tail -1 | tr -d '\r')
+          HAS_KEY=$(grep -c '^SESSION_COOKIE_AGE=' /opt/aop/shared/.env 2>/dev/null || true)
+          LIVE=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null | tr ',' '\n' \
+            | sed -n 's/.*"session_days": *\([0-9]*\).*/\1/p' | tail -1)
+          STEP=$(grep -a 'SESSION_COOKIE_AGE\|نشست بی‌پایان\|session-eternal' /opt/aop/shared/update.log 2>/dev/null | tail -2 | tr '\n' ';')
+          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] log=[$STEP]"
+          REMOTE
           echo "$OUT"
-          LIVE=$(printf '%s' "$OUT" | sed -n 's/.*live_days=\([0-9]*\).*/\1/p' | tail -1)
-          # توجه: sed قدیمی الگوی «env=\([0-9]*\)» را می‌گرفت که کلید env_value= را هم
-          # match می‌کرد؛ نتیجه همیشه خالی بود. حالا فقط روی ابتدای خط/فاصله لنگر می‌شود.
-          ENVV=$(printf '%s' "$OUT" | sed -En 's/^(.*[[:space:]])?env=([0-9][0-9]*).*/\2/p' | tail -1)
-          # اعداد در «annotation» نوشته می‌شوند؛ annotation ها از api.github.com خوانده
-          # می‌شوند و لاگ خام اکشن‌ها نیست، پس مقدار واقعی سرور همیشه قابل بازبینی است.
-          echo "::notice title=session-lifetime::live_days=$LIVE env_value=$ENVV"
+          echo "::notice title=session-lifetime::$(printf '%s' "$OUT" | tr -d '\r' | tail -1)"
+          LIVE=$(printf '%s' "$OUT" | sed -n 's/.*live_days=\[\([0-9]*\)\].*/\1/p' | tail -1)
           if [ "${LIVE:-0}" -lt 3650 ]; then
-            echo "::error title=session-lifetime::live_days=${LIVE:-?} env_value=$ENVV — نشست کوتاه‌تر از ۱۰ سال است"
+            echo "::error title=session-lifetime::live_days=${LIVE:-?} — نشست کوتاه‌تر از ۱۰ سال"
             echo "::error::رفع: SESSION_COOKIE_AGE=315360000 در /opt/aop/shared/.env و ری‌استارت aop-gunicorn"
             exit 1
           fi
-          echo "✓ سرور تأیید کرد: نشست $LIVE روز (env=$ENVV) — راه ورود بسته نمی‌شود."
+          echo "✓ سرور تأیید کرد: نشست $LIVE روز — راه ورود بسته نمی‌شود."
 
       # لاگ اکشن‌ها/artifactها از میزبان blob سرو می‌شوند؛ issue از api.github.com است و
       # همیشه خواندنی. هر شکست یک issue/کامنت روی issue «deploy-failure» می‌گذارد.
