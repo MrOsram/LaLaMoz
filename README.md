@@ -60,11 +60,11 @@ python3 -m http.server 8000
 
 ## استقرار استاتیک (اختیاری) / Static deploy
 
-سایت بدون بک‌اند هم کار می‌کند (حالت محلی، بدون حساب کاربری). برای GitHub Pages:
-Settings → Pages → Source را روی **GitHub Actions** بگذارید؛ workflow
-`.github/workflows/deploy-pages.yml` در هر push به `main` سایت را دیپلوی می‌کند.
+استقرار اصلی روی VPS است. این مخزن **خصوصی** است و به‌صورت پیش‌فرض چیزی روی GitHub Pages
+منتشر نمی‌شود: workflow `.github/workflows/deploy-pages.yml` فقط تست‌های فرانت‌اند را
+اجرا می‌کند و job دیپلوی `skipped` است. اگر خواستید نسخهٔ استاتیک (بدون بک‌اند) هم منتشر شود:
+`Settings → Variables → Actions → DEPLOY_PAGES=true` و `Pages → Source: GitHub Actions`.
 همهٔ مسیرها relative هستند (`./assets/…`) و `.nojekyll` هم موجود است.
-برای استقرار اصلی (چندکاربره با دادهٔ دائمی) از VPS استفاده کنید.
 
 ## استقرار روی VPS با دامنه / Deploy to a VPS with a domain
 

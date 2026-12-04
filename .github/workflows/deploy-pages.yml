@@ -1,8 +1,15 @@
-name: Test and Deploy to GitHub Pages
+name: Static checks (and optional GitHub Pages)
+
+# این مخزن خصوصی است و استقرار اصلی روی VPS انجام می‌شود
+# (docs/backend/ci-cd.md). این workflow کارش فقط اجرای تست‌های فرانت‌اند است.
+# انتشار روی GitHub Pages اختیاری و خاموش است؛ برای روشن‌کردن:
+#   Settings → Variables → Actions → DEPLOY_PAGES=true  (+ Pages → Source: GitHub Actions)
+# بدون آن، job دیپلوی «skipped» می‌شود و چیزی عمومی منتشر نمی‌شود.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -120,6 +127,7 @@ jobs:
   deploy:
     name: Deploy static site to GitHub Pages
     needs: test
+    if: vars.DEPLOY_PAGES == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
