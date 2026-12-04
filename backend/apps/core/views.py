@@ -39,6 +39,8 @@ def health(request):
         "ai_proxy": bool(settings.AI_PROXY_ENABLED and settings.AI_UPSTREAM_KEY),
         # دروازهٔ ورود روی این مقدار تصمیم می‌گیرد (تب «ساخت حساب» وقتی بسته است پنهان شود)
         "registration": bool(getattr(settings, "ALLOW_SIGNUP", True)),
+        # برای بازبینی سریع: curl /api/v1/health/ → session_days باید 3650 باشد اگر «ابد» فعال است
+        "session_days": round(int(getattr(settings, "SESSION_COOKIE_AGE", 0)) / 86400),
     }
     return JsonResponse(payload, status=200 if db_ok else 503)
 
