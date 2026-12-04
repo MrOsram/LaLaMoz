@@ -147,6 +147,16 @@ jobs:
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
             "rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
 
+      # لاگ اکشن‌ها/artifactها از میزبان blob سرو می‌شوند؛ issue از api.github.com است و
+      # همیشه خواندنی. هر شکست یک issue/کامنت روی issue «deploy-failure» می‌گذارد.
+      - name: Publish server log as an issue (on failure)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 deploy/ci/publish_deploy_log.py "$RUN_URL" "${{ github.sha }}" || true
+
       - name: Upload server update log (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
