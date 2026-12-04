@@ -159,12 +159,12 @@ jobs:
           extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
           # ۳) اگر نصب انجام نشد (نسخهٔ قدیمی)، ریلیز را می‌آوریم؛ بعد دوباره تلاش می‌کنیم.
           if ! grep -q 'install-scripts' "$UPD" 2>/dev/null; then
-            sudo -n bash "$UPD" "$TARBALL" 2>&1 | tee /tmp/update-run.log; rc1=${PIPESTATUS[0]}
+            sudo -n bash "$UPD" --skip-backup "$TARBALL" 2>&1 | tee /tmp/update-run.log; rc1=${PIPESTATUS[0]}
             echo "first pass exit=$rc1"
             extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
           fi
           rm -rf "$TMP"
-          sudo -n bash "$UPD" "$TARBALL" 2>&1 | tee /tmp/update-run.log
+          sudo -n bash "$UPD" --skip-backup "$TARBALL" 2>&1 | tee /tmp/update-run.log
           rc=${PIPESTATUS[0]}
           echo "── ssh stdout ──"
           tail -200 /tmp/update-run.log

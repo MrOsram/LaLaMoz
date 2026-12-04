@@ -19,8 +19,28 @@ if [[ "${1:-}" == "--install-scripts" ]]; then
 fi
 
 [[ $EUID -eq 0 ]] || { echo "خطا: با root اجرا کنید"; exit 1; }
-TARBALL="${1:?usage: update.sh <release.tar.gz>}"
+
+# آرگومان‌های سوییچ (قابل ترکیب با مسیر آرشیو)
+SKIP_BACKUP=0
+ARGS=()
+for a in "$@"; do
+  case "$a" in
+    --skip-backup) SKIP_BACKUP=1 ;;
+    *) ARGS+=("$a") ;;
+  esac
+done
+set -- "${ARGS[@]:-}"
+TARBALL="${1:?usage: update.sh [--skip-backup] <release.tar.gz>}"
 [[ -f "$TARBALL" ]] || { echo "آرشیو پیدا نشد: $TARBALL"; exit 1; }
+
+# خودترمیمی: نسخهٔ روی دیسک ممکن است قدیمی/معیوب باشد و اصلاح‌ها هرگز نرسند. این کپی
+# (که از خود ریلیز اجرا شده) جایگزین آن می‌شود تا اجرای بعدی سالم باشد.
+SELF=$(readlink -f "${BASH_SOURCE[0]}")
+CANON=$(readlink -f /opt/aop/current/deploy/update.sh 2>/dev/null || echo "")
+if [[ -n "$CANON" && "$SELF" != "$CANON" ]]; then
+  install -m 755 -o root -g root "$SELF" "$CANON" 2>/dev/null && echo "self-installed updater: $CANON" || true
+  [[ -f "$(dirname "$SELF")/backup.sh" ]] && install -m 755 -o root -g root "$(dirname "$SELF")/backup.sh" "$(dirname "$CANON")/backup.sh" 2>/dev/null || true
+fi
 
 BASE=/opt/aop
 APP_USER=aop
@@ -92,7 +112,9 @@ fi
 [[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
 
 step "── بکاپ پیش از دیپلوی ──"
-if ! bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"; then
+if [[ "$SKIP_BACKUP" == "1" ]]; then
+  echo "بکاپ در این اجرا از بیرون گرفته شده است (--skip-backup)"
+elif ! bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"; then
   # بکاپ ناموفق = هشدار بزرگ، نه توقف: migrationها افزایشی‌اند و rollback فقط کد را برمی‌گرداند.
   echo "⚠️⚠️  بکاپ پیش از دیپلوی ناموفق بود — دیپلوی ادامه می‌یابد."
   echo "    پیش از مهاجرت‌های حساس، بکاپ دستی بگیرید: sudo bash $BASE/current/deploy/backup.sh --tag manual"
