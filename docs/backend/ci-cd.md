@@ -167,3 +167,21 @@ sudo tail -80 /opt/aop/shared/update.log
 sudo -u postgres psql -d aop -c 'ALTER SCHEMA public OWNER TO aop;'
 sudo -u postgres psql -d aop -c 'GRANT ALL ON SCHEMA public TO aop;'
 ```
+
+## ۱-ج) انتشار خودکار اکنون کار می‌کند (تأیید واقعی)
+
+اجرای `47409799591` روی `main` تمام مراحل را سبز گذراند:
+`Verify SSH` → `Upload release` → `Update` (symlink → restart → health ok) → `Summary`.
+
+مسیرهایی که این را ممکن کردند (و چرا لازم بودند):
+
+- `update.sh --skip-backup`: بکاپ پیش‌دیپلوی از بیرون و با قاعدهٔ مجاز sudoers گرفته می‌شود.
+- خودبوت‌استرپ: `backup.sh` داخل ریلیز، نسخهٔ سالم `update.sh`/`backup.sh` را روی
+  `/opt/aop/current/deploy` می‌نشاند (نسخهٔ قدیمی آرگومان ناشناخته را «آرشیو پیدا نشد» می‌خواند
+  و اصلاح‌ها را هرگز نمی‌پذیرفت).
+- بدون `sudo` تودرتو: اسکریپت‌ها با root کار می‌کنند و تنزل کاربر (`sudo -u`) در دسترسی
+  دیپلوی رمز می‌خواهد.
+- `chmod -R a+rX` روی هر ریلیز تا `www-data` فایل‌ها را بخواند.
+- پاک‌سازی ریلیزهای قدیمی با `set +e` تا شکست نگه‌داری، دیپلوی سالم را «ناموفق» اعلام نکند.
+- در صورت شکست: `deploy/ci/publish_deploy_log.py` لاگ سرور را در issue با لیبل
+  `deploy-failure` می‌گذارد (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست).
