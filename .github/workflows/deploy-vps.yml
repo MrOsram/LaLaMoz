@@ -128,9 +128,11 @@ jobs:
           set -uo pipefail
           LOGF=/tmp/server-update.log
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
-            "sudo bash '$APP_DIR/current/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' 2>&1 | tee /tmp/update-run.log; rc=\${PIPESTATUS[0]}; \
+            "set -e; tar -xzf '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' -C '$APP_DIR/incoming' ./deploy/update.sh ./deploy/backup.sh 2>/dev/null || true; \
+             sudo bash '$APP_DIR/incoming/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' 2>&1 | tee /tmp/update-run.log; rc=\${PIPESTATUS[0]}; \
              echo '── server-side updater log ──'; sudo tail -200 '$APP_DIR/shared/update.log' 2>/dev/null; \
-             echo '── ssh stdout ──'; tail -200 /tmp/update-run.log; exit \$rc" \
+             echo '── ssh stdout ──'; tail -200 /tmp/update-run.log; \
+             rm -rf '$APP_DIR/incoming/deploy'; exit \$rc" \
             >"$LOGF" 2>&1
           rc=$?
           cat "$LOGF"
