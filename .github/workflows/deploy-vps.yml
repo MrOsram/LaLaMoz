@@ -255,12 +255,14 @@ jobs:
           STEP=$(grep -a 'env-file:\|configured: SESSION_COOKIE_AGE' /opt/aop/shared/update.log 2>/dev/null | tail -2 | tr '\n' ';')
           # وضعیت AI فقط از سرویس زنده خوانده می‌شود (کلید هرگز چاپ نمی‌شود)
           AIJSON=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null)
+          # چرا AI روشن/خاموش است؟ خطوط تشخیصی از لاگ سرور (بدون مقدار کلید)
+          AIDIAG=$(grep -a 'writer=\|set: AI_\|اسرار AI\|env با تنظیمات' /opt/aop/shared/update.log 2>/dev/null | tail -3 | tr '\n' ';')
           AI=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_proxy": *\(true\|false\).*/\1/p' | tail -1)
           # تعداد کلیدهای استخر و چندتا گرم‌اند (بدون افشای مقدار کلید)
           AIKEYS=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"total": *\([0-9]*\).*/\1/p' | tail -1)
           AIREADY=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"ready": *\([0-9]*\).*/\1/p' | tail -1)
           AICHAIN=$(printf '%s' "$AIJSON" | sed -n 's/.*"chain_total": *\([0-9]*\).*/\1/p' | tail -1)
-          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] ai_keys=[${AIKEYS:-0}/${AIREADY:-0}] model_chain=[${AICHAIN:-0}] log=[$STEP]"
+          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] ai_keys=[${AIKEYS:-0}/${AIREADY:-0}] model_chain=[${AICHAIN:-0}] log=[$STEP] ai_log=[$AIDIAG]"
           REMOTE
           echo "$OUT"
           echo "::notice title=session-lifetime::$(printf '%s' "$OUT" | tr -d '\r' | tail -1)"
