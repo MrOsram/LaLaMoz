@@ -45,7 +45,8 @@ fi
 say "✓ SESSION_COOKIE_AGE=$AGE در $ENVF تنظیم شد"
 # اثبات از داخل خود فایل (این اسکریپت با root اجرا می‌شود؛ کاربر aopdeploy اجازهٔ خواندن
 # .env را ندارد، پس گزارش باید از همین‌جا بیاید و در update.log بماند).
-say "env-file: $(grep -n '^SESSION_COOKIE_AGE=' "$ENVF" | tail -1)"
+# عمداً echo (نه say): این خط باید حتی در حالت --quiet هم در update.log بماند.
+echo "env-file: $(grep -n '^SESSION_COOKIE_AGE=' "$ENVF" | tail -1)"
 
 # ── ۲) تمدید نشست‌های موجود + ساخت نشست برای کاربران فعال ──
 cd "$BASE/current/backend"
