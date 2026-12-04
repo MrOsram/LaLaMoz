@@ -1,0 +1,142 @@
+name: Test and Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: UI/UX, layout and logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # بند ۱۶ گزارش QA: قبلاً فقط deploy می‌شد و ux.py / تست‌ها اصلاً اجرا نمی‌شدند.
+      - name: UX lint (ux.py check)
+        run: |
+          python3 scripts/ux.py check
+          python3 scripts/update_voice_inventory.py --check
+
+      # Blocks a release if a CSP hash goes stale, an external script/iframe is
+      # added, a pop-up/redirect primitive appears, or a nav flow stops being
+      # same-origin. Policy: docs/reports/security-hardening.md
+      - name: Security audit (CSP hashes, pop-up/redirect policy)
+        run: python3 scripts/audit_security.py
+
+      # مخزن عمداً package.json ندارد. تست‌های .js از require (CommonJS) و
+      # تست‌های .mjs از import روی ماژول‌های ESM استفاده می‌کنند؛ پس دو دسته
+      # باید با دو نوع package.json موقت جدا اجرا شوند، وگرنه هر دو شکست می‌خورند.
+      - name: Node tests — CommonJS (scripts/test_*.js)
+        run: |
+          printf '{"name":"aop-tests","private":true,"type":"commonjs"}' > package.json
+          failed=0
+          for t in scripts/test_*.js; do
+            echo "── $t"
+            node "$t" || { echo "FAILED: $t"; failed=1; }
+          done
+          rm -f package.json
+          exit $failed
+
+      - name: Node tests — ESM (scripts/test_*.mjs)
+        run: |
+          printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
+          failed=0
+          for t in scripts/test_*.mjs; do
+            echo "── $t"
+            node "$t" || { echo "FAILED: $t"; failed=1; }
+          done
+          rm -f package.json
+          exit $failed
+
+      # puppeteer مرورگر خودش را می‌آورد؛ اگر نصب نشد تست‌های مرورگر SKIP می‌شوند
+      # و شکست محسوب نمی‌شوند. هر تست یک step جدا دارد تا نامِ step بگوید کدام
+      # تست شکست خورده است (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست).
+      - name: Install Puppeteer for browser tests
+        id: puppeteer
+        run: |
+          if npm install --no-save --no-audit --no-fund puppeteer@23; then
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+            echo "puppeteer unavailable — browser tests skipped"
+          fi
+
+      - name: Browser test — header overlap
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_header_overlap.mjs
+
+      - name: Browser test — magicbox route
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_magicbox_route.mjs
+
+      - name: Browser test — voice control
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_voice_browser.mjs
+
+      - name: Browser test — foresight AI
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_foresight_ai.mjs
+
+      - name: Browser test — platform updates
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_updates_browser.mjs
+
+      - name: Browser test — pop-ups, redirects, injection (security)
+        if: steps.puppeteer.outputs.ready == '1'
+        run: node scripts/test_security_browser.mjs
+
+  deploy:
+    name: Deploy static site to GitHub Pages
+    needs: test
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage site (committed files only, no .git)
+        run: |
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          python3 scripts/stamp_release.py _site "$GITHUB_SHA"
+          # Excluded artifacts stay in git but never reach the published site
+          rm -f _site/index-25-1.html
+          # Note: the byte-identical .json twins of the workout datasets were deleted
+          # from the repo (single .js format per dataset), so there is nothing to strip here.
+          # تست‌ها و ابزار QA به سایت منتشر نمی‌شوند
+          rm -rf _site/scripts _site/.github _site/.claude
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
