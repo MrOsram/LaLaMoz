@@ -394,6 +394,12 @@
       ]
     },
     {
+      "text": "آمادهٔ تصویر",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "آماده‌ای؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -403,6 +409,7 @@
       "text": "آمار",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -871,6 +878,12 @@
       ]
     },
     {
+      "text": "اطلاعات بیشتر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "اطلاعات هسته",
       "sources": [
         "assets/js/app.js"
@@ -934,6 +947,7 @@
       "text": "امروز",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -959,6 +973,7 @@
       "text": "انبار",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -1058,6 +1073,7 @@
       "text": "اهداف",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -1540,6 +1556,12 @@
       ]
     },
     {
+      "text": "بخش‌های اصلی",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "بدون برنامه",
       "sources": [
         "assets/js/app.js"
@@ -1908,9 +1930,12 @@
     {
       "text": "بستن",
       "sources": [
+        "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/dialog-accessibility.js",
+        "assets/js/platform-updates.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
       ]
@@ -2012,6 +2037,12 @@
       "text": "بهترین زمان برای ساختن عادت‌های ماندگار",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "به‌روزرسانی",
+      "sources": [
+        "assets/js/platform-updates.js"
       ]
     },
     {
@@ -2423,6 +2454,7 @@
       "text": "تنظیمات",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -2695,6 +2727,7 @@
       "text": "جعبهٔ جادویی",
       "sources": [
         "assets/js/magicbox-view.js",
+        "assets/js/quick-access.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -3282,6 +3315,12 @@
       "text": "دسترسی به دستگاه‌ها و وزنه",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "دسترسی سریع",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -4110,6 +4149,7 @@
       "text": "سلامت",
       "sources": [
         "assets/js/aop-workout-integration.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -4995,6 +5035,12 @@
       ]
     },
     {
+      "text": "قابلیت ویژهٔ در راه",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "قاشق",
       "sources": [
         "assets/js/app.js"
@@ -5289,6 +5335,7 @@
       "text": "ماموریت‌ها",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-vocabulary.js"
       ]
     },
@@ -5677,7 +5724,8 @@
     {
       "text": "مهارت‌ها",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/app.js",
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -5702,6 +5750,18 @@
       "text": "میانگین|بیشترین|بیشینه|ماکزیمم|کمترین|کمینه|مینیمم|تعداد|شمارش|مجموع",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "میان‌برهای بیشتر",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "میان‌برهای تصویری",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -5897,7 +5957,13 @@
       ]
     },
     {
-      "text": "نسخهٔ تازه آماده است؛ پس از پایان ویرایش یا عملیات جاری، خودکار به‌روز می‌شود.",
+      "text": "نسخهٔ تازه آماده است. برای اعمال، دکمه را بزن.",
+      "sources": [
+        "assets/js/platform-updates.js"
+      ]
+    },
+    {
+      "text": "نسخهٔ تازه آماده است. برای اعمال، ✕ را بزن یا همین‌جا را فشار بده.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
@@ -5948,6 +6014,12 @@
       "text": "نقشه ذهنی",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "نقشهٔ ذهن",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -6212,6 +6284,12 @@
       ]
     },
     {
+      "text": "هستهٔ AI",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "هستهٔ AI پاسخ داد.",
       "sources": [
         "assets/js/app.js"
@@ -6318,6 +6396,30 @@
       ]
     },
     {
+      "text": "همگام‌سازی: ابری",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "همگام‌سازی: تلاش دوباره",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "همگام‌سازی: در صف",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "همگام‌سازی: محلی",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "همین وزن رو سالم نگه دارم",
       "sources": [
         "aop-entry.html"
@@ -6396,6 +6498,18 @@
       ]
     },
     {
+      "text": "هوش مصنوعی: آماده",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "هوش مصنوعی: مستقیم",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "هیچ‌کدام",
       "sources": [
         "aop-entry.html"
@@ -6417,6 +6531,7 @@
     {
       "text": "ورزش",
       "sources": [
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -6841,6 +6956,12 @@
       ]
     },
     {
+      "text": "پروژه‌ها",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "پروکسی سرور فعال",
       "sources": [
         "assets/js/app.js"
@@ -7261,6 +7382,12 @@
       "text": "کارمند",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کارنامهٔ من",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {

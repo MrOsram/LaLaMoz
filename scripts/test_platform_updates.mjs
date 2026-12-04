@@ -19,6 +19,17 @@ function field({value='',editable=true,connected=true,hidden=false,msg=null,kind
 }
 const chatRow=(cls)=>({classList:{contains:c=>c===cls}});
 
+// Minimal element that behaves enough like a DOM node for the banner builder
+// (className/textContent/append/lastElementChild/addEventListener).
+function makeEl(){
+  const el={className:'',textContent:'',children:[],listeners:{},
+    setAttribute(k,v){el[k]=v;},remove(){banner=null;},
+    append(child){el.children.push(child);},
+    addEventListener(name,fn){el.listeners[name]=fn;},
+    get lastElementChild(){return el.children[el.children.length-1]||null;}};
+  return el;
+}
+
 async function harness({focused=false,offline=false,hidden=false,version=latest,fail=false,attempt=null,
   activeField=null,query={},dialogs=[]}={}){
   const events={},intervals=[],replacements=[],storage=new Map(attempt?[['aop.update.attempt',attempt]]:[]);
@@ -27,7 +38,7 @@ async function harness({focused=false,offline=false,hidden=false,version=latest,
   const doc={baseURI:'https://example.test/project/index.html',hidden,activeElement:activeField,
     querySelector:s=>s.includes('aop-release')?{content:old}:(s in query?query[s]:null),
     querySelectorAll:s=>s.includes('aria-modal')?dialogs:[],
-    createElement:()=>({setAttribute(){},remove(){banner=null;}}),
+    createElement:()=>makeEl(),
     body:{append(el){banner=el;}},addEventListener(name,fn){events[name]=fn;}};
   const win={AOPControlState:{},addEventListener(name,fn){events[name]=fn;}};
   const context={document:doc,window:win,URL,Set,Date:{now:()=>clock.t},Array,AbortController,navigator:{onLine:!offline},
