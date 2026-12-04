@@ -160,9 +160,14 @@ if [[ $ok -ne 1 ]]; then
   exit 1
 fi
 
-# نگهداری ۵ ریلیز آخر
-ls -1dt "$BASE"/releases/* 2>/dev/null | tail -n +6 | while read -r old; do
-  [[ "$old" != "$PREV" && "$old" != "$REL" ]] && rm -rf "$old"
+# نگهداری ۵ ریلیز آخر — هرگز با شکست خارج نشو: دیپلوی همین حالا سالم و فعال است.
+set +e
+for old in $(ls -1dt "$BASE"/releases/* 2>/dev/null | tail -n +6); do
+  [[ "$old" == "$PREV" || "$old" == "$REL" ]] && continue
+  if ! rm -rf "$old" 2>/dev/null; then
+    echo "⚠️ حذف ریلیز قدیمی ممکن نشد (ماندنش بی‌خطر است): $old"
+  fi
 done
+set -e
 
-echo "✅ دیپلوی موفق: $REL"
+echo "✅ دیپلوی موفق: $REL  (health ok, current -> $REL)"
