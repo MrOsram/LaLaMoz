@@ -195,10 +195,12 @@ jobs:
               env_val=$(sed -n "s/^SESSION_COOKIE_AGE=//p" /opt/aop/shared/.env | tail -1)
               live_days=$(curl -fsS http://127.0.0.1/api/v1/health/ \
                 | tr "," "\n" | sed -n "s/.*\"session_days\": *\([0-9]*\).*/\1/p")
-              echo "env=$env_val live_days=$live_days"' 2>&1) || true
+              echo "env=$env_val live_days=$live_days has_key=$(grep -c \"^SESSION_COOKIE_AGE=\" /opt/aop/shared/.env || true)"' 2>&1) || true
           echo "$OUT"
           LIVE=$(printf '%s' "$OUT" | sed -n 's/.*live_days=\([0-9]*\).*/\1/p' | tail -1)
-          ENVV=$(printf '%s' "$OUT" | sed -n 's/.*env=\([0-9]*\).*/\1/p' | tail -1)
+          # توجه: sed قدیمی الگوی «env=\([0-9]*\)» را می‌گرفت که کلید env_value= را هم
+          # match می‌کرد؛ نتیجه همیشه خالی بود. حالا فقط روی ابتدای خط/فاصله لنگر می‌شود.
+          ENVV=$(printf '%s' "$OUT" | sed -En 's/^(.*[[:space:]])?env=([0-9][0-9]*).*/\2/p' | tail -1)
           # اعداد در «annotation» نوشته می‌شوند؛ annotation ها از api.github.com خوانده
           # می‌شوند و لاگ خام اکشن‌ها نیست، پس مقدار واقعی سرور همیشه قابل بازبینی است.
           echo "::notice title=session-lifetime::live_days=$LIVE env_value=$ENVV"
