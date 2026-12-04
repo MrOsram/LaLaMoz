@@ -1,6 +1,9 @@
-# -
+# LaLaMoz
 
-> نام نمایشیِ پلتفرم از این نسخه دقیقاً یک **خط تیره** (`-`) است (به‌درخواست صاحب پروژه؛ پیش‌تر «Aldera» و پیش‌تر از آن «AOP — Arman of Polaris»). شناسه‌های داخلی عمداً بدون تغییر مانده‌اند (`window.AOP*`، کلاس‌های `.aop-*`، فایل‌های `assets/js/aop-*.js`، کلیدهای ذخیره‌سازی `aop.state.v1`/`aop.booted`، تگ‌های `(از ورود AOP)` و لوگوی `aop-mark.png`) تا پروفایل‌های ذخیره‌شده، مسیرها و تست‌های موجود نشکنند.
+> نام نمایشیِ پلتفرم **LaLaMoz** است (پیش‌تر «-»، «Aldera» و پیش‌تر از آن «AOP — Arman of Polaris»).
+> **لوگو حذف شده است**: هیچ تصویر نشانه‌ای در رابط کاربری نیست و برند فقط با نام متنی «LaLaMoz»
+> (و در ورود/آنبوردینگ با تیتر متنی) نمایش داده می‌شود. آیکون‌های PWA (نصب روی صفحهٔ اصلی)
+> جدا از لوگوی برند هستند و دست‌نخورده ماندند. شناسه‌های داخلی عمداً بدون تغییر مانده‌اند (`window.AOP*`، کلاس‌های `.aop-*`، فایل‌های `assets/js/aop-*.js`، کلیدهای ذخیره‌سازی `aop.state.v1`/`aop.booted`، تگ‌های `(از ورود AOP)` ) تا پروفایل‌های ذخیره‌شده، مسیرها و تست‌های موجود نشکنند.
 
 فرانت‌اند همچنان بدون build است و از ریشهٔ ریپو سرو می‌شود (`index.html` نقطهٔ ورود)،
 اما پروژه اکنون یک **بک‌اند Django + PostgreSQL** دارد و به‌صورت وب‌اپلیکیشن داینامیک
@@ -32,7 +35,10 @@ python manage.py migrate && python manage.py runserver 0.0.0.0:8000
   [بکاپ/Restore](docs/backend/backup-restore.md) · [امنیت](docs/backend/security.md) ·
   [گزارش تست](docs/backend/test-report.md) · [موارد ناتمام](docs/backend/unfinished.md) ·
   **[راه‌اندازی VPS + دامنه](docs/backend/vps-quickstart.md)**
-- استقرار VPS: `sudo bash deploy/install.sh` · دیپلوی خودکار: `.github/workflows/deploy-vps.yml`.
+- استقرار VPS: `sudo bash deploy/install.sh` · دامنه/SSL: `deploy/setup-domain.sh` ·
+  آماده‌سازی دیپلوی خودکار: `deploy/setup-ci-deploy.sh` ·
+  **merge به `main` = انتشار خودکار روی VPS** (`.github/workflows/deploy-vps.yml`) —
+  راهنما: [docs/backend/ci-cd.md](docs/backend/ci-cd.md).
 
 ## ساختار / Structure
 
@@ -75,6 +81,10 @@ sudo bash deploy/setup-domain.sh --ip-only
 
 چک‌لیست گام‌به‌گام: **[docs/backend/vps-quickstart.md](docs/backend/vps-quickstart.md)**
 (انتقال کد، ادمین، کلید AI، به‌روزرسانی بدون قطعی، بکاپ، پذیرش پس از انتشار).
+
+**دیپلوی خودکار (merge = deploy):** یک‌بار `sudo bash deploy/setup-ci-deploy.sh` روی سرور،
+سپس ۳ Secret و ۱ Variable در GitHub — از آن پس هر merge به `main` خودکار روی VPS می‌رود:
+[docs/backend/ci-cd.md](docs/backend/ci-cd.md).
 
 ## ⚠️ نکتهٔ امنیتی / Security
 

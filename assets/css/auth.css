@@ -30,7 +30,8 @@ html.aop-auth-open .aop-start-choice {
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
   text-align: right;
 }
-.aop-auth-logo { display: block; margin: 0 auto 10px; opacity: 0.95; }
+/* لوگو حذف شده؛ نام برند فقط متنی و در تیتر است. Latin wordmark فقط برای نام لاتین. */
+.aop-auth-wordmark { font-family: 'Chakra Petch', Vazirmatn, sans-serif; direction: ltr; unicode-bidi: isolate; letter-spacing: 0.04em; color: var(--aop-cyan, #3be8ff); }
 .aop-auth-title {
   margin: 0 0 6px;
   font-size: 20px;

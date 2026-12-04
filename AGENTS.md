@@ -1,4 +1,4 @@
-# AGENTS.md — agent contract (display name: “-”)
+# AGENTS.md — agent contract (display name: “LaLaMoz”)
 
 For any agent (Arena, Claude Code, Cursor, …) working on this repository.
 Human owner: armannia125-ship-it. Deployment: Django + PostgreSQL backend on a VPS
@@ -6,7 +6,10 @@ Human owner: armannia125-ship-it. Deployment: Django + PostgreSQL backend on a V
 
 ## What this project is
 
-The product’s current display name is a single hyphen “-” (it shipped earlier as “Aldera”, and before that “AOP — Arman of Polaris”) — a Persian, AI-assisted life/quest management app (fitness, workout, goals). Display strings say Aldera; internal identifiers keep the historical `AOP`/`aop-` prefix so storage keys and tests stay valid.
+The product’s display name is **LaLaMoz** (it shipped earlier as “-”, “Aldera”, and before that
+“AOP — Arman of Polaris”) — a Persian, AI-assisted life/quest management app (fitness, workout,
+goals). **The brand logo is removed**: no mark images in the UI (text wordmark only). Internal
+identifiers keep the historical `AOP`/`aop-` prefix so storage keys and tests stay valid.
 Two entry surfaces: `index.html` (dashboard) + `aop-entry.html` (onboarding).
 The **frontend** has no build step, no framework tooling, and no new runtime dependencies;
 it stays Vanilla HTML/CSS/JS (the bundled React app inside `app.js` is untouched).

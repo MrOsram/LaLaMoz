@@ -1,11 +1,22 @@
 name: Deploy to VPS
 
-# دیپلوی push-based: بیلد روی runner گیت‌هاب و ارسال با SSH به سرور.
-# مناسب سرور تهران که ممکن است دسترسی مستقیم به GitHub نداشته باشد.
-# فعال‌سازی: Repository → Settings → Variables → VPS_DEPLOY_ENABLED=true
-# Secrets لازم: VPS_HOST, VPS_USER, VPS_SSH_KEY, (اختیاری) VPS_PORT
-# پیش‌نیاز: یک‌بار اجرای deploy/install.sh روی سرور.
+# دیپلوی خودکار: هر push یا merge به main (و اجرای دستی) پس از پاس‌شدن CI
+# کد را به‌صورت آرشیو ریلیز می‌گیرد، با SSH به سرور می‌فرستد و روی سرور
+# update.sh (بکاپ → migrate → restart → health → rollback) را اجرا می‌کند.
+#
+# فعال‌سازی (یک‌بار):
+#   Repository → Settings → Secrets and variables → Actions
+#     Variables: VPS_DEPLOY_ENABLED=true            (اختیاری) VPS_APP_DIR=/opt/aop
+#     Secrets:   VPS_HOST  VPS_USER  VPS_SSH_KEY    (اختیاری) VPS_PORT=22
+#   SSH key: یک کلید مخصوص دیپلوی که کلید عمومی‌اش در authorized_keys کاربر سرور است
+#            و کاربر بتواند بدون رمز `sudo bash /opt/aop/current/deploy/update.sh` را اجرا کند.
+# پیش‌نیاز سرور: یک‌بار `sudo bash deploy/install.sh` (deploy/README).
+#
+# اگر VPS_DEPLOY_ENABLED ست نشود، این workflow فقط CI را اجرا می‌کند و منتظر می‌ماند؛
+# چیزی شکست نمی‌خورد (در GitHub Actions یک job skip شده «موفق» شمرده می‌شود).
 
+# هر merge (PR merge / squash / rebase / push مستقیم) یک push روی main تولید می‌کند،
+# پس همین trigger کافی است و دیپلوی دوباره اجرا نمی‌شود.
 on:
   push:
     branches: [main]
@@ -15,6 +26,9 @@ concurrency:
   group: vps-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: Tests must pass first
@@ -23,31 +37,86 @@ jobs:
   deploy:
     name: Ship release to VPS
     needs: ci
-    if: vars.VPS_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Explain why nothing is shipped
+        if: vars.VPS_DEPLOY_ENABLED != 'true'
+        run: |
+          echo "VPS_DEPLOY_ENABLED is not 'true' — release built but not shipped."
+          echo "Set Repository → Settings → Variables → Actions → VPS_DEPLOY_ENABLED=true"
+
+      - name: Refuse to run without SSH secrets
+        if: vars.VPS_DEPLOY_ENABLED == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=""
+          [ -n "$VPS_HOST" ] || missing="$missing VPS_HOST"
+          [ -n "$VPS_USER" ] || missing="$missing VPS_USER"
+          [ -n "$VPS_SSH_KEY" ] || missing="$missing VPS_SSH_KEY"
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build release tarball
-        run: git archive --format=tar.gz -o /tmp/aop-release.tar.gz HEAD
+      - name: Build release tarball (stamped with this commit)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/site
+          git archive HEAD | tar -x -C /tmp/site
+          python3 scripts/stamp_release.py /tmp/site "$GITHUB_SHA"
+          # فایل‌های مخصوص توسعه/CI و آرشیوهای کنارگذاشته به سرور نمی‌روند
+          tar -czf /tmp/aop-release.tar.gz -C /tmp/site \
+            --exclude='./.github' --exclude='./.claude' \
+            --exclude='./QA-BACKLOG.md' .
+          ls -lh /tmp/aop-release.tar.gz
 
       - name: Setup SSH key
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
         run: |
+          set -euo pipefail
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "${{ secrets.VPS_PORT || '22' }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Upload release
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
-          scp -i ~/.ssh/id_deploy -P "${{ secrets.VPS_PORT || '22' }}" \
-            /tmp/aop-release.tar.gz \
-            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz"
+          set -euo pipefail
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "mkdir -p '$APP_DIR/incoming'"
+          scp -i ~/.ssh/id_deploy -P "$VPS_PORT" /tmp/aop-release.tar.gz \
+            "$VPS_USER@$VPS_HOST:$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz"
 
       - name: Update (backup → migrate → restart → health check → auto rollback)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
-          ssh -i ~/.ssh/id_deploy -p "${{ secrets.VPS_PORT || '22' }}" \
-            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-            "sudo bash /opt/aop/current/deploy/update.sh /opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz && rm -f /opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz"
+          set -euo pipefail
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "sudo bash '$APP_DIR/current/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' \
+             && rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed to VPS";
+            echo "";
+            echo "- commit: \`${{ github.sha }}\`";
+            echo "- trigger: \`${{ github.event_name }}\`";
+            echo "- rolled back automatically if the health check failed";
+          } >> "$GITHUB_STEP_SUMMARY"
