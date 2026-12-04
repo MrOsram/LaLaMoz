@@ -22,8 +22,7 @@
     wrap.innerHTML =
       '<div id="aop-auth-gate" class="aop-auth-gate" role="dialog" aria-modal="true" aria-labelledby="aop-auth-title" hidden>' +
         '<div class="aop-auth-card" role="document">' +
-          '<img class="aop-auth-logo" src="./assets/images/aop-mark.png?v=15" alt="" width="56" height="56">' +
-          '<h1 id="aop-auth-title" class="aop-auth-title">ورود به هسته</h1>' +
+          '<h1 id="aop-auth-title" class="aop-auth-title">ورود به <span class="aop-auth-wordmark">LaLaMoz</span></h1>' +
           '<p class="aop-auth-sub" id="aop-auth-sub">داده‌هایت در حساب خودت روی سرور ذخیره می‌شوند.</p>' +
           '<div class="aop-auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">' +
             '<button type="button" role="tab" id="aop-tab-login" aria-selected="true" data-view="login">ورود</button>' +

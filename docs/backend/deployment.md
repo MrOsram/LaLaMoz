@@ -12,21 +12,22 @@ update.sh: بکاپ DB → ریلیز تازه → pip install → migrate → c
 چون بیلد روی runner گیت‌هاب انجام و با SSH به سرور **ارسال** می‌شود، سرور لازم نیست
 به GitHub دسترسی داشته باشد — فقط SSH ورودی کافی است (مناسب دیتاسنتر تهران).
 
-## فعال‌سازی دیپلوی خودکار
+## فعال‌سازی دیپلوی خودکار (merge = deploy)
 1. روی سرور یک‌بار `deploy/install.sh` را اجرا کنید.
-2. یک کلید SSH بسازید (روی ماشین خودتان): `ssh-keygen -t ed25519 -f aop_deploy -N ''`
-3. کلید عمومی را به سرور اضافه کنید: `ssh-copy-id -i aop_deploy.pub root@SERVER`
-   (یا به `~/.ssh/authorized_keys` کاربر دیپلوی).
+2. روی سرور: `sudo bash deploy/setup-ci-deploy.sh <deploy_key.pub>`
+   → کاربر `aopdeploy` + `authorized_keys` + sudoers محدود (فقط `update.sh`/`backup.sh`).
+3. کلید دیپلوی روی ماشین خودتان: `ssh-keygen -t ed25519 -f lalamoz_deploy -N ''`
+   (کلید عمومی در مرحلهٔ ۲، کلید خصوصی فقط در GitHub Secrets).
 4. در GitHub → Settings → Secrets and variables → Actions:
-   - **Secrets**: `VPS_HOST` (IP/دامنه), `VPS_USER` (مثلاً root), `VPS_SSH_KEY` (کلید خصوصی), `VPS_PORT` (اختیاری، پیش‌فرض 22)
-   - **Variables**: `VPS_DEPLOY_ENABLED=true`
-5. اگر کاربر دیپلوی root نیست، sudo بدون رمز برای `update.sh` لازم است:
-   ```
-   deploy ALL=(root) NOPASSWD: /bin/bash /opt/aop/current/deploy/update.sh *
-   ```
-6. هر push به `main` (یا اجرای دستی workflow «Deploy to VPS») دیپلوی می‌کند.
+   - **Variables**: `VPS_DEPLOY_ENABLED=true` (و اختیاری `VPS_APP_DIR=/opt/aop`)
+   - **Secrets**: `VPS_HOST` (IP/دامنه), `VPS_USER=aopdeploy`, `VPS_SSH_KEY` (کلید خصوصی),
+     `VPS_PORT` (اختیاری، پیش‌فرض ۲۲)
+5. از این پس **هر merge/push به `main`** و همچنین «PR مرج‌شده به main» و اجرای دستی workflow
+   «Deploy to VPS»، دیپلوی می‌کند. اگر CI شکست بخورد، چیزی روی سرور تغییر نمی‌کند.
+   راهنمای کامل و عیب‌یابی: [ci-cd.md](ci-cd.md).
 
 > کلید خصوصی هرگز در چت یا ریپو قرار نمی‌گیرد؛ فقط در GitHub Secrets.
+> بدون `VPS_DEPLOY_ENABLED=true` این workflow فقط CI را اجرا می‌کند و منتظر می‌ماند.
 
 ## دیپلوی دستی
 ```bash

@@ -138,10 +138,16 @@ ssh user@SERVER 'sudo bash /opt/aop/current/deploy/update.sh /opt/aop/incoming/a
 restart → بررسی سلامت ۶۰ ثانیه → در شکست، بازگشت کد به ریلیز قبلی (داده دست‌نخورده).
 پنج ریلیز آخر نگه داشته می‌شود.
 
-روش خودکار: `.github/workflows/deploy-vps.yml` با این تنظیمات در مخزن گیت‌هاب:
+روش خودکار (پیشنهادی): **هر merge به `main` روی VPS مستقر می‌شود.** آماده‌سازی یک‌باره:
 
-- Variables → `VPS_DEPLOY_ENABLED=true`
-- Secrets → `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, (اختیاری) `VPS_PORT`
+```bash
+# روی سرور
+sudo bash /opt/aop/current/deploy/setup-ci-deploy.sh /path/to/deploy_key.pub
+```
+سپس در GitHub → Settings → Secrets and variables → Actions:
+Variables `VPS_DEPLOY_ENABLED=true` (و اختیاری `VPS_APP_DIR=/opt/aop`) و
+Secrets `VPS_HOST`, `VPS_USER=aopdeploy`, `VPS_SSH_KEY`, (اختیاری) `VPS_PORT`.
+جزئیات و عیب‌یابی: [ci-cd.md](ci-cd.md).
 
 ---
 

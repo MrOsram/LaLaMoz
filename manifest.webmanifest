@@ -1,7 +1,7 @@
 {
-  "name": "-",
-  "short_name": "-",
-  "description": "- — پلتفرم شخصی مدیریت و تکامل زندگی با هوش مصنوعی؛ داشبورد، ماموریت، پروژه، سلامت و هستهٔ هوش مصنوعی.",
+  "name": "LaLaMoz",
+  "short_name": "LaLaMoz",
+  "description": "LaLaMoz — پلتفرم شخصی مدیریت و تکامل زندگی با هوش مصنوعی؛ داشبورد، ماموریت، پروژه، سلامت و هستهٔ هوش مصنوعی.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

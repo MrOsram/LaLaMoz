@@ -1688,10 +1688,8 @@ div.aop-floor .btn{min-height:38px;white-space:nowrap}
     header.sticky{--aop-hc:36px}
     header.sticky .aop-topbar{align-items:center;padding-block:10px}
 
-    /* brand mark (Polaris logo): transparent PNG, ink is white so it reads on the void; height-driven, never stretched */
-    .aop-logo-mark{display:block;height:34px;width:auto;max-width:100%;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(5,7,14,.7))}
-    aside .aop-logo-mark{height:34px}
-    .aop-brand .aop-logo-mark{margin-block-end:0}
+    /* لوگو حذف شده است؛ برند فقط با نام متنی «LaLaMoz» نمایش داده می‌شود. */
+    .aop-logo-mark{display:none!important}
 
     /* brand (phones / tablets) */
     header.sticky .aop-brand{gap:10px;align-items:center;flex:0 0 auto}
@@ -2048,9 +2046,8 @@ header.sticky .aop-topbar .aop-stat{
 header.sticky .aop-topbar .aop-stat > .tech,
 header.sticky .aop-topbar .aop-stat > .num{white-space:nowrap;flex:0 0 auto}
 /* نام برند کنار لوگو، هم‌تراز عمودی و با فاصلهٔ متعادل */
-/* نام نمایشی برند «ALDERA» است (پیش‌تر «AOP»). سه حرف بیشتر یعنی ~۳۰px عرض
-   بیشتر در ردیفی که از قبل تنگ بود؛ پس فاصلهٔ حروف کمی جمع‌تر شد و خودِ نام
-   اجازهٔ جمع‌شدن/برش دارد تا هرگز روی کنترل‌های دیگر نیفتد. */
+/* نام نمایشی برند «LaLaMoz» است. هفت نویسهٔ لاتین در ردیف هدر جا می‌شود؛
+   فاصلهٔ حروف جمع‌تر شد و خودِ نام اجازهٔ برش دارد تا هرگز روی کنترل‌ها نیفتد. */
 header.sticky .aop-topbar .aop-brand{min-width:0}
 header.sticky .aop-topbar .aop-brand .aop-brand-name{
   display:inline-block;
@@ -2071,14 +2068,14 @@ header.sticky .aop-topbar .aop-brand img{
   height:34px;
   flex:0 0 34px;
 }
-/* زیر ۴۸۰px جای لوگو + نام نیست؛ لوگو می‌ماند و نام در منو/نصب/تیتر دیده می‌شود. */
+/* لوگو حذف شده؛ پس نام برند حتی در گوشی هم می‌ماند (کوتاه‌تر و جمع‌تر). */
 @media(max-width:479px){
-  header.sticky .aop-topbar .aop-brand .aop-brand-name{display:none}
+  header.sticky .aop-topbar .aop-brand .aop-brand-name{font-size:12px;letter-spacing:.06em;max-width:84px}
 }
 @media(max-width:420px){
   /* یک ارتفاع برای همهٔ کنترل‌های هدر در گوشی؛ بقیه فقط از همین می‌خوانند. */
   header.sticky{--aop-hc:32px}
-  /* نام برند زیر ۴۷۹px پنهان است؛ قاعدهٔ فونت اینجا لازم نیست. */
+  /* نام برند در گوشی کوچک‌تر رندر می‌شود (قاعدهٔ بالا). */
   header.sticky .aop-topbar .aop-brand svg,
   header.sticky .aop-topbar .aop-brand img{width:30px;height:30px;flex-basis:30px}
   header.sticky .aop-topbar.aop-topbar-v2{gap:6px;column-gap:6px;padding-inline:8px}

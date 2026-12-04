@@ -29,6 +29,18 @@ mkdir -p "$REL"
 tar -xzf "$TARBALL" -C "$REL"
 chown -R "$APP_USER:$APP_USER" "$REL"
 
+# اگر آرشیو یک لایهٔ اضافه ساخته باشد (مثلاً ریلیز دستی از پوشه)، آن را بالا بیاور.
+if [[ ! -f "$REL/deploy/update.sh" ]]; then
+  INNER=$(find "$REL" -maxdepth 3 -type f -path '*/deploy/update.sh' 2>/dev/null | head -1)
+  if [[ -n "$INNER" ]]; then
+    ROOTDIR=$(dirname "$(dirname "$INNER")")
+    shopt -s dotglob
+    mv "$ROOTDIR"/* "$REL"/ 2>/dev/null || true
+    shopt -u dotglob
+  fi
+fi
+[[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
+
 echo "── بکاپ پیش از دیپلوی ──"
 bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"
 

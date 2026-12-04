@@ -19,13 +19,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="./assets/js/entry-restore.js?v=4"></script>
-<link rel="stylesheet" href="./assets/css/auth.css?v=1">
+<link rel="stylesheet" href="./assets/css/auth.css?v=2">
 <script src="./assets/js/api-client.js?v=1" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=2" defer></script>
 <script src="./assets/js/auth-gate.js?v=2" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=23" defer></script>
-<title>- — سیستم شخصیِ در حال تکامل</title>
+<title>LaLaMoz — سیستم شخصیِ در حال تکامل</title>
 <meta name="description" content="- — پلتفرم مدیریت و تکامل زندگی با هوش مصنوعی. هستهٔ شخصی خودت را در دو دقیقه بساز.">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=15">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/images/icon-512.png?v=15">
@@ -98,11 +98,10 @@
   #masthead .rails{position:absolute;inset:0;margin:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
   #masthead .rails .l{fill:none;stroke:rgba(79,134,255,.5);stroke-width:1.5}
   #masthead .rails .f{fill:none;stroke:rgba(79,134,255,.18);stroke-width:1.2}
-  /* نشان پولاریس: داخل نوار ریل‌ها، هم‌ارتفاع با ارتفاعِ همان نوار، بدون کشیدگی */
-  /* لوگو روی همان مرکز عمودی نوار ریل‌ها؛ ارتفاع از سقف نوار کم می‌شود تا هرگز بیرون نزند */
-  #masthead .brand{position:relative;z-index:1;flex:0 0 auto;
-    width:auto;height:calc(var(--rail-h) - 24px);max-height:40px;max-width:46%;object-fit:contain;display:block;
-    user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 10px rgba(5,7,14,.9))}
+  /* برند متنی (لوگو حذف شده): هم‌تراز مرکز نوار ریل‌ها؛ فقط نام لاتین LTR. */
+  #masthead .brand-word{position:relative;z-index:1;flex:0 0 auto;font-family:'Chakra Petch',Vazirmatn,sans-serif;
+    direction:ltr;unicode-bidi:isolate;font-weight:700;letter-spacing:.08em;color:var(--accent,#3be8ff);
+    font-size:clamp(15px,4.4vw,20px);line-height:1;text-shadow:0 0 14px rgba(59,232,255,.28)}
   #progress{display:grid;grid-auto-flow:column;gap:5px;align-items:center;flex:1 1 auto;min-width:0}
   #progress i{height:4px;background:var(--line);position:relative;overflow:hidden}
   #progress i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left center;transform:scaleX(var(--p,0));transition:transform .35s var(--ease)}
@@ -620,7 +619,7 @@
       <path class="l" d="M0 243H282L322 203H852"/>
       <path class="f" d="M330 97L440 201M0 190L70 243M100 0L160 62M0 8L52 66M690 0L760 70"/>
     </svg>
-    <img class="brand" src="./assets/images/aop-mark.png?v=16" alt="-" draggable="false" decoding="async">
+    <div class="brand-word" aria-hidden="true">LaLaMoz</div>
   </header>
   <div class="sr-only" id="stepLive" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="topbar">
