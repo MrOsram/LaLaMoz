@@ -133,8 +133,8 @@ echo "── ۹) Nginx ──"
 install -m 644 "$REL/deploy/nginx/aop.conf" /etc/nginx/sites-available/aop.conf
 ln -sfn /etc/nginx/sites-available/aop.conf /etc/nginx/sites-enabled/aop.conf
 rm -f /etc/nginx/sites-enabled/default
-nginx -t
-systemctl reload nginx
+/usr/sbin/nginx -t
+/usr/bin/systemctl reload nginx
 
 echo "── ۱۰) تنظیم PostgreSQL برای 4GB RAM ──"
 PGVER=$(ls /etc/postgresql 2>/dev/null | sort -n | tail -1 || true)
@@ -157,6 +157,12 @@ for i in $(seq 1 15); do
 done
 
 echo
+# ── خودآزمایی: اگر چیزی بالا نیامد، همین‌جا نشان بده (به‌جای کشف بعدی روی موبایل)
+if ! curl -fsS -m 10 http://127.0.0.1/api/v1/health/ >/dev/null 2>&1; then
+  echo "⚠️  نصب انجام شد اما health پاسخ نداد؛ تشخیص خودکار:"
+  bash "$REL/deploy/doctor.sh" --no-fix || true
+fi
+
 echo "✅ نصب کامل شد."
 echo "   سایت:        http://IP-سرور/"
 echo "   سلامت:       http://IP-سرور/api/v1/health/"

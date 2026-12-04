@@ -119,6 +119,34 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
 - **اگر SFTP وصل نشد:** `su -` لازم نیست؛ با همان کاربر root آپلود کنید. اگر باز هم نشد،
   از `scp` روی گوشی با اپ دیگری، یا از `curl -O <لینک>` استفاده کنید.
 
+## ۱-د) «سایت بالا نیست / باگ دارد» → دکتر
+
+از نسخهٔ فعلی، یک اسکریپت تشخیص وجود دارد که خودش علت را پیدا می‌کند و موارد بی‌خطر را
+خودش درست می‌کند (هیچ داده‌ای را پاک نمی‌کند):
+
+```bash
+sudo bash /opt/aop/current/deploy/doctor.sh --domain 188.212.99.237
+# نسخهٔ فعلی: اولین بار از داخل پوشهٔ ZIP هم قابل اجراست
+#   cd /root/z/LaLaMoz-* && sudo bash deploy/doctor.sh
+```
+
+خروجی برای هر مورد `OK / WARN / FAIL` می‌دهد: سرویس‌ها، `nginx -t`، وجود
+`sites-enabled/aop.conf`، تداخل `default_server`، کامل‌بودن فایل‌های فرانت‌اند، دسترسی
+`www-data` به فایل‌ها، پاسخ `/` و `/api/v1/health/`، `ALLOWED_HOSTS`، اتصال به PostgreSQL
+و تعداد جدول‌ها، فایروال و RAM/دیسک.
+
+پیام‌های رایج و معنی‌شان:
+
+| پیام دکتر | معنی | رفع |
+|---|---|---|
+| `GET / پاسخی نداد (اتصال بسته شد)` | Nginx بالا نیست یا پورت ۸۰ اشغال/مسدود است | `systemctl restart nginx` + بخش ۹ همین سند |
+| `GET / → 403` | مجوز فایل یا `deny` شدن مسیر | `chmod -R a+rX /opt/aop/current` |
+| `GET / → 404` | `root` اشتباه | باید `root /opt/aop/current;` باشد (خود `install.sh` می‌نویسد) |
+| `GET /api/health → 502` | Gunicorn بالا نیست | `journalctl -u aop-gunicorn -n 60` |
+| `GET /api/health → 400` | `ALLOWED_HOSTS` | دکتر خودش IP را اضافه می‌کند |
+| `ورود به دیتابیس ناموفق` | مالکیت schema | `sudo -u postgres psql -d aop -c 'ALTER SCHEMA public OWNER TO aop;'` |
+| `جدول‌ها ساخته نشده‌اند` | migrate اجرا نشده | `cd /opt/aop/current/backend && sudo -u aop /opt/aop/venv/bin/python manage.py migrate` |
+
 ## ۲) تأیید اینکه سایت روی IP بالا آمده
 
 روی سرور:
