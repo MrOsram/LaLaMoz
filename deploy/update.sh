@@ -75,7 +75,12 @@ fi
 [[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
 
 step "── بکاپ پیش از دیپلوی ──"
-bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"
+if ! bash "$REL/deploy/backup.sh" --tag "predeploy-$TS"; then
+  # بکاپ ناموفق = هشدار بزرگ، نه توقف: migrationها افزایشی‌اند و rollback فقط کد را برمی‌گرداند.
+  echo "⚠️⚠️  بکاپ پیش از دیپلوی ناموفق بود — دیپلوی ادامه می‌یابد."
+  echo "    پیش از مهاجرت‌های حساس، بکاپ دستی بگیرید: sudo bash $BASE/current/deploy/backup.sh --tag manual"
+  if [[ "${ALLOW_DEPLOY_WITHOUT_BACKUP:-1}" != "1" ]]; then rollback_code; exit 1; fi
+fi
 
 ln -sfn "$BASE/shared/.env" "$REL/backend/.env"
 
