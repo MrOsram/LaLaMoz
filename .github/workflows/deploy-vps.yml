@@ -1,0 +1,53 @@
+name: Deploy to VPS
+
+# دیپلوی push-based: بیلد روی runner گیت‌هاب و ارسال با SSH به سرور.
+# مناسب سرور تهران که ممکن است دسترسی مستقیم به GitHub نداشته باشد.
+# فعال‌سازی: Repository → Settings → Variables → VPS_DEPLOY_ENABLED=true
+# Secrets لازم: VPS_HOST, VPS_USER, VPS_SSH_KEY, (اختیاری) VPS_PORT
+# پیش‌نیاز: یک‌بار اجرای deploy/install.sh روی سرور.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vps-deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Tests must pass first
+    uses: ./.github/workflows/backend-ci.yml
+
+  deploy:
+    name: Ship release to VPS
+    needs: ci
+    if: vars.VPS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build release tarball
+        run: git archive --format=tar.gz -o /tmp/aop-release.tar.gz HEAD
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${{ secrets.VPS_PORT || '22' }}" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload release
+        run: |
+          scp -i ~/.ssh/id_deploy -P "${{ secrets.VPS_PORT || '22' }}" \
+            /tmp/aop-release.tar.gz \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz"
+
+      - name: Update (backup → migrate → restart → health check → auto rollback)
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "${{ secrets.VPS_PORT || '22' }}" \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "sudo bash /opt/aop/current/deploy/update.sh /opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz && rm -f /opt/aop/incoming/aop-release-${{ github.sha }}.tar.gz"
