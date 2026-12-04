@@ -181,6 +181,31 @@ jobs:
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
             "rm -f '$APP_DIR/incoming/$RELEASE'"
 
+      # ادعای «نشست بی‌پایان» فقط وقتی پذیرفته است که خودِ سرور آن را تأیید کند.
+      # جدا از update.sh نوشته شده تا مقدار قدیمی .env (۱۴ روز) اجرای سبز جعل نکند.
+      - name: Assert live session lifetime on the server (10y)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -uo pipefail
+          OUT=$(ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes \
+            "$VPS_USER@$VPS_HOST" 'set -e
+              env_val=$(sed -n "s/^SESSION_COOKIE_AGE=//p" /opt/aop/shared/.env | tail -1)
+              live_days=$(curl -fsS http://127.0.0.1/api/v1/health/ \
+                | tr "," "\n" | sed -n "s/.*\"session_days\": *\([0-9]*\).*/\1/p")
+              echo "env=$env_val live_days=$live_days"' 2>&1) || true
+          echo "$OUT"
+          LIVE=$(printf '%s' "$OUT" | sed -n 's/.*live_days=\([0-9]*\).*/\1/p' | tail -1)
+          ENVV=$(printf '%s' "$OUT" | sed -n 's/.*env=\([0-9]*\).*/\1/p' | tail -1)
+          if [ "${LIVE:-0}" -lt 3650 ]; then
+            echo "::error::نشست زندهٔ سرور $${LIVE:-?} روز است، نه ۳۶۵۰ روز — SESSION_COOKIE_AGE=$ENVV"
+            echo "::error::رفع: SESSION_COOKIE_AGE=315360000 در /opt/aop/shared/.env و ری‌استارت aop-gunicorn"
+            exit 1
+          fi
+          echo "✓ سرور تأیید کرد: نشست $LIVE روز (env=$ENVV) — راه ورود بسته نمی‌شود."
+
       # لاگ اکشن‌ها/artifactها از میزبان blob سرو می‌شوند؛ issue از api.github.com است و
       # همیشه خواندنی. هر شکست یک issue/کامنت روی issue «deploy-failure» می‌گذارد.
       - name: Publish server log as an issue (on failure)
