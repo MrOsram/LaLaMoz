@@ -87,6 +87,10 @@ MEDIA_ROOT = env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 # ── نشست و CSRF (احراز هویت Session-based،同源) ──
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
+# ثبت‌نام عمومی: true = باز. اگر روی VPS آن را 0 کنید، صفحهٔ ورود تب «ساخت حساب» را
+# پنهان می‌کند و endpoint ثبت‌نام هم 403 می‌دهد (مثلاً اپ شخصی/تک‌کاربره).
+ALLOW_SIGNUP = env.bool("ALLOW_SIGNUP", default=True)
+
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14          # ۱۴ روز
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

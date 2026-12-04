@@ -37,6 +37,8 @@ def health(request):
         "version": SERVICE_VERSION,
         "auth": "required",
         "ai_proxy": bool(settings.AI_PROXY_ENABLED and settings.AI_UPSTREAM_KEY),
+        # دروازهٔ ورود روی این مقدار تصمیم می‌گیرد (تب «ساخت حساب» وقتی بسته است پنهان شود)
+        "registration": bool(getattr(settings, "ALLOW_SIGNUP", True)),
     }
     return JsonResponse(payload, status=200 if db_ok else 503)
 

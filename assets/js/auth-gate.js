@@ -1,6 +1,18 @@
-/* AOP Auth Gate — دروازهٔ ورود/ثبت‌نام/بازیابی رمز + پنل حساب کاربری.
- * فارسی RTL، مطابق تم فعلی. فقط در حالت بک‌اند فعال می‌شود؛
- * روی GitHub Pages/آفلاین اپ مثل قبل محلی کار می‌کند (حالت اعلام‌شده).
+/* AOP Auth Gate — ورود/ثبت‌نام + پنل حساب، فقط در پوستهٔ اصلی (index.html).
+ *
+ * چرا بازنویسی شد:
+ *  - این فایل قبلاً در aop-entry.html هم بارگذاری می‌شد، پس کارت ورود/ثبت‌نام روی
+ *    «ورود به هسته» (آنبوردینگ) می‌افتاد و آنبوردینگ اصلاً دیده نمی‌شد.
+ *  - هر کادر به‌صورت label>input بدون for/id ساخته می‌شد؛ در بعضی مرورگرهای موبایل
+ *    (و با خوانندهٔ صفحه) برچسب‌ها تکراری/چسبیده خوانده می‌شدند و چیدمان می‌شکست.
+ *    حالا هر ورودی id و نام مستقل دارد و برچسب با for به آن وصل است.
+ *  - دادهٔ محلیِ آنبوردینگ پس از اولین ورود/ثبت‌نام به حساب منتقل می‌شود (بدون
+ *    پنجرهٔ اضافه)، چون آنبوردینگ «مالک» پروفایل تازه است.
+ *
+ * رفتار:
+ *  - فقط index.html (پوستهٔ اصلی) دروازه را می‌سازد؛ در aop-entry.html هیچ کاری نمی‌کند.
+ *  - اگر بک‌اند در دسترس نباشد (GitHub Pages/آفلاین) یا ثبت‌نام بسته باشد، حالت
+ *    خودکار انتخاب می‌شود: «بدون حساب» (اعلام‌شده، بدون پنهان‌کاری).
  */
 (function () {
   'use strict';
@@ -8,6 +20,12 @@
   var doc = root.document;
   if (!doc || !root.AOPApi || !root.AOPSync) return;
 
+  /* فقط در پوستهٔ اصلی؛ صفحهٔ آنبوردینگ هرگز دروازه نمی‌سازد. */
+  var shell = doc.body ? doc.body.getAttribute('data-aop-shell') : '';
+  if (shell !== 'main') return;
+
+  var STATE_KEY = 'aop.state.v1';
+  var MIGRATED_KEY = 'aop.migrated.local.v1';
   var els = {};
   var mode = 'unknown'; /* unknown | static | backend */
   var healthCache = null;
@@ -17,6 +35,30 @@
   var booted = false;
 
   /* ───────────────────────── ساخت DOM ───────────────────────── */
+  function field(id, name, label, opts) {
+    opts = opts || {};
+    var attrs = [
+      'id="' + id + '"',
+      'name="' + name + '"',
+      'type="' + (opts.type || 'text') + '"',
+      opts.autocomplete ? 'autocomplete="' + opts.autocomplete + '"' : '',
+      opts.required ? 'required' : '',
+      opts.minlength ? 'minlength="' + opts.minlength + '"' : '',
+      opts.maxlength ? 'maxlength="' + opts.maxlength + '"' : '',
+      opts.dirltr ? 'dir="ltr"' : '',
+      opts.inputmode ? 'inputmode="' + opts.inputmode + '"' : '',
+      opts.capitalize === false ? 'autocapitalize="none"' : '',
+      opts.spellcheck === false ? 'spellcheck="false"' : '',
+      opts.placeholder ? 'placeholder="' + opts.placeholder + '"' : '',
+      opts.hint ? 'aria-describedby="' + id + '-hint"' : ''
+    ].filter(Boolean).join(' ');
+    return '<div class="aop-field">' +
+      '<label for="' + id + '">' + label + (opts.hint ? ' <span class="aop-opt">' + opts.hint + '</span>' : '') + '</label>' +
+      '<input ' + attrs + '>' +
+      (opts.note ? '<p class="aop-help" id="' + id + '-hint">' + opts.note + '</p>' : '') +
+      '</div>';
+  }
+
   function build() {
     var wrap = doc.createElement('div');
     wrap.innerHTML =
@@ -24,46 +66,40 @@
         '<div class="aop-auth-card" role="document">' +
           '<h1 id="aop-auth-title" class="aop-auth-title">ورود به <span class="aop-auth-wordmark">LaLaMoz</span></h1>' +
           '<p class="aop-auth-sub" id="aop-auth-sub">داده‌هایت در حساب خودت روی سرور ذخیره می‌شوند.</p>' +
-          '<div class="aop-auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">' +
+          '<div class="aop-auth-tabs" role="tablist" aria-label="ورود یا ساخت حساب">' +
             '<button type="button" role="tab" id="aop-tab-login" aria-selected="true" data-view="login">ورود</button>' +
-            '<button type="button" role="tab" id="aop-tab-register" aria-selected="false" data-view="register">ثبت‌نام</button>' +
+            '<button type="button" role="tab" id="aop-tab-register" aria-selected="false" data-view="register">ساخت حساب</button>' +
           '</div>' +
           '<form id="aop-form-login" class="aop-auth-form" novalidate>' +
-            '<label>نام کاربری<input name="username" autocomplete="username" required maxlength="150" autocapitalize="none" spellcheck="false"></label>' +
-            '<label>رمز عبور<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>' +
+            field('aop-login-username', 'username', 'نام کاربری', { autocomplete: 'username', required: true, maxlength: 150, capitalize: false, spellcheck: false, dirltr: true }) +
+            field('aop-login-password', 'password', 'رمز عبور', { type: 'password', autocomplete: 'current-password', required: true, maxlength: 128 }) +
             '<button type="submit" class="aop-auth-primary">ورود</button>' +
-            '<button type="button" class="aop-auth-link" data-view="reset">رمزم را فراموش کرده‌ام</button>' +
+            '<div class="aop-auth-links">' +
+              '<button type="button" class="aop-auth-link" data-view="reset">رمز را فراموش کردم</button>' +
+              '<button type="button" class="aop-auth-link" id="aop-skip-login">بدون حساب ادامه بده</button>' +
+            '</div>' +
           '</form>' +
           '<form id="aop-form-register" class="aop-auth-form" novalidate hidden>' +
-            '<label>نام کاربری<input name="username" autocomplete="username" required maxlength="150" autocapitalize="none" spellcheck="false"></label>' +
-            '<label>نام نمایشی <span class="aop-opt">(اختیاری)</span><input name="display_name" autocomplete="nickname" maxlength="80"></label>' +
-            '<label>ایمیل <span class="aop-opt">(برای بازیابی رمز)</span><input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr"></label>' +
-            '<label>رمز عبور <span class="aop-opt">(دست‌کم ۸ نویسه)</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>' +
+            field('aop-reg-username', 'username', 'نام کاربری', { autocomplete: 'username', required: true, maxlength: 150, capitalize: false, spellcheck: false, dirltr: true, note: 'حروف لاتین/عدد؛ نام نمایشی جدا است.' }) +
+            field('aop-reg-display', 'display_name', 'نام نمایشی', { autocomplete: 'nickname', maxlength: 80, hint: 'اختیاری' }) +
+            field('aop-reg-email', 'email', 'ایمیل', { type: 'email', autocomplete: 'email', maxlength: 254, dirltr: true, inputmode: 'email', hint: 'اختیاری، برای بازیابی رمز' }) +
+            field('aop-reg-password', 'password', 'رمز عبور', { type: 'password', autocomplete: 'new-password', required: true, minlength: 8, maxlength: 128, hint: 'دست‌کم ۸ نویسه' }) +
             '<button type="submit" class="aop-auth-primary">ساخت حساب</button>' +
+            '<div class="aop-auth-links"><button type="button" class="aop-auth-link" id="aop-skip-register">بدون حساب ادامه بده</button></div>' +
           '</form>' +
           '<form id="aop-form-reset" class="aop-auth-form" novalidate hidden>' +
             '<p class="aop-auth-note">ایمیل حسابت را وارد کن؛ لینک بازیابی فرستاده می‌شود.</p>' +
-            '<label>ایمیل<input name="email" type="email" required maxlength="254" dir="ltr"></label>' +
+            field('aop-reset-email', 'email', 'ایمیل', { type: 'email', required: true, maxlength: 254, dirltr: true, inputmode: 'email' }) +
             '<button type="submit" class="aop-auth-primary">ارسال لینک بازیابی</button>' +
-            '<button type="button" class="aop-auth-link" data-view="login">بازگشت به ورود</button>' +
+            '<div class="aop-auth-links"><button type="button" class="aop-auth-link" data-view="login">بازگشت به ورود</button></div>' +
           '</form>' +
           '<form id="aop-form-newpass" class="aop-auth-form" novalidate hidden>' +
             '<p class="aop-auth-note">رمز تازه‌ات را انتخاب کن.</p>' +
-            '<label>رمز تازه<input name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>' +
+            field('aop-newpass', 'new_password', 'رمز تازه', { type: 'password', autocomplete: 'new-password', required: true, minlength: 8, maxlength: 128, hint: 'دست‌کم ۸ نویسه' }) +
             '<button type="submit" class="aop-auth-primary">ثبت رمز تازه</button>' +
           '</form>' +
+          '<p class="aop-auth-mode" id="aop-auth-mode" hidden></p>' +
           '<div id="aop-auth-msg" class="aop-auth-msg" role="alert" aria-live="assertive"></div>' +
-        '</div>' +
-      '</div>' +
-      '<div id="aop-auth-import" class="aop-auth-gate aop-auth-import" role="dialog" aria-modal="true" aria-labelledby="aop-import-title" hidden>' +
-        '<div class="aop-auth-card">' +
-          '<h2 id="aop-import-title" class="aop-auth-title">داده‌های این دستگاه پیدا شد</h2>' +
-          '<p class="aop-auth-sub">روی این مرورگر دادهٔ قبلی هست. به حساب تازه‌ات منتقل شود یا از صفر شروع کنی؟</p>' +
-          '<div class="aop-auth-actions">' +
-            '<button type="button" id="aop-import-yes" class="aop-auth-primary">انتقال به حساب</button>' +
-            '<button type="button" id="aop-import-fresh" class="aop-auth-secondary">شروع تازه</button>' +
-          '</div>' +
-          '<div id="aop-import-msg" class="aop-auth-msg" role="alert" aria-live="assertive"></div>' +
         '</div>' +
       '</div>' +
       '<button type="button" id="aop-account-chip" class="aop-account-chip" aria-label="حساب کاربری" aria-haspopup="dialog" hidden>' +
@@ -82,14 +118,14 @@
         '</div>' +
         '<form id="aop-panel-profile" class="aop-auth-form">' +
           '<h3>پروفایل</h3>' +
-          '<label>نام نمایشی<input name="display_name" maxlength="80"></label>' +
-          '<label>ایمیل<input name="email" type="email" maxlength="254" dir="ltr"></label>' +
+          field('aop-panel-display', 'display_name', 'نام نمایشی', { maxlength: 80 }) +
+          field('aop-panel-email', 'email', 'ایمیل', { type: 'email', maxlength: 254, dirltr: true, inputmode: 'email' }) +
           '<button type="submit" class="aop-auth-secondary">ذخیرهٔ پروفایل</button>' +
         '</form>' +
         '<form id="aop-panel-password" class="aop-auth-form">' +
           '<h3>تغییر رمز</h3>' +
-          '<label>رمز فعلی<input name="current_password" type="password" autocomplete="current-password" required maxlength="128"></label>' +
-          '<label>رمز تازه<input name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>' +
+          field('aop-panel-current', 'current_password', 'رمز فعلی', { type: 'password', autocomplete: 'current-password', required: true, maxlength: 128 }) +
+          field('aop-panel-new', 'new_password', 'رمز تازه', { type: 'password', autocomplete: 'new-password', required: true, minlength: 8, maxlength: 128 }) +
           '<button type="submit" class="aop-auth-secondary">تغییر رمز</button>' +
         '</form>' +
         '<div id="aop-panel-msg" class="aop-auth-msg" role="alert" aria-live="assertive"></div>' +
@@ -97,17 +133,16 @@
       '<div id="aop-net-banner" class="aop-net-banner" role="status" aria-live="polite" hidden></div>';
     while (wrap.firstChild) doc.body.appendChild(wrap.firstChild);
 
-    ['aop-auth-gate', 'aop-auth-title', 'aop-auth-sub', 'aop-auth-msg', 'aop-form-login',
-     'aop-form-register', 'aop-form-reset', 'aop-form-newpass', 'aop-tab-login', 'aop-tab-register',
-     'aop-auth-import', 'aop-import-yes', 'aop-import-fresh', 'aop-import-msg',
-     'aop-account-chip', 'aop-chip-name', 'aop-account-panel', 'aop-panel-close',
-     'aop-panel-username', 'aop-panel-sync', 'aop-sync-now', 'aop-logout',
-     'aop-panel-profile', 'aop-panel-password', 'aop-panel-msg', 'aop-net-banner'
-    ].forEach(function (id) { els[id] = doc.getElementById(id); });
+    Array.prototype.forEach.call(
+      doc.querySelectorAll('[id^="aop-"]'),
+      function (el) { if (el.id) els[el.id] = el; }
+    );
   }
 
   /* ───────────────────────── ابزارها ───────────────────────── */
-  function msg(el, text, kind) {
+  function msg(text, kind) {
+    var el = els['aop-auth-msg'];
+    if (!el) return;
     el.textContent = text || '';
     el.className = 'aop-auth-msg' + (kind ? ' is-' + kind : '');
   }
@@ -126,11 +161,10 @@
     return out;
   }
   function setInert(on) {
-    var main = doc.getElementById('root') || doc.getElementById('aop-main');
+    var main = doc.getElementById('root') || doc.getElementById('app') || doc.getElementById('aop-main');
     if (main && 'inert' in main) main.inert = !!on;
   }
-  /* اورلی‌های اپ (fullscreen-gate) همهٔ فرزندان body را inert می‌کنند؛
-     دروازهٔ ورود باید مستثنا بماند وگرنه کلیک‌ها به آن نمی‌رسند. */
+  /* اورلی‌های اپ همهٔ فرزندان body را inert می‌کنند؛ دروازه باید مستثنا بماند. */
   function keepInteractive(el) {
     try { el.inert = false; } catch (_) {}
     if (el._aopInertObs) return;
@@ -152,18 +186,24 @@
     if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
   }
+  function migrationNote() {
+    var el = els['aop-auth-mode'];
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = 'دادهٔ آنبوردینگ این دستگاه پس از ورود به حساب منتقل می‌شود.';
+  }
 
   /* ───────────────────────── دروازه ───────────────────────── */
   function showGate(view, message) {
     gateView = view || 'login';
     els['aop-auth-gate'].hidden = false;
-    /* دروازه باید بالاترین لایهٔ تعاملی باشد؛ اورلی‌های اپ تا زمان ورود غیرفعال می‌شوند */
     doc.documentElement.classList.add('aop-auth-open');
     doc.body.appendChild(els['aop-auth-gate']);
     keepInteractive(els['aop-auth-gate']);
     setInert(true);
     ['login', 'register', 'reset', 'newpass'].forEach(function (v) {
-      els['aop-form-' + v].hidden = v !== gateView;
+      var f = els['aop-form-' + v];
+      if (f) f.hidden = v !== gateView;
     });
     var isTabbed = gateView === 'login' || gateView === 'register';
     els['aop-tab-login'].parentElement.hidden = !isTabbed;
@@ -173,7 +213,7 @@
       gateView === 'register' ? 'ساخت حساب تازه' :
       gateView === 'reset' ? 'بازیابی رمز عبور' :
       gateView === 'newpass' ? 'رمز تازه' : 'ورود به هسته';
-    msg(els['aop-auth-msg'], message || '', message ? 'error' : '');
+    msg(message || '', message ? 'error' : '');
     var first = els['aop-form-' + gateView].querySelector('input');
     if (first) setTimeout(function () { first.focus(); }, 30);
   }
@@ -181,6 +221,23 @@
     els['aop-auth-gate'].hidden = true;
     doc.documentElement.classList.remove('aop-auth-open');
     setInert(false);
+  }
+
+  /* بعد از ورود: دادهٔ محلی آنبوردینگ (اگر حساب تازه است) یک‌بار منتقل شود. */
+  async function migrateLocalOnce() {
+    /* فقط وقتی سرور برای این حساب هیچ داده‌ای ندارد (importPending) و دادهٔ آنبوردینگ
+       این دستگاه وجود دارد. اگر حساب روی سرور داده دارد، هرگز بازنویسی نمی‌شود. */
+    var st = root.AOPSync.status();
+    if (!st || !st.importPending) return;
+    var already = false;
+    try { already = root.localStorage.getItem(MIGRATED_KEY) === '1'; } catch (_) {}
+    if (already) return;
+    try {
+      await root.AOPSync.importLocal();
+      root.localStorage.setItem(MIGRATED_KEY, '1');
+    } catch (_) {
+      /* همگام‌سازی نبود یا سرور رد کرد: دادهٔ محلی دست‌نخورده می‌ماند. */
+    }
   }
 
   async function afterAuth(user) {
@@ -194,78 +251,91 @@
     els['aop-panel-profile'].elements.email.value = user.email || '';
     await root.AOPSync.start(user);
     root.AOPSync.configure({ backend: true, aiProxy: !!(healthCache && healthCache.ai_proxy) });
+    await migrateLocalOnce();
     routeAfterHydration();
   }
 
+  /* پس از ورود، اگر کاربر هنوز آنبوردینگ را نگذرانده، به آنبوردینگ می‌رود. */
   function routeAfterHydration() {
-    if (root.AOPSync.status().importPending) return; /* منتظر انتخاب کاربر */
+    if (root.AOPSync.status().importPending) return;
     var state = null;
-    try { state = JSON.parse(root.localStorage.getItem('aop.state.v1') || 'null'); } catch (_) {}
+    try { state = JSON.parse(root.localStorage.getItem(STATE_KEY) || 'null'); } catch (_) {}
     var onboarded = !!(state && ((state.settings && state.settings.onboarded) || (state.profile && state.profile.name)));
     var onEntry = /aop-entry\.html$/i.test(root.location.pathname);
-    var hash = /^#\/?[A-Za-z0-9_-]/.test(root.location.hash) ? root.location.hash : '';
     var wantsFresh = /(?:\?|&)fresh=1(?:&|$)/.test(root.location.search);
-    if (onboarded && onEntry && !wantsFresh) {
-      root.location.replace('./index.html' + hash);
-    } else if (!onboarded && !onEntry) {
-      root.location.replace('./aop-entry.html' + hash);
-    }
+    if (!onboarded && !onEntry && !wantsFresh) root.location.replace('./aop-entry.html');
+  }
+
+  /* ───────────────────────── حالت بدون حساب ───────────────────────── */
+  function enterLocalMode(message) {
+    mode = 'static';
+    root.AOPSync.configure({ backend: false, aiProxy: false });
+    hideGate();
+    els['aop-account-chip'].hidden = true;
+    banner(message || '');
   }
 
   /* ───────────────────────── فرم‌ها ───────────────────────── */
   function wireForms() {
     els['aop-tab-login'].addEventListener('click', function () { showGate('login'); });
     els['aop-tab-register'].addEventListener('click', function () { showGate('register'); });
-    Array.prototype.forEach.call(doc.querySelectorAll('.aop-auth-link'), function (btn) {
+    Array.prototype.forEach.call(doc.querySelectorAll('.aop-auth-link[data-view]'), function (btn) {
       btn.addEventListener('click', function () { showGate(btn.dataset.view); });
+    });
+    ['aop-skip-login', 'aop-skip-register'].forEach(function (id) {
+      var b = els[id];
+      if (b) b.addEventListener('click', function () {
+        enterLocalMode('بدون حساب: داده‌ها فقط روی همین دستگاه می‌مانند. برای همگام‌سازی، صفحه را دوباره بارگذاری کن.');
+        routeAfterHydration();
+      });
     });
 
     els['aop-form-login'].addEventListener('submit', async function (e) {
       e.preventDefault();
       var data = formData(this);
-      if (!data.username || !data.password) { msg(els['aop-auth-msg'], 'نام کاربری و رمز را کامل کن.', 'error'); return; }
+      if (!data.username || !data.password) { msg('نام کاربری و رمز را کامل کن.', 'error'); return; }
       busy(this, true, 'در حال ورود…');
-      msg(els['aop-auth-msg'], '');
+      msg('');
       try {
         var res = await root.AOPApi.login({ username: data.username.trim(), password: data.password });
         await afterAuth(res.user);
       } catch (err) {
-        msg(els['aop-auth-msg'], err.message || 'ورود ناموفق بود.', 'error');
+        msg(err.message || 'ورود ناموفق بود.', 'error');
       } finally { busy(this, false); }
     });
 
     els['aop-form-register'].addEventListener('submit', async function (e) {
       e.preventDefault();
       var data = formData(this);
-      if (!data.username || !data.password) { msg(els['aop-auth-msg'], 'نام کاربری و رمز الزامی است.', 'error'); return; }
-      if (data.password.length < 8) { msg(els['aop-auth-msg'], 'رمز باید دست‌کم ۸ نویسه باشد.', 'error'); return; }
+      if (!data.username || !data.password) { msg('نام کاربری و رمز الزامی است.', 'error'); return; }
+      if (data.password.length < 8) { msg('رمز باید دست‌کم ۸ نویسه باشد.', 'error'); return; }
       busy(this, true, 'در حال ساخت…');
-      msg(els['aop-auth-msg'], '');
+      msg('');
       try {
         var payload = { username: data.username.trim(), password: data.password };
-        if (data.display_name.trim()) payload.display_name = data.display_name.trim();
-        if (data.email.trim()) payload.email = data.email.trim();
+        if ((data.display_name || '').trim()) payload.display_name = data.display_name.trim();
+        if ((data.email || '').trim()) payload.email = data.email.trim();
         var res = await root.AOPApi.register(payload);
         await afterAuth(res.user);
       } catch (err) {
         var text = err.message || 'ثبت‌نام ناموفق بود.';
-        if (err.data && err.data.username) text = Array.isArray(err.data.username) ? err.data.username.join(' ') : String(err.data.username);
-        if (err.data && err.data.password) text = Array.isArray(err.data.password) ? err.data.password.join(' ') : String(err.data.password);
-        if (err.data && err.data.email) text = Array.isArray(err.data.email) ? err.data.email.join(' ') : String(err.data.email);
-        msg(els['aop-auth-msg'], text, 'error');
+        ['username', 'password', 'email'].forEach(function (k) {
+          if (err.data && err.data[k]) text = Array.isArray(err.data[k]) ? err.data[k].join(' ') : String(err.data[k]);
+        });
+        msg(text, 'error');
       } finally { busy(this, false); }
     });
 
     els['aop-form-reset'].addEventListener('submit', async function (e) {
       e.preventDefault();
       var data = formData(this);
-      if (!data.email) { msg(els['aop-auth-msg'], 'ایمیل را وارد کن.', 'error'); return; }
+      if (!data.email) { msg('ایمیل را وارد کن.', 'error'); return; }
       busy(this, true, 'در حال ارسال…');
       try {
         var res = await root.AOPApi.requestReset(data.email.trim());
-        msg(els['aop-auth-msg'], res.detail || 'اگر ایمیل ثبت شده باشد، لینک ارسال شد.', 'ok');
+        msg(res.detail || 'اگر ایمیل ثبت شده باشد، لینک ارسال شد.', 'ok');
       } catch (err) {
-        msg(els['aop-auth-msg'], err.message || 'ارسال ناموفق بود.', 'error');
+        msg(err.message || 'ارسال ناموفق بود.', 'error');
       } finally { busy(this, false); }
     });
 
@@ -273,52 +343,20 @@
       e.preventDefault();
       var data = formData(this);
       if (!resetPair) return;
-      if (!data.new_password || data.new_password.length < 8) {
-        msg(els['aop-auth-msg'], 'رمز باید دست‌کم ۸ نویسه باشد.', 'error'); return;
-      }
+      if (!data.new_password || data.new_password.length < 8) { msg('رمز باید دست‌کم ۸ نویسه باشد.', 'error'); return; }
       busy(this, true);
       try {
         await root.AOPApi.confirmReset({ uid: resetPair[0], token: resetPair[1], new_password: data.new_password });
         resetPair = null;
         try { root.history.replaceState(null, '', root.location.pathname); } catch (_) {}
         showGate('login', '');
-        msg(els['aop-auth-msg'], 'رمز تازه ثبت شد؛ حالا وارد شو.', 'ok');
+        msg('رمز تازه ثبت شد؛ حالا وارد شو.', 'ok');
       } catch (err) {
-        msg(els['aop-auth-msg'], err.message || 'لینک بازیابی نامعتبر است.', 'error');
+        msg(err.message || 'لینک بازیابی نامعتبر است.', 'error');
       } finally { busy(this, false); }
     });
 
     els['aop-auth-gate'].addEventListener('keydown', function (e) { trapFocus(this, e); });
-
-    /* انتخاب انتقال دادهٔ محلی */
-    els['aop-import-yes'].addEventListener('click', async function () {
-      this.disabled = true;
-      msg(els['aop-import-msg'], 'در حال انتقال…');
-      try {
-        await root.AOPSync.importLocal();
-        els['aop-auth-import'].hidden = true;
-        doc.documentElement.classList.remove('aop-auth-open');
-        setInert(false);
-        routeAfterHydration();
-      } catch (err) {
-        msg(els['aop-import-msg'], err.message || 'انتقال ناموفق بود.', 'error');
-        this.disabled = false;
-      }
-    });
-    els['aop-import-fresh'].addEventListener('click', async function () {
-      this.disabled = true;
-      try {
-        await root.AOPSync.startFresh();
-        els['aop-auth-import'].hidden = true;
-        doc.documentElement.classList.remove('aop-auth-open');
-        setInert(false);
-        routeAfterHydration();
-      } catch (err) {
-        msg(els['aop-import-msg'], err.message || 'شروع تازه ناموفق بود.', 'error');
-        this.disabled = false;
-      }
-    });
-    els['aop-auth-import'].addEventListener('keydown', function (e) { trapFocus(this, e); });
   }
 
   /* ───────────────────────── پنل حساب ───────────────────────── */
@@ -332,6 +370,7 @@
     return '';
   }
   function refreshSyncStatus() {
+    if (!els['aop-panel-sync']) return;
     els['aop-panel-sync'].textContent = syncStatusText();
     els['aop-account-chip'].classList.toggle('is-offline', !root.AOPApi.isOnline());
     els['aop-account-chip'].classList.toggle('is-dirty', root.AOPSync.status().dirty);
@@ -339,7 +378,7 @@
   function openPanel() {
     els['aop-account-panel'].hidden = false;
     refreshSyncStatus();
-    var first = els['aop-panel-profile'].elements.display_name;
+    var first = els['aop-panel-display'];
     if (first) first.focus();
   }
   function closePanel() {
@@ -356,8 +395,7 @@
     });
     els['aop-sync-now'].addEventListener('click', async function () {
       this.disabled = true;
-      try { await root.AOPSync.push(); await root.AOPSync.checkRevision(); }
-      catch (_) {}
+      try { await root.AOPSync.push(); await root.AOPSync.checkRevision(); } catch (_) {}
       refreshSyncStatus();
       this.disabled = false;
     });
@@ -376,43 +414,54 @@
       e.preventDefault();
       var data = formData(this);
       busy(this, true);
-      msg(els['aop-panel-msg'], '');
+      msg('');
       try {
         var res = await root.AOPApi.updateMe({
-          display_name: data.display_name.trim(),
-          email: data.email.trim()
+          display_name: (data.display_name || '').trim(),
+          email: (data.email || '').trim()
         });
         currentUser = res.user;
         els['aop-chip-name'].textContent = res.user.display_name || res.user.username;
         els['aop-panel-username'].textContent = res.user.display_name ? res.user.display_name + ' · ' + res.user.username : res.user.username;
-        msg(els['aop-panel-msg'], 'پروفایل ذخیره شد.', 'ok');
+        var pm = els['aop-panel-msg'];
+        pm.textContent = 'پروفایل ذخیره شد.';
+        pm.className = 'aop-auth-msg is-ok';
       } catch (err) {
         var text = err.message;
         if (err.data && err.data.email) text = Array.isArray(err.data.email) ? err.data.email.join(' ') : String(err.data.email);
-        msg(els['aop-panel-msg'], text || 'ذخیره ناموفق بود.', 'error');
+        var pme = els['aop-panel-msg'];
+        pme.textContent = text || 'ذخیره ناموفق بود.';
+        pme.className = 'aop-auth-msg is-error';
       } finally { busy(this, false); }
     });
     els['aop-panel-password'].addEventListener('submit', async function (e) {
       e.preventDefault();
       var data = formData(this);
       busy(this, true);
-      msg(els['aop-panel-msg'], '');
+      var pme = els['aop-panel-msg'];
+      pme.textContent = '';
       try {
         await root.AOPApi.changePassword({
           current_password: data.current_password,
           new_password: data.new_password
         });
         this.reset();
-        msg(els['aop-panel-msg'], 'رمز عبور تغییر کرد.', 'ok');
+        pme.textContent = 'رمز عبور تغییر کرد.';
+        pme.className = 'aop-auth-msg is-ok';
       } catch (err) {
         var text = err.message;
         if (err.data && err.data.new_password) text = Array.isArray(err.data.new_password) ? err.data.new_password.join(' ') : String(err.data.new_password);
-        msg(els['aop-panel-msg'], text || 'تغییر رمز ناموفق بود.', 'error');
+        pme.textContent = text || 'تغییر رمز ناموفق بود.';
+        pme.className = 'aop-auth-msg is-error';
       } finally { busy(this, false); }
     });
   }
 
   /* ───────────────────────── رویدادهای شبکه/نشست ───────────────────────── */
+  function banner(text) {
+    els['aop-net-banner'].textContent = text || '';
+    els['aop-net-banner'].hidden = !text;
+  }
   function wireEvents() {
     root.AOPApi.on('auth:expired', function () {
       if (mode !== 'backend') return;
@@ -425,14 +474,6 @@
       if (mode !== 'backend') return;
       els['aop-account-chip'].hidden = true;
       showGate('login', 'نشست منقضی شد؛ دوباره وارد شو.');
-    });
-    root.AOPSync.on('import-choice', function () {
-      els['aop-auth-import'].hidden = false;
-      doc.documentElement.classList.add('aop-auth-open');
-      doc.body.appendChild(els['aop-auth-import']);
-      keepInteractive(els['aop-auth-import']);
-      setInert(true);
-      setTimeout(function () { els['aop-import-yes'].focus(); }, 30);
     });
     root.AOPSync.on('saved', refreshSyncStatus);
     root.AOPSync.on('saving', refreshSyncStatus);
@@ -451,10 +492,6 @@
       refreshSyncStatus();
     });
   }
-  function banner(text) {
-    els['aop-net-banner'].textContent = text || '';
-    els['aop-net-banner'].hidden = !text;
-  }
 
   /* ───────────────────────── بوت ───────────────────────── */
   async function boot() {
@@ -466,24 +503,27 @@
     wireEvents();
 
     var health = null;
-    try { health = await root.AOPApi.health(4000); }
-    catch (_) { health = null; }
+    try { health = await root.AOPApi.health(4000); } catch (_) { health = null; }
     healthCache = health;
 
+    /* بک‌اند در دسترس نیست: اپ محلی مثل قبل کار می‌کند، بدون دروازه. */
     if (!health || health.status !== 'ok') {
-      /* بک‌اند در دسترس نیست (GitHub Pages/آفلاین) → رفتار محلی قبلی، بدون دروازه */
       mode = 'static';
       root.AOPSync.configure({ backend: false, aiProxy: false });
       return;
     }
 
     mode = 'backend';
-    /* پروکسی AI فقط برای کاربر واردشده باز است (IsAuthenticated). پیش از ورود
-       خاموش می‌ماند تا درخواست‌ها بی‌دلیل 401 نگیرند؛ پس از احراز هویت روشن می‌شود. */
     root.AOPSync.configure({ backend: true, aiProxy: false });
     doc.documentElement.classList.add('aop-backend-mode');
+    migrationNote();
 
-    /* لینک بازیابی رمز: ?reset=uid.token */
+    /* اگر ثبت‌نام بسته باشد، تب آن پنهان می‌شود (بدون دکمهٔ مرده). */
+    if (health.registration === false) {
+      els['aop-tab-register'].hidden = true;
+      els['aop-tab-login'].parentElement.classList.add('is-single');
+    }
+
     try {
       var params = new URLSearchParams(root.location.search);
       var pair = params.get('reset');
@@ -495,11 +535,10 @@
     } catch (_) {}
 
     var me = null;
-    try { me = await root.AOPApi.me(); }
-    catch (_) { me = null; }
+    try { me = await root.AOPApi.me(); } catch (_) { me = null; }
 
-    if (me && me.user) await afterAuth(me.user);
-    else showGate('login');
+    if (me && me.user) { await afterAuth(me.user); return; }
+    showGate('login');
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

@@ -28,6 +28,12 @@ class AuthFlowTests(TestCase):
         self.assertEqual(me.status_code, 200)
         self.assertTrue(User.objects.get(username="arman").check_password("S3cure-pass!"))
 
+    @override_settings(ALLOW_SIGNUP=False)
+    def test_register_closed_returns_403(self):
+        resp = self._register(username="closed1")
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(User.objects.filter(username="closed1").exists())
+
     def test_register_persian_username(self):
         resp = self._register(username="آرمان")
         self.assertEqual(resp.status_code, 201)

@@ -179,6 +179,18 @@ journalctl -u aop-gunicorn -n 80 --no-pager
 
 ---
 
+### بستن ثبت‌نام عمومی (اختیاری)
+
+اگر می‌خواهی فقط خودت حساب داشته باشی:
+
+```bash
+sudo nano /opt/aop/shared/.env      # ALLOW_SIGNUP=false
+sudo systemctl restart aop-gunicorn
+```
+
+تب «ساخت حساب» در صفحهٔ ورود خودکار پنهان می‌شود و endpoint ثبت‌نام 403 می‌دهد
+(`/api/v1/health/` مقدار `registration: false` را برمی‌گرداند).
+
 ## ۳) ساخت ادمین و اولین ورود
 
 ```bash

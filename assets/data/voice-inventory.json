@@ -660,6 +660,18 @@
       ]
     },
     {
+      "text": "اختیاری",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
+      "text": "اختیاری، برای بازیابی رمز",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
       "text": "ادامه",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1042,12 +1054,6 @@
       ]
     },
     {
-      "text": "انتقال ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
       "text": "انتهای صفحه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1179,6 +1185,12 @@
       "text": "ایده‌ها",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "ایمیل",
+      "sources": [
+        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -1603,6 +1615,12 @@
       "text": "بدون تجهیزات یا با حداقل تجهیزات",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "بدون حساب: داده‌ها فقط روی همین دستگاه می‌مانند. برای همگام‌سازی، صفحه را دوباره بارگذاری کن.",
+      "sources": [
+        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -2885,6 +2903,12 @@
       ]
     },
     {
+      "text": "حروف لاتین/عدد؛ نام نمایشی جدا است.",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
       "text": "حرکت",
       "sources": [
         "assets/js/aop-workout.js",
@@ -3134,6 +3158,12 @@
       ]
     },
     {
+      "text": "دادهٔ آنبوردینگ این دستگاه پس از ورود به حساب منتقل می‌شود.",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
       "text": "داده‌های تمرین بارگذاری نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3238,12 +3268,6 @@
     },
     {
       "text": "در حال ارسال…",
-      "sources": [
-        "assets/js/auth-gate.js"
-      ]
-    },
-    {
-      "text": "در حال انتقال…",
       "sources": [
         "assets/js/auth-gate.js"
       ]
@@ -3486,6 +3510,12 @@
       "text": "دستیار آینده‌نگری",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دست‌کم ۸ نویسه",
+      "sources": [
+        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -3854,7 +3884,19 @@
       ]
     },
     {
+      "text": "رمز عبور",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
       "text": "رمز عبور تغییر کرد.",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
+      "text": "رمز فعلی",
       "sources": [
         "assets/js/auth-gate.js"
       ]
@@ -4541,12 +4583,6 @@
       "text": "شرح و محتوای شبکه برای AI ارسال می‌شود",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "شروع تازه ناموفق بود.",
-      "sources": [
-        "assets/js/auth-gate.js"
       ]
     },
     {
@@ -5987,6 +6023,18 @@
       ]
     },
     {
+      "text": "نام نمایشی",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
+      "text": "نام کاربری",
+      "sources": [
+        "assets/js/auth-gate.js"
+      ]
+    },
+    {
       "text": "نام کاربری و رمز الزامی است.",
       "sources": [
         "assets/js/auth-gate.js"
@@ -6659,7 +6707,7 @@
       ]
     },
     {
-      "text": "ورود یا ثبت‌نام",
+      "text": "ورود یا ساخت حساب",
       "sources": [
         "assets/js/auth-gate.js"
       ]
