@@ -82,8 +82,12 @@ cat ~/.ssh/lalamoz_deploy      # تمام محتوا، از -----BEGIN تا ----
 | `Host key verification failed` | DNS/IP عوض شده | `ssh-keyscan` در workflow خودکار است؛ `VPS_HOST` را درست کنید |
 | health check failed + rollback | کد/متغیر محیط ناقص | لاگ `journalctl -u aop-gunicorn -n 100`؛ بکاپ `predeploy-…` |
 
-## ۶) نکته دربارهٔ Pages
+## ۶) نکته دربارهٔ Pages و تست‌های مرورگری
 
-`deploy-pages.yml` همچنان برای استقرار استاتیک (حالت بدون بک‌اند) وجود دارد و مستقل است.
-اگر نمی‌خواهید Pages هم منتشر شود، در `Settings → Pages` منبع را روی «None» بگذارید؛
-روی VPS اثری ندارد.
+- `deploy-pages.yml` به‌طور پیش‌فرض **منتشر نمی‌کند** (job دیپلوی skipped): فقط تست‌های
+  فرانت‌اند/Puppeteer را روی هر push و PR اجرا می‌کند. برای انتشار استاتیک اختیاری:
+  `Settings → Variables → Actions → DEPLOY_PAGES=true` و `Pages → Source: GitHub Actions`.
+- لاگ تست‌های مرورگری روی این ریپو قابل دانلود نیست؛ هر تست خروجی‌اش را در
+  `/tmp/browser-logs` می‌ریزد و در صورت شکست artifact با نام `browser-test-logs` آپلود می‌شود.
+- `Deploy to VPS` تا وقتی `VPS_DEPLOY_ENABLED=true` نشده skipped می‌ماند؛
+  پس merge‌ها از همان ابتدا سبز هستند و با ست‌کردن Secretها بدون تغییر کد فعال می‌شود.
