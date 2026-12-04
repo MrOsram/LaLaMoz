@@ -117,25 +117,37 @@ jobs:
             "$VPS_USER@$VPS_HOST:$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz"
 
       - name: Update (backup → migrate → restart → health check → auto rollback)
+        id: update
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
-          set -euo pipefail
-          set +e
-          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+          set -uo pipefail
+          LOGF=/tmp/server-update.log
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
             "sudo bash '$APP_DIR/current/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'; rc=\$?; \
-             echo '── — server-side updater log — ──'; sudo tail -60 '$APP_DIR/shared/update.log' 2>/dev/null; exit \$rc"
+             echo '── server-side updater log ──'; sudo tail -200 '$APP_DIR/shared/update.log' 2>/dev/null; exit \$rc" \
+            >"$LOGF" 2>&1
           rc=$?
+          cat "$LOGF"
           if [ "$rc" -ne 0 ]; then
-            echo "::error::update.sh روی سرور شکست خورد (کد $rc). لاگ کامل: $APP_DIR/shared/update.log"
-            echo "::error::روی سرور: sudo tail -80 /opt/aop/shared/update.log"
+            echo "::error::update.sh روی سرور شکست خورد (کد $rc)."
+            echo "::error::لاگ کامل: $APP_DIR/shared/update.log روی سرور (artifact «server-update-log» هم دارد)."
             exit "$rc"
           fi
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
             "rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
+
+      - name: Upload server update log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-update-log
+          path: /tmp/server-update.log
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Summary
         run: |
