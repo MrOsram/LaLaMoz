@@ -83,10 +83,70 @@ class KeyPool:
 pool = KeyPool()
 
 
+# ── مدل‌ها و زنجیرهٔ اولویت ─────────────────────────────────────────────────
+# تصمیم صاحب محصول:
+#   اولویت ۱ = gpt-6-luna  (تنها مدل اول)
+#   اولویت ۲ = فهرست کامل زیر، به همین ترتیب (۳۲ مدل رسمی Coarena)
+# منبع فهرست: GET https://coarena.ai/api/v1/models — دسامبر ۲۰۲۶.
+PREFERRED_MODEL = "gpt-6-luna"
+
+SECOND_PRIORITY_MODELS = [
+    "claude-fable-5",
+    "claude-fable-5-1",
+    "claude-fable-5-2",
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "deepseek-v4-1-flash-1017",
+    "ergo-1-0",
+    "gemini-3-8-flash",
+    "gemini-4-argon",
+    "gemini-4-carbon",
+    "glm-5-3-flash",
+    "gpt-6-1-sol",
+    "gpt-6-1-terra",
+    "gpt-6-2-astra",
+    "gpt-6-2-sol",
+    "gpt-6-astra",
+    "grok-4-7",
+    "hy4",
+    "kimi-k2-5",
+    "kimi-k3",
+    "kimi-k3-1-pro",
+    "mimo-v2-6-pro",
+    "minimax-m3-1-flash",
+    "ministral-3-14b",
+    "ministral-3-3b",
+    "ministral-3-8b",
+    "mistral-large-3",
+    "nova-2-lite",
+    "nova-lite",
+    "nova-pro",
+    "qwen3-8-2-4t-a95b",
+]
+
+# سازگاری با نسخهٔ قبل (نام قدیمی همین فهرست)
+COARENA_MODELS = SECOND_PRIORITY_MODELS
+
+
+def default_model_chain(preferred: str = "") -> list[str]:
+    """اولویت ۱ (gpt-6-luna) و بعد اولویت ۲ با همان ترتیب ثبت‌شده.
+
+    اگر `preferred` چیز دیگری باشد، اول می‌آید و سپس همان زنجیره.
+    """
+    chain: list[str] = []
+    for m in ([preferred or PREFERRED_MODEL] + SECOND_PRIORITY_MODELS):
+        m = (m or "").strip()
+        if m and m.lower() not in {x.lower() for x in chain}:
+            chain.append(m)
+    return chain
+
+
 def is_key_failure(status: int) -> bool:
+    """خطاهایی که یعنی «این کلید الان به کار نمی‌آید» → کلید بعدی."""
     return status in KEY_FAILURE_STATUSES or status >= SERVER_ERROR_MIN
 
 
 def has_next_model(status: int) -> bool:
-    # مدل ناموجود یا در دسترس نبودن مدل روی این کلید: ارزش تلاش با مدل بعدی را دارد
+    """خطاهایی که با مدل بعدی شانس دارد (مدل ناموجود/غیرمجاز)."""
     return status in (400, 404, 422)

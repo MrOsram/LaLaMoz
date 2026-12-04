@@ -36,6 +36,26 @@ def _ai_key_health():
         return {"total": 0, "ready": 0, "items": []}
 
 
+def _ai_model_chain():
+    """مدل ترجیحی + زنجیرهٔ پشتیبان (حداکثر ۶ مورد برای خوانایی)."""
+    try:
+        from apps.aiproxy.keys import default_model_chain
+
+        preferred = getattr(settings, "AI_PREFERRED_MODEL", "") or ""
+        explicit = list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+        chain = ([preferred] if preferred else []) + (explicit or [])
+        if not explicit:
+            chain = default_model_chain(preferred)
+        return {
+            "preferred": preferred,
+            "strict": bool(getattr(settings, "AI_MODEL_STRICT", False)),
+            "chain": chain[:6],
+            "chain_total": len(default_model_chain(preferred)) if not explicit else len(chain),
+        }
+    except Exception:  # noqa: BLE001
+        return {"preferred": "", "strict": False, "chain": [], "chain_total": 0}
+
+
 @never_cache
 @require_GET
 def health(request):
@@ -57,6 +77,8 @@ def health(request):
         ),
         # تعداد کلیدهای استخر و چندتا «گرم» هستند (فقط عدد و ۴ کاراکتر آخر، هرگز کلید کامل)
         "ai_keys": _ai_key_health(),
+        # زنجیرهٔ مدل‌هایی که به‌ترتیب امتحان می‌شوند (برای بازبینی و پشتیبانی)
+        "ai_models": _ai_model_chain(),
         # دروازهٔ ورود روی این مقدار تصمیم می‌گیرد (تب «ساخت حساب» وقتی بسته است پنهان شود)
         "registration": bool(getattr(settings, "ALLOW_SIGNUP", True)),
         # برای بازبینی سریع: curl /api/v1/health/ → session_days باید 3650 باشد اگر «ابد» فعال است
