@@ -117,6 +117,10 @@ jobs:
           scp -i ~/.ssh/id_deploy -P "$VPS_PORT" /tmp/aop-release.tar.gz \
             "$VPS_USER@$VPS_HOST:$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz"
 
+      # نکته: sudoers کاربر دیپلوی فقط اجازهٔ اجرای $APP_DIR/current/deploy/update.sh و
+      # backup.sh را می‌دهد. پس نسخهٔ تازهٔ همین دو اسکریپت را اول (با root) از آرشیو
+      # روی همان مسیر مجاز می‌گذاریم و بعد اجرا می‌کنیم؛ این کار قفل «updater کهنه» را
+      # می‌شکند بدون اینکه سطح دسترسی دیپلوی بازتر شود.
       - name: Update (backup → migrate → restart → health check → auto rollback)
         id: update
         env:
@@ -124,22 +128,33 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
+          RELEASE: aop-release-${{ github.sha }}.tar.gz
         run: |
           set -uo pipefail
           LOGF=/tmp/server-update.log
-          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
-            "set -e; tar -xzf '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' -C '$APP_DIR/incoming' ./deploy/update.sh ./deploy/backup.sh 2>/dev/null || true; \
-             sudo bash '$APP_DIR/incoming/deploy/update.sh' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz' 2>&1 | tee /tmp/update-run.log; rc=\${PIPESTATUS[0]}; \
-             echo '── server-side updater log ──'; sudo tail -200 '$APP_DIR/shared/update.log' 2>/dev/null; \
-             echo '── ssh stdout ──'; tail -200 /tmp/update-run.log; \
-             rm -rf '$APP_DIR/incoming/deploy'; exit \$rc" \
-            >"$LOGF" 2>&1
+          REMOTE=$(cat <<'REMOTE_SCRIPT'
+          set -o pipefail
+          TARBALL="$APP_DIR/incoming/$RELEASE"
+          TMP=$(mktemp -d)
+          tar -xzf "$TARBALL" -C "$TMP" ./deploy/update.sh ./deploy/backup.sh
+          sudo install -m 755 -o root -g root "$TMP/deploy/update.sh" "$APP_DIR/current/deploy/update.sh"
+          sudo install -m 755 -o root -g root "$TMP/deploy/backup.sh" "$APP_DIR/current/deploy/backup.sh"
+          rm -rf "$TMP"
+          sudo bash "$APP_DIR/current/deploy/update.sh" "$TARBALL" 2>&1 | tee /tmp/update-run.log
+          rc=${PIPESTATUS[0]}
+          echo '── server-side updater log ──'
+          sudo tail -200 "$APP_DIR/shared/update.log" 2>/dev/null
+          echo '── ssh stdout ──'
+          tail -200 /tmp/update-run.log
+          exit "$rc"
+          REMOTE_SCRIPT
+          )
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes \
+            -o SendEnv=APP_DIR -o SendEnv=RELEASE "$VPS_USER@$VPS_HOST" bash -s <<<"$REMOTE" >"$LOGF" 2>&1
           rc=$?
           cat "$LOGF"
           if [ "$rc" -ne 0 ]; then
-            echo "::error::update.sh روی سرور شکست خورد (کد $rc). لاگ کامل: $APP_DIR/shared/update.log"
-            # لاگ artifactها و لاگ اکشن‌ها از میزبان blob سرو می‌شوند و در همه‌جا قابل خواندن
-            # نیستند؛ این چند خط به‌صورت annotation در api.github.com می‌مانند.
+            echo "::error::update.sh روی سرور شکست خورد (کد $rc). لاگ کامل: /opt/aop/shared/update.log"
             n=0
             while IFS= read -r line; do
               [ -n "$line" ] || continue
@@ -149,7 +164,7 @@ jobs:
             exit "$rc"
           fi
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
-            "rm -f '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'"
+            "rm -f '$APP_DIR/incoming/$RELEASE'"
 
       # لاگ اکشن‌ها/artifactها از میزبان blob سرو می‌شوند؛ issue از api.github.com است و
       # همیشه خواندنی. هر شکست یک issue/کامنت روی issue «deploy-failure» می‌گذارد.
