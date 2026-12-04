@@ -84,27 +84,38 @@ jobs:
 
       - name: Browser test — header overlap
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_header_overlap.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_header_overlap.mjs 2>&1 | tee "/tmp/browser-logs/test_header_overlap.mjs.log"
 
       - name: Browser test — magicbox route
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_magicbox_route.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_magicbox_route.mjs 2>&1 | tee "/tmp/browser-logs/test_magicbox_route.mjs.log"
 
       - name: Browser test — voice control
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_voice_browser.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_voice_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_voice_browser.mjs.log"
 
       - name: Browser test — foresight AI
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_foresight_ai.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_foresight_ai.mjs 2>&1 | tee "/tmp/browser-logs/test_foresight_ai.mjs.log"
 
       - name: Browser test — platform updates
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_updates_browser.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_updates_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_updates_browser.mjs.log"
 
       - name: Browser test — pop-ups, redirects, injection (security)
         if: steps.puppeteer.outputs.ready == '1'
-        run: node scripts/test_security_browser.mjs
+        run: mkdir -p /tmp/browser-logs && node scripts/test_security_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_security_browser.mjs.log"
+
+      # لاگ اکشن‌ها روی این ریپو قابل دانلود نیست؛ لاگ تست‌های مرورگری را به‌عنوان
+      # artifact می‌گذاریم تا در شکست، علت واقعی قابل خواندن باشد.
+      - name: Upload browser test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-logs
+          path: /tmp/browser-logs
+          if-no-files-found: ignore
+          retention-days: 7
 
   deploy:
     name: Deploy static site to GitHub Pages
