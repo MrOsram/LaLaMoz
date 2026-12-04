@@ -81,7 +81,8 @@ sudo bash deploy/setup-domain.sh example.com you@example.com
 sudo bash deploy/setup-domain.sh --ip-only
 ```
 
-چک‌لیست گام‌به‌گام: **[docs/backend/vps-quickstart.md](docs/backend/vps-quickstart.md)**
+چک‌لیست گام‌به‌گام: **[docs/backend/vps-quickstart.md](docs/backend/vps-quickstart.md)** ·
+نسخهٔ کوتاه برای سروری که Ubuntuاش آماده است: **[deploy-now.md](docs/backend/deploy-now.md)**
 (انتقال کد، ادمین، کلید AI، به‌روزرسانی بدون قطعی، بکاپ، پذیرش پس از انتشار).
 
 **دیپلوی خودکار (merge = deploy):** یک‌بار `sudo bash deploy/setup-ci-deploy.sh` روی سرور،
