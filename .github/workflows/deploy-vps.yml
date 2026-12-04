@@ -55,6 +55,7 @@ jobs:
       AI_PROXY_ENABLED: ${{ vars.AI_PROXY_ENABLED }}
       AI_PREFERRED_MODEL: ${{ vars.AI_PREFERRED_MODEL }}
       AI_MODEL_FALLBACKS: ${{ vars.AI_MODEL_FALLBACKS }}
+      AI_MODEL_STRICT: ${{ vars.AI_MODEL_STRICT }}
     steps:
       - name: Refuse to run without SSH secrets
         env:
@@ -155,6 +156,7 @@ jobs:
             [ -n "${AI_PROXY_ENABLED:-}" ] && printf 'AI_PROXY_ENABLED=%s\n' "${AI_PROXY_ENABLED//[^0-9a-zA-Z]/}"
             [ -n "${AI_PREFERRED_MODEL:-}" ] && printf 'AI_PREFERRED_MODEL=%s\n' "${AI_PREFERRED_MODEL//[^A-Za-z0-9._\/-]/}"
             [ -n "${AI_MODEL_FALLBACKS:-}" ] && printf 'AI_MODEL_FALLBACKS=%s\n' "${AI_MODEL_FALLBACKS//[^A-Za-z0-9._\/,-]/}"
+            [ -n "${AI_MODEL_STRICT:-}" ] && printf 'AI_MODEL_STRICT=%s\n' "${AI_MODEL_STRICT//[^0-9a-zA-Z]/}"
           } > /tmp/ai.env
           if [ ! -s /tmp/ai.env ]; then
             echo "::notice title=ai::هیچ مقدار AI برای نوشتن نبود (سرور دست‌نخورده)"
@@ -251,7 +253,8 @@ jobs:
           # تعداد کلیدهای استخر و چندتا گرم‌اند (بدون افشای مقدار کلید)
           AIKEYS=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"total": *\([0-9]*\).*/\1/p' | tail -1)
           AIREADY=$(printf '%s' "$AIJSON" | sed -n 's/.*"ai_keys": *{[^}]*"ready": *\([0-9]*\).*/\1/p' | tail -1)
-          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] ai_keys=[${AIKEYS:-0}/${AIREADY:-0}] log=[$STEP]"
+          AICHAIN=$(printf '%s' "$AIJSON" | sed -n 's/.*"chain_total": *\([0-9]*\).*/\1/p' | tail -1)
+          echo "env_value=[$ENV_VAL] has_key=[$HAS_KEY] live_days=[$LIVE] ai_proxy=[${AI:-unknown}] ai_keys=[${AIKEYS:-0}/${AIREADY:-0}] model_chain=[${AICHAIN:-0}] log=[$STEP]"
           REMOTE
           echo "$OUT"
           echo "::notice title=session-lifetime::$(printf '%s' "$OUT" | tr -d '\r' | tail -1)"

@@ -179,11 +179,16 @@ AI_UPSTREAM_KEYS = _load_keys()
 # مدل ترجیحی و زنجیرهٔ پشتیبان (هر کدام جدا با کاما). اگر خالی باشد، مدل خواستهٔ کلاینت
 # دست‌نخورده می‌ماند و فقط کلیدها می‌چرخند.
 AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gpt-6-luna")
+# زنجیرهٔ پشتیبان: اگر خالی باشد، فهرست رسمی Coarena (۳۳ مدل) به‌ترتیب اولویت استفاده
+# می‌شود — از apps.aiproxy.keys.default_model_chain. اگر پر باشد، همان اولویت است.
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]
+AI_MODEL_STRICT = env.bool("AI_MODEL_STRICT", default=False)  # True = مدل کلاینت را عوض نکن
 # سوخت‌گیری استخر
 AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=30)        # پایه، ثانیه
 AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=600)
-AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار (تعداد کلیدها)
+AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار
+# سقف مدل‌های امتحان‌شده در یک درخواست (با تعداد کلیدها ضرب می‌شود)
+AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=3)
 AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=120.0)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 

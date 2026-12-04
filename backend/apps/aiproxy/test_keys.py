@@ -139,3 +139,46 @@ class FailoverTests(TestCase):
         with self._cfg():
             resp = self.client.get("/api/v1/health/")
         self.assertTrue(resp.json()["ai_proxy"])
+
+
+class ModelChainTests(TestCase):
+    def test_default_chain_covers_all_provider_families(self):
+        from .keys import COARENA_MODELS, default_model_chain
+
+        chain = default_model_chain("gpt-6-luna")
+        self.assertEqual(chain[0], "gpt-6-luna")
+        self.assertGreaterEqual(len(chain), 15)
+        families = ("gpt-", "claude-", "gemini-", "grok-", "kimi-", "qwen", "glm-", "deepseek-")
+        for prefix in families:
+            self.assertTrue(any(m.startswith(prefix) for m in chain), f"missing family {prefix}")
+        # هیچ تکراری (با حساسیت به بزرگی/کوچکی حروف)
+        lowered = [m.lower() for m in chain]
+        self.assertEqual(len(lowered), len(set(lowered)))
+        # همه از فهرست رسمی می‌آیند یا مدل ترجیحی‌اند
+        self.assertTrue(set(chain) <= set(COARENA_MODELS) | {"gpt-6-luna"})
+
+    def test_explicit_fallbacks_win_over_default_chain(self):
+        with override_settings(AI_MODEL_FALLBACKS=["nova-lite"], AI_PREFERRED_MODEL="gpt-6-luna"):
+            from .views import _model_candidates
+
+            chain = _model_candidates({"model": "gpt-6-luna"})
+        self.assertEqual(chain, ["gpt-6-luna", "nova-lite"])
+
+    def test_strict_mode_never_swaps_the_model(self):
+        with override_settings(AI_MODEL_STRICT=True, AI_MODEL_FALLBACKS=["nova-lite"]):
+            from .views import _model_candidates
+
+            self.assertEqual(_model_candidates({"model": "gpt-6-luna"}), ["gpt-6-luna"])
+
+    def test_client_model_is_tried_first(self):
+        with override_settings(AI_MODEL_FALLBACKS=[], AI_MODEL_STRICT=False, AI_PREFERRED_MODEL="gpt-6-luna"):
+            from .views import _model_candidates
+
+            chain = _model_candidates({"model": "kimi-k3"})
+        self.assertEqual(chain[0], "kimi-k3")
+
+    def test_chain_is_capped(self):
+        from .views import _cap_chain
+
+        with override_settings(AI_MAX_ATTEMPTS=0, AI_MAX_MODEL_TRIES=2):
+            self.assertEqual(len(_cap_chain(["a", "b", "c", "d"], keys_len=3)), 2)

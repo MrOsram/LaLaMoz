@@ -266,7 +266,24 @@ AI_UPSTREAM_KEYS = sk-coarena-aaa...,sk-coarena-bbb...,…   (۹ کلید)
 | متغیر | معنی | نمونه |
 |---|---|---|
 | `AI_PREFERRED_MODEL` | مدل ترجیحی | `gpt-6-luna` |
-| `AI_MODEL_FALLBACKS` | زنجیرهٔ جایگزین (کاما) | `gpt-6-nova,gemini-3-pro,claude-5-sonnet` |
+| `AI_MODEL_FALLBACKS` | زنجیرهٔ جایگزین دستی (کاما). **خالی = زنجیرهٔ رسمی** | `claude-opus-5-5,gemini-4-argon,nova-lite` |
+| `AI_MODEL_STRICT` | `1` = مدل کلاینت هرگز عوض نشود | `0` |
+
+زنجیرهٔ پیش‌فرض (وقتی `AI_MODEL_FALLBACKS` خالی است) از فهرست رسمی Coarena
+(`GET https://coarena.ai/api/v1/models` — ۳۳ مدل، دسامبر ۲۰۲۶) ساخته می‌شود، از هر
+خانواده یک نماینده، تا قطعی یک سرویس‌دهنده کل سرویس را نخواباند:
+
+```
+gpt-6-luna → gpt-6-2-sol → gpt-6-1-terra → gpt-6-2-astra → gpt-6-astra → gpt-6-1-sol
+→ claude-fable-5-2 → claude-opus-5-5 → claude-sonnet-5-5 → claude-haiku-5-5 → claude-fable-5
+→ gemini-4-argon → gemini-4-carbon → gemini-3-8-flash
+→ grok-4-7 → kimi-k3-1-pro → qwen3-8-2-4t-a95b → glm-5-3-flash → deepseek-v4-1-flash-1017
+→ minimax-m3-1-flash → mistral-large-3 → mimo-v2-6-pro
+```
+
+در هر درخواست حداکثر `AI_MAX_MODEL_TRIES` مدل (پیش‌فرض ۳) × تعداد کلیدها امتحان می‌شود،
+تا پاسخِ کند هرگز به دقیقه نکشد. `/api/v1/health/` → `ai_models.chain` همین زنجیره را
+نشان می‌دهد.
 
 اگر کلاینت مدلی بخواهد که در دسترس نیست، به ترتیب ترجیحی بعدی می‌رود.
 

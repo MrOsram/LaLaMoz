@@ -56,22 +56,48 @@ def _auth_headers_with(key):
 
 
 def _model_candidates(payload):
-    """مدل‌هایی که ارزش امتحان دارند: مدل خواسته‌شده، سپس ترجیحی، سپس پشتیبان‌ها."""
-    models = []
+    """زنجیرهٔ مدل برای تلاش‌ها.
+
+    - مدل خواستهٔ کلاینت اول (اگر فرستاده باشد).
+    - سپس `AI_MODEL_FALLBACKS` اگر دستی ست شده باشد؛ وگرنه زنجیرهٔ پیش‌فرض فهرست رسمی
+      Coarena از فایل `keys.py` (۳۳ مدل، خانواده‌های مختلف).
+    - `AI_MODEL_STRICT=1` یعنی مدل کلاینت را هرگز عوض نکن (فقط همان مدل).
+    """
+    from .keys import default_model_chain
+
+    wanted = ""
     if isinstance(payload, dict):
-        wanted = payload.get("model")
-        if isinstance(wanted, str) and wanted.strip():
-            models.append(wanted.strip())
+        raw = payload.get("model")
+        if isinstance(raw, str) and raw.strip():
+            wanted = raw.strip()
+
+    if getattr(settings, "AI_MODEL_STRICT", False):
+        return [wanted] if wanted else []
+
     preferred = getattr(settings, "AI_PREFERRED_MODEL", "") or ""
-    if preferred:
-        models.append(preferred)
-    models += list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+    explicit = list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+
+    models = []
+    if wanted:
+        models.append(wanted)
+    if explicit:
+        models += explicit                       # زنجیرهٔ دستی کاربر
+        if preferred and preferred.lower() not in {m.lower() for m in models}:
+            models.append(preferred)
+    else:
+        models += default_model_chain(preferred)  # زنجیرهٔ کامل رسمی
+
     seen, out = set(), []
     for m in models:
         if m and m.lower() not in seen:
             seen.add(m.lower())
             out.append(m)
     return out
+
+
+def _cap_chain(chain, keys_len):
+    """سقف تلاش: چند مدل (پیش‌فرض ۳) × تعداد کلیدها — یک درخواستِ بدشانس نباید دقیقه‌ها طول بکشد."""
+    return chain[: max(int(getattr(settings, "AI_MAX_MODEL_TRIES", 3)), 1)]
 
 
 def _with_model(body: bytes, model: str) -> bytes:
@@ -111,6 +137,7 @@ def _attempt_plan(payload, keys, client_key):
     if not models:
         models = [None]                  # مدل خواستهٔ کلاینت دست‌نخورده می‌ماند
     ordered = pool.order(keys)
+    models = _cap_chain(models, len(ordered))
     plan = [(key, model) for model in models for key in ordered]
     limit = settings.AI_MAX_ATTEMPTS or len(plan)
     return plan[: max(limit, 1)]
