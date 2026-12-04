@@ -1,0 +1,141 @@
+"""استخر کلیدها + failover واقعی: کلید ۴۲۹/۴۰۱ باید بی‌صدا با کلید بعدی جبران شود."""
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+
+from .keys import KeyPool
+
+
+class _Flaky(BaseHTTPRequestHandler):
+    """کلید «bad-…» را رد می‌کند، کلید «good-…» را می‌پذیرد؛ مدل ناموجود را ۴۰۴ می‌دهد."""
+
+    seen_auth = []
+    seen_models = []
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, payload):
+        import json
+        raw = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_POST(self):
+        import json
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length) or b"{}")
+        auth = self.headers.get("Authorization", "")
+        _Flaky.seen_auth.append(auth)
+        _Flaky.seen_models.append(body.get("model"))
+        if "bad" in auth:
+            return self._send(429, {"error": "quota exhausted"})
+        if body.get("model") == "missing-model":
+            return self._send(404, {"error": "model not found"})
+        return self._send(200, {"ok": True, "model": body.get("model"), "auth": auth[-4:]})
+
+    def do_GET(self):
+        self._send(200, {"data": [{"id": "gpt-6-luna"}]})
+
+
+class KeyPoolTests(TestCase):
+    def test_round_robin_and_cooldown(self):
+        p = KeyPool()
+        keys = ["k1", "k2", "k3"]
+        first = p.order(keys)
+        second = p.order(keys)
+        self.assertNotEqual(first, second)          # نوبتی می‌چرخد
+        p.penalize("k1", 429, cooldown=30, cap=600)
+        self.assertNotIn("k1", p.available(keys))
+        snap = p.snapshot(keys)
+        self.assertEqual(snap["ready"], 2)
+        p.reward("k1")
+        self.assertIn("k1", p.available(keys))
+
+    def test_cooldown_grows_and_caps(self):
+        p = KeyPool()
+        for _ in range(5):
+            p.penalize("k", 500, cooldown=30, cap=100)
+        self.assertLessEqual(p.snapshot(["k"])["items"][0]["cooldown_s"], 100)
+
+
+class FailoverTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _Flaky)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}/v1"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        super().tearDownClass()
+
+    def setUp(self):
+        from apps.accounts.models import User
+        from .keys import pool
+
+        _Flaky.seen_auth = []
+        _Flaky.seen_models = []
+        pool.__init__()  # وضعیت تمیز برای هر تست
+        self.user = User.objects.create_user(username="pool", password="S3cure-pass!")
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def _cfg(self, **extra):
+        values = {
+            "AI_PROXY_ENABLED": True,
+            "AI_UPSTREAM_BASE": self.base,
+            "AI_UPSTREAM_KEYS": ["bad-key-1111", "good-key-2222"],
+            "AI_UPSTREAM_KEY": "",
+            "AI_PREFERRED_MODEL": "gpt-6-luna",
+            "AI_MODEL_FALLBACKS": [],
+            "AI_PROXY_TIMEOUT": 5.0,
+            "AI_MAX_ATTEMPTS": 0,
+        }
+        values.update(extra)
+        return override_settings(**values)
+
+    def test_second_key_takes_over_silently(self):
+        with self._cfg():
+            resp = self.client.post("/api/v1/ai/chat/completions",
+                                    {"model": "gpt-6-luna", "messages": []}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["model"], "gpt-6-luna")
+        self.assertEqual(resp.json()["auth"], "2222")
+        self.assertEqual(len(_Flaky.seen_auth), 2)   # اولی ۴۲۹ شد، دومی جواب داد
+        self.assertEqual(resp["X-AI-Key"], "key-2222")  # مقدار header باید ASCII باشد
+
+    def test_unknown_model_falls_back_to_preferred(self):
+        with self._cfg():
+            resp = self.client.post("/api/v1/ai/chat/completions",
+                                    {"model": "missing-model", "messages": []}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["model"], "gpt-6-luna")
+        self.assertIn("missing-model", _Flaky.seen_models)
+
+    def test_client_key_wins_and_no_server_key_used(self):
+        with self._cfg():
+            resp = self.client.post("/api/v1/ai/chat/completions", {"model": "gpt-6-luna", "messages": []},
+                                    format="json", HTTP_AUTHORIZATION="Bearer user-own-key-9999")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(_Flaky.seen_auth, ["Bearer user-own-key-9999"])
+
+    def test_all_keys_dead_returns_503_with_actionable_code(self):
+        with self._cfg(AI_UPSTREAM_KEYS=["bad-key-1111", "bad-key-3333"]):
+            resp = self.client.post("/api/v1/ai/chat/completions",
+                                    {"model": "gpt-6-luna", "messages": []}, format="json")
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(resp.json()["code"], "ai_all_keys_failed")
+
+    def test_health_reports_pool_presence(self):
+        with self._cfg():
+            resp = self.client.get("/api/v1/health/")
+        self.assertTrue(resp.json()["ai_proxy"])

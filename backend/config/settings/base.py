@@ -152,6 +152,38 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 2            # ۲ ساعت
 AI_PROXY_ENABLED = env.bool("AI_PROXY_ENABLED", default=False)
 AI_UPSTREAM_BASE = env("AI_UPSTREAM_BASE", default="https://coarena.ai/api/v1")
 AI_UPSTREAM_KEY = env("AI_UPSTREAM_KEY", default="")
+# ── استخر کلیدها: چند کلید که «از هم حمایت می‌کنند» ──
+# AI_UPSTREAM_KEYS = "key1,key2,key3" (اولویت) — یا AI_UPSTREAM_KEYS_FILE که هر خط یک کلید
+# دارد (برای ۹ کلید خواناتر است). کلید تکِ AI_UPSTREAM_KEY هم اگر باشد اضافه می‌شود.
+def _load_keys() -> list[str]:
+    found: list[str] = []
+    raw = env("AI_UPSTREAM_KEYS", default="")
+    if raw:
+        found += [k.strip() for k in raw.replace("\n", ",").split(",") if k.strip()]
+    path = env("AI_UPSTREAM_KEYS_FILE", default="")
+    if path:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                found += [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
+        except OSError:
+            pass
+    single = env("AI_UPSTREAM_KEY", default="")
+    # جای‌نگهدارهای نمونه/env نباید کلید واقعی حساب شوند
+    if single and not single.startswith("__"):
+        found.append(single.strip())
+    # بدون تکرار، با حفظ ترتیب
+    return list(dict.fromkeys(k for k in found if len(k) >= 8))
+
+
+AI_UPSTREAM_KEYS = _load_keys()
+# مدل ترجیحی و زنجیرهٔ پشتیبان (هر کدام جدا با کاما). اگر خالی باشد، مدل خواستهٔ کلاینت
+# دست‌نخورده می‌ماند و فقط کلیدها می‌چرخند.
+AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gpt-6-luna")
+AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]
+# سوخت‌گیری استخر
+AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=30)        # پایه، ثانیه
+AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=600)
+AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار (تعداد کلیدها)
 AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=120.0)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 
