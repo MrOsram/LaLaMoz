@@ -99,6 +99,9 @@ EMAIL_URL=consolemail://
 DEFAULT_FROM_EMAIL=noreply@localhost
 # ثبت‌نام عمومی: true=باز. برای اپ شخصی/تک‌کاربره 0 کنید (تب «ساخت حساب» پنهان می‌شود).
 ALLOW_SIGNUP=true
+# عمر نشست. پیش‌فرض کد ۱۴ روز است؛ این پروژه فرم ورود ندارد، پس «نشست ابدی» می‌خواهیم
+# (۱۰ سال). برای برگشت به ۱۴ روز: SESSION_COOKIE_AGE=1209600
+SESSION_COOKIE_AGE=315360000
 AI_PROXY_ENABLED=0
 AI_UPSTREAM_BASE=https://coarena.ai/api/v1
 AI_UPSTREAM_KEY=

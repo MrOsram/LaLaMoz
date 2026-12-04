@@ -91,13 +91,16 @@ SESSION_ENGINE = "django.contrib.sessions.backends.db"
 # پنهان می‌کند و endpoint ثبت‌نام هم 403 می‌دهد (مثلاً اپ شخصی/تک‌کاربره).
 ALLOW_SIGNUP = env.bool("ALLOW_SIGNUP", default=True)
 
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 14          # ۱۴ روز
+# ۱۴ روز پیش‌فرض. برای «نشست ابدی» در /opt/aop/shared/.env مقدار
+# SESSION_COOKIE_AGE=315360000 بگذارید (۱۰ سال) — از env خوانده می‌شود تا بدون تغییر کد
+# و فقط با ری‌استارت سرویس اعمال شود.
+SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 14)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_SAVE_EVERY_REQUEST = True               # انقضای لغزان
 CSRF_COOKIE_HTTPONLY = False                    # کلاینت JS باید توکن را بخواند
 CSRF_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_AGE = 60 * 60 * 24 * 14
+CSRF_COOKIE_AGE = env.int("CSRF_COOKIE_AGE", default=SESSION_COOKIE_AGE)
 SESSION_COOKIE_SECURE = False                   # در prod روشن می‌شود
 CSRF_COOKIE_SECURE = False
 CSRF_TRUSTED_ORIGINS: list[str] = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])

@@ -10,7 +10,7 @@ set -euo pipefail
 if [[ "${1:-}" == "--install-scripts" ]]; then
   SRC_DIR="${2:?usage: update.sh --install-scripts <dir-with-deploy-files>}"
   HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-  for f in update.sh backup.sh doctor.sh from-zip.sh; do
+  for f in update.sh backup.sh doctor.sh from-zip.sh session-eternal.sh; do
     [[ -f "$SRC_DIR/$f" ]] || continue
     install -m 755 -o root -g root "$SRC_DIR/$f" "$HERE/$f"
     echo "installed $f"
@@ -134,6 +134,21 @@ if ! bash -c "set -a; source '$BASE/shared/.env'; set +a; \
   rollback_code; exit 1
 fi
 
+# ── نشست بی‌پایان ──
+# سیاست محصول فرم ورود ندارد؛ اگر عمر نشست ۱۴ روز بماند، تنها راه ورود بسته می‌شود.
+# مقدار .env باید پیش از ری‌استارت ست شود تا سرویس با عمر طولانی بالا بیاید. نان‌فیتال.
+step "── نشست بی‌پایان (SESSION_COOKIE_AGE) ──"
+if [[ -f "$REL/deploy/session-eternal.sh" ]]; then
+  if bash "$REL/deploy/session-eternal.sh" --quiet --no-restart; then
+    echo "✅ .env روی نشست طولانی ست شد و نشست‌های زنده تمدید شدند"
+  else
+    echo "⚠️ تنظیم نشست بی‌پایان ناموفق بود — دیپلوی ادامه می‌یابد"
+    echo "   بعداً دستی: sudo bash $BASE/current/deploy/session-eternal.sh"
+  fi
+else
+  echo "⚠️ deploy/session-eternal.sh در ریلیز نبود؛ رد شد"
+fi
+
 step "── collectstatic ──"
 if ! bash -c "set -a; source '$BASE/shared/.env'; set +a; \
     cd '$REL/backend' && '$BASE/venv/bin/python' manage.py collectstatic --noinput"; then
@@ -160,6 +175,9 @@ if [[ $ok -ne 1 ]]; then
   exit 1
 fi
 
+# ── نشست بی‌پایان: .env + تمدید نشست‌های موجود + ری‌استارت ──
+# سیاست محصول فرم ورود ندارد؛ اگر عمر نشست ۱۴ روز بماند، تنها راه ورود بسته می‌شود.
+# این مرحله عمداً نان‌فیتال است: شکستش نباید دیپلوی سالم را «ناموفق» اعلام کند.
 # ── تأیید نسخهٔ زنده: Nginx باید همان کامیتی را سرو کند که تازه منتشر شد ──
 # بدون این، «دیپلوی سبز» می‌تواند یعنی سایت قدیمی سرو می‌شود (کش/ریشهٔ اشتباه).
 WANT=$(cat "$REL/assets/data/release.json" 2>/dev/null | tr -dc 'a-f0-9' || true)

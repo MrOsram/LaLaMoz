@@ -299,6 +299,15 @@ systemctl list-timers | grep aop-backup                    # تایمر روزا
 - `account-sync.js` فقط اگر کوکی نشست معتبر از قبل باشد همگام‌سازی را بی‌صدا ادامه
   می‌دهد؛ در غیر این صورت هیچ درخواستی نمی‌فرستد و همه‌چیز محلی می‌ماند
   (`/api/v1/health/` مقدار `auth: "required"` را نشان می‌دهد).
-- چون نشست ۱۴ روزه است، اگر خواستی کاربر تا ابد با همان مرورگر/سرور کار کند:
-  `SESSION_COOKIE_AGE = 60 * 60 * 24 * 3650` (و `SESSION_SAVE_EVERY_REQUEST=True` که هست).
+- **نشست بی‌پایان (فعال است):** عمر نشست از env خوانده می‌شود، نه از کد. مقدار
+  `SESSION_COOKIE_AGE=315360000` (۱۰ سال) در `/opt/aop/shared/.env` و در قالب `install.sh`
+  هست؛ `SESSION_SAVE_EVERY_REQUEST=True` هم انقضا را لغزان می‌کند. هر دیپلوی خودکار مرحلهٔ
+  «نشست بی‌پایان» را اجرا می‌کند: مقدار `.env` را ست و **نشست‌های زندهٔ دیتابیس را — حتی
+  با `expire_date` چهارده‌روزه — تمدید** می‌کند. بازبینی سریع:
+  `curl -s http://127.0.0.1/api/v1/health/ | python3 -m json.tool | grep session_days`
+  (باید `3650` باشد). برای برگشت به ۱۴ روز: `SESSION_COOKIE_AGE=1209600` و
+  `sudo bash /opt/aop/current/deploy/session-eternal.sh --age 1209600`.
+- اگر مرورگر گوشی به هر دلیلی کوکی را از دست داد: `sudo bash /opt/aop/current/deploy/session-eternal.sh
+  --adopt <username>` یک نشست تازه می‌سازد و مقدار کوکی را چاپ می‌کند (بدون حدس زدن رمز؛
+  در حالت عادی هیچ کوکی چاپ نمی‌شود).
 - برای بستن کامل ثبت‌نام عمومی: `ALLOW_SIGNUP=false` در `/opt/aop/shared/.env`.
