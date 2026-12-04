@@ -85,6 +85,24 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
+      - name: Verify SSH access (actionable error)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          if ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes -o ConnectTimeout=15 \
+               "$VPS_USER@$VPS_HOST" 'echo ssh-ok' >/tmp/ssh-check.log 2>&1; then
+            echo "SSH OK"
+          else
+            echo "── خروجی SSH ──"
+            cat /tmp/ssh-check.log || true
+            echo "::error::SSH به $VPS_USER@$VPS_HOST برقرار نشد (کلید/کاربر/فایروال)."
+            echo "::error::رفع: روی سرور «sudo bash deploy/setup-deploy-key.sh» را اجرا کنید، کلید خصوصی چاپ‌شده را در Secret به نام VPS_SSH_KEY بگذارید و VPS_USER را aopdeploy کنید."
+            exit 1
+          fi
+
       - name: Upload release
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
