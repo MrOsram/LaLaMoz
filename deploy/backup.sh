@@ -4,6 +4,22 @@
 set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo "خطا: با root اجرا کنید"; exit 1; }
+
+# ── خودترمیمی اسکریپت‌های دیپلوی ──
+# update.sh قدیمی روی سرور، آرگومان ناشناخته را «آرشیو پیدا نشد» می‌خواند و قبل از هر
+# کاری خارج می‌شود؛ پس تنها راه رساندن نسخهٔ سالم، همین اسکریپت است که همان updater قدیمی
+# از داخل آرشیو تازه اجرا می‌کند. اینجا اسکریپت‌های کنارِ خود را روی مسیر رسمی نصب می‌کنیم.
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CANON_DIR=${AOP_DEPLOY_DIR:-/opt/aop/current/deploy}
+if [[ "$HERE" != "$CANON_DIR" && -d "$CANON_DIR" ]]; then
+  for f in update.sh backup.sh doctor.sh from-zip.sh setup-deploy-key.sh; do
+    [[ -f "$HERE/$f" ]] || continue
+    if ! cmp -s "$HERE/$f" "$CANON_DIR/$f"; then
+      install -m 755 -o root -g root "$HERE/$f" "$CANON_DIR/$f" 2>/dev/null \
+        && echo "bootstrap: installed $(basename "$f") -> $CANON_DIR"
+    fi
+  done
+fi
 TAG="auto"
 [[ "${1:-}" == "--tag" ]] && TAG="${2:-auto}"
 

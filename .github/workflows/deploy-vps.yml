@@ -138,32 +138,25 @@ jobs:
           LOGF=/tmp/server-update.log
           REMOTE=$(cat <<'REMOTE_SCRIPT'
           set -o pipefail
-          # APP_DIR/RELEASE به‌صورت آرگومان می‌آیند (SendEnv به sshd سرور وابسته است)
-          APP_DIR="$1"
-          RELEASE="$2"
+          APP_DIR="$1"; RELEASE="$2"
           TARBALL="$APP_DIR/incoming/$RELEASE"
           UPD="$APP_DIR/current/deploy/update.sh"
-          BAK="$APP_DIR/current/deploy/backup.sh"
+          has_flag() { grep -q -- "$1" "$UPD" 2>/dev/null; }
           echo "app_dir=$APP_DIR release=$RELEASE"
-          TMP=$(mktemp -d)
-          extract() { tar -xzf "$TARBALL" -C "$TMP" ./deploy/"$1" 2>/dev/null; }
-          # ۱) اول بکاپ: update.sh قدیمی در همین مرحله می‌مرد (sudo تودرتو)، پس بکاپ را
-          #    مستقل و از طریق قاعدهٔ مجاز «backup.sh *» اجرا می‌کنیم.
-          if extract backup.sh && sudo -n bash "$BAK" --tag "predeploy-$(date +%Y%m%d%H%M%S)"; then
-            echo "pre-deploy backup ok"
-          else
-            echo "⚠️ بکاپ پیش از دیپلوی ناموفق بود — ادامه می‌دهیم (لاگ بالا)"
+
+          # گذر اول: نسخهٔ روی دیسک ممکن است قدیمی باشد. اجرای آن بی‌خطر است و در مسیر
+          # خودش، backup.sh را از دل آرشیو تازه اجرا می‌کند که نسخهٔ سالم اسکریپت‌ها را
+          # روی مسیر رسمی نصب می‌کند (self-heal). خطای این گذر مهم نیست.
+          if ! has_flag --skip-backup; then
+            echo "── pass 1: bootstrap with the updater currently on disk ──"
+            sudo -n bash "$UPD" "$TARBALL" 2>&1 | tail -25 || true
           fi
-          # ۲) نسخهٔ تازهٔ update.sh: اول با --install-scripts روی مسیر مجاز نصب می‌شود
-          #    (نسخهٔ قدیمی این آرگومان را نمی‌شناسد و آن را «آرشیو» می‌بیند).
-          extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
-          # ۳) اگر نصب انجام نشد (نسخهٔ قدیمی)، ریلیز را می‌آوریم؛ بعد دوباره تلاش می‌کنیم.
-          if ! grep -q 'install-scripts' "$UPD" 2>/dev/null; then
-            sudo -n bash "$UPD" --skip-backup "$TARBALL" 2>&1 | tee /tmp/update-run.log; rc1=${PIPESTATUS[0]}
-            echo "first pass exit=$rc1"
-            extract update.sh && sudo -n bash "$UPD" --install-scripts "$TMP/deploy" 2>&1 | tail -3 || true
+
+          # گذر نهایی: از این پس باید نسخهٔ سالم روی مسیر باشد.
+          if ! has_flag --skip-backup; then
+            echo "✖ نسخهٔ update.sh روی سرور هنوز قدیمی است؛ جزئیات pass 1 بالا"
+            exit 3
           fi
-          rm -rf "$TMP"
           sudo -n bash "$UPD" --skip-backup "$TARBALL" 2>&1 | tee /tmp/update-run.log
           rc=${PIPESTATUS[0]}
           echo "── ssh stdout ──"
