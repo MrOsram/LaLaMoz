@@ -88,7 +88,12 @@
   ::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--abyss)}
   ::-webkit-scrollbar-thumb:hover{background:var(--line2)}
 
-  #app{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--pad) 0}
+  /* ارتفاع «قطعی» لازم است، نه فقط min-height: با min-height، ارتفاع ظرف نامعین
+     می‌ماند و آیتم‌های flex با محتوا رشد می‌کنند (صفحه ۹۰۱px می‌شد) و همین
+     باعث می‌شد سند اسکرول شود و مرورگر «یهو» به عنصر پایین بپرد. */
+  #app{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;
+    height:100vh;height:100dvh;min-height:100dvh;overflow:hidden;
+    display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--pad) 0}
 
   /* ---------- Masthead ---------- */
   #masthead{position:relative;margin:0 calc(var(--pad) * -1);height:var(--rail-h);width:calc(100% + var(--pad) * 2);direction:ltr;flex:0 0 auto;
@@ -137,7 +142,10 @@
   #btnSkip.hidden{visibility:hidden}
 
   /* ---------- Screens ---------- */
-  #screens{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+  /* اسکرول فقط داخل همین ناحیه انجام می‌شود؛ سند هرگز اسکرول نمی‌شود،
+     پس هیچ‌وقت «پرش» مرورگر به عنصر پایین‌تر نداریم. */
+  #screens{flex:1;display:flex;flex-direction:column;position:relative;min-height:0;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .screen{display:none;flex:1;flex-direction:column;padding:8px 0 0;min-height:0;overflow:visible}
   /* بدون fill-mode بعد از پایان انیمیشن: transform باقی‌مانده، position:fixed
      را به خودِ صفحه قید می‌کند و نوار دکمه را می‌برد زیر نوار بالا */
@@ -207,11 +215,14 @@
      قاعدهٔ سخت: دقیقاً یک صفحه، هیچ اسکرولی، هیچ کشیدگی.
      ارتفاع = 100dvh منهای نوار بالا؛ همهٔ بخش‌ها flex با پایهٔ 0 1 auto
      و «min-height:0» تا هیچ فرزندی نتواند والد را بکشد. */
+  /* نکتهٔ حیاتی: اینجا هیچ `display` نگذارید. `.screen` با `display:none` پنهان
+     می‌کند و `.screen.active` با `display:flex` نشان می‌دهد؛ چون این قاعده بعد از
+     هر دو آمده، یک `display:flex` با همان specificity آن‌ها را خنثی می‌کرد و
+     صفحهٔ خوش‌آمد همیشه (حتی در مرحله‌های بعد) دیده می‌شد → صفحهٔ بعدی یک صفحه
+     پایین‌تر می‌افتاد، سند اسکرول می‌شد و مرورگر «یهو» به آن پرش می‌کرد. */
   .screen--welcome{
-    /* flex:1 از .screen مقدار height را در ستون خنثی می‌کرد (رشد محتوا)؛
-       اینجا پایهٔ خودکار است تا ارتفاع دقیقاً همان ارتفاع دید باشد. */
     flex:0 0 auto;
-    display:flex;flex-direction:column;gap:clamp(8px,1.5dvh,14px);
+    flex-direction:column;gap:clamp(8px,1.5dvh,14px);
     height:calc(100dvh - var(--rail-h) - 2*var(--edge-gap));
     min-height:0;max-height:none;overflow:hidden;padding:0;justify-content:center;align-items:stretch}
 
@@ -349,7 +360,7 @@
 
   /* ---------- Big value + stepper ---------- */
   .big-val{display:flex;align-items:baseline;justify-content:center;gap:10px;direction:ltr;margin:4px 0 2px}
-  .big-val .num{font-family:var(--font-tech);font-size:clamp(2.75rem,15vw,4rem);font-weight:700;letter-spacing:-.03em;color:var(--ink);cursor:pointer;line-height:1.15;font-variant-numeric:tabular-nums;transition:color .16s ease}
+  .big-val .num{font-family:var(--font-persian);font-size:clamp(2.75rem,15vw,4rem);font-weight:700;letter-spacing:-.03em;color:var(--ink);cursor:pointer;line-height:1.15;font-variant-numeric:tabular-nums;transition:color .16s ease}
   .big-val .num:hover{color:var(--accent)}
   .big-val input{width:150px;font-family:inherit;font-size:clamp(2.5rem,13vw,3rem);font-weight:800;text-align:center;border:none;border-bottom:2px solid var(--accent);background:none;outline:none;color:var(--ink);direction:ltr;transition:border-color .16s,box-shadow .16s}
   .big-val input:focus{border-bottom-color:#fff;box-shadow:0 12px 22px -14px rgba(var(--accent-rgb),.6)}
