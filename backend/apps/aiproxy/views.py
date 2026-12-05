@@ -18,6 +18,9 @@ from .keys import has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
 
+# چند مدلِ اول زنجیره در یک درخواست امتحان شود (پیش‌فرض بودجه: کلیدها × این عدد).
+_DEFAULT_MODEL_TRIES = 2
+
 
 class AiThrottle(_FixedScopeThrottle):
     scope = "ai"
@@ -144,7 +147,10 @@ def _attempt_plan(payload, keys, client_key):
     ordered = pool.order(keys)
     models = _cap_chain(models, len(ordered))
     plan = [(key, model) for model in models for key in ordered]
-    limit = settings.AI_MAX_ATTEMPTS or len(plan)
+    # بودجهٔ تلاش پیش‌فرض = «یک دور کامل کلیدها × ۲ مدل»، نه کل زنجیره.
+    # با ۹ کلید و ۳۳ مدل، بودجهٔ قبلی (طول کامل plan) در بدترین حالت ۲۹۷ درخواست
+    # به بالادست می‌زد؛ با timeout ۱۲۰ ثانیه‌ای سقف نظری یک پیام کاربر ~۱۰ ساعت بود.
+    limit = settings.AI_MAX_ATTEMPTS or (len(ordered) * _DEFAULT_MODEL_TRIES)
     return plan[: max(limit, 1)]
 
 
