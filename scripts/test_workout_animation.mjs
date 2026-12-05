@@ -17,7 +17,7 @@ let puppeteer = null;
 const tryImport = async (spec) => { try { const m = await import(spec); return m.default || m; } catch { return null; } };
 puppeteer = await tryImport('puppeteer');
 if (!puppeteer) { try { const { createRequire } = await import('node:module'); puppeteer = createRequire('/tmp/package.json')('puppeteer'); } catch { puppeteer = null; } }
-if (!puppeteer) { console.log('magicbox route: SKIPPED (puppeteer not installed)'); process.exit(0); }
+if (!puppeteer) { console.log('workout animation: SKIPPED (puppeteer not installed)'); process.exit(0); }
 
 const server = createServer(async (req, res) => {
   try {
@@ -38,10 +38,12 @@ const launchOpts = { headless: 'shell', args: ['--no-sandbox', '--disable-dev-sh
 if (process.env.CHROME_PATH) launchOpts.executablePath = process.env.CHROME_PATH;
 let browser;
 try { browser = await puppeteer.launch(launchOpts); }
-catch (err) { console.log('magicbox route: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
+catch (err) { console.log('workout animation: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
 
 
 const page=await browser.newPage();
+// تزریق مودول تستی با addScriptTag است؛ متا-CSP صفحه آن را بلاک می‌کند → فقط برای تست دور زده می‌شود.
+await page.setBypassCSP(true);
 try{
  await page.goto(base+'/index.html?skip-entry=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.React&&window.ReactDOM,{timeout:20000});

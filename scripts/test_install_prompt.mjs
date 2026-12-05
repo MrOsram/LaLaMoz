@@ -2,8 +2,8 @@
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-const require=createRequire('/tmp/package.json');
-let puppeteer;try{puppeteer=require('puppeteer');}catch{console.log('SKIP install: puppeteer missing');process.exit(0);}
+// Load puppeteer the same way as the rest of the suite: repo install first, /tmp fallback.
+let puppeteer;try{puppeteer=(await import('puppeteer')).default;}catch{try{puppeteer=createRequire(import.meta.url)('puppeteer');}catch{try{puppeteer=createRequire('/tmp/package.json')('puppeteer');}catch{console.log('SKIP install: puppeteer missing');process.exit(0);}}}
 const js=await readFile('assets/js/install-prompt.js','utf8'),css=await readFile('assets/css/app.css','utf8');
 const browser=await puppeteer.launch({headless:'shell',executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});
 try{
