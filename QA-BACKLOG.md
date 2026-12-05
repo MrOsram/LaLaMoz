@@ -705,3 +705,29 @@
   fallback audio, onboarding video autoplay, and the “open in Chrome” intent on Android.
 - Known limitation: GitHub Pages cannot send `frame-ancestors` / `X-Frame-Options`, so
   clickjacking protection is unavailable until the hosting changes.
+
+### رگرسیون aop-main-fs-active و شکست‌های مرورگری CI (2026-12-05)
+- **ریشهٔ شکست `test_magicbox_route` در CI:** PR #58 id داخلی `<main>` را به
+  `aop-main-content` تغییر داد ولی `magicbox-view.js` همچنان
+  `closest("main#aop-main")` می‌زد → کلاس `aop-main-fs-active` هیچ‌وقت اعمال
+  نمی‌شد → قاعدهٔ clamp در `app.css` شل می‌شد → main به‌اندازهٔ کامل بالا می‌آمد
+  و سرریز افقی 54px در 390×844 می‌داد. رفع شد (+ قواعد کیبورد-مد
+  `responsive-ux.css` که با تفکیک id فقط wrapper را می‌گرفت، و skip-link که به
+  div بیرونی می‌رسید نه main؛ bump `app.js?v=80` و `responsive-ux.css?v=22`).
+- **دروازهٔ NO_KEY:** ارسال AI بدون کلید (`sessionStorage aop.coarena.key.v2`
+  یا پروکسی لاگین‌شده) قبل از fetch پرتاب می‌شود — این قرارداد از ابتدا بوده و
+  تست‌های foresight/chat باید هم آن را assert کنند (فاز دروازه با شمارشگر
+  صفر) و هم برای جریان mock کلید تستی بدهند.
+- **CSP و addScriptTag:** متا-CSP صفحه تزریق ابزار تست را بلاک می‌کرد
+  (animation/network/workout) → `setBypassCSP(true)` فقط در تست‌ها؛ خودِ سیاست
+  با `test_csp_hashes` و `audit_security.py` دست‌نخورده است.
+- **تست‌های کهنه:** navigation_tiles برای Quick Access (PR #50) بازنویسی شد؛
+  player_layout تب مهارت‌ها (PR #57) را فعال می‌کند؛ install_prompt loader
+  پشتیبان درست داشت ولی فقط `/tmp` را می‌گرفت → در CI همیشه SKIP.
+- **CI دروغ سبز:** در `deploy-pages.yml` شکستِ نصب puppeteer فقط `ready=0`
+  می‌زد و۶ تست مرورگری SKIP می‌شدند بدون قرمز شدن (ران 47485187342 با ۱دقیقه
+  و ۴۲ثانیه برای ۶ اجرای واقعی ناممکن بود). حالا نصب + chrome-headless-shell
+  اجباری، خروجی SKIPPED = شکست، و ۱۴ تست مرورگری در CI اجرا می‌شوند.
+- راستی‌آزمایی محلی (Chromium 158): ESM 49/49، backend 71، CJS 8/8،
+  ux/audit/csp/a11y/css سبز. محدودیت: Chrome 131 خودِ runner گیت‌هاب اینجا
+  در دسترس نیست؛ اولین اجرای CI پس از merge پاسخ نهایی است.
