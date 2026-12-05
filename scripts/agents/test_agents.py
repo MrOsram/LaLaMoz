@@ -158,6 +158,40 @@ class AgentsTest(unittest.TestCase):
                 run_mod.read_includes([str(outside)])
             self.assertEqual(ctx.exception.exit_code, 2)
 
+    def test_include_rejected_when_cwd_outside_repo(self):
+        """cwd خارج از مخزن نباید پنجرهٔ include را باز کند (یافتهٔ P2 security)."""
+        import run as run_mod
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td).resolve()
+            file_in_td = td_path / "note.txt"
+            file_in_td.write_text("x", encoding="utf-8")
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(td_path)
+                with self.assertRaises(client_mod.AgentError) as ctx:
+                    run_mod.read_includes([str(file_in_td)])
+                self.assertEqual(ctx.exception.exit_code, 2)
+            finally:
+                os.chdir(old_cwd)
+
+    def test_base_userinfo_and_unknown_host_rejected(self):
+        with self.assertRaises(client_mod.AgentError):
+            client_mod.resolve_base("https://user:pass@coarena.ai/v1")
+        with self.assertRaises(client_mod.AgentError):
+            client_mod.resolve_base("https://evil.example.com/v1")
+        # opt-in برای مقصد سفارشیِ https
+        os.environ["AGENT_ALLOW_CUSTOM_BASE"] = "1"
+        try:
+            self.assertIn(
+                "evil.example.com",
+                client_mod.resolve_base("https://evil.example.com/v1"),
+            )
+        finally:
+            os.environ.pop("AGENT_ALLOW_CUSTOM_BASE", None)
+        # coarena.ai (پیش‌فرض) بدون opt-in مجاز است
+        self.assertIn("coarena.ai", client_mod.resolve_base())
+
     # ------------------------------------------------------------------
     def test_roundtrip(self):
         out = self.make_client().chat("sys", "hello-task")
