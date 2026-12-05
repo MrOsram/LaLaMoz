@@ -3646,7 +3646,7 @@
       ]
     },
     {
-      "text": "راهنمای تعاملی -",
+      "text": "راهنمای تعاملی",
       "sources": [
         "assets/js/site-tour.js"
       ]
@@ -7955,6 +7955,7 @@
         "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
+        "assets/js/site-tour.js",
         "assets/js/voice-control.js",
         "assets/js/voice-dictation.js"
       ]
