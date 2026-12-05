@@ -241,7 +241,9 @@ class AgentsTest(unittest.TestCase):
         self.assertEqual(
             set(roles_mod.ROLES),
             {"planner", "builder", "reviewer", "qa", "tester",
-             "security", "architect", "researcher", "docs"},
+             "security", "architect", "researcher", "docs",
+             "visual-auditor", "a11y", "sync-auditor", "api-contract",
+             "projection-integrity", "release-readiness"},
         )
         for name, role in roles_mod.ROLES.items():
             self.assertTrue(role.get("label"), name)
@@ -294,7 +296,9 @@ class AgentsTest(unittest.TestCase):
         proc = self._cli("roles")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         for name in ("planner", "builder", "reviewer", "qa", "tester",
-                     "security", "architect", "researcher", "docs"):
+                     "security", "architect", "researcher", "docs",
+                     "visual-auditor", "a11y", "sync-auditor", "api-contract",
+                     "projection-integrity", "release-readiness"):
             self.assertIn(name, proc.stdout)
 
     def test_cli_dry_run_masks_key(self):

@@ -33,6 +33,12 @@ on:
           - architect
           - researcher
           - docs
+          - visual-auditor
+          - a11y
+          - sync-auditor
+          - api-contract
+          - projection-integrity
+          - release-readiness
       task:
         description: "Task / question for the agent"
         required: true
