@@ -81,6 +81,9 @@ class AiProxyTests(TestCase):
         values = {
             "AI_PROXY_ENABLED": True,
             "AI_UPSTREAM_BASE": self.base,
+            # استخر را هم صریح ست کن؛ در محیط dev تست، env واقعی ممکن است کلیدهای
+            # دیگری را در استخر گذاشته باشد و پاسخ از بالادست واقعی بیاید.
+            "AI_UPSTREAM_KEYS": ["test-server-key"],
             "AI_UPSTREAM_KEY": "test-server-key",
             "AI_PROXY_TIMEOUT": 5.0,
         }

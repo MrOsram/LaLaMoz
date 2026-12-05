@@ -202,3 +202,54 @@ class ModelChainTests(TestCase):
 
         with override_settings(AI_MAX_MODEL_TRIES=2):
             self.assertEqual(len(_cap_chain(["a", "b", "c", "d"], keys_len=3)), 2)
+
+
+class AttemptBudgetTests(TestCase):
+    """بودجهٔ تلاش باید با تعداد کلیدها مقیاس بخورد، نه با طول زنجیرهٔ مدل.
+
+    با ۹ کلید و ۳۳ مدل، پیش‌فرض قبلی در بدترین حالت ۲۹۷ درخواست به بالادست می‌زد؛
+    با timeout ۱۲۰ ثانیه‌ای این یعنی سقف نظری ~۱۰ ساعت برای یک پیام کاربر.
+    مستندات (`docs/backend/ci-cd.md`) هم صریح می‌گوید «تعداد تلاش‌ها خودکار = تعداد کلیدها».
+    """
+
+    def setUp(self):
+        from apps.aiproxy.views import _attempt_plan
+
+        self.plan = _attempt_plan
+
+    def _kw(self, keys, fallbacks=None, preferred="gpt-6-luna"):
+        from django.test import override_settings
+
+        return override_settings(
+            AI_PREFERRED_MODEL=preferred,
+            AI_MODEL_FALLBACKS=fallbacks or [],
+            AI_MODEL_STRICT=False,
+            AI_MAX_ATTEMPTS=0,
+        )
+
+    def test_default_budget_is_bounded_by_keys_not_by_chain_length(self):
+        keys = [f"key-{i:04d}" for i in range(9)]
+        with self._kw(keys):
+            plan = self.plan({"model": "gpt-6-luna"}, keys, "")
+        self.assertLessEqual(len(plan), 2 * len(keys),
+                             f"budget {len(plan)} for {len(keys)} keys is unbounded")
+        self.assertGreater(len(plan), 0)
+
+    def test_every_key_is_tried_before_switching_model(self):
+        keys = [f"key-{i:04d}" for i in range(3)]
+        with self._kw(keys):
+            plan = self.plan({"model": "gpt-6-luna"}, keys, "")
+        first_keys = [k for k, _ in plan[:3]]
+        self.assertEqual(len(set(first_keys)), 3, "same key repeated before all keys were tried")
+
+    def test_explicit_attempt_cap_is_respected(self):
+        keys = [f"key-{i:04d}" for i in range(9)]
+        with self._kw(keys), override_settings(AI_MAX_ATTEMPTS=4):
+            plan = self.plan({"model": "gpt-6-luna"}, keys, "")
+        self.assertEqual(len(plan), 4)
+
+    def test_client_key_never_uses_server_failover(self):
+        keys = [f"key-{i:04d}" for i in range(9)]
+        with self._kw(keys):
+            plan = self.plan({"model": "gpt-6-luna"}, keys, "user-own-key-9999")
+        self.assertEqual(plan, [("user-own-key-9999", None)])
