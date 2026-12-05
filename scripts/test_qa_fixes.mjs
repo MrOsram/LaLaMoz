@@ -12,9 +12,10 @@ import assert from 'node:assert/strict';
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)));
 const read = (p) => readFile(join(ROOT, p), 'utf8');
 
-const [entry, voice, restore, app, css, rux, manifest, workflow, workoutJs, indexHtml] =
+const [entry, onboardingCss, voice, restore, app, css, rux, manifest, workflow, workoutJs, indexHtml] =
   await Promise.all([
     read('aop-entry.html'),
+    read('assets/css/onboarding.css'),
     read('assets/js/voice-control.js'),
     read('assets/js/entry-restore.js'),
     read('assets/js/app.js'),
@@ -47,6 +48,12 @@ test('۴ · چیپ گفت‌وگو بدون براکت است و برچسب «Ch
 });
 test('۴ · در ≤۴۳۰px ردیف کنترل هدر می‌شکند، نه بریده شدن', () => {
   assert.match(css, /@media\(max-width:430px\)\{\s*\n\s*header\.sticky \.aop-topbar \.aop-header-controls\{flex-wrap:wrap/);
+});
+
+/* ── تعادل عمودی صفحهٔ تحرک ── */
+test('layout · گزینه‌های تحرک وسط صفحه و دکمه پایین می‌مانند', () => {
+  assert.match(entry, /\[data-screen="activity"\]\s+#activityGrid\s*\{\s*margin-block:auto\s*\}/);
+  assert.match(onboardingCss, /#screens\s*>\s*\.screen:not\(\[data-screen="done"\]\):not\(\.screen--welcome\)\[data-screen="activity"\]\s*>\s*\.cta-area\s*\{\s*margin-block-start:\s*0;/);
 });
 
 /* ── بند ۵: کف ۱۲px ── */
