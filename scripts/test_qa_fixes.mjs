@@ -117,23 +117,37 @@ test('۹ · پس از بستن مودال صوتی فوکوس به #aop-main ب�
   assert.match(voice, /closePromptAndRestoreFocus\(\)/);
 });
 
-/* ── بند ۱۰: برآورد واقعی پیش از شخصی‌سازی اختیاری ── */
-test('۱۰ · compute() نتیجه را پیش از مسیر اختیاری نمایش می‌دهد', () => {
-  assert.match(entry, /data-screen="result"/);
-  assert.match(entry, /function paintResult\(\)[\s\S]*?const result = compute\(\)/);
-  assert.match(entry, /enterHooks\.calc[\s\S]*?go\("result"\)/);
-  assert.match(entry, /id="resultCal"/);
-  assert.match(entry, /id="resultProtein"/);
+/* ── بند ۱۰: برآورد میان‌صفحه‌ای حذف شده، مسیر اختیاری و ویدئوی پایان حفظ‌اند ── */
+test('۱۰ · صفحهٔ برآورد، استایل‌هایش و مسیر مستقیمش حذف شده‌اند', () => {
+  assert.doesNotMatch(entry, /data-screen="result"|data-screen="calc"|id="resultCal"|id="btnEnterApp"|id="btnPersonalize"/);
+  assert.doesNotMatch(entry, /target === "calc"|target === "result"|go\("calc"\)|go\("result"\)/);
+  assert.match(entry, /if \(target && !scr\(target\)\) target = S\.goal \? "done" : "goal";/);
+  assert.doesNotMatch(onboardingCss, /\.result-(?:status|hero|macros|details|disclaimer)/);
+  const route = (entry.match(/function routeSteps\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
+  assert.match(route, /if \(!WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
+  assert.doesNotMatch(route, /calc|result/);
+  assert.match(entry, /function beginOptionalSetup\(\)[\s\S]*?S\.optionalStarted = true;[\s\S]*?go\("diet"\)/);
+  assert.match(entry, /function finishOnboarding\(\)[\s\S]*?go\("done"\)/);
 });
-test('۱۰ · از نتیجه ورود مستقیم یا شخصی‌سازی اختیاری ممکن است', () => {
-  assert.match(entry, /id="btnEnterApp"/);
-  assert.match(entry, /id="btnPersonalize"/);
-  assert.match(entry, /S\.optionalStarted = true;[\s\S]*?go\("diet"\)/);
-  assert.match(entry, /const OPTIONAL_STEPS = \["diet", "work", "mind", "rest", "habits", "social", "name"\]/);
+test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن است و متن حریم خصوصی حذف شده', () => {
+  assert.match(entry, /<dialog class="wlc-dialog" id="welcomeMore"[^>]*aria-labelledby="welcomeMoreTitle"/);
+  assert.match(entry, /aria-haspopup="dialog"[^>]*aria-controls="welcomeMore"/);
+  assert.match(entry, /dialog\.addEventListener\("close"[\s\S]*?btn\.focus/);
+  assert.match(entry, /btnCloseWelcomeMoreAction/);
+  assert.doesNotMatch(entry, /خصوصی و بی‌سر|کلید هوش مصنوعی سمت سرور|هیچ کلیدی روی گوشی/);
+  assert.doesNotMatch(entry, /wlc-more|is-open-hero/);
 });
-test('۱۰ · مسیر وزن خنثی pace و target را از مسیر و پیشرفت حذف می‌کند', () => {
-  assert.match(entry, /if \(!WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
-  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}/);
+test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کرد و مسیر خنثی pace و target را ندارد', () => {
+  assert.match(entry, /btnSkip\.textContent = name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
+  assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; beginOptionalSetup\(\); \}/);
+});
+test('۱۰ · ویدئوی واقعی باید تا پایان پخش شود و ورود با اقدام صریح انجام می‌شود', () => {
+  assert.match(entry, /<video id="onboardingVideo"[^>]*playsinline[^>]*controls/);
+  assert.match(entry, /VID_20261201_113305_613\.mp4/);
+  assert.match(entry, /doneVideo\.addEventListener\("ended",[\s\S]*?doneVideoContinue\.disabled = false/);
+  assert.match(entry, /if \(!doneVideo\.ended\) return;[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)/);
+  assert.doesNotMatch(entry, /VIDEO_START_TIMEOUT|setTimeout\([^)]*enterApp/);
 });
 
 /* ── بند ۱۱: تأیید صریح سن/قد/وزن ── */
@@ -163,8 +177,9 @@ test('۱۲ · مسیر جدید فیلد موبایل، اعتبارسنجی ت�
   assert.doesNotMatch(entry, /PHONE_RE|normalizePhone|btnSaveProfile/);
   assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE/);
 });
-test('۱۲ · می‌توان بدون واردکردن نام وارد اپ شد', () => {
-  assert.match(entry, /function finishOnboarding\(\)[\s\S]*?captureOptionalName\(\)[\s\S]*?enterApp\(/);
+test('۱۲ · نام خالی مجاز است و ورود فقط پس از پایان ویدئو انجام می‌شود', () => {
+  assert.match(entry, /function finishOnboarding\(\)[\s\S]*?captureOptionalName\(\)[\s\S]*?go\("done"\)/);
+  assert.match(entry, /doneVideoContinue\.addEventListener\("click"[\s\S]*?if \(!doneVideo\.ended\) return;[\s\S]*?enterApp\(/);
   assert.match(entry, /function enterApp\([\s\S]*?syncToApp\(result\)[\s\S]*?location\.replace\(APP_URL\)/);
   assert.doesNotMatch(entry, /if \(fn\.length < 2\)/);
 });

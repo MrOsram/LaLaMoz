@@ -212,12 +212,6 @@
       ]
     },
     {
-      "text": "LaLaMoz — پاسخ‌های پایه را وارد کن، برآورد شخصی‌ات را ببین و هر بخش تکمیلی را که خواستی انتخاب کن.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "NUTRITION · ثبت خوراک",
       "sources": [
         "assets/js/app.js"
@@ -884,15 +878,15 @@
       ]
     },
     {
-      "text": "اطلاعات بیشتر",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "اطلاعات هسته",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "افزایش تدریجی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -1438,6 +1432,12 @@
       ]
     },
     {
+      "text": "بازپخش ویدئو",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "بازکردن در Chrome",
       "sources": [
         "assets/js/browser-guidance.js"
@@ -1591,24 +1591,6 @@
       ]
     },
     {
-      "text": "بدون هدف وزنی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "بر پایهٔ حفظ وزن فعلی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "بر پایهٔ هدف تناسب اندام",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "برآورد خودکار و ثبت در سیستم",
       "sources": [
         "assets/js/app.js"
@@ -1624,12 +1606,6 @@
       "text": "برآورد فعالیت",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برآورد نشده",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -1959,13 +1935,18 @@
     {
       "text": "بستن",
       "sources": [
-        "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/dialog-accessibility.js",
         "assets/js/platform-updates.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "بستن توضیحات",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -2403,6 +2384,12 @@
       ]
     },
     {
+      "text": "تلاش دوباره برای پخش",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "تمام بدن",
       "sources": [
         "assets/js/aop-workout.js",
@@ -2476,6 +2463,12 @@
         "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "تناسب اندام · روند پایدار",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -3203,6 +3196,12 @@
       ]
     },
     {
+      "text": "در حال آماده‌سازی ویدئو…",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "در حال اتصال دوبارهٔ میکروفون…",
       "sources": [
         "assets/js/voice-control.js"
@@ -3293,12 +3292,6 @@
       ]
     },
     {
-      "text": "در حال محاسبهٔ برآورد اولیه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "در حال نوشتن؛ متن را بگویید یا «پایان دیکته» بگویید.",
       "sources": [
         "assets/js/app.js"
@@ -3338,12 +3331,6 @@
       "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "درشت‌مغذی‌های برآوردشده",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -3727,6 +3714,18 @@
       "text": "رد",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "رد این بخش",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "رد شخصی‌سازی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -4515,6 +4514,12 @@
       "text": "شروع و مأموریت‌ها",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "شروع پخش ویدئو",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5534,6 +5539,12 @@
       ]
     },
     {
+      "text": "محور افقی زمان و محور عمودی روند نسبی وزن را نشان می‌دهد؛ برای دیدن مسیر، یک هدف را انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "مدت (دقیقه)",
       "sources": [
         "assets/js/app.js"
@@ -5645,18 +5656,6 @@
       "text": "مرکز کنترل -",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مسیر تناسب اندام و آمادگی تو",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "مسیر پایدار حفظ وزن",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -6088,6 +6087,12 @@
       ]
     },
     {
+      "text": "نمودار مفهومی روند وزن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "نمودار کالری در ۷ روز اخیر",
       "sources": [
         "assets/js/app.js"
@@ -6202,12 +6207,6 @@
       "text": "هدف اصلی‌ت چیه؟",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "هدف انتخابی",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -6617,9 +6616,33 @@
       ]
     },
     {
+      "text": "ویدئو بارگذاری نشد؛ اتصال را بررسی کن و دوباره تلاش کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئو در حال پخش است.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئو کامل پخش شد؛ حالا می‌توانی وارد برنامه شوی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
       "sources": [
         "assets/js/quest-reward.js"
+      ]
+    },
+    {
+      "text": "ویدئوی پایانی آنبوردینگ",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -6850,6 +6873,12 @@
       "text": "پتاسیم",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "پخش خودکار شروع نشد؛ برای آغاز ویدئو دکمهٔ زیر را بزن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -7116,18 +7145,6 @@
       ]
     },
     {
-      "text": "پیش‌نمایش مسیر افزایش وزن تو",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پیش‌نمایش مسیر کاهش وزن تو",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "پیش‌نویس تغییر کرد؛ آن را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -7246,6 +7263,12 @@
       "text": "چند سؤال کوتاه می‌پرسم تا بهترین برنامه رو پیشنهاد بدم.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "چند پرسش کوتاه برای ساخت برنامهٔ شخصی؛ با ویدئوی پایانی و ورود مستقیم به برنامه.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -7430,6 +7453,12 @@
       "text": "کاندیدها:",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کاهش تدریجی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -7910,6 +7939,12 @@
       "text": "یک مشت",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یک هدف را انتخاب کن تا جهت مسیر پیشنهادی را ببینی.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {

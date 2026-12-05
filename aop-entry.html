@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-SIuBIAfqUtYdkukzChWst3OrbeLaSZfSktQwr9zMexg=' 'sha256-zJADxXVrNAjzT+ZPChv+Wz3VLhdO3l4YgPphMn1kXtI=' 'sha256-ojBudMVMSrVnqDIyCZwQ/mwHZcqae15PSlDSTBmsZxY=' 'sha256-8wXueU6BALpoOz93tNFuGadsMXWapt4ZkTYxSD+SAko=' 'sha256-iJdSYENhDgY24nOMI+AM0KZRN3GRy2ao211cpaPCw6o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-uJKu0MQw4/gfDw/bzKCz/hejK6AqXlSs0h3I1gKijP8=' 'sha256-oMkiUZ6lNA1kwC19Mi/YpN20fpu1A73U3rVjxptQpbQ=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-+tSgY4BNgjoXIs6D6HSQEg37b+RKFjZHf7WyfCE4uOM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -23,8 +23,8 @@
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=2" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=24" defer></script>
-<title>LaLaMoz — سیستم شخصیِ در حال تکامل</title>
-<meta name="description" content="LaLaMoz — پاسخ‌های پایه را وارد کن، برآورد شخصی‌ات را ببین و هر بخش تکمیلی را که خواستی انتخاب کن.">
+<title>سیستم شخصیِ در حال تکامل</title>
+<meta name="description" content="چند پرسش کوتاه برای ساخت برنامهٔ شخصی؛ با ویدئوی پایانی و ورود مستقیم به برنامه.">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=15">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/images/icon-512.png?v=15">
 <link rel="stylesheet" href="./assets/css/start-choice.css?v=16">
@@ -101,10 +101,6 @@
   #masthead .rails{position:absolute;inset:0;margin:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
   #masthead .rails .l{fill:none;stroke:rgba(79,134,255,.5);stroke-width:1.5}
   #masthead .rails .f{fill:none;stroke:rgba(79,134,255,.18);stroke-width:1.2}
-  /* برند متنی (لوگو حذف شده): هم‌تراز مرکز نوار ریل‌ها؛ فقط نام لاتین LTR. */
-  #masthead .brand-word{position:relative;z-index:1;flex:0 0 auto;font-family:'Chakra Petch',Vazirmatn,sans-serif;
-    direction:ltr;unicode-bidi:isolate;font-weight:700;letter-spacing:.08em;color:var(--accent,#3be8ff);
-    font-size:clamp(15px,4.4vw,20px);line-height:1;text-shadow:0 0 14px rgba(59,232,255,.28)}
   #progress{display:grid;grid-auto-flow:column;gap:5px;align-items:center;flex:1 1 auto;min-width:0}
   #progress i{height:4px;background:var(--line);position:relative;overflow:hidden}
   #progress i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left center;transform:scaleX(var(--p,0));transition:transform .35s var(--ease)}
@@ -257,8 +253,7 @@
   /* متن: تیتر + زیرتیتر، مرکزچین و متعادل */
   .wlc-copy{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;
     gap:clamp(4px,1dvh,8px);min-height:0}
-  /* ستون متن/تصویر با هم در بالای کارت می‌نشیند و فضای باقی‌مانده زیرشان خالی می‌ماند
-     (بعداً همان‌جا کادر «اطلاعات بیشتر» باز می‌شود) */
+  /* ستون متن و تصویر در بالای کارت می‌نشیند؛ توضیحات در یک دیالوگ مستقل باز می‌شوند. */
   .wlc-stack{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(8px,1.9dvh,18px);min-height:0}
   .wlc-spacer{display:none}
   .wlc-title{margin:0;font-size:clamp(1.22rem,6vw,1.7rem);line-height:1.32;font-weight:800;
@@ -268,15 +263,22 @@
     max-width:36ch;margin-inline:auto;text-wrap:pretty}
   .wlc-sub .t{white-space:nowrap;color:var(--accent);opacity:.92}
 
-  /* «اطلاعات بیشتر» ← کادر همان‌جا باز می‌شود (بدون مودال/صفحهٔ جدید) */
-  .wlc-more{flex:1 1 auto;min-height:60px;display:flex;flex-direction:column;
-    justify-content:flex-start;gap:7px;
-    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-    scrollbar-width:thin;padding-inline-end:2px;
-    animation:wlcMoreIn .2s var(--ease) both}
-  .wlc-more::-webkit-scrollbar{width:0;height:0;display:none}
-  .wlc-more{scrollbar-width:none}
-  @keyframes wlcMoreIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  /* اطلاعات بیشتر در top-layer dialog است تا بازشدن آن ابعاد صفحهٔ خوش‌آمد را عوض نکند. */
+  .wlc-dialog{position:fixed;inset:0;margin:auto;display:none;flex-direction:column;gap:0;
+    width:min(560px,calc(100vw - 28px));max-width:none;max-height:88dvh;overflow:hidden;
+    padding:0;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:14px;
+    box-shadow:0 24px 72px rgba(0,0,0,.62);}
+  .wlc-dialog[open]{display:flex}
+  .wlc-dialog::backdrop{background:rgba(2,6,16,.76);backdrop-filter:blur(5px)}
+  .wlc-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .wlc-dialog-title{font-size:1rem;line-height:1.5;font-weight:800;color:var(--ink)}
+  .wlc-dialog-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+    border:1px solid var(--line2);border-radius:8px;background:rgba(var(--blue-rgb),.12);color:var(--ink);
+    font:700 1.2rem/1 var(--font-fa);cursor:pointer}
+  .wlc-dialog-content{display:flex;flex:1 1 auto;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px}
+  .wlc-dialog .wlc-row{flex:0 0 auto}
   .wlc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:9px;
     padding:8px 10px;background:rgba(var(--blue-rgb),.12);border:1px solid var(--line);
     clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
@@ -285,17 +287,8 @@
   .wlc-row .ic svg{width:15px;height:15px}
   .wlc-row b{display:block;font-size:.8rem;line-height:1.6;color:var(--ink)}
   .wlc-row small{display:block;font-size:.75rem;line-height:1.7;color:var(--mute);text-wrap:pretty}
-
-  /* در حالت باز: تصویرها جا می‌دهند (نه اینکه صفحه کشیده شود) */
-  /* حالت باز: کارت تمام فضای موجود را می‌گیرد و فقط فهرست داخلش اسکرول می‌کند
-     (صفحه هرگز کشیده نمی‌شود) */
-  .screen--welcome.is-open-hero .wlc{flex:1 1 auto;justify-content:flex-start;
-    padding-bottom:clamp(8px,1.6dvh,14px)}
-  .screen--welcome.is-open-hero .wlc-more{padding-bottom:0}
-  /* ردیف‌ها فضای باقی‌مانده را مساوی تقسیم می‌کنند → نه فضای مرده، نه کشیدگی صفحه */
-  .screen--welcome.is-open-hero .wlc-row{flex:1 1 auto;align-items:center;min-height:0}
-  .screen--welcome.is-open-hero .wlc-hero{display:none}
-  .screen--welcome.is-open-hero .wlc-title{font-size:clamp(1.1rem,5.2vw,1.4rem)}
+  .wlc-dialog-actions{padding:10px 12px;border-top:1px solid var(--line);flex:0 0 auto}
+  .wlc-dialog-actions .btn{min-height:48px}
 
   /* CTA */
   .screen--welcome .cta-area{flex:0 0 auto;margin:0}
@@ -314,7 +307,6 @@
     .screen--welcome .wlc-title{font-size:1.1rem}
   }
   @media (prefers-reduced-motion:reduce){
-    .wlc-more{animation:none}
     .wlc-btn .chev{transition:none}
   }
 
@@ -505,11 +497,21 @@
   .g-txt{flex:1;min-width:0}
   .goal-card .c-sub{margin-top:2px}
   .goal-card .g-txt{padding-inline-end:28px}
-  .path-preview{background:var(--panel);border:1px solid var(--line);padding:14px 16px 6px;margin-top:16px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-  .path-preview h4{font-size:.78rem;color:var(--mute);font-weight:600;display:flex;gap:7px;align-items:center}
+  .path-preview{display:flex;flex:0 0 auto;flex-direction:column;gap:5px;height:clamp(126px,18dvh,164px);min-width:0;
+    background:var(--panel);border:1px solid var(--line);padding:10px 14px 8px;margin-top:10px;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+  .path-preview h4{font-size:.78rem;color:var(--ink);font-weight:700;display:flex;gap:7px;align-items:center;white-space:nowrap}
   .path-preview h4 svg{width:16px;height:16px;flex-shrink:0;color:var(--accent)}
-  .path-preview svg.chart{width:100%;height:88px;direction:ltr}
-  .path-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dashoffset:0}
+  .path-axis-title{font-size:.75rem;line-height:1.2;color:var(--mute);white-space:nowrap}
+  .path-preview svg.chart{display:block;flex:1 1 auto;min-height:48px;width:100%;height:100%;direction:ltr;overflow:visible}
+  .path-grid{fill:none;stroke:var(--line2);stroke-opacity:.42;stroke-width:1;stroke-dasharray:3 6}
+  .path-pending{fill:none;stroke:var(--mute);stroke-opacity:.65;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 7}
+  .path-area{pointer-events:none}
+  .path-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .path-time{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:.75rem;line-height:1.2}
+  .path-time span{direction:rtl}
+  .path-caption{height:1.25em;overflow:hidden;color:var(--mute);font-size:.75rem;line-height:1.25;white-space:nowrap;text-overflow:ellipsis}
   .pace-kg{direction:ltr;background:rgba(var(--blue-rgb),.14);border:1px solid rgba(var(--blue-rgb),.45);color:var(--ink);font-size:.75rem;font-weight:800;padding:4px 12px;white-space:nowrap;font-family:var(--font-tech);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
   /* نشان «پیشنهاد» در گوشهٔ کارت، هم‌راستا با خط عنوان — نه شناور روی حاشیه */
   /* نشان «پیشنهاد» یک ردیف مستقل بالای کارت می‌گیرد تا نه با تیک و نه با عنوان برخورد کند */
@@ -522,7 +524,6 @@
   .pace-card .g-txt{flex:1 1 150px}
 
   .target-info{display:grid;grid-template-columns:1fr;gap:8px;margin:16px auto 0;width:100%;max-width:none}
-  .res-chips{display:grid;grid-template-columns:1fr;gap:8px;margin-inline:auto;width:100%;max-width:none}
   /* هر چیپ: برچسب و مقدار در یک ردیف، سه چیپ یک عرض — بدون شکست وسط عبارت */
   .t-chip{background:var(--panel);border:1px solid var(--line);padding:0 14px;font-size:.78rem;color:var(--mute);
     display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;
@@ -533,88 +534,27 @@
   .warn-chip{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.4);color:#ffb3c1;padding:10px 14px;font-size:.78rem;margin-top:12px;display:none;text-align:center;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
   .warn-chip.show{display:block}
 
-  /* ---------- Loading (calc + done): فقط یک نشانگر بارگذاری، بدون تصویر و متن ---------- */
-  .calc-wrap,.done-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0}
-  .aop-loader{width:40px;height:40px;border:2px solid rgba(var(--accent-rgb),.20);border-top-color:var(--accent);
-    animation:aopspin .9s linear infinite}
-  @keyframes aopspin{to{rotate:360deg}}
-
-  /* ---------- Result / report ---------- */
-  .cal-hero{
-    background:linear-gradient(180deg,#0e1524eb,#0a0f1bf0);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ink);
-    padding:24px 22px 20px;text-align:center;position:relative;overflow:hidden;
-    box-shadow:0 0 24px -12px rgba(var(--accent-rgb),.3);
-    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  /* ---------- Final video ---------- */
+  .done-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8dvh,16px);padding:12px 0;text-align:center}
+  .done-head{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:720px}
+  .done-kicker{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.02em}
+  .done-head h1{font-size:clamp(1.2rem,5vw,1.65rem);font-weight:800;line-height:1.35;color:var(--ink)}
+  .done-head p{max-width:52ch;color:var(--mute);font-size:.82rem;line-height:1.7}
+  .done-video-frame{position:relative;width:min(100%,860px);padding:6px;border:1px solid rgba(var(--accent-rgb),.52);border-radius:12px;
+    background:linear-gradient(145deg,#101b2a,#060a12);box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 20px rgba(var(--accent-rgb),.11)}
+  .done-video-frame::after{content:"";position:absolute;inset:4px;border:1px solid rgba(242,179,61,.15);border-radius:8px;pointer-events:none}
+  .done-video{display:block;width:100%;height:auto;max-height:54dvh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px}
+  .done-video-status{min-height:1.5em;max-width:60ch;color:var(--mute);font-size:.8rem;line-height:1.5}
+  .done-video-retry{width:min(100%,360px);min-height:44px;padding:8px 16px;border:1px solid var(--line2);border-radius:8px;background:rgba(var(--blue-rgb),.12);color:var(--ink);font:700 .82rem/1.5 var(--font-fa);cursor:pointer}
+  .done-video-retry:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .done-video-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:min(100%,520px)}
+  .done-video-actions .btn{min-height:48px}
+  .done-save-error{max-width:60ch;color:#ffb3c1;font-size:.8rem;line-height:1.7}
+  @media(max-height:520px){
+    .done-wrap{gap:6px;padding-block:6px}
+    .done-head p{font-size:.75rem}
+    .done-video{max-height:48dvh}
   }
-  .cal-hero::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--accent-rgb),.14),transparent);top:-150px;inset-inline-end:-80px}
-  .cal-hero .lbl{font-size:.8rem;color:var(--mute);position:relative}
-  .cal-hero .val{font-size:clamp(3rem,14vw,3.6rem);font-weight:700;line-height:1.25;font-family:var(--font-tech);font-variant-numeric:tabular-nums;color:var(--accent);position:relative}
-  .cal-hero .u{font-size:.85rem;color:var(--mute);position:relative}
-  .cal-hero .d{position:relative;font-size:.75rem;color:var(--mute);margin-top:6px;line-height:1.7}
-  .macro-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
-  .macro-card{background:linear-gradient(180deg,#0e1524eb,#0a0f1bf0);border:1px solid var(--line);padding:14px 8px 12px;text-align:center;min-width:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-  .macro-card .m-ring{display:block;width:64px;height:64px;margin:0 auto 6px;position:relative}
-  .macro-card .m-ring svg{transform:rotate(-90deg)}
-  .macro-card .m-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-family:var(--font-tech);font-variant-numeric:tabular-nums}
-  .macro-card .m-name{font-size:.8rem;font-weight:700}
-  .macro-card .m-g{font-size:.75rem;color:var(--mute);direction:rtl}
-  .macro-card .m-k{font-size:.75rem;color:var(--mute);margin-top:1px}
-  .res-chips{margin-top:16px}
-  .res-note{display:flex;gap:10px;background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.3);padding:12px 14px;font-size:.78rem;color:var(--mute);margin-top:14px;line-height:1.8;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-  .res-note svg{width:18px;height:18px;flex:0 0 auto;fill:var(--accent);margin-top:3px}
-
-  .rep{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
-  /* سربرگ گزارش: عنوان ستون سیال، آواتار ستون ثابت — هرگز روی هم نمی‌افتند */
-  .rep-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:2px 0 12px}
-  .rep-head>div{min-width:0}
-  .rep-head .avatar{width:54px;height:54px;flex:0 0 auto;object-fit:cover;object-position:50% 12%;
-    border:1px solid var(--line2);border-radius:50%}
-  .rep-head h1{font-size:clamp(1.1rem,5.2vw,1.3rem);text-align:start;line-height:1.5;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
-  .rep-head p{margin-top:2px}
-  .rep-head p{color:var(--mute);font-size:.82rem;line-height:1.7}
-  .rep-sec{background:linear-gradient(180deg,#0e1524eb,#0a0f1bf0);border:1px solid var(--line);padding:16px 14px;min-width:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-  .rep-sec>h2{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:800;color:var(--ink);margin-bottom:12px;line-height:1.5}
-  .rep-sec>h2 svg{width:18px;height:18px;color:var(--accent);flex:0 0 auto}
-  .rep-sec .cap{font-size:.75rem;color:var(--mute);line-height:1.9;margin-top:12px}
-  .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .stat{background:var(--panel);border:1px solid var(--line);padding:10px 12px;min-width:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-  .stat small{display:block;font-size:.75rem;color:var(--mute);line-height:1.6}
-  .stat b{display:block;font-size:.92rem;font-weight:800;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
-  .stat b span{font-size:.75rem;color:var(--mute);font-weight:600;margin-inline-start:5px}
-  .stat.wide{grid-column:1/-1}
-  .bmi-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .bmi-val{font-size:2rem;font-weight:700;color:var(--ink);line-height:1.3;font-family:var(--font-tech);font-variant-numeric:tabular-nums}
-  .bmi-cat{border:1px solid currentColor;padding:2px 14px;font-size:.78rem;font-weight:800;line-height:1.7;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-  .bmi-bar{position:relative;display:flex;height:10px;border-radius:4px;direction:ltr;margin:6px 4px 0;background:var(--abyss)}
-  .bmi-bar i{display:block;height:100%}
-  .bmi-bar i:first-child{border-radius:4px 0 0 4px}
-  .bmi-bar i:nth-child(4){border-radius:0 4px 4px 0}
-  .bmi-bar .pin{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;transform:translateX(-50%)}
-  .bmi-scale{position:relative;direction:ltr;height:20px;margin:6px 4px 0;font-size:.75rem;color:var(--mute)}
-  .bmi-scale span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums;font-family:var(--font-tech)}
-  .route{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .route>div{flex:0 0 auto;text-align:center;min-width:64px}
-  .route small{display:block;font-size:.75rem;color:var(--mute)}
-  .route b{font-size:1.3rem;font-weight:700;color:var(--ink);font-family:var(--font-tech);font-variant-numeric:tabular-nums}
-  .route i{flex:1;height:3px;border-radius:2px;background:linear-gradient(270deg,var(--blue),var(--accent));min-width:24px}
-  .meal{display:grid;grid-template-columns:minmax(58px,auto) minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;font-size:.82rem}
-  .meal+.meal{border-top:1px solid var(--line)}
-  .meal>i{display:block;height:8px;border-radius:2px;background:var(--abyss);overflow:hidden;direction:rtl}
-  .meal>i u{display:block;height:100%;background:linear-gradient(270deg,var(--blue),var(--accent))}
-  .meal b{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--font-tech)}
-  .meal b small{font-size:.75rem;color:var(--mute);font-weight:600;margin-inline-start:4px;font-family:var(--font-fa)}
-  .tags{display:flex;flex-wrap:wrap;gap:8px}
-  .tag{background:rgba(var(--accent-rgb),.06);border:1px solid rgba(var(--accent-rgb),.25);color:var(--ink);padding:4px 12px;font-size:.75rem;line-height:1.7;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-  .kv>div{display:flex;flex-direction:column;gap:7px;padding:10px 0}
-  .kv>div+div{border-top:1px solid var(--line)}
-  .kv>div:first-child{padding-top:0}
-  .kv>div:last-child{padding-bottom:0}
-  .kv small{font-size:.75rem;color:var(--mute)}
-  .kv span.v{font-size:.85rem;font-weight:700;color:var(--ink)}
-  .tips{list-style:none;display:flex;flex-direction:column;gap:10px}
-  .tips li{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;line-height:1.9;color:var(--ink)}
-  .tips li svg{width:17px;height:17px;flex:0 0 auto;margin-top:5px;color:var(--accent)}
-  .rep .res-note{margin-top:0}
 
   /* ---------- نام و ایمیل (بدون کد تأیید) ---------- */
   .field{margin-bottom:14px}
@@ -635,25 +575,18 @@
   .mail-box input:focus{outline:none}
   .legal{text-align:center;font-size:.75rem;color:var(--mute)}
 
-  /* ---------- Done ---------- */
-  .done-wrap{overflow:visible;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;gap:18px;padding:16px 0}
-  section.screen[data-screen="done"]{position:fixed;inset:0;z-index:9999;width:100%;max-width:none;height:100dvh;min-height:100vh;margin:0;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);background:#000;animation:none;transition:opacity .42s ease,transform .42s ease}
+  /* ---------- Final video overlay ---------- */
+  section.screen[data-screen="done"]{position:fixed;inset:0;z-index:9999;width:100%;max-width:none;height:100dvh;min-height:100vh;margin:0;
+    padding:env(safe-area-inset-top) clamp(12px,4vw,32px) env(safe-area-inset-bottom);overflow-y:auto;overscroll-behavior:contain;
+    background:#070c14;animation:none;transition:none}
   section.screen[data-screen="done"].active{display:flex}
-  section.screen[data-screen="done"] .done-wrap{width:100%;max-width:none;min-height:0;padding:16px 0;background:#000}
-  .done-video-frame{position:relative;width:min(100%,860px);padding:8px;border:1px solid rgba(59,232,255,.52);border-radius:12px;background:linear-gradient(145deg,#101b2a,#060a12);box-shadow:0 12px 34px rgba(0,0,0,.58),0 0 20px rgba(59,232,255,.11)}
-  .done-video-frame::after{content:"";position:absolute;inset:4px;border:1px solid rgba(242,179,61,.15);border-radius:8px;pointer-events:none}
-  .done-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px}
-  .done-video-retry{min-height:48px;padding:10px 18px;border:1px solid #3be8ff;border-radius:8px;background:#06121a;color:#e6f1ff;font:700 14px/1.5 var(--font-fa);cursor:pointer}
-  .done-video-retry:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  section.screen[data-screen="done"] .done-wrap{width:100%;max-width:920px;min-height:100%;margin-inline:auto;padding:clamp(8px,2dvh,24px) 0;background:#070c14}
   .body-confirm{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(242,179,61,.55);background:rgba(242,179,61,.08);border-radius:10px;text-align:start}
   .body-confirm-msg{margin:0 0 9px;font-size:13px;line-height:1.9;color:#ffe6b3}
   .body-confirm-check{display:flex;align-items:flex-start;gap:9px;min-height:44px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);line-height:1.7}
   .body-confirm-check input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
   .body-confirm.is-error{border-color:rgba(255,77,109,.6);background:rgba(255,77,109,.1)}
   .body-confirm.is-error .body-confirm-msg{color:#ffb3c1}
-  .done-video-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-  section.screen[data-screen="done"].is-exiting{opacity:0;transform:scale(.992)}
-  @media(prefers-reduced-motion:reduce){section.screen[data-screen="done"]{animation:none!important;transition:none}}
   a.linklike{color:var(--mute);font-size:.82rem;text-align:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
   a.linklike:hover{color:var(--accent)}
 
@@ -666,7 +599,7 @@
   [data-screen="age"] .age-badge{margin-bottom:auto}
   [data-screen="goal"] .goal-list{margin-top:auto}
   [data-screen="goal"] .path-preview{margin-bottom:auto}
-  [data-screen="goal"]:has(.path-preview[hidden]) .goal-list{margin-bottom:auto}
+
   [data-screen="pace"] .goal-list{margin-block:auto!important}
   [data-screen="target"] .stepper-row{margin-top:auto!important}
   [data-screen="target"] .target-info{margin-bottom:auto}
@@ -684,14 +617,14 @@
   /* ---------- Responsive ---------- */
   @media(min-width:900px){.screen{padding-top:16px}}
   @media(max-width:400px){
-    .grid-2,.grid-3{gap:10px}.macro-row{gap:9px}
+    .grid-2,.grid-3{gap:10px}
     .h-hero{height:200px}.wheel{height:252px}.w-hero img{height:170px}
     .chip{padding:8px 10px}
   }
   @media(max-width:360px){
     h1.q-title{font-size:1.15rem}.q-sub{font-size:.82rem}
     
-    .h-hero{height:172px}.scale-device{width:170px;height:58px}.wheel{height:224px}.cal-hero .val{font-size:2.5rem}
+    .h-hero{height:172px}.scale-device{width:170px;height:58px}.wheel{height:224px}
     .grid-2g{grid-template-columns:1fr}
     .gender-card .g-name{font-size:1.1rem}
   }
@@ -762,13 +695,12 @@
   .screen:has(.body-confirm:not([hidden])) .ruler{display:none}
   #app[data-fit="3"] .opt-s{display:none}
   @media(max-height:520px){#masthead{height:64px}.cta-area{padding-top:14px}.btn{min-height:44px}}
-  @media(max-width:340px){.stat-grid{grid-template-columns:1fr}.bmi-val{font-size:1.65rem}}
 </style>
 <link rel="stylesheet" href="./assets/css/browser-guidance.css?v=1" />
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=2" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=3" />
 </head>
 <body data-aop-shell="entry">
 <div id="app">
@@ -780,7 +712,6 @@
       <path class="l" d="M0 243H282L322 203H852"/>
       <path class="f" d="M330 97L440 201M0 190L70 243M100 0L160 62M0 8L52 66M690 0L760 70"/>
     </svg>
-    <div class="brand-word" aria-hidden="true">LaLaMoz</div>
   </header>
   <div class="sr-only" id="stepLive" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="topbar">
@@ -966,22 +897,30 @@ screensEl.innerHTML = `
 
     <div class="wlc-copy">
       <h1 class="wlc-title">دستیارِ خونگیِ <span class="hl">هوشمندِت</span></h1>
-      <p class="wlc-sub">چند پرسش کوتاه برای دیدن برآورد اولیه؛ بعد می‌توانی مستقیم وارد شوی یا بخش‌های تکمیلی را که خواستی انتخاب کنی.</p>
+      <p class="wlc-sub">چند پرسش کوتاه برای ساخت برنامهٔ شخصی‌ات؛ بعد ویدئوی پایانی پخش می‌شود و وارد برنامه می‌شوی.</p>
     </div>
     </div>
     <div class="wlc-spacer" aria-hidden="true"></div>
 
-    <div class="wlc-more" id="welcomeMore" hidden>
-      <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
-      <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند پرسش کوتاه، بعد مستقیم می‌روی داخل.</small></div></div>
-      <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در همهٔ پیشنهادها لحاظ می‌شود.</small></div></div>
-      <div class="wlc-row"><span class="ic">${I.leaf}</span><div><b>خصوصی و بی‌سر‌و‌صدا</b><small>کلید هوش مصنوعی سمت سرور می‌ماند؛ هیچ کلیدی روی گوشی تو نیست.</small></div></div>
-    </div>
+    <dialog class="wlc-dialog" id="welcomeMore" aria-labelledby="welcomeMoreTitle">
+      <div class="wlc-dialog-head">
+        <h2 class="wlc-dialog-title" id="welcomeMoreTitle">اطلاعات بیشتر</h2>
+        <button class="wlc-dialog-close" id="btnCloseWelcomeMore" type="button" aria-label="بستن توضیحات">×</button>
+      </div>
+      <div class="wlc-dialog-content">
+        <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند پرسش کوتاه را پاسخ بده تا برنامهٔ شخصی‌ات آماده شود.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در پیشنهادهای برنامه لحاظ می‌شود.</small></div></div>
+      </div>
+      <div class="wlc-dialog-actions">
+        <button class="btn btn-primary" id="btnCloseWelcomeMoreAction" type="button">متوجه شدم</button>
+      </div>
+    </dialog>
   </div>
 
   <div class="cta-area">
     <button class="btn btn-primary" id="btnStart">شروع کنیم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <button class="btn btn-ghost wlc-btn" id="btnMore" aria-expanded="false" aria-controls="welcomeMore">
+    <button class="btn btn-ghost wlc-btn" id="btnMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="welcomeMore">
       <span>اطلاعات بیشتر</span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
@@ -1096,7 +1035,7 @@ screensEl.innerHTML = `
     <p class="sec-hint">چند مورد هم می‌شود</p>
     <div class="chips" id="restrictChips"></div>
   </div>
-  <div class="cta-area"><button class="btn btn-primary" id="nextDiet">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+  <div class="cta-area"><button class="btn btn-primary" id="nextDiet">ادامهٔ شخصی‌سازی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
 <!-- ۶ب. کار و پول -->
@@ -1203,9 +1142,17 @@ screensEl.innerHTML = `
     <p class="q-sub">مسیر برنامهٔ تو بر اساس همین انتخاب ساخته می‌شه</p>
   </div>
   <div class="goal-list" id="goalList"></div>
-  <div class="path-preview" id="pathPreview" hidden>
-    <h4>${I.info}<span id="pathLbl"></span></h4>
-    <svg class="chart" viewBox="0 0 320 88" preserveAspectRatio="none" id="pathSvg"></svg>
+  <div class="path-preview" id="pathPreview" aria-label="نمودار مفهومی روند وزن">
+    <div class="path-head">
+      <h4>${I.chartline}<span>روند وزن</span></h4>
+      <span class="path-axis-title">وزن ↕ · زمان →</span>
+    </div>
+    <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
+      <title id="pathTitle">پیش‌نمایش روند وزن</title>
+      <desc id="pathDesc">یک هدف را انتخاب کن تا جهت روند مفهومی نمایش داده شود.</desc>
+    </svg>
+    <div class="path-time" aria-hidden="true"><span>اکنون</span><span>آینده</span></div>
+    <p class="path-caption" id="pathLbl">یک هدف را انتخاب کن تا جهت مسیر پیشنهادی را ببینی.</p>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextGoal" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
@@ -1238,41 +1185,6 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextTarget">بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
-<!-- محاسبهٔ کوتاه؛ نتیجه پیش از هر بخش تکمیلی دیده می‌شود. -->
-<section class="screen" data-screen="calc">
-  <div class="calc-wrap" role="status" aria-live="polite" aria-label="در حال محاسبهٔ برآورد اولیه">
-    <div class="aop-loader" aria-hidden="true"></div>
-  </div>
-</section>
-
-<section class="screen" data-screen="result">
-  <div class="q-head">
-    <h1 class="q-title">برآورد اولیهٔ تو</h1>
-    <p class="q-sub">بر پایهٔ اطلاعاتی که وارد کردی؛ هر وقت خواستی می‌توانی تغییرش بدهی.</p>
-  </div>
-  <div class="result-hero">
-    <div class="result-energy"><span>انرژی روزانهٔ پیشنهادی</span><strong id="resultCal">—</strong><small>کیلوکالری در روز</small></div>
-    <div class="result-goal"><span>هدف انتخابی</span><strong id="resultGoal">—</strong><small id="resultGoalMeta"></small></div>
-  </div>
-  <div class="result-macros" aria-label="درشت‌مغذی‌های برآوردشده">
-    <div><span>پروتئین</span><strong id="resultProtein">—</strong><small>گرم در روز</small></div>
-    <div><span>چربی</span><strong id="resultFat">—</strong><small>گرم در روز</small></div>
-    <div><span>کربوهیدرات</span><strong id="resultCarb">—</strong><small>گرم در روز</small></div>
-  </div>
-  <div class="result-details">
-    <p><span>سوخت‌وساز پایه</span><b id="resultBmr">—</b><small>کیلوکالری</small></p>
-    <p><span>نیاز روزانهٔ بدون تغییر وزن</span><b id="resultTdee">—</b><small>کیلوکالری</small></p>
-    <p><span>BMI فعلی</span><b id="resultBmi">—</b><small>برآورد شاخص تودهٔ بدنی</small></p>
-    <p><span>زمان تقریبی تا هدف</span><b id="resultDuration">—</b><small>با فرض پایبندی پیوسته</small></p>
-  </div>
-  <p class="result-disclaimer">این اعداد تخمینی‌اند و جایگزین نظر پزشک یا متخصص تغذیه نیستند.</p>
-  <p class="result-status" id="entrySaveError" role="alert" aria-live="polite" hidden></p>
-  <div class="cta-area">
-    <button class="btn btn-primary" id="btnEnterApp">ورود مستقیم به برنامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <button class="btn btn-ghost" id="btnPersonalize">شخصی‌سازی اختیاری</button>
-  </div>
-</section>
-
 <section class="screen" data-screen="name">
   <div class="q-head">
     <h1 class="q-title">یک نام نمایشی؟</h1>
@@ -1283,9 +1195,31 @@ screensEl.innerHTML = `
     <input id="fName" type="text" autocomplete="given-name" maxlength="40" placeholder="مثلاً آرمان" aria-describedby="nameHint">
     <p class="field-hint" id="nameHint">شمارهٔ موبایل و ساخت حساب لازم نیست.</p>
   </div>
-  <p class="result-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
+  <p class="entry-save-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnFinishOnboarding">ذخیره و ورود به برنامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnFinishOnboarding">ادامه و پخش ویدئو <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  </div>
+</section>
+
+<section class="screen" data-screen="done" aria-labelledby="doneTitle">
+  <div class="done-wrap">
+    <header class="done-head">
+      <p class="done-kicker">شروع مسیر تازه</p>
+      <h1 id="doneTitle">آفرین؛ آماده‌ای؟</h1>
+      <p>ویدئوی پایانی را ببین؛ بعد از پخش، دکمهٔ ورود به برنامه فعال می‌شود.</p>
+    </header>
+    <div class="done-video-frame">
+      <video id="onboardingVideo" class="done-video" playsinline webkit-playsinline controls preload="auto" aria-label="ویدئوی پایانی آنبوردینگ">
+        <source src="./VID_20261201_113305_613.mp4" type="video/mp4">
+        مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
+      </video>
+    </div>
+    <p class="done-video-status" id="doneVideoStatus" role="status" aria-live="polite">در حال آماده‌سازی ویدئو…</p>
+    <button class="done-video-retry" id="btnRetryDoneVideo" type="button" hidden>تلاش دوباره برای پخش</button>
+    <div class="done-video-actions cta-area">
+      <button class="btn btn-primary" id="btnContinueAfterVideo" type="button" disabled>ورود به برنامه</button>
+    </div>
+    <p class="done-save-error" id="doneSaveError" role="alert" aria-live="polite" hidden></p>
   </div>
 </section>
 `;
@@ -1362,13 +1296,12 @@ const OPTIONAL_STEPS = ["diet", "work", "mind", "rest", "habits", "social", "nam
 function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
   if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
-  steps.push("calc", "result");
   if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
   return steps;
 }
 const segs = $$("#progress i");
 function paintProgress(name) {
-  const counted = routeSteps().filter((step) => step !== "calc");
+  const counted = routeSteps();
   const pos = counted.indexOf(name);
   const total = Math.max(1, counted.length);
   const ratio = pos < 0 ? 0 : (pos + 1) / total;
@@ -1386,7 +1319,7 @@ function paintProgress(name) {
   const counter = $("#stepCount");
   if (counter) counter.textContent = label;
 }
-const NOBAR = ["welcome", "calc"];
+const NOBAR = ["welcome", "done"];
 const SKIPPABLE = { activity: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
 let current = null, trail = [];
 const enterHooks = {};
@@ -1394,7 +1327,7 @@ const enterHooks = {};
 function go(name, opts = {}) {
   const { push = true } = opts;
   if (current === name) return;
-  if (push && current && !["welcome", "calc"].includes(current)) trail.push(current);
+  if (push && current && !["welcome", "done"].includes(current)) trail.push(current);
   if (current) scr(current).classList.remove("active");
   current = name; S.step = name; save();
   const el = scr(name);
@@ -1402,6 +1335,7 @@ function go(name, opts = {}) {
   window.scrollTo(0, 0);
   topbar.classList.toggle("hidden", NOBAR.includes(name));
   btnSkip.classList.toggle("hidden", !SKIPPABLE[name]);
+  btnSkip.textContent = name === "diet" ? "رد شخصی‌سازی" : "رد این بخش";
   /* دکمهٔ نامرئی نباید در ترتیب تب هم بماند؛ display:none از دیده‌شدن و
      کلیک جلوگیری می‌کند ولی فوکوس‌پذیری را خودکار برنمی‌دارد. */
   btnSkip.setAttribute("aria-hidden", String(!SKIPPABLE[name]));
@@ -1618,17 +1552,23 @@ enterHooks.age = () => { fitWheel(); wheelEl.scrollTop = ((S.age || 20) - AGE_MI
 $("#btnStart").addEventListener("click", () => { trail = []; go("gender"); });
 (() => {
   const btn = $("#btnMore");
-  const box = $("#welcomeMore");
-  if (!btn || !box) return;
+  const dialog = $("#welcomeMore");
+  const closeButtons = [$("#btnCloseWelcomeMore"), $("#btnCloseWelcomeMoreAction")].filter(Boolean);
+  if (!btn || !dialog || typeof dialog.showModal !== "function") return;
   btn.addEventListener("click", () => {
-    const open = btn.getAttribute("aria-expanded") === "true";
-    btn.setAttribute("aria-expanded", String(!open));
-    box.hidden = open;
-    const sec = btn.closest(".screen");
-    if (sec) sec.classList.toggle("is-open-hero", !open);
-    btn.querySelector("span").textContent = open ? "اطلاعات بیشتر" : "بستن";
-    if (typeof fitScreen === "function") requestAnimationFrame(fitScreen);
+    if (dialog.open) return;
+    dialog.showModal();
+    btn.setAttribute("aria-expanded", "true");
   });
+  closeButtons.forEach((button) => button.addEventListener("click", () => dialog.close()));
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    btn.setAttribute("aria-expanded", "false");
+    try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
+  });
+  dialog.addEventListener("cancel", () => btn.setAttribute("aria-expanded", "false"));
 })();
 
 /* --- gender --- */
@@ -1865,22 +1805,33 @@ $("#nextSocial").addEventListener("click", () => go("name"));
 
 /* --- goal --- */
 const PATHS = {
-  lose: { d: "M8,18 C90,26 150,52 200,64 S290,74 312,72", lbl: "پیش‌نمایش مسیر کاهش وزن تو" },
-  maintain: { d: "M8,44 C60,36 110,52 160,44 S260,38 312,44", lbl: "مسیر پایدار حفظ وزن" },
-  gain: { d: "M8,70 C90,64 150,40 200,28 S290,14 312,12", lbl: "پیش‌نمایش مسیر افزایش وزن تو" },
-  fitness: { d: "M8,46 C70,56 120,34 170,44 S270,54 312,44", lbl: "مسیر تناسب اندام و آمادگی تو" },
+  lose: { d: "M8,18 C70,20 104,36 150,50 S246,77 312,82", startY: 18, endY: 82, label: "کاهش تدریجی" },
+  maintain: { d: "M8,50 C62,46 110,53 160,50 S255,47 312,50", startY: 50, endY: 50, label: "حفظ وزن" },
+  gain: { d: "M8,82 C72,79 111,63 158,49 S247,23 312,18", startY: 82, endY: 18, label: "افزایش تدریجی" },
+  fitness: { d: "M8,50 C48,43 73,57 112,50 S174,44 210,51 S274,55 312,46", startY: 50, endY: 46, label: "تناسب اندام · روند پایدار" },
 };
+const PATH_GRID = '<path class="path-grid" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
 function paintPath() {
-  const p = PATHS[S.goal]; if (!p) return;
-  $("#pathPreview").hidden = false;
-  $("#pathLbl").textContent = p.lbl;
-  const endY = S.goal === "lose" ? 72 : S.goal === "gain" ? 12 : 44;
-  $("#pathSvg").innerHTML = `
-    <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22e5ff" stop-opacity=".32"/><stop offset="1" stop-color="#22e5ff" stop-opacity="0"/></linearGradient></defs>
-    <path class="path-area" d="${p.d} L312,88 L8,88 Z" fill="url(#pg)"/>
+  const svg = $("#pathSvg");
+  const title = '<title id="pathTitle">پیش‌نمایش روند وزن</title>';
+  const p = PATHS[S.goal];
+  if (!p) {
+    const description = "محور افقی زمان و محور عمودی روند نسبی وزن را نشان می‌دهد؛ برای دیدن مسیر، یک هدف را انتخاب کن.";
+    $("#pathLbl").textContent = "یک هدف را انتخاب کن تا جهت مسیر پیشنهادی را ببینی.";
+    svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" d="M8 50H312"/>`;
+    return;
+  }
+  const description = `${p.label}. محور افقی زمان و محور عمودی روند نسبی وزن را نشان می‌دهد؛ نمودار مفهومی است و مقدار یا زمان دقیق را پیش‌بینی نمی‌کند.`;
+  $("#pathLbl").textContent = `روند مفهومی: ${p.label} · نه پیش‌بینی دقیق`;
+  svg.innerHTML = `
+    ${title}<desc id="pathDesc">${description}</desc>
+    <defs><linearGradient id="pathFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${PATH_GRID}
+    <path class="path-area" d="${p.d} L312 92 L8 92 Z" fill="url(#pathFill)"/>
     <path class="path-line" d="${p.d}"/>
-    <circle cx="8" cy="${S.goal === "gain" ? 70 : S.goal === "lose" ? 18 : 44}" r="4.5" fill="#4f86ff"/>
-    <circle cx="312" cy="${endY}" r="5" fill="#22e5ff"/><circle cx="312" cy="${endY}" r="9" fill="#22e5ff" opacity=".18"/>`;
+    <circle cx="8" cy="${p.startY}" r="4.5" fill="var(--blue)"/>
+    <circle cx="312" cy="${p.endY}" r="5" fill="var(--accent)"/>
+    <circle cx="312" cy="${p.endY}" r="9" fill="var(--accent)" opacity=".18"/>`;
 }
 $("#goalList").innerHTML = GOALS.map((g) => `
   <div class="choice-card goal-card" data-goal="${g.id}" role="button" tabindex="0">
@@ -1935,9 +1886,14 @@ $$("#goalList .goal-card").forEach((c) => {
   c.addEventListener("click", pick);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
+function beginOptionalSetup() {
+  S.optionalStarted = true;
+  save();
+  go("diet");
+}
 $("#nextGoal").addEventListener("click", () => {
   if (!S.goal) return;
-  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; save(); go("calc"); }
+  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; beginOptionalSetup(); }
   else go("pace");
 });
 
@@ -2005,11 +1961,15 @@ enterHooks.target = () => {
 $("#tMinus").addEventListener("click", () => rulerT && rulerT.set(rulerT.get() - 0.1));
 $("#tPlus").addEventListener("click", () => rulerT && rulerT.set(rulerT.get() + 0.1));
 editable($("#tVal"), { get: () => (rulerT ? rulerT.get() : 0), set: (v) => rulerT && rulerT.set(v) });
-$("#nextTarget").addEventListener("click", () => go("calc"));
+$("#nextTarget").addEventListener("click", () => beginOptionalSetup());
 
 /* --- skip --- */
 btnSkip.addEventListener("click", () => {
-  if (current === "activity") {
+  if (current === "diet") {
+    S.optionalStarted = false;
+    save();
+    go("done");
+  } else if (current === "activity") {
     if (!S.activity) { S.activity = "light"; S.activityAuto = true; save(); }
     go("goal");
   } else if (current === "name") finishOnboarding();
@@ -2045,40 +2005,6 @@ function compute() {
   return { bmr: Math.round(bmr), tdee: Math.round(tdee), cal, protein, fat, carb, bmi, weeks, realRate: Math.round(realRate * 100) / 100, proteinAdjusted: adjW !== w };
 }
 
-/* --- result: compute() is shown before any optional personalization --- */
-function paintResult() {
-  const result = compute();
-  const goal = GOALS.find((item) => item.id === S.goal);
-  const pace = PACES.find((item) => item.id === S.pace);
-  $("#resultCal").textContent = faSep(result.cal);
-  $("#resultGoal").textContent = goal ? goal.t : "هدف انتخابی";
-  $("#resultProtein").textContent = fa(result.protein);
-  $("#resultFat").textContent = fa(result.fat);
-  $("#resultCarb").textContent = fa(result.carb);
-  $("#resultBmr").textContent = faSep(result.bmr);
-  $("#resultTdee").textContent = faSep(result.tdee);
-  $("#resultBmi").textContent = fa(result.bmi.toFixed(1));
-  if (WEIGHT_NEUTRAL(S.goal)) {
-    $("#resultGoalMeta").textContent = S.goal === "maintain" ? "بر پایهٔ حفظ وزن فعلی" : "بر پایهٔ هدف تناسب اندام";
-    $("#resultDuration").textContent = "بدون هدف وزنی";
-  } else {
-    $("#resultGoalMeta").textContent = [
-      S.targetWeight ? `هدف ${faW(S.targetWeight, true)} کیلوگرم` : "",
-      pace ? `سرعت ${pace.t}` : "",
-    ].filter(Boolean).join(" · ");
-    $("#resultDuration").textContent = result.weeks ? `${fa(result.weeks)} هفته` : "برآورد نشده";
-  }
-}
-enterHooks.result = paintResult;
-
-/* محاسبه کوتاه می‌ماند؛ نتیجهٔ واقعی بلافاصله بعد از compute نمایش داده می‌شود. */
-let calcTimer = [];
-enterHooks.calc = () => {
-  calcTimer.forEach(clearTimeout); calcTimer = [];
-  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  calcTimer.push(setTimeout(() => go("result"), reduce ? 120 : 320));
-};
-
 </script>
 <script>
 /* =============== Optional name; no account or mobile gate =============== */
@@ -2094,13 +2020,6 @@ if (fNameIn) {
     $("#nameSaveError").hidden = true;
   });
 }
-$("#btnPersonalize").addEventListener("click", () => {
-  S.optionalStarted = true;
-  save();
-  $("#entrySaveError").hidden = true;
-  go("diet");
-});
-$("#btnEnterApp").addEventListener("click", () => enterApp($("#entrySaveError")));
 $("#btnFinishOnboarding").addEventListener("click", () => finishOnboarding());
 
 /* =============== Bridge → main app (aop.state.v1) =============== */
@@ -2187,10 +2106,72 @@ function enterApp(errorTarget = $("#entrySaveError")) {
   if (APP_URL) location.replace(APP_URL);
   return true;
 }
+const doneVideo = $("#onboardingVideo");
+const doneVideoStatus = $("#doneVideoStatus");
+const doneVideoRetry = $("#btnRetryDoneVideo");
+const doneVideoContinue = $("#btnContinueAfterVideo");
+let doneVideoAttempt = 0;
+function enterDoneScreen() {
+  doneVideoContinue.disabled = true;
+  doneVideoRetry.hidden = true;
+  $("#doneSaveError").hidden = true;
+  doneVideoStatus.textContent = "در حال آماده‌سازی ویدئو…";
+  doneVideo.pause();
+  try { doneVideo.currentTime = 0; } catch (e) {}
+  doneVideo.load();
+  startDoneVideo();
+}
+function startDoneVideo() {
+  const attempt = ++doneVideoAttempt;
+  doneVideoContinue.disabled = true;
+  doneVideoRetry.hidden = true;
+  const playback = doneVideo.play();
+  if (!playback || typeof playback.then !== "function") return;
+  playback.then(() => {
+    if (attempt === doneVideoAttempt && current === "done") doneVideoStatus.textContent = "ویدئو در حال پخش است.";
+  }).catch(() => {
+    if (attempt !== doneVideoAttempt || current !== "done") return;
+    doneVideoStatus.textContent = doneVideo.error
+      ? "ویدئو بارگذاری نشد؛ اتصال را بررسی کن و دوباره تلاش کن."
+      : "پخش خودکار شروع نشد؛ برای آغاز ویدئو دکمهٔ زیر را بزن.";
+    doneVideoRetry.textContent = doneVideo.error ? "تلاش دوباره برای پخش" : "شروع پخش ویدئو";
+    doneVideoRetry.hidden = false;
+  });
+}
+doneVideo.addEventListener("playing", () => {
+  if (current !== "done") return;
+  doneVideoStatus.textContent = "ویدئو در حال پخش است.";
+  doneVideoRetry.hidden = true;
+});
+doneVideo.addEventListener("error", () => {
+  if (current !== "done") return;
+  doneVideoContinue.disabled = true;
+  doneVideoStatus.textContent = "ویدئو بارگذاری نشد؛ اتصال را بررسی کن و دوباره تلاش کن.";
+  doneVideoRetry.textContent = "تلاش دوباره برای پخش";
+  doneVideoRetry.hidden = false;
+});
+doneVideo.addEventListener("ended", () => {
+  if (current !== "done") return;
+  doneVideoStatus.textContent = "ویدئو کامل پخش شد؛ حالا می‌توانی وارد برنامه شوی.";
+  doneVideoRetry.textContent = "بازپخش ویدئو";
+  doneVideoRetry.hidden = false;
+  doneVideoContinue.disabled = false;
+});
+doneVideoRetry.addEventListener("click", () => {
+  if (doneVideo.error) doneVideo.load();
+  else if (doneVideo.ended) { try { doneVideo.currentTime = 0; } catch (e) {} }
+  startDoneVideo();
+});
+doneVideoContinue.addEventListener("click", () => {
+  if (!doneVideo.ended) return;
+  enterApp($("#doneSaveError"));
+});
+enterHooks.done = enterDoneScreen;
+
 function finishOnboarding() {
   captureOptionalName();
   $("#nameSaveError").hidden = true;
-  return enterApp($("#nameSaveError"));
+  go("done");
 }
 
 /* =============== Restore & init =============== */
@@ -2200,17 +2181,18 @@ function restoreUI() {
   if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); $("#nextActivity").disabled = false; } }
   if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
-  if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; paintPath(); } }
+  if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; } }
+  paintPath();
   if (S.firstName) fNameIn.value = S.firstName;
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }
 function canonicalTrail(upTo) {
-  const order = routeSteps().filter((step) => step !== "calc");
+  const order = routeSteps();
   const i = order.indexOf(upTo);
   return i > 0 ? order.slice(0, i) : [];
 }
-/* Local visual QA: #step=result&demo=1 (also accepts any active screen name). */
+/* Local visual QA: #step=done&demo=1 (also accepts any active screen name). */
 const AOP_LOCAL_DEMO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
 function initFromHash() {
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -2230,14 +2212,16 @@ function boot() {
   restoreUI();
   if (initFromHash()) return;
   let target = S.step;
-  if (target === "calc") target = S.goal ? "result" : "goal";
-  if (target === "phone" || target === "done") { S.optionalStarted = true; target = "name"; }
+  if (target === "phone") target = "name";
+  /* Any stale/unknown step from a prior flow version should land on a real
+     screen, not revive a removed estimate route. */
+  if (target && !scr(target)) target = S.goal ? "done" : "goal";
+  if (target === "done" && !S.goal) target = "goal";
   if (OPTIONAL_STEPS.includes(target)) {
     if (S.goal) S.optionalStarted = true;
     else { S.optionalStarted = false; target = "goal"; }
   }
-  if (target === "result" && !S.goal) target = "goal";
-  if (WEIGHT_NEUTRAL(S.goal) && ["pace", "target"].includes(target)) target = "result";
+  if (WEIGHT_NEUTRAL(S.goal) && ["pace", "target"].includes(target)) target = "goal";
   const resumable = target && target !== "welcome" && S.gender && scr(target);
   if (resumable) {
     const resumeTarget = target;
@@ -2281,19 +2265,19 @@ const REFLOW = {
    اندازه‌گیری همیشه با دکمهٔ «در جریان عادی» انجام می‌شود؛ دکمهٔ شناور (is-long)
    ارتفاعی از محتوا نمی‌گیرد و اگر با آن بسنجیم، نتیجهٔ خوش‌بینانهٔ غلط می‌گیریم. */
 const TIERS = [0, 1, 2, 3];
-function fitsNow() {
+function fitsNow(s = document.querySelector(".screen.active")) {
   const sc = document.getElementById("screens");
   if (!sc) return true;
   /* سخت‌گیرانه: حتی ۱px سرریز هم یعنی یک محور اسکرول سرگردان.
-     گرد‌کردن کسری‌ها با شمارشِ صحیح مرورگر انجام می‌شود (هر دو عدد صحیح‌اند). */
-  return sc.scrollHeight <= sc.clientHeight;
+     ارتفاع خود صفحه هم سنجیده می‌شود تا overflow:hidden موقت والد، اندازه‌گیری را پنهان نکند. */
+  return sc.scrollHeight <= sc.clientHeight && (!s || s.scrollHeight <= s.clientHeight);
 }
 /* میکرو‌تنظیم: اگر بعد از بهترین پله هنوز ۱ تا ۱۰px سرریز ماند،
    همان‌قدر از فاصلهٔ زیر دکمه کم می‌کنیم تا صفر شود (به‌جای باز کردن اسکرول). */
 function microFit(s) {
   const sc = document.getElementById("screens");
   if (!sc) return false;
-  if (fitsNow()) return true;
+  if (fitsNow(s)) return true;
   const cta = s.querySelector(".cta-area");
   if (!cta) return false;
   cta.style.marginBottom = "";
@@ -2309,12 +2293,12 @@ function applyTier(t, s) {
   s.classList.remove("is-long");
   if (REFLOW[current]) { try { REFLOW[current](); } catch (e) {} }
   void s.offsetHeight; /* چیدمان را مجبور کن دوباره حساب شود */
-  return fitsNow();
+  return fitsNow(s);
 }
-function fitScreen() {
+function fitScreen(isRetry = false) {
   const s = document.querySelector(".screen.active"); if (!s) return;
   const sc = document.getElementById("screens");
-  if (s.dataset.screen === "welcome") {
+  if (s.dataset.screen === "welcome" || s.dataset.screen === "done") {
     appEl.dataset.fit = "0"; s.classList.remove("is-long");
     if (sc) sc.style.overflowY = "hidden";
     return;
@@ -2325,13 +2309,19 @@ function fitScreen() {
     if (applyTier(t, s) || microFit(s)) { chosen = t; break; }
   }
   if (chosen >= 0) {
-    applyTier(chosen, s);              /* پلهٔ برنده را تثبیت کن */
-    microFit(s);                       /* و باقی‌ماندهٔ زیر‌پیکسلی را صفر کن */
-    if (sc) sc.scrollTop = 0;
-    return;
+    const finalTierFits = applyTier(chosen, s) && microFit(s); /* پلهٔ برنده و میکروفیت را با اندازهٔ نهایی تأیید کن */
+    if (finalTierFits) {
+      if (sc) sc.scrollTop = 0;
+      /* فونت یا viewport ممکن است بعد از فریم اول نهایی شود؛ یک‌بار پس از تثبیت اندازه‌گیری کن. */
+      if (isRetry !== true) setTimeout(() => {
+        if (document.querySelector(".screen.active") !== s || s.classList.contains("is-long")) return;
+        if (!fitsNow(s)) fitScreen(true);
+      }, 120);
+      return;
+    }
   }
-  /* حتی پلهٔ ۳ هم جا نشد (مثلاً گوشی افقی): دکمه شناور می‌شود و
-     اسکرول آخرین راه‌حل است — و ریلش هم دیده نمی‌شود. */
+  /* حتی پس از تأیید اندازهٔ نهایی، پلهٔ ۳ هم جا نشد (مثلاً گوشی افقی):
+     دکمه شناور می‌شود و اسکرول آخرین راه‌حل است — و ریلش هم دیده نمی‌شود. */
   appEl.dataset.fit = "3";
   markLongScreen(s);
   if (sc) sc.style.overflowY = "auto";
@@ -2357,8 +2347,20 @@ function markLongScreen(s) {
   window.addEventListener("orientationchange", rf);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", rf);
   document.addEventListener("focusin", (ev) => { if (ev.target.matches && ev.target.matches("input,textarea")) appEl.classList.add("typing"); });
-  document.addEventListener("focusout", () => setTimeout(() => { if (!typing()) { appEl.classList.remove("typing"); fitScreen(); } }, 140));
+  document.addEventListener("focusout", (event) => {
+    if (!event.target.matches || !event.target.matches("input,textarea")) return;
+    setTimeout(() => { if (!typing()) { appEl.classList.remove("typing"); fitScreen(); } }, 140);
+  });
 })();
+/* Initial fit can run before a locally hosted font is ready. Re-measure once
+   typography has settled so the first option tap never triggers a late tier
+   change as focus moves away from the step heading. */
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    const active = document.activeElement;
+    if (!active || !active.matches || !active.matches("input,textarea")) fitScreen();
+  });
+}
 
 $$(".num[role='button']").forEach((n) => {
   n.setAttribute("tabindex", "0");

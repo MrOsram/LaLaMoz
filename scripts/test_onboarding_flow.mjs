@@ -1,5 +1,5 @@
-/* Browser-level checks for the 4A onboarding paths.
- * Run with Playwright + Chromium; if they are unavailable this reports SKIP.
+/* Browser-level checks for the AOP onboarding paths and real final-video playback.
+ * Run with Playwright + Chromium; if unavailable this reports SKIP.
  * In the shared QA sandbox: NODE_PATH=/tmp/lalamoz-test-tools/node_modules
  * CHROME_PATH=/tmp/chromium LD_LIBRARY_PATH=/tmp/al2023/lib node this-file.mjs */
 import assert from 'node:assert/strict';
@@ -35,7 +35,28 @@ const server = createServer(async (req, res) => {
       return;
     }
     const body = await readFile(absolute);
-    res.writeHead(200, { 'Content-Type': MIME[extname(absolute)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const type = MIME[extname(absolute)] || 'application/octet-stream';
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (range) {
+      const start = Number(range[1]);
+      const end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+      if (start >= body.length || end < start) {
+        res.writeHead(416, { 'Content-Range': `bytes */${body.length}` }).end();
+        return;
+      }
+      const chunk = body.subarray(start, end + 1);
+      res.writeHead(206, {
+        'Content-Type': type, 'Accept-Ranges': 'bytes',
+        'Content-Range': `bytes ${start}-${end}/${body.length}`,
+        'Content-Length': chunk.length, 'Cache-Control': 'no-store',
+      });
+      res.end(chunk);
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': type, 'Accept-Ranges': 'bytes',
+      'Content-Length': body.length, 'Cache-Control': 'no-store',
+    });
     res.end(body);
   } catch {
     res.writeHead(404).end('not found');
@@ -57,18 +78,19 @@ try {
 }
 
 const pageErrors = [];
-async function newPage(viewport = { width: 390, height: 844 }) {
+async function newPage(viewport = { width: 390, height: 844 }, onboardingSeed = null) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-  await context.addInitScript(() => {
+  await context.addInitScript((seed) => {
     try {
       if (location.pathname.endsWith('/aop-entry.html')) {
         localStorage.removeItem('aop_onboarding_v1');
         localStorage.removeItem('aop.state.v1');
         localStorage.removeItem('aop.profile');
+        if (seed) localStorage.setItem('aop_onboarding_v1', JSON.stringify(seed));
       }
       sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
     } catch {}
-  });
+  }, onboardingSeed);
   const page = await context.newPage();
   page.on('pageerror', (error) => pageErrors.push(error.message));
   return { context, page };
@@ -78,13 +100,13 @@ async function waitScreen(page, screen) {
 }
 async function waitForApp(page) {
   try {
-    await page.waitForFunction(() => /\/index\.html$/.test(location.pathname), { timeout: 8000 });
+    await page.waitForFunction(() => /\/index\.html$/.test(location.pathname), null, { timeout: 8000 });
   } catch (error) {
     const state = await page.evaluate(() => ({
       href: location.href,
       active: document.querySelector('.screen.active')?.dataset.screen || null,
-      resultError: document.querySelector('#entrySaveError')?.textContent || '',
-      nameError: document.querySelector('#nameSaveError')?.textContent || '',
+      doneError: document.querySelector('#doneSaveError')?.textContent || '',
+      videoStatus: document.querySelector('#doneVideoStatus')?.textContent || '',
       onboarding: localStorage.getItem('aop_onboarding_v1'),
       appState: localStorage.getItem('aop.state.v1'),
     })).catch(() => null);
@@ -92,14 +114,95 @@ async function waitForApp(page) {
     throw error;
   }
 }
+async function finishVideo(page, { seekToEnd = false } = {}) {
+  await waitScreen(page, 'done');
+  await page.waitForFunction(() => {
+    const video = document.querySelector('#onboardingVideo');
+    return video && video.videoWidth > 0 && video.readyState >= 2
+      && !video.paused && video.currentTime > 0.15 && Number.isFinite(video.duration);
+  }, null, { timeout: 15000 });
+
+  const playing = await page.evaluate(() => {
+    const video = document.querySelector('#onboardingVideo');
+    return {
+      active: document.querySelector('.screen.active')?.dataset.screen,
+      src: new URL(video.currentSrc).pathname,
+      width: video.videoWidth,
+      height: video.videoHeight,
+      duration: video.duration,
+      currentTime: video.currentTime,
+      paused: video.paused,
+      continueDisabled: document.querySelector('#btnContinueAfterVideo').disabled,
+      scale: window.visualViewport?.scale ?? 1,
+    };
+  });
+  assert.equal(playing.active, 'done');
+  assert.ok(playing.src.endsWith('/VID_20261201_113305_613.mp4'), `unexpected video source: ${playing.src}`);
+  assert.equal(playing.width, 1024, 'the embedded video should decode real video frames');
+  assert.equal(playing.height, 576);
+  assert.ok(playing.duration > 8, `unexpected video duration: ${playing.duration}`);
+  assert.ok(playing.currentTime > 0.15, 'the final video must actually advance');
+  assert.equal(playing.paused, false);
+  assert.equal(playing.continueDisabled, true, 'entry stays disabled until playback ends');
+
+  await page.waitForTimeout(350);
+  const stillPlaying = await page.evaluate(() => ({
+    active: document.querySelector('.screen.active')?.dataset.screen,
+    currentTime: document.querySelector('#onboardingVideo').currentTime,
+    continueDisabled: document.querySelector('#btnContinueAfterVideo').disabled,
+  }));
+  assert.equal(stillPlaying.active, 'done', 'the flow must not silently move to the app');
+  assert.ok(stillPlaying.currentTime > playing.currentTime, 'the movie is playing rather than frozen on a poster');
+  assert.equal(stillPlaying.continueDisabled, true);
+
+  if (seekToEnd) {
+    await page.evaluate(() => {
+      const video = document.querySelector('#onboardingVideo');
+      video.currentTime = Math.max(0, video.duration - 0.25);
+    });
+  }
+  await page.waitForFunction(() => document.querySelector('#onboardingVideo')?.ended, null, { timeout: 15000 });
+  const ended = await page.evaluate(() => ({
+    active: document.querySelector('.screen.active')?.dataset.screen,
+    status: document.querySelector('#doneVideoStatus')?.textContent || '',
+    continueDisabled: document.querySelector('#btnContinueAfterVideo').disabled,
+  }));
+  assert.equal(ended.active, 'done');
+  assert.match(ended.status, /ویدئو کامل پخش شد/);
+  assert.equal(ended.continueDisabled, false, 'continue is enabled only after the ended event');
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => document.querySelector('.screen.active')?.dataset.screen), 'done',
+    'the user must explicitly continue after watching the clip');
+
+  await page.click('#btnContinueAfterVideo');
+  await waitForApp(page);
+}
 
 try {
-  // Complete the required path with a weight-neutral goal and enter directly
-  // without visiting any optional screen or providing a display name.
+  // A previously saved result/calc step must resume on a real screen without
+  // restoring the deleted estimate page.
+  {
+    const legacyState = {
+      gender: 'female', age: 27, height: 165, weight: 65.5, activity: 'light',
+      goal: 'maintain', step: 'result', optionalStarted: false,
+    };
+    const { context, page } = await newPage({ width: 390, height: 844 }, legacyState);
+    await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
+    await waitScreen(page, 'welcome');
+    assert.equal(await page.locator('#btnResume').isVisible(), true, 'legacy state should offer a safe resume');
+    await page.click('#btnResume');
+    await waitScreen(page, 'done');
+    assert.equal(await page.locator('.screen[data-screen="result"],.screen[data-screen="calc"]').count(), 0);
+    await context.close();
+  }
+
+  // Weight-neutral core path: result/calc screens are gone. The optional path
+  // can be skipped, but the final video must play before explicit app entry.
   {
     const { context, page } = await newPage();
     await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'welcome');
+    assert.equal(await page.locator('.screen[data-screen="result"],.screen[data-screen="calc"]').count(), 0);
     await page.click('#btnStart');
     await waitScreen(page, 'gender');
     await page.click('.gender-card[data-gender="female"]');
@@ -118,31 +221,41 @@ try {
     await page.click('#nextActivity');
     await waitScreen(page, 'goal');
     await page.click('#goalList .goal-card[data-goal="maintain"]');
-    const neutralProgress = await page.locator('#progress').evaluate((el) => ({ max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow') }));
-    assert.equal(neutralProgress.max, '7', 'neutral goals should omit pace and target from the active route');
+    const neutralProgress = await page.locator('#progress').evaluate((el) => ({
+      max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
+    }));
+    assert.equal(neutralProgress.max, '6', 'neutral goals have no estimate or pace/target route steps');
+    const goalChart = await page.locator('#pathSvg').evaluate((svg) => ({
+      title: svg.querySelector('title')?.textContent || '',
+      description: svg.querySelector('desc')?.textContent || '',
+      path: svg.querySelector('.path-line')?.getAttribute('d') || '',
+      hasFill: !!svg.querySelector('.path-area'),
+    }));
+    assert.equal(goalChart.title, 'پیش‌نمایش روند وزن');
+    assert.match(goalChart.description, /حفظ وزن/);
+    assert.ok(goalChart.path && goalChart.hasFill, 'the selected goal draws an accessible line and trend area');
     await page.click('#nextGoal');
-    await waitScreen(page, 'result');
-
-    const beforeEntry = await page.evaluate(() => ({
-      active: document.querySelector('.screen.active')?.dataset.screen,
-      counter: document.querySelector('#stepCount')?.textContent,
-      progressMax: document.querySelector('#progress')?.getAttribute('aria-valuemax'),
-      calories: document.querySelector('#resultCal')?.textContent,
-      name: document.querySelector('#fName')?.value,
-      hasPhoneField: !!document.querySelector('#phoneIn'),
+    await waitScreen(page, 'diet');
+    const optionalProgress = await page.locator('#progress').evaluate((el) => ({
+      max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
+    }));
+    assert.equal(optionalProgress.max, '13', 'optional questions extend the route without an estimate page');
+    assert.equal(optionalProgress.now, '7');
+    await page.click('#btnSkip');
+    await waitScreen(page, 'done');
+    const preVideo = await page.evaluate(() => ({
+      name: document.querySelector('#fName')?.value || '',
+      phoneField: !!document.querySelector('#phoneIn'),
+      hasResult: !!document.querySelector('[data-screen="result"]'),
       onboarding: JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'),
     }));
-    assert.equal(beforeEntry.active, 'result');
-    assert.equal(beforeEntry.progressMax, '7');
-    assert.match(beforeEntry.counter, /۷ از ۷/);
-    assert.notEqual(beforeEntry.calories, '—', 'result must render compute() values');
-    assert.equal(beforeEntry.name, '', 'name belongs to the optional path and remains blank by default');
-    assert.equal(beforeEntry.hasPhoneField, false);
-    assert.equal(beforeEntry.onboarding?.goal, 'maintain');
-    assert.equal(beforeEntry.onboarding?.optionalStarted, false);
+    assert.equal(preVideo.name, '', 'optional name remains blank unless entered');
+    assert.equal(preVideo.phoneField, false);
+    assert.equal(preVideo.hasResult, false);
+    assert.equal(preVideo.onboarding?.goal, 'maintain');
+    assert.equal(preVideo.onboarding?.optionalStarted, false, 'skipping optional setup clears its route flag');
 
-    await page.click('#btnEnterApp');
-    await waitForApp(page);
+    await finishVideo(page);
     const saved = await page.evaluate(() => ({
       state: JSON.parse(localStorage.getItem('aop.state.v1') || 'null'),
       onboarding: localStorage.getItem('aop_onboarding_v1'),
@@ -155,26 +268,21 @@ try {
     await context.close();
   }
 
-  // The result precedes personalization; optional answers and the optional
-  // display name are merged into aop.state.v1 only on final entry.
+  // Weight-loss path still includes pace/target, then optional profile answers
+  // and name are transferred only after the final clip ends.
   {
     const { context, page } = await newPage();
-    await page.goto(`${base}/aop-entry.html#step=result&demo=1`, { waitUntil: 'domcontentloaded' });
-    await waitScreen(page, 'result');
-    const initial = await page.evaluate(() => ({
-      progressMax: document.querySelector('#progress')?.getAttribute('aria-valuemax'),
-      calories: document.querySelector('#resultCal')?.textContent,
-      onboarding: JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'),
-    }));
-    assert.equal(initial.progressMax, '9', 'weight-changing goals include pace and target');
-    assert.notEqual(initial.calories, '—');
-    assert.equal(initial.onboarding?.optionalStarted, false);
-
-    await page.click('#btnPersonalize');
+    await page.goto(`${base}/aop-entry.html#step=target&demo=1`, { waitUntil: 'domcontentloaded' });
+    await waitScreen(page, 'target');
+    const coreProgress = await page.locator('#progress').evaluate((el) => el.getAttribute('aria-valuemax'));
+    assert.equal(coreProgress, '8', 'weight-changing goals retain pace and target in the core route');
+    await page.click('#nextTarget');
     await waitScreen(page, 'diet');
-    const optionalProgress = await page.locator('#progress').evaluate((el) => ({ max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow') }));
-    assert.equal(optionalProgress.max, '16', 'personalization should extend the active path');
-    assert.equal(optionalProgress.now, '10');
+    const optionalProgress = await page.locator('#progress').evaluate((el) => ({
+      max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
+    }));
+    assert.equal(optionalProgress.max, '15');
+    assert.equal(optionalProgress.now, '9');
     await page.click('#dietGrid .opt[data-v="keto"]');
     await page.click('#nextDiet');
     for (const screen of ['work', 'mind', 'rest', 'habits', 'social']) {
@@ -190,7 +298,7 @@ try {
     assert.equal(await page.locator('#phoneIn').count(), 0);
 
     await page.click('#btnFinishOnboarding');
-    await waitForApp(page);
+    await finishVideo(page, { seekToEnd: true });
     const saved = await page.evaluate(() => ({
       state: JSON.parse(localStorage.getItem('aop.state.v1') || 'null'),
       onboarding: localStorage.getItem('aop_onboarding_v1'),
@@ -205,7 +313,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `browser errors: ${pageErrors.join(' | ')}`);
-  console.log('onboarding flow: PASS — result-first, neutral/weight routes, direct entry, optional answers, and state transfer');
+  console.log('onboarding flow: PASS — result removed, optional answers preserved, real final video gated, and state transfer verified');
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
