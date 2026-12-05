@@ -83,7 +83,7 @@ const entered = await page.evaluate(() => {
 await new Promise((r) => setTimeout(r, 1500));
 
 const board = await page.evaluate(() => {
-  const main = document.querySelector('main#aop-main');
+  const main = document.querySelector('main#aop-main-content') || document.querySelector('#aop-main main');
   const layer = document.querySelector('.aop-magic-layer');
   const cells = document.querySelectorAll('.aop-magic-cell');
   const route = document.querySelector('.aop-route-magicbox');

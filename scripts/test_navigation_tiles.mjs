@@ -1,3 +1,12 @@
+/* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
+   Contract under test:
+     - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
+     - 8 tiles (4×2) + 2 cards + 4 minis, every control has an accessible name & svg glyph
+     - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
+     - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
+     - Escape closes and releases the scroll lock
+     - tile/card/mini click navigates to its route and closes the overlay
+   No puppeteer -> explicit skip (unchanged). */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -16,39 +25,57 @@ try{
  await page.evaluateOnNewDocument(()=>{localStorage.setItem('aop.site-tour.v1','seen');localStorage.setItem('aop.state.v1',JSON.stringify({v:1,profile:{name:'آزمایش'},settings:{onboarded:true,modules:{}},economy:{xp:0,coins:0,renown:0},inventory:[],achievements:[],quests:[],health:{}}));});
  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?skip-entry=1`,{waitUntil:'networkidle0'});
  await page.waitForSelector('.aop-menu-trigger');
- for(let i=0;i<4;i++)await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>['ادامه بدون تمام‌صفحه','بعداً','فعلاً'].some(s=>b.textContent.includes(s))&&b.getClientRects().length);b?.click();});
+ for(let i=0;i<6;i++)await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>['ادامه بدون تمام‌صفحه','بعداً','فعلاً','رد این بخش'].some(s=>b.textContent.includes(s))&&b.getClientRects().length);b?.click();});
  const measurements=[];
  await mkdir('.tmp-shots/navigation',{recursive:true});
  for(const width of [320,390,1280]){
   await page.setViewport({width,height:width===1280?800:844});
   await page.$eval('.aop-menu-trigger',el=>el.click());
-  await page.waitForSelector('.aop-menu-grid');
+  await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
   const geometry=await page.evaluate(()=>{
-   const grid=document.querySelector('.aop-menu-grid'),panel=document.querySelector('.aop-menu-panel'),body=document.querySelector('.aop-menu-body');
-   return {width:innerWidth,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,panelWidth:panel.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth,bodyScrollable:body.scrollHeight>body.clientHeight,
-    cards:[...grid.querySelectorAll('.aop-menu-item')].map(el=>{const r=el.getBoundingClientRect(),b=el.querySelector('b');return {name:b?.textContent,width:r.width,height:r.height,icon:!!el.querySelector('svg'),labelClipped:b.scrollWidth>b.clientWidth, current:el.getAttribute('aria-current')};})};
+   const qa=document.querySelector('#aopQuickAccess'),sheet=qa.querySelector('.aop-qa-sheet'),grid=qa.querySelector('.aop-qa-grid');
+   const tiles=[...qa.querySelectorAll('.aop-qa-tile')],cards=[...qa.querySelectorAll('.aop-qa-card')],minis=[...qa.querySelectorAll('.aop-qa-mini')];
+   const sr=sheet.getBoundingClientRect();
+   return {width:innerWidth,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+    sheetWidth:sr.width,sheetFits:sr.width<=460.5&&sr.height<=innerHeight+2,
+    overflow:document.documentElement.scrollWidth>innerWidth,
+    scrollLocked:getComputedStyle(document.documentElement).overflow==='hidden',
+    counts:{tiles:tiles.length,cards:cards.length,minis:minis.length},
+    focusOnFirst:document.activeElement===tiles[0],
+    controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
+    tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
   });
   measurements.push(geometry);
-  if(!before){assert.equal(geometry.columns,2);assert.equal(geometry.overflow,false);assert.equal(geometry.cards.length,10);assert.equal(geometry.cards.filter(c=>c.current==='page').length,1);for(const c of geometry.cards){assert(c.icon);assert(c.width>=100&&c.height>=100);assert(Math.abs(c.width-c.height)<2);assert(!c.labelClipped,`${width}: clipped ${c.name}`);}}
-  await page.screenshot({path:`.tmp-shots/navigation/${before?'before':'after'}-${width}.png`});
   if(!before){
-   await page.focus('.aop-menu-item');await page.keyboard.press('ArrowDown');
-   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.aop-menu-item')].indexOf(document.activeElement)),2);
-   await page.keyboard.press('ArrowLeft');assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.aop-menu-item')].indexOf(document.activeElement)),3);
-   await page.keyboard.press('Home');assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.aop-menu-item')].indexOf(document.activeElement)),0);
-   await page.keyboard.press('End');
-   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.aop-menu-item')].indexOf(document.activeElement)),9);
-   await page.waitForFunction(()=>{const a=document.activeElement.getBoundingClientRect(),b=document.querySelector('.aop-menu-body').getBoundingClientRect();return a.bottom<=b.bottom+2&&a.top>=b.top-2;},{timeout:3000});
+   assert.equal(geometry.columns,4);
+   assert.equal(geometry.overflow,false);
+   assert.equal(geometry.scrollLocked,true);
+   assert.equal(geometry.sheetFits,true);
+   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:4});
+   assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
+   for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
+   for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}
+   // focus trap: Tab from last enabled control wraps to the first, Shift+Tab back
+   await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];b[b.length-1].focus();});
+   await page.keyboard.press('Tab');
+   assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),await page.evaluate(()=>document.querySelector('#aopQuickAccess button:not([disabled])')?.getAttribute('aria-label')),'Tab must wrap to first control');
+   await page.keyboard.down('Shift');await page.keyboard.press('Tab');await page.keyboard.up('Shift');
+   assert.equal(await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];return document.activeElement===b[b.length-1];}),true,'Shift+Tab must wrap to last control');
   }
-  await page.keyboard.press('Escape');await page.waitForSelector('.aop-menu-grid',{hidden:true});
+  await page.screenshot({path:`.tmp-shots/navigation/${before?'before':'after'}-${width}.png`});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
+  if(!before){const ov=await page.evaluate(()=>getComputedStyle(document.documentElement).overflow);assert.notEqual(ov,'hidden','scroll lock must be released after Escape');}
  }
  if(!before){
-  for(const [name,route] of [['ورزش با وزن بدن','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
-   await page.$eval('.aop-menu-trigger',el=>el.click());await page.waitForSelector('.aop-menu-grid');
-   await page.evaluate(name=>[...document.querySelectorAll('.aop-menu-item')].find(el=>el.querySelector('b')?.textContent===name).click(),name);
-   await page.waitForFunction(route=>location.hash.includes(route),{},route);assert.equal(await page.$('.aop-menu-grid'),null);
+  for(const [name,route] of [['ورزش','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
+   await page.$eval('.aop-menu-trigger',el=>el.click());
+   await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
+   await page.evaluate(name=>[...document.querySelectorAll('#aopQuickAccess [data-go]')].find(el=>(el.getAttribute('aria-label')||el.textContent).includes(name)).click(),name);
+   await page.waitForFunction(route=>location.hash.includes(route),{},route);
+   assert.equal(await page.evaluate(()=>document.querySelector('#aopQuickAccess')?.classList.contains('is-open')),false,'overlay must close after navigation');
   }
  }
  await writeFile(`.tmp-shots/navigation/${before?'before':'after'}-measurements.json`,JSON.stringify(measurements,null,2));
- console.log(`${before?'BEFORE':'PASS'} navigation tiles: `+JSON.stringify(measurements.map(g=>({width:g.width,columns:g.columns,count:g.cards.length,card:g.cards[0]&&[g.cards[0].width,g.cards[0].height]}))));
+ console.log(`${before?'BEFORE':'PASS'} navigation tiles: `+JSON.stringify(measurements.map(g=>({width:g.width,columns:g.columns,counts:g.counts,tiles:g.tileGeo.slice(0,2)}))));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
