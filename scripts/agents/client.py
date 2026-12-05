@@ -121,14 +121,16 @@ def _validate_base(base: str) -> None:
             exit_code=3,
         )
     if parsed.scheme == "https":
-        if loopback or host == "coarena.ai" or host.endswith(".coarena.ai"):
+        # فقط دامنهٔ دقیق — زیردامنهٔ `*.coarena.ai` هم قابل‌تصاحب/واگذاری
+        # است و نباید کلید به آن برود (یافتهٔ P2 نقش security).
+        if loopback or host == "coarena.ai":
             return
         opt_in = (os.environ.get("AGENT_ALLOW_CUSTOM_BASE") or "").strip().lower()
         if opt_in in ("1", "true", "yes"):
             return
         raise AgentError(
-            f"مقصد https ناشناخته است (`{host}`)؛ فقط coarena.ai مجاز است "
-            "(یا AGENT_ALLOW_CUSTOM_BASE=1 برای مقصد سفارشیِ خودتان).",
+            f"مقصد https ناشناخته است (`{host}`)؛ فقط دامنهٔ دقیق coarena.ai مجاز "
+            "است (یا AGENT_ALLOW_CUSTOM_BASE=1 برای مقصد سفارشیِ خودتان).",
             exit_code=3,
         )
     raise AgentError(

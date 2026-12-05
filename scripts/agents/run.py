@@ -140,6 +140,21 @@ def read_includes(paths: list[str]) -> str:
             raise client_mod.AgentError(
                 f"فایل include خارج از محدودهٔ پروژه است: {raw}", 2
             )
+        # فایل‌های حساسِ بالقوه داخل مخزن هم قابل include نیستند (یافتهٔ P1
+        # نقش security): کلید/credential نباید هرگز به upstream فرستاده شود.
+        name_lower = resolved.name.lower()
+        sensitive = (
+            name_lower == ".env"
+            or (name_lower.startswith(".env.") and name_lower != ".env.example")
+            or name_lower.endswith((".pem", ".key", ".p12", ".pfx", ".ppk", ".keystore"))
+            or name_lower.startswith(("id_rsa", "id_ed25519", "id_ecdsa"))
+        )
+        if resolved.is_relative_to(root):
+            sensitive = sensitive or ".git" in resolved.relative_to(root).parts
+        if sensitive:
+            raise client_mod.AgentError(
+                f"فایل include حساس تشخیص داده شد و فرستاده نمی‌شود: {raw}", 2
+            )
         if not resolved.is_file():
             raise client_mod.AgentError(f"فایل include پیدا نشد: {raw}", 2)
         text = resolved.read_text(encoding="utf-8", errors="replace")
