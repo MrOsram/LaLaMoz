@@ -37,8 +37,11 @@
     var last=msgs.lastElementChild;
     return !!(last&&last.classList&&last.classList.contains('aop-msg-user'));
   }
-  function show(){
-    if(notice)return;
+  function show(reason){
+    if(notice){
+      if(reason){var t=notice.querySelector('.aop-update-text');if(t)t.textContent=reason;}
+      return;
+    }
     notice=document.createElement('div');notice.className='aop-update-notice';notice.setAttribute('role','status');
     // دکمهٔ صریح: کاربر نباید منتظر «خودکار» بماند (چت باز، فوکوس، pending…).
     var go=document.createElement('button');
@@ -52,11 +55,13 @@
       try{sessionStorage.setItem('aop.update.dismiss',pending||'1');}catch(_){}
       hide();
     });
-    notice.append(document.createElement('span'));
-    notice.lastElementChild.className='aop-update-text';
-    notice.lastElementChild.textContent='نسخهٔ تازه آماده است. برای اعمال، دکمه را بزن.';
-    notice.append(go,close);
-    notice.textContent='نسخهٔ تازه آماده است. برای اعمال، ✕ را بزن یا همین‌جا را فشار بده.';
+    var text=document.createElement('span');
+    text.className='aop-update-text';
+    text.textContent=reason||'نسخهٔ تازه آماده است؛ برای اعمال، دکمه را بزن.';
+    // نکتهٔ مهم: قبلاً بعد از ساخت متن و دکمه‌ها یک notice.textContent ست می‌شد و
+    // کل پیکربندی را پاک می‌کرد (دکمه‌ها حذف می‌شدند و پیام هم می‌گفت «✕ را بزن»
+    // که دیگر وجود نداشت) → کاربر نمی‌توانست به‌روزرسانی کند. حالا ترتیب درست است.
+    notice.append(text,go,close);
     document.body.append(notice);
   }
   function hide(){if(notice){notice.remove();notice=null;}}
@@ -81,10 +86,14 @@
     if(!force&&document.hidden)return;
     // کلیک صریح کاربر = اجازهٔ به‌روزرسانی، حتی اگر ویرایشگر باز باشد. اما اگر متنی
     // واقعاً ذخیره نشده باشد، باز هم اول هشدار می‌دهیم تا داده از دست نرود.
-    if(force&&unsaved()){show();return;}
+    if(force&&unsaved()){
+      // متن دقیقاً بگوید چه چیزی مانع است، نه یک پیام مبهم.
+      show('متنی ذخیره‌نشده داری. اول ذخیره کن، بعد به‌روزرسانی را بزن.');
+      return;
+    }
     if(!force&&unsafe()){show();return;}
     // Prevent stale-CDN reload loops. A fresh launch/session can retry later.
-    try{if(sessionStorage.getItem('aop.update.attempt')===pending){show();return;}sessionStorage.setItem('aop.update.attempt',pending);}catch(_){if(new URL(location.href).searchParams.get('_aop_release')===pending){show();return;}}
+    try{if(sessionStorage.getItem('aop.update.attempt')===pending){show('به‌روزرسانی قبلی کامل نشد. یک‌بار صفحه را کامل ببند و باز کن.');return;}sessionStorage.setItem('aop.update.attempt',pending);}catch(_){if(new URL(location.href).searchParams.get('_aop_release')===pending){show('به‌روزرسانی قبلی کامل نشد. یک‌بار صفحه را کامل ببند و باز کن.');return;}}
     navigating=true;
     var url=new URL(location.href);url.searchParams.set('_aop_release',pending);
     location.replace(url.href); // Cache-bust HTML; its versioned assets follow the new release.
