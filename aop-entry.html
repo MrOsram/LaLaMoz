@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-eQM40FMfKhldDneDm23Tdh+PhEvssgkGgq0Iw/fTXBQ=' 'sha256-m0ykSEmTneXRRzizFpOO2WnHNNadgbNLB1CbtNWMMX4=' 'sha256-9ed7upWvNfhBzdG2kOsS8LmFA9AibUP3dgNBYDb7BC8=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-in82nObdKeZD8eHrkk0cpftp5BW55gfsJe+UejzHOwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-F4/d39z3zXw4bwkP0Uoz4qmiP/H2Uz8o5XEEpw3SesE=' 'sha256-hVonv8c3Y4Z73u2KYc5Dla6sMuXl6rNAxXiY05qZoek=' 'sha256-9ed7upWvNfhBzdG2kOsS8LmFA9AibUP3dgNBYDb7BC8=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-in82nObdKeZD8eHrkk0cpftp5BW55gfsJe+UejzHOwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -139,7 +139,9 @@
     display:inline-flex;align-items:center;justify-content:center;transition:color .16s ease,border-color .16s ease;
     clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
   #btnSkip:hover{color:var(--accent);border-color:var(--accent)}
-  #btnSkip.hidden{visibility:hidden}
+  /* hidden باید هم دیده نشود هم کلیک‌پذیر نباشد؛ visibility:hidden فقط
+     دیده‌شدن را قطع می‌کند و دکمهٔ نامرئی، هدف کلیک و فوکوس باقی می‌ماند. */
+  #btnSkip.hidden{display:none}
 
   /* ---------- Screens ---------- */
   /* اسکرول فقط داخل همین ناحیه انجام می‌شود؛ سند هرگز اسکرول نمی‌شود،
@@ -787,8 +789,8 @@
       <button id="btnSkip">رد این بخش</button>
     </div>
     <div class="tb-meter">
-      <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="مرحلهٔ ۰ از ۱۹"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="step-count" id="stepCount" aria-hidden="true">مرحلهٔ ۰ از ۱۹</span>
+      <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="مرحلهٔ ۱ از ۱۸"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="step-count" id="stepCount" aria-hidden="true">مرحلهٔ ۱ از ۱۸</span>
     </div>
   </div>
   <main id="screens"></main>
@@ -1246,7 +1248,7 @@ screensEl.innerHTML = `
 <!-- ۱۲. نام و شماره -->
 <section class="screen" data-screen="phone">
   <div class="q-head">
-    <h1 class="q-title">برنامه‌ات رو ذخیره کن</h1>
+    <h1 class="q-title">برنامه‌ات را ذخیره کن</h1>
     <p class="q-sub">با چند مشخصهٔ ساده، برنامهٔ شخصی‌ات همیشه همراهت می‌مونه</p>
   </div>
   <div class="grid-2g">
@@ -1259,7 +1261,7 @@ screensEl.innerHTML = `
     <div class="f-err" id="errPhone" role="alert" aria-live="polite"></div>
   </div>
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnSaveProfile">ذخیره و ورود <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnSaveProfile">ذخیره و ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
     <p style="text-align:center;font-size:12px;color:var(--mute)">بدون ارسال کد؛ فقط برای همین دستگاه ذخیره می‌شود</p>
   </div>
 </section>
@@ -1328,9 +1330,16 @@ new MutationObserver((muts) => {
 }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
 document.querySelectorAll(PRESSED_SEL).forEach(syncPressedNode);
 
+/* این فایل چند بلوک <script> جدا دارد؛ هر بلوک حوزهٔ خودش را دارد و بلوک‌های
+   بعدی به constهای این بلوک دسترسی ندارند. پیش از این، بلوک سوم در خط ۱۵۸۶
+   با «$ is not defined» می‌مرد و اتصال دکمه‌ها و صفحهٔ پایانی از کار می‌افتاد.
+   قرار دادنشان روی window یک قرارداد صریح و مشترک می‌سازد. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const scr = (n) => $(`.screen[data-screen="${n}"]`);
+window.$ = $;
+window.$$ = $$;
+window.scr = scr;
 const topbar = $("#topbar"), btnBack = $("#btnBack"), btnSkip = $("#btnSkip");
 
 const STAGES = [["gender", "age", "height", "weight"], ["activity", "diet"], ["work", "mind", "rest", "habits", "social"], ["goal", "pace", "target"], ["calc"], ["phone", "done"]];
@@ -1346,9 +1355,12 @@ function paintProgress(name) {
   });
   const now = Math.max(0, gi + (name === "done" ? 1 : 0));
   $("#progress").setAttribute("aria-valuenow", String(now));
-  const pos = ALL_STEPS.indexOf(name);
-  const cur = pos < 0 ? 0 : pos + 1;
-  const label = `مرحلهٔ ${fa(cur)} از ${fa(ALL_STEPS.length)}`;
+  /* `welcome` نوار ندارد و مرحلهٔ حساب نمی‌شود؛ شمارش از اولین پرسش واقعی
+     شروع می‌شود تا «مرحلهٔ ۱ از ۱۸» با اولین صفحه‌ای که کاربر می‌بیند بخواند. */
+  const COUNTED = ALL_STEPS.filter((n) => n !== "welcome");
+  const pos = COUNTED.indexOf(name);
+  const cur = pos < 0 ? 1 : pos + 1;
+  const label = `مرحلهٔ ${fa(cur)} از ${fa(COUNTED.length)}`;
   $("#progress").setAttribute("aria-valuetext", label);
   const counter = $("#stepCount");
   if (counter) counter.textContent = label;
@@ -1369,6 +1381,10 @@ function go(name, opts = {}) {
   window.scrollTo(0, 0);
   topbar.classList.toggle("hidden", NOBAR.includes(name));
   btnSkip.classList.toggle("hidden", !SKIPPABLE[name]);
+  /* دکمهٔ نامرئی نباید در ترتیب تب هم بماند؛ display:none از دیده‌شدن و
+     کلیک جلوگیری می‌کند ولی فوکوس‌پذیری را خودکار برنمی‌دارد. */
+  btnSkip.setAttribute("aria-hidden", String(!SKIPPABLE[name]));
+  btnSkip.tabIndex = SKIPPABLE[name] ? 0 : -1;
   btnBack.toggleAttribute("disabled", trail.length === 0);
   paintProgress(name);
   if (enterHooks[name]) enterHooks[name]();
