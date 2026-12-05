@@ -7,7 +7,7 @@ gateway کوآرنا که فرانت‌اند استفاده می‌کند وص�
 - مدل پیش‌فرض: `gpt-6-luna` (همان پیش‌فرض `app.js`)
 - سازگار با OpenAI `chat/completions`
 
-## نقش‌ها (۹ ایجنت)
+## نقش‌ها (۱۵ ایجنت)
 
 | نقش | نام | کار |
 |---|---|---|
@@ -20,10 +20,34 @@ gateway کوآرنا که فرانت‌اند استفاده می‌کند وص�
 | `architect` | معمار | تحلیل ساختاری + پیشنهادهای اولویت‌دار |
 | `researcher` | پژوهشگر | پرسش کد → پاسخ با استناد به منابع داده‌شده |
 | `docs` | مستندساز | تغییرات → متن آمادهٔ درج در مستندات |
+| `visual-auditor` | بازرس بصری/هندسه | `visual-shots/report.json` → یافته‌های چیدمان `[P0\|P1\|P2]` |
+| `a11y` | دسترس‌پذیری (WCAG) | نقد WCAG 2.2 AA: فوکوس، ARIA، هدف لمسی، حرکت |
+| `sync-auditor` | بازرس لایهٔ sync | مرز مسئولیت api-client/backend-sync/account-sync |
+| `api-contract` | بازرس قرارداد API | مسیر/متد/خطا/CSRF/مالکیت درخواست از منابع داده‌شده |
+| `projection-integrity` | بازرس projection | بازسازی projection فقط از `AppState.data` در همان transaction |
+| `release-readiness` | آمادگی انتشار | جمع‌بندی شواهد تست + `?v` + فایل‌های محافظت‌شده + بررسی‌نشده‌ها |
 
 هر system-prompt، قوانین سخت `AGENTS.md` را همراه خودش دارد؛ پس مدل upstream
 هم در جریان قرارداد پروژه است. **ایجنتِ سیشن (اورکستریتور)** این‌ها را به
 ترتیب لازم dispatch می‌کند، خروجی را اعمال و تست واقعی را خودش اجرا می‌کند.
+
+## بررسی بصری محلی (مرورگر واقعی بدون نصب سیستمی)
+
+```bash
+# یک‌بار نصب (dev فقط؛ node_modules در .gitignore است، package.json/lock لمس نمی‌شود)
+npm install --no-save --no-audit --no-fund puppeteer-core@23 @sparticuz/chromium
+
+# رندر واقعی ۱۷ صفحه × ۳ viewport + اندازه‌گیری هندسه + اسکرین‌شات
+node scripts/visual_check.mjs                 # همه
+node scripts/visual_check.mjs --viewports 390x844 --screens gender,done
+```
+
+خروجی: `visual-shots/<W>x<H>__<screen>.png` و `visual-shots/report.json`
+(overflow، هدف لمسی <44px، متن <12px، زیرعنوان پنهان، تعادل فضای آزاد،
+مرکز بودن ویدئو، خطاهای console). exit code یعنی نقض سخت داریم؛ PNGها را
+انسان/ایجنت سیشن چشمی بازبینی می‌کند (`visual-auditor` فقط report.json را می‌بیند).
+پیش‌نیاز: `@sparticuz/chromium` روی سیستم‌های غیر-AmazonLinux به کتابخانه‌های
+`al2023.tar.br` نیاز دارد — اسکریپت خودش extract می‌کند.
 
 ## پیکربندی کلید (هرگز چاپ نمی‌شود)
 

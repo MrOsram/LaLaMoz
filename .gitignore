@@ -33,3 +33,6 @@ __pycache__/
 *.tar.gz
 Unselected files/
 /tmp/
+
+# بررسی بصری محلی (scripts/visual_check.mjs) — اسکرین‌شات/گزارش موقت
+visual-shots/

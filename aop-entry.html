@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-rhPC2Ix3nZ+I9zYcrr55tcwI8LAX/gkrA5EEaCE0wNM=' 'sha256-72judjK6BRMS3KnvjsVOVg4Klp07cTWUBHeNiIuvKf0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-j5s6ksRWq8BydkKIA7P60Wd5oOsT31JiTr/Qv2rnyQQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-rhPC2Ix3nZ+I9zYcrr55tcwI8LAX/gkrA5EEaCE0wNM=' 'sha256-72judjK6BRMS3KnvjsVOVg4Klp07cTWUBHeNiIuvKf0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-e57MGm34c8HM3RT8i7la8DDdFjjm8j9B35ORD3yjGHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -516,7 +516,8 @@
   .path-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   .path-time{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:.75rem;line-height:1.2}
   .path-time span{direction:rtl}
-  .path-caption{height:1.25em;overflow:hidden;color:var(--mute);font-size:.75rem;line-height:1.25;white-space:nowrap;text-overflow:ellipsis}
+  /* ارتفاع ثابت + overflow:hidden دُنبالهٔ حروف فارسی (ی/ن/ج) را نصفه می‌برید — line-height جای کافی می‌دهد */
+  .path-caption{min-height:1.6em;overflow:hidden;color:var(--mute);font-size:.75rem;line-height:1.6;white-space:nowrap;text-overflow:ellipsis}
   .pace-kg{direction:ltr;background:rgba(var(--blue-rgb),.14);border:1px solid rgba(var(--blue-rgb),.45);color:var(--ink);font-size:.75rem;font-weight:800;padding:4px 12px;white-space:nowrap;font-family:var(--font-tech);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
   /* نشان «پیشنهاد» در گوشهٔ کارت، هم‌راستا با خط عنوان — نه شناور روی حاشیه */
   /* نشان «پیشنهاد» یک ردیف مستقل بالای کارت می‌گیرد تا نه با تیک و نه با عنوان برخورد کند */
@@ -637,7 +638,8 @@
      پله با اندازه‌گیری واقعیِ ارتفاع محتوا انتخاب می‌شود (fitScreen → data-fit)، نه با media query.
      پله‌ها تراکمی‌اند: ۱ ⊂ ۲ ⊂ ۳ (پلهٔ بالاتر همهٔ فشرده‌سازی‌های پایین‌تر را هم دارد). */
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:4px;row-gap:7px}
-  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin:6px 0 10px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 10px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:6px 0 10px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1.12rem;line-height:1.3}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.78rem;line-height:1.55;margin-top:3px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid{gap:6px}
@@ -659,7 +661,8 @@
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .w-hero img{height:130px}
 
   :is(#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:2px;row-gap:6px}
-  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin:2px 0 6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:2px 0 6px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1rem;line-height:1.25}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.75rem;line-height:1.4;margin-top:2px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .opt{min-height:44px;padding:5px 8px;gap:7px}
@@ -681,7 +684,16 @@
 
   #app[data-fit="3"] #masthead{--rail-h:40px;height:40px}
   #app[data-fit="3"] .screen{padding-top:0;row-gap:5px}
-  #app[data-fit="3"] .q-head{margin:0 0 4px}
+  #app[data-fit="3"] .q-head{margin-block:auto 4px}
+  #app[data-fit="3"] .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:0 0 4px}
+  /* گوشی افقی (844x390): چرخ سن، کارت‌های هدف و کارت «روند وزن» تا جای ممکن جمع شوند
+     تا کل محتوا بدون اسکرول بالای دکمهٔ «بعدی» بنشیند (قبلاً نیمهٔ زیری زیر دکمه بود) */
+  #app[data-fit="3"] .wheel{height:118px}
+  #app[data-fit="3"] .goal-card{padding:6px 10px;gap:8px}
+  #app[data-fit="3"] .goal-card .c-sub{display:none}
+  #app[data-fit="3"] .path-preview{height:74px;margin-top:0}
+  #app[data-fit="3"] .path-preview svg.chart{min-height:26px}
+  #app[data-fit="3"] .path-preview .path-caption,#app[data-fit="3"] .path-preview .path-time{display:none}
   /* پنل تأیید سن/قد/وزن روی گوشی کوچک جای واقعی می‌خواهد:
      تصویر تزئینی و ریلِ کشویی (که پنل جایگزینش است) کنار می‌روند تا هیچ اسکرولی لازم نشود. */
   #app[data-fit="2"] .screen:has(.body-confirm:not([hidden])) .w-hero,
@@ -696,7 +708,7 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=4" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=5" />
 </head>
 <body data-aop-shell="entry">
 <div id="app">
@@ -2357,17 +2369,28 @@ function markLongScreen(s) {
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
     const active = document.activeElement;
-    if (!active || !active.matches || !active.matches("input,textarea")) fitScreen();
+    if (!active || !active.matches || !active.matches("input,textarea")) scheduleRefit();
   });
 }
 /* refit هنگام ورود/خروج از تمام‌صفحه، لود کامل صفحه و لود شدن تصویر داخل مرحلهٔ فعال —
    قبلاً فقط resize بود؛ محتوای دیررسیده با overflow:hidden صفحه بریده می‌شد
-   (همان «زیرعنوان نامرئی» و «نصف جدول زیر viewport»). */
-const scheduleRefit = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-  const a = document.activeElement;
-  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName || "")) return; // هنگام تایپ سطح تغییر نکند
-  fitScreen();
-}));
+   (همان «زیرعنوان نامرئی» و «نصف جدول زیر viewport»).
+   زنجیرهٔ نشست (+600ms): آخرین تغییرِ اندازه ممکن است بعد از آخرین trigger بیاید؛
+   بدون این، fit روی پلهٔ میانی گیر می‌کرد (تیتر چسبیده به بالا + فشردگی بی‌دلیل). */
+let settleTimer = 0;
+const scheduleRefit = () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName || "")) return; // هنگام تایپ سطح تغییر نکند
+    fitScreen();
+  }));
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName || "")) return;
+    fitScreen();
+  }, 600);
+};
 window.addEventListener("fullscreenchange", scheduleRefit);
 window.addEventListener("load", scheduleRefit);
 document.addEventListener("load", (ev) => {
