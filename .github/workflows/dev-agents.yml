@@ -1,15 +1,15 @@
 name: dev-agents
 
 # ایجنت‌های محلی LaLaMoz با «مغز» واقعی:
-#   - کلید فقط روی refهای مورداعتماد (main / arena/*) از repository secret به
-#     env راه می‌یابد؛ نام‌های محتمل: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ←
-#     COARENA_API_KEY ← AGENT_API_KEY (pool با کاما → فقط اولین ورودی).
-#   - مقدار کلید هرگز چاپ نمی‌شود (نه در لاگ، نه در annotation، نه در خروجی).
+#   - trust فقط با تطابق کامل `main` یا پیشوند `arena/` (با اسلش)؛ شاخه‌هایی
+#     مثل `main-attacker` trusted نیستند (یافتهٔ P1 دورِ دوم نقش security).
+#   - کلید فقط روی refهای مورداعتماد از repository secret به env راه می‌یابد؛
+#     نام‌ها: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ← COARENA_API_KEY ←
+#     AGENT_API_KEY (pool با کاما → فقط اولین ورودی). مقدار هرگز چاپ نمی‌شود.
+#   - روی ref نامورداعتماد: بدون کلید، بدون publish (issue)، فقط اجرا.
 #   - سندباکس Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای Actions دارند.
-#   - خروجی هر اجرا به‌صورت کامنت روی issue #65 («dev-agent outputs») ثبت
-#     می‌شود — چون لاگ Actions روی results-receiver است و خارج از allowlist
-#     سندباکس است؛ کامنت از api.github.com خواندنی است.
-#   - خروجی مدل پیش از tee، از فرمان‌های workflow خنثی‌سازی می‌شود (anti-injection).
+#   - خروجی مدل پیش از tee از فرمان‌های workflow خنثی می‌شود؛ پاسخ موفق هم
+#     در run.py با کلید ماسک می‌شود؛ مقصد کامنت، issue #65 پین‌شده است.
 #
 # اجرا:
 #   gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر"
@@ -52,16 +52,19 @@ on:
 
 permissions:
   contents: read
-  issues: write   # انتشار خروجی/خطا روی issue آرشیو «dev-agent outputs»
+  issues: write   # فقط گام publish (فقط روی ref مورداعتماد) از آن استفاده می‌کند
 
 env:
-  ISSUE_NO: "65"  # issue آرشیو خروجی‌ها — پین‌شده (یافتهٔ P2 نقش security)
+  ISSUE_NO: "65"  # issue آرشیو خروجی‌ها — پین‌شده
 
 jobs:
   agent:
     name: "agent · ${{ inputs.role }}"
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # trust دقیق (تطابق کامل main؛ arena فقط با مرزِ اسلش) — بدون secret.
+      TRUSTED: ${{ (inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -72,12 +75,12 @@ jobs:
       - name: Run agent
         env:
           # عبارت trust باید روی خودِ secretها هم اعمال شود تا روی ref نامورداعتماد
-          # اصلاً چیزی به env تزریق نشود (یافتهٔ P1 نقش security).
-          TRUSTED: ${{ startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/') }}
-          S_KEY: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEY || '' }}
-          S_KEYS: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEYS || '' }}
-          S_COARENA: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.COARENA_API_KEY || '' }}
-          S_AGENT: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AGENT_API_KEY || '' }}
+          # اصلاً چیزی به env تزریق نشود (یافتهٔ P1 دور اول). با TRUSTED سطح job
+          # هم‌ارز است — هر دو باید با هم به‌روز شوند.
+          S_KEY: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEY || '' }}
+          S_KEYS: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEYS || '' }}
+          S_COARENA: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.COARENA_API_KEY || '' }}
+          S_AGENT: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AGENT_API_KEY || '' }}
           AGENT_NO_ENV_FILES: "1"
           ROLE: ${{ inputs.role }}
           TASK: ${{ inputs.task }}
@@ -136,8 +139,10 @@ jobs:
             echo '````'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # فقط روی ref مورداعتماد: توکن issues در اختیار هیچ گامِ نامورداعتمادی
+      # قرار نمی‌گیرد و خروجی منتشر نمی‌شود (یافتهٔ P1 دور دوم نقش security).
       - name: Publish output to tracking issue
-        if: always()
+        if: always() && env.TRUSTED == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ROLE: ${{ inputs.role }}

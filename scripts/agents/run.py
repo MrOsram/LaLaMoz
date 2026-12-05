@@ -121,18 +121,22 @@ def resolve_task(args) -> str:
 def read_includes(paths: list[str]) -> str:
     """خواندن فایل‌های زمینه — فقط داخل محدودهٔ پروژه (ریشهٔ ریپو یا cwd).
 
-    محدودیت مسیر، یافتهٔ P1 نقش security است: include نباید بتواند فایلی
-    خارج از مخزن (مثلاً روی runner) را به سرویس بیرونی بفرستد.
+    محدودیت مسیر، یافته‌های P1/P2 نقش security است: include نباید بتواند فایلی
+    خارج از مخزن را به سرویس بیرونی بفرستد — cwd فقط وقتی مجاز است که خودش
+    داخل مخزن باشد (اجرای CLI از `/` یا دایرکتوری بیگانه همه‌چیز را باز نمی‌کند).
     """
     root = client_mod.repo_root().resolve()
     cwd = Path.cwd().resolve()
+    allowed_roots = [root]
+    if cwd.is_relative_to(root):
+        allowed_roots.append(cwd)
     chunks: list[str] = []
     for raw in paths:
         path = Path(raw)
         if not path.is_absolute():
             path = cwd / path
         resolved = path.resolve()
-        if not (resolved.is_relative_to(root) or resolved.is_relative_to(cwd)):
+        if not any(resolved.is_relative_to(a) for a in allowed_roots):
             raise client_mod.AgentError(
                 f"فایل include خارج از محدودهٔ پروژه است: {raw}", 2
             )
@@ -199,6 +203,9 @@ def cmd_run(args) -> int:
     answer = client.chat(
         role["system"], user_text, temperature=0.3, max_tokens=args.max_tokens
     )
+    # مسیر موفق هم ماسک می‌شود (یافتهٔ P1 نقش security): اگر upstream
+    # در متن پاسخ، کلید را منعکس کرده باشد، هرگز به stdout/issue نرسد.
+    answer = client.mask(answer)
     if args.json:
         print(json.dumps(
             {"role": args.role, "model": client.model, "base": client.base_url,

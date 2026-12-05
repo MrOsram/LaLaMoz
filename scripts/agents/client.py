@@ -97,19 +97,42 @@ def resolve_key() -> tuple[str, str]:
 
 
 def _validate_base(base: str) -> None:
-    """امنیت مقصد: فقط https (یا httpِ loopback برای تست محلی).
+    """امنیت مقصدِ کلید: https الزامی، userinfo ممنوع، میزبانِ سفارشی opt-in.
 
-    کلید در هدر Authorization به همین مقصد می‌رود؛ پس مقصدِ ناامن (httpِ غیر-
-    loopback) پیش‌تر از هر درخواستی رد می‌شود (یافتهٔ نقش security).
+    کلید در هدر Authorization به همین مقصد می‌رود (یافته‌های نقش security):
+    - http فقط برای loopback (تست محلی)
+    - https فقط coarena.ai (پیش‌فرض پروژه) مگر AGENT_ALLOW_CUSTOM_BASE=1
+    - `user:pass@host` در URL رد می‌شود تا در doctor/dry-run افشا نشود
     """
     parsed = urlparse(base)
+    if parsed.username or parsed.password:
+        raise AgentError(
+            "base نباید userinfo (user:pass@) داشته باشد؛ آدرس را بدون "
+            f"اعتبارنامه بگذارید: {parsed.scheme}://{parsed.hostname or ''}",
+            exit_code=3,
+        )
     host = (parsed.hostname or "").lower()
+    loopback = host in ("127.0.0.1", "localhost", "::1")
+    if parsed.scheme == "http":
+        if loopback:
+            return
+        raise AgentError(
+            f"base باید https باشد (http فقط برای loopback مجاز است): {base}",
+            exit_code=3,
+        )
     if parsed.scheme == "https":
-        return
-    if parsed.scheme == "http" and host in ("127.0.0.1", "localhost", "::1"):
-        return
+        if loopback or host == "coarena.ai" or host.endswith(".coarena.ai"):
+            return
+        opt_in = (os.environ.get("AGENT_ALLOW_CUSTOM_BASE") or "").strip().lower()
+        if opt_in in ("1", "true", "yes"):
+            return
+        raise AgentError(
+            f"مقصد https ناشناخته است (`{host}`)؛ فقط coarena.ai مجاز است "
+            "(یا AGENT_ALLOW_CUSTOM_BASE=1 برای مقصد سفارشیِ خودتان).",
+            exit_code=3,
+        )
     raise AgentError(
-        f"base باید https باشد (http فقط برای loopback مجاز است): {base}",
+        f"scheme نامعتبر در base: {base} (انتظار https)",
         exit_code=3,
     )
 

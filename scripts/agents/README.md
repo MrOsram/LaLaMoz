@@ -63,13 +63,18 @@ gh issue view 65 --comments     # خروجی هر اجرا اینجا ثبت م�
 ورودی‌ها: `role` · `task` · `ref` (checkout شاخه/تگ دلخواه) · `include`
 (چند فایل جداشده با کاما) · `mock` (اجرای آفلاین بدون کلید).
 
-قواعد امنیتی workflow (برگرفته از ریویوی نقش `security`):
+قواعد امنیتی workflow (برگرفته از دو دور ریویوی نقش `security`):
 
-- کلید secret فقط روی refهای `main` / `arena/*` به env راه می‌یابد؛ refِ
-  دیگر = اجرا بدون کلید.
+- trust فقط با **تطابق کامل** `main` یا پیشوند `arena/` (با اسلش) —
+  `main-attacker` trusted نیست؛ کلید secret فقط روی این refها به env راه
+  می‌یابد؛ refِ دیگر = اجرا بدون کلید **و بدون publish** (توکن `issues: write`
+  هرگز در اختیار گامِ نامورداعتماد قرار نمی‌گیرد).
 - `persist-credentials: false` روی checkout؛ `include` فقط فایل داخل مخزن
-  (containment در `run.py`)؛ base فقط https (loopback برای تست)؛ خروجی مدل
-  پیش از لاگ از فرمان‌های workflow خنثی می‌شود؛ مقصد کامنت، issue #65 پین‌شده.
+  (containment در `run.py`؛ cwd فقط وقتی داخل مخزن باشد)؛ `base` فقط
+  `https://coarena.ai` (یا loopback برای تست) وگرنه `AGENT_ALLOW_CUSTOM_BASE=1`؛
+  userinfo در URL ممنوع؛ پاسخِ **موفق** مدل هم پیش از چاپ با کلید ماسک
+  می‌شود؛ خروجی مدل پیش از لاگ از فرمان‌های workflow خنثی می‌شود؛ مقصد
+  کامنت، issue #65 پین‌شده.
 
 پرچم‌های `run`:
 
