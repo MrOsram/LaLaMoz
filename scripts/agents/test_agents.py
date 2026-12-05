@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -162,7 +163,9 @@ class AgentsTest(unittest.TestCase):
 
     def test_roles_shape(self):
         self.assertEqual(
-            set(roles_mod.ROLES), {"planner", "builder", "reviewer", "qa", "docs"}
+            set(roles_mod.ROLES),
+            {"planner", "builder", "reviewer", "qa", "tester",
+             "security", "architect", "researcher", "docs"},
         )
         for name, role in roles_mod.ROLES.items():
             self.assertTrue(role.get("label"), name)
@@ -170,6 +173,21 @@ class AgentsTest(unittest.TestCase):
             system = role.get("system", "")
             self.assertIn("LaLaMoz", system, name)
             self.assertIn("قوانین سخت", system, name)
+
+    def test_workflow_role_options_match_roles(self):
+        """گزینه‌های dev-agents.yml باید دقیقاً همان نقش‌های roles.py باشند."""
+        workflow = HERE.parents[1] / ".github" / "workflows" / "dev-agents.yml"
+        if not workflow.is_file():
+            self.skipTest("dev-agents.yml present only after workflow lands")
+        text = workflow.read_text(encoding="utf-8")
+        match = re.search(r"options:\n((?:[ \t]+- [\w-]+\n)+)", text)
+        self.assertTrue(match, "options block not found in dev-agents.yml")
+        options = {
+            line.strip().lstrip("- ").strip()
+            for line in match.group(1).splitlines()
+            if line.strip()
+        }
+        self.assertEqual(options, set(roles_mod.ROLES))
 
     def test_env_loader_parses_and_preserves(self):
         with tempfile.TemporaryDirectory() as td:
@@ -199,7 +217,8 @@ class AgentsTest(unittest.TestCase):
     def test_cli_roles(self):
         proc = self._cli("roles")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        for name in ("planner", "builder", "reviewer", "qa", "docs"):
+        for name in ("planner", "builder", "reviewer", "qa", "tester",
+                     "security", "architect", "researcher", "docs"):
             self.assertIn(name, proc.stdout)
 
     def test_cli_dry_run_masks_key(self):

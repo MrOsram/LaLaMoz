@@ -92,14 +92,20 @@ Rules of engagement:
 
 ## Local dev agents (`scripts/agents/`)
 
-A stdlib-only multi-agent CLI (`planner` · `builder` · `reviewer` · `qa` · `docs`) that
-talks to the same Coarena gateway as the frontend (default model `gpt-6-luna`):
+A stdlib-only multi-agent CLI — **9 roles**: `planner` · `builder` · `reviewer` ·
+`qa` · `tester` · `security` · `architect` · `researcher` · `docs` — that talk to
+the same Coarena gateway as the frontend (default model `gpt-6-luna`). The session
+agent orchestrates them: it dispatches, applies output, and still runs the real
+tests itself.
 
 ```bash
 python3 scripts/agents/run.py doctor   # network + key presence — never prints the key
 python3 scripts/agents/run.py roles
 git diff | python3 scripts/agents/run.py run --role reviewer --stdin
 python3 scripts/agents/test_agents.py  # offline tests against a local mock upstream
+# real brain (sandbox blocks the gateway; Actions does not):
+gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر" -f include=AGENTS.md
+gh run watch
 ```
 
 Key: `AGENT_API_KEY` (fallback `AI_UPSTREAM_KEY`), optionally in a gitignored `.env`;

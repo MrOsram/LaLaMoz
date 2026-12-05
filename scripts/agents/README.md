@@ -7,7 +7,7 @@ gateway کوآرنا که فرانت‌اند استفاده می‌کند وص�
 - مدل پیش‌فرض: `gpt-6-luna` (همان پیش‌فرض `app.js`)
 - سازگار با OpenAI `chat/completions`
 
-## نقش‌ها
+## نقش‌ها (۹ ایجنت)
 
 | نقش | نام | کار |
 |---|---|---|
@@ -15,10 +15,15 @@ gateway کوآرنا که فرانت‌اند استفاده می‌کند وص�
 | `builder` | پیاده‌ساز | نقشه/وظیفه → diff کدِ مینیمال |
 | `reviewer` | ریویور مستقل | diff → یافته‌های `[P0\|P1\|P2]` بر اساس DoD |
 | `qa` | گزارش‌گر تست | لاگ/خروجی دستور → گزارش صادقانه |
+| `tester` | تست‌نویس | تغییرات → فایل تست آمادهٔ اجرا (بدون وابستگی جدید) |
+| `security` | امنیت‌کار | نقد امنیتی: کلید، CSRF، scope کوئری، CSP |
+| `architect` | معمار | تحلیل ساختاری + پیشنهادهای اولویت‌دار |
+| `researcher` | پژوهشگر | پرسش کد → پاسخ با استناد به منابع داده‌شده |
 | `docs` | مستندساز | تغییرات → متن آمادهٔ درج در مستندات |
 
 هر system-prompt، قوانین سخت `AGENTS.md` را همراه خودش دارد؛ پس مدل upstream
-هم در جریان قرارداد پروژه است.
+هم در جریان قرارداد پروژه است. **ایجنتِ سیشن (اورکستریتور)** این‌ها را به
+ترتیب لازم dispatch می‌کند، خروجی را اعمال و تست واقعی را خودش اجرا می‌کند.
 
 ## پیکربندی کلید (هرگز چاپ نمی‌شود)
 
@@ -41,6 +46,22 @@ python3 scripts/agents/run.py run --role reviewer --include AGENTS.md --file cha
 git diff | python3 scripts/agents/run.py run --role reviewer --stdin
 python3 scripts/agents/test_agents.py -v          # تست‌ها (mock محلی، آفلاین)
 ```
+
+## اجرای واقعی از طریق GitHub Actions (مغز ایجنت‌ها)
+
+سندباکس‌های Agent Mode به `coarena.ai` دسترسی ندارند؛ runnerهای Actions دارند.
+پس فراخوانی واقعی با کلیدِ repository secret (`AI_UPSTREAM_KEY`) از این مسیر
+انجام می‌شود — کلید فقط در env همان step می‌نشیند، چاپ/لاگ نمی‌شود (GitHub
+خودش هم مقادیر secret را در لاگ mask می‌کند):
+
+```bash
+gh workflow run dev-agents.yml -f role=researcher -f task="سؤال دربارهٔ کد"
+gh workflow run dev-agents.yml -f role=reviewer   -f task="نقد" -f include=AGENTS.md
+gh run watch            # یا: gh run view --log <run-id>
+```
+
+ورودی‌ها: `role` · `task` · `ref` (checkout شاخه/تگ دلخواه) · `include`
+(چند فایل جداشده با کاما) · `mock` (اجرای آفلاین بدون کلید).
 
 پرچم‌های `run`:
 
