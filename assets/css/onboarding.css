@@ -1,0 +1,677 @@
+/* LaLaMoz onboarding foundation.
+   Scoped to the entry surface; the dashboard and the final-video screen keep
+   their existing styles and behavior. */
+body[data-aop-shell="entry"] {
+  background: #090f1a;
+}
+
+body[data-aop-shell="entry"] #app {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background: #090f1a;
+}
+
+body[data-aop-shell="entry"] #masthead,
+body[data-aop-shell="entry"] #topbar,
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) {
+  --void: #090f1a;
+  --abyss: #0d1522;
+  --panel: #121c2b;
+  --panel2: #172335;
+  --line: #304158;
+  --line2: #63829e;
+  --blue: #172335;
+  --blue-rgb: 23, 35, 53;
+  --cyan: #7cc7ee;
+  --accent: #7cc7ee;
+  --accent-rgb: 124, 199, 238;
+  --ink: #e6edf7;
+  --mute: #a8b6ca;
+  --purple: #a99be8;
+  --gold: #dfc184;
+  --gold-rgb: 223, 193, 132;
+  --success: #8ac8ac;
+  --warning: #dfc184;
+  --danger: #e9959e;
+  --font-fa: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-tech: "Chakra Petch", "Vazirmatn", ui-monospace, monospace;
+  --edge-gap: clamp(12px, 2.4vh, 20px);
+  --gutter: clamp(14px, 4.4vw, 24px);
+  color: var(--ink);
+  font-family: var(--font-fa);
+}
+
+/* Keep the existing fitScreen() model in charge of the single scrollport:
+   it closes scrolling when a step fits and opens it only for long content. */
+body[data-aop-shell="entry"] #screens {
+  min-height: 0;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) {
+  min-height: 0;
+  scroll-padding-block: 12px calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+/* The action remains in normal flow (reserving its own space) and sticks to
+   the bottom edge of #screens only while a long step is being scrolled. */
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 30;
+  flex: 0 0 auto;
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin-block-start: auto;
+  margin-block-end: 0;
+  padding: 12px 0 calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(9, 15, 26, 0.72), #090f1a 28%);
+  border-block-start: 1px solid rgba(99, 130, 158, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area > .btn {
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+/* A wider reading column on large displays; controls stay in that same column. */
+body[data-aop-shell="entry"] .screen:not([data-screen="done"]):not(.screen--welcome) > * {
+  max-width: 760px;
+}
+
+body[data-aop-shell="entry"] .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area {
+  max-width: 760px;
+}
+
+body[data-aop-shell="entry"] #topbar {
+  min-height: 48px;
+  margin-block-end: 8px;
+  max-width: 1000px;
+}
+
+body[data-aop-shell="entry"] #progress {
+  direction: ltr;
+  min-height: 8px;
+}
+
+body[data-aop-shell="entry"] #progress i {
+  min-height: 4px;
+  border-radius: 999px;
+  background: rgba(99, 130, 158, 0.34);
+}
+
+body[data-aop-shell="entry"] #progress i::after {
+  background: var(--accent);
+  border-radius: inherit;
+  transform-origin: right center;
+  box-shadow: none;
+}
+
+body[data-aop-shell="entry"] .step-count {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The 44px floor covers custom radios/chips as well as native form controls. */
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) :is(
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="slider"]
+) {
+  min-height: 44px;
+}
+
+body[data-aop-shell="entry"] #btnBack {
+  width: 44px;
+  height: 44px;
+}
+
+body[data-aop-shell="entry"] #btnSkip {
+  min-height: 44px;
+  height: auto;
+  padding-block: 8px;
+  font-size: 12px;
+}
+
+body[data-aop-shell="entry"] .chip {
+  padding-block: 8px;
+  font-size: 12px;
+}
+
+body[data-aop-shell="entry"] .opt {
+  padding-block: 8px;
+}
+
+body[data-aop-shell="entry"] #topbar :is(button, a, input, textarea, select):focus-visible,
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) :is(button, a, input, textarea, select, [role="button"], [role="radio"], [role="checkbox"], [role="slider"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(124, 199, 238, 0.18);
+}
+
+body[data-aop-shell="entry"] .screen:not([data-screen="done"]) h1:focus:not(:focus-visible) {
+  outline: none;
+}
+
+body[data-aop-shell="entry"] .screen:not([data-screen="done"]) .frame {
+  background: var(--panel);
+  border-color: rgba(99, 130, 158, 0.42);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.22);
+}
+
+body[data-aop-shell="entry"] .wlc::after {
+  background: radial-gradient(100% 70% at 50% 0%, rgba(124, 199, 238, 0.1), transparent 72%);
+}
+
+body[data-aop-shell="entry"] .wlc-row .ic {
+  color: #7cc7ee;
+}
+
+body[data-aop-shell="entry"] .brand-word,
+body[data-aop-shell="entry"] .wlc-brand .nm {
+  color: #7cc7ee;
+  text-shadow: none;
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area {
+  width: 100%;
+}
+
+/* Value-first entry: room for the welcome illustration and useful copy. */
+@media (min-width: 960px) {
+  body[data-aop-shell="entry"] #app {
+    max-width: 1240px;
+    padding-inline: clamp(28px, 4.2vw, 56px);
+  }
+
+  body[data-aop-shell="entry"] #topbar {
+    margin-block-end: 12px;
+  }
+
+  body[data-aop-shell="entry"] .screen--welcome {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  body[data-aop-shell="entry"] .screen--welcome .wlc {
+    width: 100%;
+    max-width: 1080px;
+    min-height: min(54vh, 460px);
+    padding: clamp(24px, 4vh, 40px) clamp(28px, 4vw, 56px);
+    border-radius: 20px;
+  }
+
+  body[data-aop-shell="entry"] .wlc-stack {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    column-gap: clamp(24px, 5vw, 72px);
+  }
+
+  body[data-aop-shell="entry"] .wlc-hero {
+    grid-column: 1;
+    grid-row: 1;
+    height: clamp(220px, 34vh, 330px);
+    max-height: 40vh;
+  }
+
+  body[data-aop-shell="entry"] .wlc-copy {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: start;
+    align-items: flex-start;
+  }
+
+  body[data-aop-shell="entry"] .wlc-title,
+  body[data-aop-shell="entry"] .wlc-sub {
+    text-align: start;
+  }
+
+  body[data-aop-shell="entry"] .wlc-title {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1.35;
+  }
+
+  body[data-aop-shell="entry"] .wlc-sub {
+    max-width: 42ch;
+    font-size: 16px;
+  }
+
+  body[data-aop-shell="entry"] .screen--welcome > .cta-area {
+    max-width: 760px;
+    align-self: center;
+  }
+}
+
+/* Result and optional identity panels are intentionally plain data views: every
+   number is populated from compute(), never a mock/example payload. */
+body[data-aop-shell="entry"] #progress i[hidden] {
+  display: none;
+}
+
+body[data-aop-shell="entry"] .calc-copy {
+  color: #a8b6ca;
+  font-size: 15px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .result-kicker {
+  color: #7cc7ee;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .result-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: 12px;
+}
+
+body[data-aop-shell="entry"] .result-energy,
+body[data-aop-shell="entry"] .result-goal,
+body[data-aop-shell="entry"] .result-macros > div,
+body[data-aop-shell="entry"] .result-details > p,
+body[data-aop-shell="entry"] .identity-plan {
+  min-width: 0;
+  padding: 14px;
+  background: #121c2b;
+  border: 1px solid rgba(99, 130, 158, 0.42);
+  border-radius: 12px;
+}
+
+body[data-aop-shell="entry"] .result-energy,
+body[data-aop-shell="entry"] .result-goal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+body[data-aop-shell="entry"] .result-energy > span,
+body[data-aop-shell="entry"] .result-goal > span,
+body[data-aop-shell="entry"] .result-macros span,
+body[data-aop-shell="entry"] .result-details span,
+body[data-aop-shell="entry"] .identity-plan > span {
+  color: #a8b6ca;
+  font-size: 12px;
+}
+
+body[data-aop-shell="entry"] .result-energy > strong {
+  color: #7cc7ee;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-aop-shell="entry"] .result-energy > small,
+body[data-aop-shell="entry"] .result-goal > small,
+body[data-aop-shell="entry"] .result-details small,
+body[data-aop-shell="entry"] .identity-plan > small {
+  color: #a8b6ca;
+  font-size: 12px;
+}
+
+body[data-aop-shell="entry"] .result-goal > strong {
+  color: #e6edf7;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+body[data-aop-shell="entry"] .result-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body[data-aop-shell="entry"] .result-macros > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 10px;
+}
+
+body[data-aop-shell="entry"] .result-macros span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body[data-aop-shell="entry"] .result-macros strong {
+  color: #e6edf7;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-aop-shell="entry"] .result-macros small {
+  grid-column: 1 / -1;
+  color: #a8b6ca;
+  font-size: 12px;
+}
+
+body[data-aop-shell="entry"] .result-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body[data-aop-shell="entry"] .result-details > p {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+body[data-aop-shell="entry"] .result-details b {
+  color: #e6edf7;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-aop-shell="entry"] .result-disclaimer,
+body[data-aop-shell="entry"] .identity-storage {
+  color: #a8b6ca;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+body[data-aop-shell="entry"] .result-status,
+body[data-aop-shell="entry"] .identity-status {
+  color: #e9959e;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+body[data-aop-shell="entry"] .identity-name-field input {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+body[data-aop-shell="entry"] .field-hint {
+  margin-block-start: 6px;
+  color: #a8b6ca;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+body[data-aop-shell="entry"] .identity-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+body[data-aop-shell="entry"] .identity-plan > span,
+body[data-aop-shell="entry"] .identity-plan > p {
+  grid-column: 1 / -1;
+}
+
+body[data-aop-shell="entry"] .identity-plan > strong {
+  color: #7cc7ee;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-aop-shell="entry"] .identity-plan > p {
+  margin: 0;
+  color: #e6edf7;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+  body[data-aop-shell="entry"] .result-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-aop-shell="entry"] .result-macros {
+    gap: 6px;
+  }
+
+  body[data-aop-shell="entry"] .result-macros > div {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding: 8px;
+  }
+
+  body[data-aop-shell="entry"] .result-macros small {
+    grid-column: auto;
+  }
+}
+
+/* Landscape phones have a small vertical budget. Keep the primary value controls
+   and the next action in view; remove only decorative imagery and compress spacing. */
+@media (orientation: landscape) and (max-height: 480px) {
+  body[data-aop-shell="entry"] #masthead {
+    height: 40px;
+  }
+
+  body[data-aop-shell="entry"] #topbar {
+    min-height: 36px;
+    margin-block-end: 2px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) {
+    padding-block-start: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .q-head {
+    margin-block: 0 4px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area {
+    padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area > .btn {
+    min-height: 44px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="height"] > .h-hero,
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="weight"] > .w-hero {
+    display: none;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="height"], [data-screen="weight"], [data-screen="target"]) .stepper-row {
+    margin-block: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="height"], [data-screen="weight"], [data-screen="target"]) .big-val .num {
+    font-size: clamp(32px, 8vw, 40px);
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="height"], [data-screen="weight"], [data-screen="target"]) .ruler {
+    height: 52px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="height"], [data-screen="weight"], [data-screen="target"]) .ruler-track {
+    top: 4px;
+    height: 42px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="height"], [data-screen="weight"], [data-screen="target"]) .ruler-center {
+    top: 0;
+    height: 34px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="age"] .wheel-wrap {
+    margin-block-start: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="age"] .wheel {
+    height: 160px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="goal"] .goal-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="goal"] .goal-card {
+    min-height: 58px;
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="goal"] .goal-card .opt-ico {
+    width: 38px;
+    height: 38px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="goal"] .goal-card .g-txt {
+    padding-inline-end: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="goal"] .path-preview {
+    display: none;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="diet"], [data-screen="social"], [data-screen="work"], [data-screen="mind"], [data-screen="habits"]) .chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] #dietGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="work"] #workGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="social"] #socialStyleGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:is([data-screen="diet"], [data-screen="work"], [data-screen="mind"], [data-screen="rest"], [data-screen="social"]) .sec-hint {
+    display: none;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .chip:nth-child(odd):last-child {
+    grid-column: auto;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="mind"] #learnTimeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="rest"] #chronoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="rest"] .opt-section {
+    margin-block-end: 2px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="rest"] .sec-lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] #paceList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 0 !important;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card {
+    min-height: 92px;
+    align-content: center;
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0;
+    padding: 8px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card .g-txt {
+    flex: 1 1 auto;
+    padding-inline-end: 16px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-kg {
+    padding: 3px 4px;
+    font-size: 11px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .opt-grid-3 .opt {
+    min-height: 48px;
+    padding: 4px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] .grid-2g {
+    margin-block-start: 0;
+    gap: 6px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] > .field {
+    margin-block-end: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] .cta-area > p {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) and (max-height: 600px) {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .q-head {
+    margin-block-end: 2px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .sec-hint {
+    display: none;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .opt-section {
+    margin-block-end: 3px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .chips {
+    gap: 4px;
+  }
+}
+
+@media (max-height: 640px) {
+  body[data-aop-shell="entry"] #topbar {
+    min-height: 48px;
+    margin-block-end: 4px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area {
+    padding-block-start: 8px;
+    padding-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}

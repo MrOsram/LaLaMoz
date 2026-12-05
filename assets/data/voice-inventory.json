@@ -188,12 +188,6 @@
       ]
     },
     {
-      "text": "- — پلتفرم مدیریت و تکامل زندگی با هوش مصنوعی. هستهٔ شخصی خودت را در دو دقیقه بساز.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": ". برنامهٔ کالری دقیقاً از همین‌ها ساخته می‌شود؛ یا تغییرشان بده، یا صریحاً تأیید کن.",
       "sources": [
         "aop-entry.html"
@@ -215,6 +209,12 @@
       "text": "Enter ثبت می‌کند، Shift+Enter خط جدید می‌سازد.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "LaLaMoz — پاسخ‌های پایه را وارد کن، برآورد شخصی‌ات را ببین و هر بخش تکمیلی را که خواستی انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -1591,6 +1591,24 @@
       ]
     },
     {
+      "text": "بدون هدف وزنی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "بر پایهٔ حفظ وزن فعلی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "بر پایهٔ هدف تناسب اندام",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "برآورد خودکار و ثبت در سیستم",
       "sources": [
         "assets/js/app.js"
@@ -1606,6 +1624,12 @@
       "text": "برآورد فعالیت",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "برآورد نشده",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -1682,12 +1706,6 @@
     },
     {
       "text": "برای ورود دستی لمس کن",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "برای پخش ویدئو بزن؛ اگر نزدی، خودکار وارد می‌شوی.",
       "sources": [
         "aop-entry.html"
       ]
@@ -3263,12 +3281,6 @@
       ]
     },
     {
-      "text": "در حال ساخت برنامه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "در حال شنیدن فرمان فارسی…",
       "sources": [
         "assets/js/voice-control.js"
@@ -3278,6 +3290,12 @@
       "text": "در حال طراحی…",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "در حال محاسبهٔ برآورد اولیه",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -3320,6 +3338,12 @@
       "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "درشت‌مغذی‌های برآوردشده",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -3631,6 +3655,12 @@
       "text": "ذخیره نشد؛ حافظهٔ مرورگر در دسترس نیست. تغییر در این نشست می‌ماند.",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "ذخیرهٔ برنامه انجام نشد. اتصال ذخیره‌سازی را بررسی کن و دوباره بزن؛ پاسخ‌ها حفظ شده‌اند.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -4544,12 +4574,6 @@
       ]
     },
     {
-      "text": "شمارهٔ موبایل معتبر نیست — مثلاً 09123456789",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "شمارهٔ گزینه معتبر نیست.",
       "sources": [
         "assets/js/voice-control.js"
@@ -5456,12 +5480,6 @@
       ]
     },
     {
-      "text": "مثلاً نیا",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "مثلاً پیاده‌روی",
       "sources": [
         "assets/js/app.js"
@@ -5570,7 +5588,7 @@
       ]
     },
     {
-      "text": "مرحلهٔ ۱ از ۱۸",
+      "text": "مرحلهٔ ۱ از ۱",
       "sources": [
         "aop-entry.html"
       ]
@@ -5857,18 +5875,6 @@
       "text": "می‌خواهی از ابتدا وارد شوی؟ داده‌های فعلی - پاک نمی‌شود و هر لحظه می‌توانی برگردی.",
       "sources": [
         "assets/js/entry-restore.js"
-      ]
-    },
-    {
-      "text": "نام خانوادگی را وارد کن",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "نام را وارد کن",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -6162,12 +6168,6 @@
       ]
     },
     {
-      "text": "نیا",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "نیم",
       "sources": [
         "assets/js/app.js"
@@ -6202,6 +6202,12 @@
       "text": "هدف اصلی‌ت چیه؟",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "هدف انتخابی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -6611,21 +6617,9 @@
       ]
     },
     {
-      "text": "ویدئو پخش نشد؛ چند لحظه دیگر خودکار وارد می‌شوی یا دوباره بزن.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
       "sources": [
         "assets/js/quest-reward.js"
-      ]
-    },
-    {
-      "text": "ویدئوی پایانی آنبوردینگ",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
