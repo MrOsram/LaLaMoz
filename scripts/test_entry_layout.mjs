@@ -200,10 +200,29 @@ try {
             return hit.receivesPointer ? [] : [hit];
           });
           const documentWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+          const activityGrid = active?.querySelector('#activityGrid') || null;
+          const heading = active?.querySelector('.q-head') || null;
+          const activityLayout = active?.dataset.screen === 'activity' && activityGrid && heading && cta
+            ? (() => {
+                const gridStyle = getComputedStyle(activityGrid);
+                const actionStyle = getComputedStyle(cta);
+                const margin = (value) => Number.parseFloat(value) || 0;
+                const gridStart = margin(gridStyle.marginBlockStart);
+                const gridEnd = margin(gridStyle.marginBlockEnd);
+                const actionStart = margin(actionStyle.marginBlockStart);
+                return {
+                  gridStart,
+                  gridEnd,
+                  actionStart,
+                  balanced: Math.abs(gridStart - gridEnd) <= 1 && Math.abs(actionStart) <= 1,
+                };
+              })()
+            : null;
           const ctaVisible = noCta || (!!ctaBox && ctaCss.display !== 'none' && ctaCss.visibility !== 'hidden'
             && Number(ctaCss.opacity) > 0 && ctaBox.top >= -1 && ctaBox.bottom <= viewportHeight + 1);
           return {
             activeName: active?.dataset.screen || null,
+            activityLayout,
             ctaBox,
             ctaStyle: ctaCss ? { position: ctaCss.position, zIndex: ctaCss.zIndex, pointerEvents: ctaCss.pointerEvents, visibility: ctaCss.visibility } : null,
             ctaPosition: ctaCss?.position || 'none',
@@ -223,6 +242,9 @@ try {
         const ctaPositionKey = `${result.ctaPosition}${result.isLong ? ' (is-long)' : ''}`;
         ctaPositions[ctaPositionKey] = (ctaPositions[ctaPositionKey] || 0) + 1;
         if (result.activeName !== screen) failures.push(`${label}: active screen was ${result.activeName}`);
+        if (screen === 'activity' && !result.activityLayout?.balanced) {
+          failures.push(`${label}: activity choices are not vertically centered between the question and footer (${JSON.stringify(result.activityLayout)})`);
+        }
         if (!result.ctaVisible) failures.push(`${label}: CTA is missing or outside the viewport (${JSON.stringify(result.ctaBox)})`);
         if (result.small.length || result.topbarSmall.length) smallTargets.push({ label, screen: result.small, topbar: result.topbarSmall });
         if (result.unhittable.length || result.topbarUnhittable.length || result.ctaHitTests.length) {

@@ -73,6 +73,12 @@ body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.s
   backdrop-filter: blur(8px);
 }
 
+/* The activity choices use the same two-sided free space as the question header,
+   while the footer itself remains anchored to the bottom of the screen. */
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome)[data-screen="activity"] > .cta-area {
+  margin-block-start: 0;
+}
+
 body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome) > .cta-area > .btn {
   min-height: 48px;
   border-radius: 12px;
