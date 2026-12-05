@@ -1391,9 +1391,15 @@ function AopSkillsCompact(){
     AopH("div",{className:"aop-skills-foot"},AopH("span",null,"با ارتقای مهارت‌های پایه، مهارت‌های جدید باز می‌شوند."),AopH("button",{type:"button",className:"btn btn-ghost",disabled:busy,onClick:ask},busy?"در حال تحلیل…":"✦ مسیر یادگیری با AI")))
 }
 function AopPlayerCombined({initial=0}){
-  const jump=()=>document.getElementById("aop-skills")?.scrollIntoView({behavior:"smooth",block:"start"});
-  xe.useEffect(()=>{if(initial===1){const id=setTimeout(jump,120);return()=>clearTimeout(id)}},[initial]);
-  return AopH("div",{className:"space-y-4 aop-player-compact"},AopH(q1),AopH(AopSkillsCompact))
+  /* پیش از این `#/skills` با یک scrollIntoView نرم، ۱۶۶۹px را حدود یک ثانیه
+     بعد از mount می‌پیمود: صفحه اول از بالا نشان داده می‌شد و بعد می‌پرید.
+     همان الگوی AopTabs که «اهداف/نقشهٔ ذهنی» استفاده می‌کند هم بدون پرش است و
+     هم هر دو بخش را با یک کلیک در دسترس می‌گذارد. */
+  const [tab,setTab]=xe.useState(initial===1?1:0);
+  xe.useEffect(()=>{setTab(initial===1?1:0)},[initial]);
+  return AopH("div",{className:"space-y-4 aop-player-compact"},
+    AopH(AopTabs,{labels:["پروفایل","مهارت‌ها"],index:tab,setIndex:setTab}),
+    tab===0?AopH(q1):AopH(AopSkillsCompact))
 }
 function AopGoalsCombined({initial=0}){const [v,set]=xe.useState(initial);return AopH("div",{className:"space-y-4"},AopH(AopTabs,{labels:["نقشهٔ ذهنی","اهداف"],index:v,setIndex:set}),v===0?AopH(X1):AopH(F1))}
 function AopInventoryCombined({initial=0,go}){const [v,set]=xe.useState(initial);return AopH("div",{className:"space-y-4"},AopH(AopTabs,{labels:["انبار","آمار"],index:v,setIndex:set}),v===0?AopH(P1,{go}):AopH(AopStats,{go}))}
