@@ -76,42 +76,108 @@ jobs:
           rm -f package.json
           exit $failed
 
-      # puppeteer مرورگر خودش را می‌آورد؛ اگر نصب نشد تست‌های مرورگر SKIP می‌شوند
-      # و شکست محسوب نمی‌شوند. هر تست یک step جدا دارد تا نامِ step بگوید کدام
-      # تست شکست خورده است (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست).
-      - name: Install Puppeteer for browser tests
-        id: puppeteer
+      # نصب puppeteer و chrome-headless-shell اجباری است؛ قبلاً شکستِ نصب فقط
+      # «ready=0» می‌زد و هر۶ تست مرورگری SKIP می‌شدند بی‌آنکه workflow قرمز شود
+      # (در تحلیل این ران۱دقیقه‌و۴۲ثانیه‌ای برای۶ اجرای واقعی ناممکن بود).
+      # حالا شکست نصب = شکست CI، و هیچ تستی دیگر SKIP را تحمل نمی‌کند.
+      - name: Install Puppeteer + chrome-headless-shell (mandatory)
         run: |
-          if npm install --no-save --no-audit --no-fund puppeteer@23; then
-            echo "ready=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=0" >> "$GITHUB_OUTPUT"
-            echo "puppeteer unavailable — browser tests skipped"
-          fi
+          npm install --no-save --no-audit --no-fund puppeteer@23
+          npx puppeteer browsers install chrome-headless-shell
 
+      # هر تست یک step جدا دارد تا نامِ step بگوید کدام تست شکست خورده است
+      # (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست). خروجی SKIPPED/SKIP یعنی
+      # مرورگر بالا نیامد یا پیدا نشد — در CI این «قبول» نیست، شکست است.
       - name: Browser test — header overlap
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_header_overlap.mjs 2>&1 | tee "/tmp/browser-logs/test_header_overlap.mjs.log"
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_header_overlap.mjs 2>&1 | tee "/tmp/browser-logs/test_header_overlap.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_header_overlap.mjs.log" && rc=1
+          exit $rc
 
       - name: Browser test — magicbox route
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_magicbox_route.mjs 2>&1 | tee "/tmp/browser-logs/test_magicbox_route.mjs.log"
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_magicbox_route.mjs 2>&1 | tee "/tmp/browser-logs/test_magicbox_route.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_magicbox_route.mjs.log" && rc=1
+          exit $rc
 
       - name: Browser test — voice control
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_voice_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_voice_browser.mjs.log"
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_voice_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_voice_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_voice_browser.mjs.log" && rc=1
+          exit $rc
 
-      - name: Browser test — foresight AI
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_foresight_ai.mjs 2>&1 | tee "/tmp/browser-logs/test_foresight_ai.mjs.log"
+      - name: Browser test — foresight AI (incl. NO_KEY gate)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_foresight_ai.mjs 2>&1 | tee "/tmp/browser-logs/test_foresight_ai.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_foresight_ai.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — chat runtime (incl. NO_KEY gate)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_chat_runtime.mjs 2>&1 | tee "/tmp/browser-logs/test_chat_runtime.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_chat_runtime.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — navigation tiles (Quick Access)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_navigation_tiles.mjs 2>&1 | tee "/tmp/browser-logs/test_navigation_tiles.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_navigation_tiles.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — player layout (profile/skills tabs)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_player_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_player_layout.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_player_layout.mjs.log" && rc=1
+          exit $rc
 
       - name: Browser test — platform updates
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_updates_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_updates_browser.mjs.log"
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_updates_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_updates_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_updates_browser.mjs.log" && rc=1
+          exit $rc
 
       - name: Browser test — pop-ups, redirects, injection (security)
-        if: steps.puppeteer.outputs.ready == '1'
-        run: mkdir -p /tmp/browser-logs && node scripts/test_security_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_security_browser.mjs.log"
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_security_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_security_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_security_browser.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — animation cache (IndexedDB)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_animation_cache.mjs 2>&1 | tee "/tmp/browser-logs/test_animation_cache.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_animation_cache.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — network request budget (real RTT)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_network_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_network_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_network_browser.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — workout animation + retry
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_workout_animation.mjs 2>&1 | tee "/tmp/browser-logs/test_workout_animation.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_workout_animation.mjs.log" && rc=1
+          exit $rc
+
+      - name: Browser test — install prompt contract
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_install_prompt.mjs 2>&1 | tee "/tmp/browser-logs/test_install_prompt.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_install_prompt.mjs.log" && rc=1
+          exit $rc
 
       # لاگ اکشن‌ها روی این ریپو قابل دانلود نیست؛ لاگ تست‌های مرورگری را به‌عنوان
       # artifact می‌گذاریم تا در شکست، علت واقعی قابل خواندن باشد.
