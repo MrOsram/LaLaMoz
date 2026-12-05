@@ -1,0 +1,94 @@
+name: dev-agents
+
+# ایجنت‌های محلی LaLaMoz با «مغز» واقعی: کلید از repository secret
+# (AI_UPSTREAM_KEY) خوانده می‌شود، هرگز چاپ نمی‌شود و فقط در envِ همان step
+# می‌نشیند. سندباکس Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای GitHub
+# Actions دسترسی دارند، پس فراخوانی واقعی از اینجا انجام می‌شود.
+#
+# اجرا:
+#   gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر"
+#   gh workflow run dev-agents.yml -f role=researcher -f task="..." -f include=AGENTS.md
+#   gh run watch   (یا gh run view --log <id>)
+
+on:
+  workflow_dispatch:
+    inputs:
+      role:
+        description: "Agent role"
+        required: true
+        type: choice
+        options:
+          - planner
+          - builder
+          - reviewer
+          - qa
+          - tester
+          - security
+          - architect
+          - researcher
+          - docs
+      task:
+        description: "Task / question for the agent"
+        required: true
+        type: string
+      ref:
+        description: "Optional ref to checkout (default: branch selected for dispatch)"
+        required: false
+        default: ""
+      include:
+        description: "Optional comma-separated repo-relative files to attach (e.g. AGENTS.md,docs/backend/api.md)"
+        required: false
+        default: ""
+      mock:
+        description: "Offline mock (no network, no key)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    name: "agent · ${{ inputs.role }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Run agent
+        env:
+          AGENT_API_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
+          AGENT_NO_ENV_FILES: "1"
+          ROLE: ${{ inputs.role }}
+          TASK: ${{ inputs.task }}
+          INCLUDE: ${{ inputs.include }}
+          MOCK: ${{ inputs.mock }}
+        run: |
+          set -euo pipefail
+          args=(run --role "$ROLE" --task "$TASK")
+          if [ -n "$INCLUDE" ]; then
+            IFS=',' read -ra files <<< "$INCLUDE"
+            for f in "${files[@]}"; do
+              args+=(--include "${f// /}")
+            done
+          fi
+          if [ "$MOCK" = "true" ]; then
+            args+=(--mock)
+          fi
+          python3 scripts/agents/run.py "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/agent-output.md"
+
+      - name: Job summary
+        if: always()
+        env:
+          ROLE: ${{ inputs.role }}
+        run: |
+          {
+            echo "## 🤖 dev-agent · role=$ROLE"
+            echo
+            echo '````'
+            cat "$RUNNER_TEMP/agent-output.md" 2>/dev/null || echo "(no output file)"
+            echo '````'
+          } >> "$GITHUB_STEP_SUMMARY"
