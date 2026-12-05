@@ -63,3 +63,29 @@ assert(screensRule && /overflow-y\s*:\s*auto/.test(screensRule.body),
   '#screens must be the scroll container (overflow-y:auto)');
 
 console.log('layout cascade (onboarding screens): OK — hidden screens stay hidden, shell cannot scroll the document');
+
+/* ── ۵) هیچ‌جا نوار/محور اسکرول در آنبوردینگ دیده نمی‌شود ──
+ * تصمیم محصول: آنبوردینگ «بدون اسکرول» است. دو چیز باید همیشه برقرار باشد:
+ *   الف) ریل اسکرول در هیچ نقطه‌ای از استایل کشیده نمی‌شود (scrollbar-width:none
+ *        و ::-webkit-scrollbar{display:none}) — نه اسکین ۹pxی قبلی.
+ *   ب) محتوای هر مرحله با پله‌های فشرده‌سازی (data-fit) جا می‌شود؛ بنابراین
+ *        منبعِ حقیقت، تابع fitScreen است که overflow را می‌بندد.
+ */
+assert(/scrollbar-width\s*:\s*none/.test(css), 'scrollbar-width:none missing — a scrollbar rail would be drawn');
+assert(/::-webkit-scrollbar\s*\{[^}]*display\s*:\s*none/.test(css),
+  '::-webkit-scrollbar{display:none} missing — WebKit would paint a 9px rail');
+{
+  const visibleWidths = [...css.matchAll(/([^{}]+)::-webkit-scrollbar\s*\{([^}]*)\}/g)]
+    .filter((m) => /width\s*:\s*[1-9]/.test(m[2]))
+    .map((m) => `${m[1].trim()}:: -webkit-scrollbar{${m[2].trim()}}`);
+  assert.deepEqual(visibleWidths, [], `a visible scrollbar rail is painted again:\n  ${visibleWidths.join('\n  ')}`);
+}
+
+assert(/const TIERS\s*=\s*\[0,\s*1,\s*2,\s*3\]/.test(html), 'fitScreen compaction tiers missing');
+assert(/function microFit\(/.test(html), 'microFit (sub-pixel compensation) missing');
+assert(/sc\.style\.overflowY\s*=\s*"hidden"/.test(html),
+  'fitScreen must close the scroll axis when content fits');
+assert(!/\.screen\.is-long \.cta-area\{position:fixed/.test(css),
+  'the sticky CTA is gone by design: a floating CTA hides real overflow from measurement');
+
+console.log('no-scrollbar policy (onboarding): OK — no rail is drawn, every step fits without scrolling');
