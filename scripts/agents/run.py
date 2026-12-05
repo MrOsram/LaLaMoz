@@ -119,12 +119,26 @@ def resolve_task(args) -> str:
 
 
 def read_includes(paths: list[str]) -> str:
+    """خواندن فایل‌های زمینه — فقط داخل محدودهٔ پروژه (ریشهٔ ریپو یا cwd).
+
+    محدودیت مسیر، یافتهٔ P1 نقش security است: include نباید بتواند فایلی
+    خارج از مخزن (مثلاً روی runner) را به سرویس بیرونی بفرستد.
+    """
+    root = client_mod.repo_root().resolve()
+    cwd = Path.cwd().resolve()
     chunks: list[str] = []
     for raw in paths:
         path = Path(raw)
-        if not path.is_file():
+        if not path.is_absolute():
+            path = cwd / path
+        resolved = path.resolve()
+        if not (resolved.is_relative_to(root) or resolved.is_relative_to(cwd)):
+            raise client_mod.AgentError(
+                f"فایل include خارج از محدودهٔ پروژه است: {raw}", 2
+            )
+        if not resolved.is_file():
             raise client_mod.AgentError(f"فایل include پیدا نشد: {raw}", 2)
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = resolved.read_text(encoding="utf-8", errors="replace")
         if len(text) > MAX_INCLUDE_CHARS:
             text = text[:MAX_INCLUDE_CHARS] + "\n…[بُریده شد: بیش از حد مجاز]"
         chunks.append(f"--- منبع: {raw} ---\n{text}")

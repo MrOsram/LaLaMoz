@@ -57,11 +57,19 @@ python3 scripts/agents/test_agents.py -v          # تست‌ها (mock محلی
 ```bash
 gh workflow run dev-agents.yml -f role=researcher -f task="سؤال دربارهٔ کد"
 gh workflow run dev-agents.yml -f role=reviewer   -f task="نقد" -f include=AGENTS.md
-gh run watch            # یا: gh run view --log <run-id>
+gh issue view 65 --comments     # خروجی هر اجرا اینجا ثبت می‌شود
 ```
 
 ورودی‌ها: `role` · `task` · `ref` (checkout شاخه/تگ دلخواه) · `include`
 (چند فایل جداشده با کاما) · `mock` (اجرای آفلاین بدون کلید).
+
+قواعد امنیتی workflow (برگرفته از ریویوی نقش `security`):
+
+- کلید secret فقط روی refهای `main` / `arena/*` به env راه می‌یابد؛ refِ
+  دیگر = اجرا بدون کلید.
+- `persist-credentials: false` روی checkout؛ `include` فقط فایل داخل مخزن
+  (containment در `run.py`)؛ base فقط https (loopback برای تست)؛ خروجی مدل
+  پیش از لاگ از فرمان‌های workflow خنثی می‌شود؛ مقصد کامنت، issue #65 پین‌شده.
 
 پرچم‌های `run`:
 

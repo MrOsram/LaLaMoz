@@ -1,17 +1,20 @@
 name: dev-agents
 
-# ایجنت‌های محلی LaLaMoz با «مغز» واقعی: کلید از repository secret خوانده
-# می‌شود (نام‌های محتمل: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ← COARENA_API_KEY ←
-# AGENT_API_KEY)، هرگز چاپ نمی‌شود و فقط در envِ همان step می‌نشیند. سندباکس
-# Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای GitHub Actions دسترسی
-# دارند، پس فراخوانی واقعی از اینجا انجام می‌شود. خروجی هر اجرا به‌صورت
-# کامنت روی issue «dev-agent outputs» ثبت می‌شود (لاگ Actions خارج از
-# allowlist سندباکس است؛ کامنت از api.github.com خواندنی است).
+# ایجنت‌های محلی LaLaMoz با «مغز» واقعی:
+#   - کلید فقط روی refهای مورداعتماد (main / arena/*) از repository secret به
+#     env راه می‌یابد؛ نام‌های محتمل: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ←
+#     COARENA_API_KEY ← AGENT_API_KEY (pool با کاما → فقط اولین ورودی).
+#   - مقدار کلید هرگز چاپ نمی‌شود (نه در لاگ، نه در annotation، نه در خروجی).
+#   - سندباکس Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای Actions دارند.
+#   - خروجی هر اجرا به‌صورت کامنت روی issue #65 («dev-agent outputs») ثبت
+#     می‌شود — چون لاگ Actions روی results-receiver است و خارج از allowlist
+#     سندباکس است؛ کامنت از api.github.com خواندنی است.
+#   - خروجی مدل پیش از tee، از فرمان‌های workflow خنثی‌سازی می‌شود (anti-injection).
 #
 # اجرا:
 #   gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر"
 #   gh workflow run dev-agents.yml -f role=researcher -f task="..." -f include=AGENTS.md
-#   gh run watch   (یا gh run view --log <id>)
+#   gh issue view 65 --comments        # خروجی‌ها
 
 on:
   workflow_dispatch:
@@ -51,6 +54,9 @@ permissions:
   contents: read
   issues: write   # انتشار خروجی/خطا روی issue آرشیو «dev-agent outputs»
 
+env:
+  ISSUE_NO: "65"  # issue آرشیو خروجی‌ها — پین‌شده (یافتهٔ P2 نقش security)
+
 jobs:
   agent:
     name: "agent · ${{ inputs.role }}"
@@ -61,16 +67,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false   # کد checkout شده هرگز credential گیت ندارد
 
       - name: Run agent
         env:
-          # کلید از چند نام محتملِ repository secret خوانده می‌شود (pool
-          # احتمالی AI_UPSTREAM_KEYS هم فقط اولین ورودی‌اش استفاده می‌شود)؛
-          # مقدار هرگز چاپ نمی‌شود — نه در لاگ، نه در annotation.
-          S_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
-          S_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
-          S_COARENA: ${{ secrets.COARENA_API_KEY }}
-          S_AGENT: ${{ secrets.AGENT_API_KEY }}
+          # عبارت trust باید روی خودِ secretها هم اعمال شود تا روی ref نامورداعتماد
+          # اصلاً چیزی به env تزریق نشود (یافتهٔ P1 نقش security).
+          TRUSTED: ${{ startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/') }}
+          S_KEY: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEY || '' }}
+          S_KEYS: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEYS || '' }}
+          S_COARENA: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.COARENA_API_KEY || '' }}
+          S_AGENT: ${{ (startsWith(inputs.ref || github.ref, 'refs/heads/main') || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AGENT_API_KEY || '' }}
           AGENT_NO_ENV_FILES: "1"
           ROLE: ${{ inputs.role }}
           TASK: ${{ inputs.task }}
@@ -79,9 +86,13 @@ jobs:
         run: |
           set -euo pipefail
           raw=""
-          for candidate in "$S_KEY" "$S_KEYS" "$S_COARENA" "$S_AGENT"; do
-            if [ -n "$candidate" ]; then raw="$candidate"; break; fi
-          done
+          if [ "$TRUSTED" = "true" ]; then
+            for candidate in "$S_KEY" "$S_KEYS" "$S_COARENA" "$S_AGENT"; do
+              if [ -n "$candidate" ]; then raw="$candidate"; break; fi
+            done
+          else
+            echo "::warning::untrusted ref — running without key"
+          fi
           # نرمال‌سازی بدون چاپ: حذف newline/CR و فاصلهٔ انتهایی، اولین کلیدِ pool
           raw="$(printf '%s' "$raw" | tr -d '\r\n')"
           raw="${raw#"${raw%%[![:space:]]*}"}"
@@ -89,10 +100,10 @@ jobs:
           raw="${raw%%,*}"
           if [ -n "$raw" ]; then
             export AGENT_API_KEY="$raw"
-          else
+          elif [ "$TRUSTED" = "true" ]; then
             echo "::warning::no candidate secret holds a value (probed AI_UPSTREAM_KEY, AI_UPSTREAM_KEYS, COARENA_API_KEY, AGENT_API_KEY)"
           fi
-          args=(run --role "$ROLE" --task "$TASK")
+          args=(run --role "$ROLE" --task "$TASK" --max-tokens 8192)
           if [ -n "$INCLUDE" ]; then
             IFS=',' read -ra files <<< "$INCLUDE"
             for f in "${files[@]}"; do
@@ -103,7 +114,10 @@ jobs:
             args+=(--mock)
           fi
           rc=0
-          python3 scripts/agents/run.py "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/agent-output.md" || rc=$?
+          # خنثی‌سازی فرمان‌های workflow در خروجی مدل (anti-injection)
+          python3 scripts/agents/run.py "${args[@]}" 2>&1 \
+            | sed -E 's/^(::|##\[)/;/' \
+            | tee "$RUNNER_TEMP/agent-output.md" || rc=$?
           if [ "$rc" -ne 0 ]; then
             echo "::error::dev-agent role=$ROLE failed with exit code $rc"
           fi
@@ -122,8 +136,6 @@ jobs:
             echo '````'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # کانال خواندنی برای سندباکس: لاگ‌ها به results-receiver (خارج از
-      # allowlist) می‌روند؛ کامنتِ issue از api.github.com خواندنی است.
       - name: Publish output to tracking issue
         if: always()
         env:
@@ -138,13 +150,5 @@ jobs:
             cat "$RUNNER_TEMP/agent-output.md" 2>/dev/null || echo "(no output)"
             echo '````'
           } > "$RUNNER_TEMP/comment.md"
-          issue_no=$(gh issue list --state open --search "dev-agent outputs in:title" --json number -q '.[0].number // empty') || issue_no=""
-          if [ -z "$issue_no" ]; then
-            issue_no=$(gh issue create --title "dev-agent outputs" --body "آرشیو خروجی dev-agents") || issue_no=""
-          fi
-          if [ -n "$issue_no" ]; then
-            gh issue comment "$issue_no" --body-file "$RUNNER_TEMP/comment.md" \
-              || echo "::warning::could not publish output to issue $issue_no"
-          else
-            echo "::warning::no tracking issue found; output not published"
-          fi
+          gh issue comment "$ISSUE_NO" --body-file "$RUNNER_TEMP/comment.md" \
+            || echo "::warning::could not publish output to issue $ISSUE_NO"

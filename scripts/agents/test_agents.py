@@ -136,6 +136,28 @@ class AgentsTest(unittest.TestCase):
             cwd=str(HERE.parents[1]),
         )
 
+    def test_insecure_base_rejected(self):
+        with self.assertRaises(client_mod.AgentError) as ctx:
+            client_mod.resolve_base("http://evil.example.com/v1")
+        self.assertEqual(ctx.exception.exit_code, 3)
+        # httpِ loopback برای تست محلی همچنان مجاز است
+        ok = client_mod.resolve_base(f"http://127.0.0.1:{self.port}/v1")
+        self.assertIn("127.0.0.1", ok)
+
+    def test_include_containment(self):
+        import run as run_mod
+
+        # داخل مخزن: مجاز
+        inside = HERE.parents[1] / "AGENTS.md"
+        self.assertIn("LaLaMoz", run_mod.read_includes([str(inside)]))
+        # خارج از مخزن: رد می‌شود
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td) / "outside.txt"
+            outside.write_text("x", encoding="utf-8")
+            with self.assertRaises(client_mod.AgentError) as ctx:
+                run_mod.read_includes([str(outside)])
+            self.assertEqual(ctx.exception.exit_code, 2)
+
     # ------------------------------------------------------------------
     def test_roundtrip(self):
         out = self.make_client().chat("sys", "hello-task")
