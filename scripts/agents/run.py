@@ -28,7 +28,7 @@ else:
     from . import client as client_mod
     from . import roles as roles_mod
 
-MAX_INCLUDE_CHARS = 120_000  # سقف هر فایل --include (کاراکتر)
+MAX_INCLUDE_CHARS = 200_000  # سقف هر فایل --include (کاراکتر) — aop-entry.html ~153k
 
 for _stream in (sys.stdout, sys.stderr):
     try:
