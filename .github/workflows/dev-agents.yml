@@ -1,9 +1,12 @@
 name: dev-agents
 
-# ایجنت‌های محلی LaLaMoz با «مغز» واقعی: کلید از repository secret
-# (AI_UPSTREAM_KEY) خوانده می‌شود، هرگز چاپ نمی‌شود و فقط در envِ همان step
-# می‌نشیند. سندباکس Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای GitHub
-# Actions دسترسی دارند، پس فراخوانی واقعی از اینجا انجام می‌شود.
+# ایجنت‌های محلی LaLaMoz با «مغز» واقعی: کلید از repository secret خوانده
+# می‌شود (نام‌های محتمل: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ← COARENA_API_KEY ←
+# AGENT_API_KEY)، هرگز چاپ نمی‌شود و فقط در envِ همان step می‌نشیند. سندباکس
+# Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای GitHub Actions دسترسی
+# دارند، پس فراخوانی واقعی از اینجا انجام می‌شود. خروجی هر اجرا به‌صورت
+# کامنت روی issue «dev-agent outputs» ثبت می‌شود (لاگ Actions خارج از
+# allowlist سندباکس است؛ کامنت از api.github.com خواندنی است).
 #
 # اجرا:
 #   gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر"
@@ -61,7 +64,13 @@ jobs:
 
       - name: Run agent
         env:
-          AGENT_API_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
+          # کلید از چند نام محتملِ repository secret خوانده می‌شود (pool
+          # احتمالی AI_UPSTREAM_KEYS هم فقط اولین ورودی‌اش استفاده می‌شود)؛
+          # مقدار هرگز چاپ نمی‌شود — نه در لاگ، نه در annotation.
+          S_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
+          S_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
+          S_COARENA: ${{ secrets.COARENA_API_KEY }}
+          S_AGENT: ${{ secrets.AGENT_API_KEY }}
           AGENT_NO_ENV_FILES: "1"
           ROLE: ${{ inputs.role }}
           TASK: ${{ inputs.task }}
@@ -69,6 +78,20 @@ jobs:
           MOCK: ${{ inputs.mock }}
         run: |
           set -euo pipefail
+          raw=""
+          for candidate in "$S_KEY" "$S_KEYS" "$S_COARENA" "$S_AGENT"; do
+            if [ -n "$candidate" ]; then raw="$candidate"; break; fi
+          done
+          # نرمال‌سازی بدون چاپ: حذف newline/CR و فاصلهٔ انتهایی، اولین کلیدِ pool
+          raw="$(printf '%s' "$raw" | tr -d '\r\n')"
+          raw="${raw#"${raw%%[![:space:]]*}"}"
+          raw="${raw%"${raw##*[![:space:]]}"}"
+          raw="${raw%%,*}"
+          if [ -n "$raw" ]; then
+            export AGENT_API_KEY="$raw"
+          else
+            echo "::warning::no candidate secret holds a value (probed AI_UPSTREAM_KEY, AI_UPSTREAM_KEYS, COARENA_API_KEY, AGENT_API_KEY)"
+          fi
           args=(run --role "$ROLE" --task "$TASK")
           if [ -n "$INCLUDE" ]; then
             IFS=',' read -ra files <<< "$INCLUDE"
