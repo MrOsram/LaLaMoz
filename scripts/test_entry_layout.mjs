@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const DEFAULT_VIEWPORTS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1280, 800], [844, 390]];
-const DEFAULT_SCREENS = ['welcome', 'gender', 'age', 'height', 'weight', 'activity', 'goal', 'pace', 'target', 'result', 'diet', 'work', 'mind', 'rest', 'habits', 'social', 'name'];
+const DEFAULT_SCREENS = ['welcome', 'gender', 'age', 'height', 'weight', 'activity', 'goal', 'pace', 'target', 'diet', 'work', 'mind', 'rest', 'habits', 'social', 'name', 'done'];
 const NO_CTA = new Set();
 const parseViewports = (value) => value
   ? value.split(',').map((item) => {
@@ -82,6 +82,8 @@ const ctaOverlaps = [];
 const smallTargets = [];
 const unhittableControls = [];
 const horizontalOverflow = [];
+const goalStabilityFailures = [];
+const welcomeDialogFailures = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
 const CONTROL_SELECTOR = 'button,a,input:not([type="hidden"]),textarea,select,[role="button"],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]:not([tabindex="-1"])';
@@ -106,6 +108,36 @@ try {
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+        // The app re-runs fitScreen after viewport/font events (debounced by 80ms).
+        // Do not sample between the initial layout and that final sticky/scroll state.
+        try {
+          await page.waitForFunction(() => {
+            const active = document.querySelector('.screen.active');
+            const screens = document.querySelector('#screens');
+            if (!active || !screens) return false;
+            if (['welcome', 'done'].includes(active.dataset.screen)) return true;
+            const readyToScroll = active.classList.contains('is-long')
+              && getComputedStyle(screens).overflowY === 'auto';
+            const fitsWithoutScroll = !active.classList.contains('is-long')
+              && screens.scrollHeight <= screens.clientHeight + 1;
+            return readyToScroll || fitsWithoutScroll;
+          }, null, { timeout: 5000 });
+        } catch (error) {
+          const state = await page.evaluate(() => {
+            const active = document.querySelector('.screen.active');
+            const screens = document.querySelector('#screens');
+            return {
+              fit: document.querySelector('#app')?.dataset.fit,
+              active: active?.dataset.screen,
+              long: active?.classList.contains('is-long'),
+              overflow: screens ? getComputedStyle(screens).overflowY : null,
+              scroll: screens ? [screens.scrollHeight, screens.clientHeight] : null,
+              screen: active ? [active.scrollHeight, active.clientHeight] : null,
+            };
+          });
+          throw new Error(`${String(error).split(/\r?\n/)[0]}; layout=${JSON.stringify(state)}`);
+        }
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         const result = await page.evaluate(({ viewportWidth, viewportHeight, noCta, controlSelector }) => {
           const box = (element) => {
             if (!element) return null;
@@ -222,6 +254,7 @@ try {
             && Number(ctaCss.opacity) > 0 && ctaBox.top >= -1 && ctaBox.bottom <= viewportHeight + 1);
           return {
             activeName: active?.dataset.screen || null,
+            fitTier: document.querySelector('#app')?.dataset.fit || '0',
             activityLayout,
             ctaBox,
             ctaStyle: ctaCss ? { position: ctaCss.position, zIndex: ctaCss.zIndex, pointerEvents: ctaCss.pointerEvents, visibility: ctaCss.visibility } : null,
@@ -248,9 +281,9 @@ try {
         if (!result.ctaVisible) failures.push(`${label}: CTA is missing or outside the viewport (${JSON.stringify(result.ctaBox)})`);
         if (result.small.length || result.topbarSmall.length) smallTargets.push({ label, screen: result.small, topbar: result.topbarSmall });
         if (result.unhittable.length || result.topbarUnhittable.length || result.ctaHitTests.length) {
-          unhittableControls.push({ label, screen: result.unhittable, topbar: result.topbarUnhittable, cta: result.ctaHitTests });
+          unhittableControls.push({ label, fitTier: result.fitTier, isLong: result.isLong, ctaBox: result.ctaBox, screenOverflow: result.screenOverflow, screen: result.unhittable, topbar: result.topbarUnhittable, cta: result.ctaHitTests });
         }
-        if (result.overlapTests.length) ctaOverlaps.push({ label, controls: result.overlapTests });
+        if (result.overlapTests.length) ctaOverlaps.push({ label, fitTier: result.fitTier, isLong: result.isLong, ctaBox: result.ctaBox, screenOverflow: result.screenOverflow, controls: result.overlapTests });
         if (result.horizontalOverflow) horizontalOverflow.push(label);
       } catch (error) {
         failures.push(`${label}: ${String(error).split('\n')[0]}`);
@@ -259,6 +292,156 @@ try {
       }
     }
     await context.close();
+  }
+
+  // On real touch-emulated phone viewports, changing a selected option must
+  // not reveal/resize the chart or change the browser's visual viewport scale.
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    const context = await browser.newContext({
+      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+    });
+    await context.addInitScript(() => {
+      localStorage.removeItem('aop_onboarding_v1');
+      sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
+    });
+    const page = await context.newPage();
+    const label = `${width}x${height} goal tap stability`;
+    page.on('pageerror', (error) => pageErrors.push(`${label}: ${error.message}`));
+    try {
+      await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'goal', null, { timeout: 10000 });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+      const snapshot = () => page.evaluate(() => {
+        const rect = (selector) => {
+          const element = document.querySelector(selector);
+          if (!element) return null;
+          const box = element.getBoundingClientRect();
+          return { width: box.width, height: box.height };
+        };
+        return {
+          scale: window.visualViewport?.scale ?? 1,
+          fit: document.querySelector('#app')?.dataset.fit || '0',
+          list: rect('#goalList'), chart: rect('#pathPreview'), cta: rect('#nextGoal'),
+          touchAction: getComputedStyle(document.querySelector('#goalList .goal-card')).touchAction,
+        };
+      });
+      const before = await snapshot();
+      if (!(before.chart?.width > 0 && before.chart?.height > 0)) {
+        goalStabilityFailures.push(`${label}: reserved chart area is not visible (${JSON.stringify(before.chart)})`);
+      }
+      if (before.touchAction !== 'manipulation') {
+        goalStabilityFailures.push(`${label}: option tap behavior is ${before.touchAction}, not manipulation`);
+      }
+      for (const goal of ['lose', 'maintain', 'gain', 'fitness']) {
+        await page.tap(`#goalList .goal-card[data-goal="${goal}"]`);
+        await page.waitForTimeout(60);
+        const after = await snapshot();
+        if (Math.abs(after.scale - before.scale) > 0.001) {
+          goalStabilityFailures.push(`${label} ${goal}: visual viewport scale changed ${before.scale} → ${after.scale}`);
+        }
+        for (const key of ['list', 'chart', 'cta']) {
+          for (const dimension of ['width', 'height']) {
+            if (Math.abs((after[key]?.[dimension] ?? 0) - (before[key]?.[dimension] ?? 0)) > 1) {
+              goalStabilityFailures.push(`${label} ${goal}: ${key}.${dimension} changed ${before[key]?.[dimension]} → ${after[key]?.[dimension]}`);
+            }
+          }
+        }
+        if (after.fit !== before.fit) goalStabilityFailures.push(`${label} ${goal}: compact layout tier changed ${before.fit} → ${after.fit}`);
+      }
+    } catch (error) {
+      goalStabilityFailures.push(`${label}: ${String(error).split('\n')[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // The welcome explanation is a native dialog: opening it must not reflow the
+  // welcome screen, lose the close control, or leave focus/ARIA state stuck.
+  for (const [width, height, closeMode] of [[320, 568, 'header'], [390, 844, 'action'], [844, 390, 'backdrop'], [390, 844, 'escape']]) {
+    const context = await browser.newContext({
+      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+    });
+    await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
+    const page = await context.newPage();
+    const label = `${width}x${height} welcome info dialog`;
+    page.on('pageerror', (error) => pageErrors.push(`${label}: ${error.message}`));
+    try {
+      await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'welcome', null, { timeout: 10000 });
+      await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const snapshot = () => page.evaluate(() => {
+        const rect = (element) => {
+          if (!element) return null;
+          const box = element.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+        };
+        const dialog = document.querySelector('#welcomeMore');
+        const close = document.querySelector('#btnCloseWelcomeMore');
+        const closeBox = rect(close);
+        const closeHit = closeBox && document.elementFromPoint(
+          closeBox.left + closeBox.width / 2, closeBox.top + closeBox.height / 2,
+        );
+        return {
+          scale: window.visualViewport?.scale ?? 1,
+          expanded: document.querySelector('#btnMore')?.getAttribute('aria-expanded'),
+          dialogOpen: !!dialog?.open,
+          rows: dialog?.querySelectorAll('.wlc-row').length || 0,
+          screen: rect(document.querySelector('.screen.active')),
+          dialog: rect(dialog),
+          close: closeBox,
+          closeHit: !!closeHit && (closeHit === close || close.contains(closeHit)),
+          action: rect(document.querySelector('#btnCloseWelcomeMoreAction')),
+          dialogScroll: dialog ? { client: dialog.clientHeight, scroll: dialog.scrollHeight } : null,
+          contentScroll: (() => {
+            const content = dialog?.querySelector('.wlc-dialog-content');
+            return content ? { client: content.clientHeight, scroll: content.scrollHeight } : null;
+          })(),
+          document: { width: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), height: document.documentElement.scrollHeight },
+          viewport: { width: innerWidth, height: innerHeight },
+        };
+      });
+      const before = await snapshot();
+      await page.tap('#btnMore');
+      await page.waitForFunction(() => document.querySelector('#welcomeMore')?.open === true, null, { timeout: 5000 });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const opened = await snapshot();
+      if (opened.expanded !== 'true' || !opened.dialogOpen || opened.rows !== 3) {
+        welcomeDialogFailures.push(`${label}: dialog did not open with 3 explanation rows (${JSON.stringify(opened)})`);
+      }
+      if (!opened.dialog || opened.dialog.left < -1 || opened.dialog.right > width + 1
+          || opened.dialog.top < -1 || opened.dialog.bottom > height + 1) {
+        welcomeDialogFailures.push(`${label}: dialog is outside the viewport (${JSON.stringify(opened.dialog)})`);
+      }
+      if (!opened.closeHit || !opened.action || opened.action.bottom > height + 1) {
+        welcomeDialogFailures.push(`${label}: a visible close action is not hittable (${JSON.stringify({ closeHit: opened.closeHit, action: opened.action })})`);
+      }
+      if (opened.screen?.width !== before.screen?.width || opened.screen?.height !== before.screen?.height) {
+        welcomeDialogFailures.push(`${label}: opening the dialog resized the welcome screen`);
+      }
+      if (Math.abs(opened.scale - before.scale) > 0.001) welcomeDialogFailures.push(`${label}: viewport zoom changed`);
+      if (opened.document.width > width + 1 || opened.document.height > height + 1) {
+        welcomeDialogFailures.push(`${label}: opening the dialog expanded the document (${JSON.stringify(opened.document)})`);
+      }
+      if (closeMode === 'header') await page.tap('#btnCloseWelcomeMore');
+      else if (closeMode === 'action') await page.tap('#btnCloseWelcomeMoreAction');
+      else if (closeMode === 'escape') await page.keyboard.press('Escape');
+      else await page.mouse.click(2, 2);
+      await page.waitForFunction(() => document.querySelector('#welcomeMore')?.open === false
+        && document.querySelector('#btnMore')?.getAttribute('aria-expanded') === 'false', null, { timeout: 5000 });
+      const closed = await page.evaluate(() => ({
+        expanded: document.querySelector('#btnMore')?.getAttribute('aria-expanded'),
+        focus: document.activeElement?.id || '',
+      }));
+      if (closed.expanded !== 'false' || closed.focus !== 'btnMore') {
+        welcomeDialogFailures.push(`${label}: close did not restore toggle state/focus (${JSON.stringify(closed)})`);
+      }
+    } catch (error) {
+      welcomeDialogFailures.push(`${label}: ${String(error).split(/\r?\n/)[0]}`);
+    } finally {
+      await context.close();
+    }
   }
 } finally {
   await browser.close();
@@ -272,10 +455,12 @@ if (horizontalOverflow.length) failures.push(`${horizontalOverflow.length} case(
 
 // The core layout assertions are summarized in stdout; detailed failures are
 // emitted as JSON so a failing viewport can be reproduced with LAYOUT_* filters.
-console.log(`entry layout: ${cases} screen/viewport cases; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
+console.log(`entry layout: ${cases} screen/viewport cases; goal tap stability failures=${goalStabilityFailures.length}; welcome dialog failures=${welcomeDialogFailures.length}; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
 console.log(`computed CTA positions: ${JSON.stringify(ctaPositions)}`);
-if (failures.length || pageErrors.length) {
+if (failures.length || goalStabilityFailures.length || welcomeDialogFailures.length || pageErrors.length) {
   for (const failure of failures) console.error(`FAIL ${failure}`);
+  for (const failure of goalStabilityFailures) console.error(`FAIL ${failure}`);
+  for (const failure of welcomeDialogFailures) console.error(`FAIL ${failure}`);
   for (const detail of [...smallTargets, ...unhittableControls, ...ctaOverlaps]) console.error(JSON.stringify(detail));
   for (const error of pageErrors) console.error(`BROWSER ${error}`);
   process.exitCode = 1;
