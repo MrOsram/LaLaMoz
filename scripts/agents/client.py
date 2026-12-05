@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 DEFAULT_BASE = "https://coarena.ai/api/v1"
 DEFAULT_MODEL = "gpt-6-luna"  # همان پیش‌فرض فرانت‌اند (app.js)
@@ -95,8 +96,28 @@ def resolve_key() -> tuple[str, str]:
     return "", ""
 
 
+def _validate_base(base: str) -> None:
+    """امنیت مقصد: فقط https (یا httpِ loopback برای تست محلی).
+
+    کلید در هدر Authorization به همین مقصد می‌رود؛ پس مقصدِ ناامن (httpِ غیر-
+    loopback) پیش‌تر از هر درخواستی رد می‌شود (یافتهٔ نقش security).
+    """
+    parsed = urlparse(base)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "https":
+        return
+    if parsed.scheme == "http" and host in ("127.0.0.1", "localhost", "::1"):
+        return
+    raise AgentError(
+        f"base باید https باشد (http فقط برای loopback مجاز است): {base}",
+        exit_code=3,
+    )
+
+
 def resolve_base(explicit: str | None = None) -> str:
-    return (explicit or os.environ.get("AGENT_API_BASE") or DEFAULT_BASE).rstrip("/")
+    base = (explicit or os.environ.get("AGENT_API_BASE") or DEFAULT_BASE).rstrip("/")
+    _validate_base(base)
+    return base
 
 
 def resolve_model(explicit: str | None = None) -> str:
