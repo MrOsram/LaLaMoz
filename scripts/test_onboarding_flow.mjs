@@ -162,19 +162,7 @@ async function finishVideo(page, { seekToEnd = false } = {}) {
     });
   }
   await page.waitForFunction(() => document.querySelector('#onboardingVideo')?.ended, null, { timeout: 15000 });
-  const ended = await page.evaluate(() => ({
-    active: document.querySelector('.screen.active')?.dataset.screen,
-    status: document.querySelector('#doneVideoStatus')?.textContent || '',
-    continueDisabled: document.querySelector('#btnContinueAfterVideo').disabled,
-  }));
-  assert.equal(ended.active, 'done');
-  assert.match(ended.status, /ویدئو کامل پخش شد/);
-  assert.equal(ended.continueDisabled, false, 'continue is enabled only after the ended event');
-  await page.waitForTimeout(250);
-  assert.equal(await page.evaluate(() => document.querySelector('.screen.active')?.dataset.screen), 'done',
-    'the user must explicitly continue after watching the clip');
-
-  await page.click('#btnContinueAfterVideo');
+  /* مشخصات جدید: بعد از «پایان» بدون هیچ دکمه/متنی، با سایهٔ ریز وارد برنامه می‌شویم (auto-enter). */
   await waitForApp(page);
 }
 

@@ -142,12 +142,17 @@ test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کر�
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
   assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; beginOptionalSetup\(\); \}/);
 });
-test('۱۰ · ویدئوی واقعی باید تا پایان پخش شود و ورود با اقدام صریح انجام می‌شود', () => {
+test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و ورود خودکار طبق مشخصات جدید است', () => {
   assert.match(entry, /<video id="onboardingVideo"[^>]*playsinline[^>]*controls/);
   assert.match(entry, /VID_20261201_113305_613\.mp4/);
-  assert.match(entry, /doneVideo\.addEventListener\("ended",[\s\S]*?doneVideoContinue\.disabled = false/);
-  assert.match(entry, /if \(!doneVideo\.ended\) return;[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)/);
-  assert.doesNotMatch(entry, /VIDEO_START_TIMEOUT|setTimeout\([^)]*enterApp/);
+  // پایان پخش → سایهٔ ریز + ورود خودکار (بدون دکمهٔ دیده‌شده)
+  assert.match(entry, /doneVideo\.addEventListener\("ended",[\s\S]*?classList\.add\("is-leaving"\)[\s\S]*?doneEnter\(\); \}, 700\)/);
+  // شروع واقعی پخش → لغو ورودِ زودهنگام (پخش تا انتها ادامه دارد)
+  assert.match(entry, /doneVideo\.addEventListener\("playing",[\s\S]{0,240}?clearTimeout\(doneEnterTimer\)/);
+  // خطا/نارسایی پخش → ورود خودکارِ ۵ثانیه‌ای
+  assert.match(entry, /armDoneAutoEnter[\s\S]{0,120}?}, 5000\)/);
+  // نام تایمر قدیمی نباید برگردد
+  assert.doesNotMatch(entry, /VIDEO_START_TIMEOUT/);
 });
 
 /* ── بند ۱۱: تأیید صریح سن/قد/وزن ── */
@@ -177,9 +182,11 @@ test('۱۲ · مسیر جدید فیلد موبایل، اعتبارسنجی ت�
   assert.doesNotMatch(entry, /PHONE_RE|normalizePhone|btnSaveProfile/);
   assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE/);
 });
-test('۱۲ · نام خالی مجاز است و ورود فقط پس از پایان ویدئو انجام می‌شود', () => {
+test('۱۲ · نام خالی مجاز است و ورود با قانون ویدئوی جدید انجام می‌شود', () => {
   assert.match(entry, /function finishOnboarding\(\)[\s\S]*?captureOptionalName\(\)[\s\S]*?go\("done"\)/);
-  assert.match(entry, /doneVideoContinue\.addEventListener\("click"[\s\S]*?if \(!doneVideo\.ended\) return;[\s\S]*?enterApp\(/);
+  // همهٔ مسیرهای ورود از doneEnter می‌گذرند (پایان پخش، تایمر ۵ثانیه، ESC، پنل پشتیبان)
+  assert.match(entry, /function doneEnter\(\) \{[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)[\s\S]*?\}/);
+  assert.match(entry, /doneVideoContinue\.addEventListener\("click", \(\) => \{ doneEnter\(\); \}\)/);
   assert.match(entry, /function enterApp\([\s\S]*?syncToApp\(result\)[\s\S]*?location\.replace\(APP_URL\)/);
   assert.doesNotMatch(entry, /if \(fn\.length < 2\)/);
 });
