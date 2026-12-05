@@ -262,6 +262,18 @@ test('۳۵ · عنوان دیالوگ تمام‌صفحه متن واقعی دا
   assert.ok(!/^[-–—.…]+$/.test(text), `title is a placeholder: "${text}"`);
 });
 
+/* ── راهنمای تعاملی: متن‌های شمارنده و بخش‌ها بدون جای‌نگهدار و با رقم فارسی ──
+ * مورد واقعی: هدر راهنما «راهنمای تعاملی -» بود (خط تیرهٔ آویزان)، و
+ * «۴ مرحلهٔ کوتاه» با رقم لاتین رندر می‌شد در حالی که کل UI رقم فارسی دارد. */
+test('۳۶ · راهنمای تعاملی متن کامل دارد و رقم‌ها فارسی‌اند', async () => {
+  const tour = await readFile(new URL('../assets/js/site-tour.js', import.meta.url), 'utf8');
+  assert.ok(!/'راهنمای تعاملی -'/.test(tour), 'count text still carries a trailing dash placeholder');
+  assert.match(tour, /textContent='راهنمای تعاملی';/, 'menu count text missing');
+  assert.match(tour, /const toFa=/, 'Persian digit helper missing');
+  assert.match(tour, /toFa\(group\.end-group\.start\+1\)/, 'group step count not converted to Persian digits');
+  assert.match(tour, /toFa\(step-groupForStep\(\)\.start\+1\)/, 'step counter not converted to Persian digits');
+});
+
 console.log(`\n${results.join('\n')}\n`);
 console.log(`# pass ${pass}  # fail ${fail}`);
 process.exit(fail ? 1 : 0);

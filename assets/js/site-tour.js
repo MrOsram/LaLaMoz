@@ -67,6 +67,8 @@
       '[data-aop-page="goals"]', '[data-aop-page="health"]', '.aw-filters', '.aop-unified-tabs', '.aop-composer',
       '.aop-magic-cell.is-open', '.aop-fs-composer', '.aop-corner-settings', '@backup'
     ];
+    const FA='۰۱۲۳۴۵۶۷۸۹';
+    const toFa=n=>String(n).replace(/\d/g,d=>FA[+d]);
     let target = null, waiting = false, deadline = 0, readiness;
     function resolveTarget() {
       if (location.hash.replace(/^#\/?/, '') !== steps[step][0]) return null;
@@ -83,13 +85,14 @@
     groups.forEach((group,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.group=String(index);
       const title=document.createElement('strong');title.textContent=group.title;
-      const detail=document.createElement('span');detail.textContent=(group.end-group.start+1)+' مرحلهٔ کوتاه';
+      const detail=document.createElement('span');detail.textContent=toFa(group.end-group.start+1)+' مرحلهٔ کوتاه';
       button.append(title,detail);picker.appendChild(button);
     });
     function showMenu(){
       choosing=true;pointer.hidden=true;layer.classList.add('is-picker');waiting=false;target=null;clearInterval(readiness);targetObserver?.disconnect();ring.hidden=true;
       tip.dataset.mode='menu';tip.dataset.side='none';tip.dataset.step='menu';
-      tip.querySelector('.aop-site-tour-count').textContent='راهنمای تعاملی -';
+      /* در حالت انتخاب بخش، شمارنده معنا ندارد؛ متن باید کامل و بی‌جای‌نگهدار باشد. */
+      tip.querySelector('.aop-site-tour-count').textContent='راهنمای تعاملی';
       tip.querySelector('h2').textContent='از کجا شروع کنیم؟';
       tip.querySelector('.aop-site-tour-body').textContent='هر بخش ۳ تا ۴ مرحله دارد. بخش دلخواهت را انتخاب کن؛ هیچ اطلاعاتی تغییر نمی‌کند.';
       tip.querySelector('.aop-site-tour-status').textContent='';
@@ -196,7 +199,7 @@
       const kind=anchors[step].startsWith('[data-aop-page')?'صفحه':anchors[step]==='@stats'||anchors[step]==='@backup'?'کارت':'ابزار';
       tip.querySelector('.aop-site-tour-kind').textContent=kind;
       tip.dataset.kind=kind;
-      tip.querySelector('.aop-site-tour-count').textContent = `${groupForStep().title} · ${step-groupForStep().start+1} از ${groupForStep().end-groupForStep().start+1}`;
+      tip.querySelector('.aop-site-tour-count').textContent = `${groupForStep().title} · ${toFa(step-groupForStep().start+1)} از ${toFa(groupForStep().end-groupForStep().start+1)}`;
       tip.querySelector('progress').max=groupForStep().end-groupForStep().start+1;tip.querySelector('progress').value=step-groupForStep().start+1;
       tip.querySelector('h2').textContent = title; tip.querySelector('.aop-site-tour-body').textContent = body;
       tip.querySelector('.aop-site-tour-status').textContent='در حال پیدا کردن بخش…';
