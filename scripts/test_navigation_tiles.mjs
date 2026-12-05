@@ -65,7 +65,11 @@ try{
   await page.screenshot({path:`.tmp-shots/navigation/${before?'before':'after'}-${width}.png`});
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
-  if(!before){const ov=await page.evaluate(()=>getComputedStyle(document.documentElement).overflow);assert.notEqual(ov,'hidden','scroll lock must be released after Escape');}
+  if(!before){
+  // قفل اسکرول دو منبع دارد: aop-qa-open (همگام در close) و aop-dialog-open که
+  // dialog-accessibility.js در rAF بعدی برمی‌دارد → صبر تا آزاد شدن واقعی.
+  await page.waitForFunction(()=>getComputedStyle(document.documentElement).overflow!=='hidden',{timeout:3000});
+}
  }
  if(!before){
   for(const [name,route] of [['ورزش','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
