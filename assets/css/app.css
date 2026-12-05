@@ -99,6 +99,22 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* متن فقط برای صفحه‌خوان (نه برای چشم). `aop-entry.html` این کلاس را داشت
+     ولی app.css نداشت؛ نتیجه این بود که هر `.sr-only` در اپ اصلی با عرض کامل
+     دیده می‌شد. تعریف همان تعریف آنبوردینگ است تا یکسان بمانند. */
+  .sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   @supports(height:100dvh) {
     .min-h-screen { min-height: 100dvh }
     .h-screen { height: 100dvh }
