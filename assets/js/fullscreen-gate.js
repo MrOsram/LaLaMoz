@@ -74,7 +74,7 @@
     gate.className = 'aop-fs-gate';
     gate.innerHTML = '<section class="aop-fs-card aop-dialog">' +
       '<div class="aop-fs-mark" aria-hidden="true">✦</div>' +
-      '<h1 class="aop-fs-title" id="aop-fullscreen-title">-</h1>' +
+      '<h1 class="aop-fs-title" id="aop-fullscreen-title">تمام‌صفحه، بعد ادامه</h1>' +
       '<p class="aop-fs-copy">این پلتفرم در حالت تمام‌صفحه اجرا می‌شود. برای ادامه، تمام‌صفحه را فعال کن.</p>' +
       '<div class="aop-fs-actions">' +
       '<button id="aop-fullscreen-enter" type="button" class="aop-fs-btn">فعال‌کردن تمام‌صفحه و ادامه</button>' +

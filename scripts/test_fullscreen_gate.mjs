@@ -47,7 +47,7 @@ test("همیشه راه خروج هست: دکمهٔ دوم روی خود درو�
 test("هر دو صفحهٔ ورودی دروازه را با نسخهٔ جدید بار می‌کنند", () => {
   for (const page of ["../index.html", "../aop-entry.html"]) {
     const html = readFileSync(new URL(page, import.meta.url), "utf8");
-    assert.match(html, /fullscreen-gate\.js\?v=23/, `${page}: نسخهٔ بانپ‌شده`);
+    assert.match(html, /fullscreen-gate\.js\?v=24/, `${page}: نسخهٔ بانپ‌شده`);
     assert.match(html, /start-choice\.css\?v=16/, `${page}: css بانپ‌شده`);
   }
 });
