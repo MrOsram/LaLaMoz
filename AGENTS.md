@@ -90,6 +90,25 @@ Rules of engagement:
 - Run `cd backend && python manage.py test apps` (real PostgreSQL via `dev_db.py` or CI service)
   plus `node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs` before claiming done.
 
+## Local dev agents (`scripts/agents/`)
+
+A stdlib-only multi-agent CLI (`planner` · `builder` · `reviewer` · `qa` · `docs`) that
+talks to the same Coarena gateway as the frontend (default model `gpt-6-luna`):
+
+```bash
+python3 scripts/agents/run.py doctor   # network + key presence — never prints the key
+python3 scripts/agents/run.py roles
+git diff | python3 scripts/agents/run.py run --role reviewer --stdin
+python3 scripts/agents/test_agents.py  # offline tests against a local mock upstream
+```
+
+Key: `AGENT_API_KEY` (fallback `AI_UPSTREAM_KEY`), optionally in a gitignored `.env`;
+every error path masks it — never print key literals even when a key is public/free.
+External-agent output is **advisory only**: the session agent still runs the real checks
+(`ux.py check`, QA battery, protected-region hashes) and owns every claim; unrun checks
+are reported as «not verified». Some sandboxes block non-allowlisted hosts — `doctor`
+reports reachability honestly; `--mock` exercises the pipeline offline.
+
 ## Publishing
 
 - Current branch = session branch; `main` is published via PR only. Never push to `main` directly.
