@@ -180,6 +180,9 @@ class AgentsTest(unittest.TestCase):
             client_mod.resolve_base("https://user:pass@coarena.ai/v1")
         with self.assertRaises(client_mod.AgentError):
             client_mod.resolve_base("https://evil.example.com/v1")
+        # زیردامنهٔ coarena هم رد می‌شود (فقط دامنهٔ دقیق)
+        with self.assertRaises(client_mod.AgentError):
+            client_mod.resolve_base("https://api.coarena.ai/v1")
         # opt-in برای مقصد سفارشیِ https
         os.environ["AGENT_ALLOW_CUSTOM_BASE"] = "1"
         try:
@@ -191,6 +194,23 @@ class AgentsTest(unittest.TestCase):
             os.environ.pop("AGENT_ALLOW_CUSTOM_BASE", None)
         # coarena.ai (پیش‌فرض) بدون opt-in مجاز است
         self.assertIn("coarena.ai", client_mod.resolve_base())
+
+    def test_include_blocklist_and_env_example_allowed(self):
+        import run as run_mod
+
+        # .env واقعی داخل مخزن: رد می‌شود
+        fake_env = HERE / ".env"
+        fake_env.write_text("DUMMY=1\n", encoding="utf-8")
+        try:
+            with self.assertRaises(client_mod.AgentError) as ctx:
+                run_mod.read_includes([str(fake_env)])
+            self.assertEqual(ctx.exception.exit_code, 2)
+        finally:
+            fake_env.unlink(missing_ok=True)
+        # قالب ردیابی‌شدهٔ .env.example مجاز است
+        example = HERE.parents[1] / "backend" / ".env.example"
+        if example.is_file():
+            self.assertTrue(run_mod.read_includes([str(example)]).strip())
 
     # ------------------------------------------------------------------
     def test_roundtrip(self):

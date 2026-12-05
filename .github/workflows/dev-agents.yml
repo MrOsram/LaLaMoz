@@ -139,12 +139,14 @@ jobs:
             echo '````'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # فقط روی ref مورداعتماد: توکن issues در اختیار هیچ گامِ نامورداعتمادی
-      # قرار نمی‌گیرد و خروجی منتشر نمی‌شود (یافتهٔ P1 دور دوم نقش security).
+      # فقط روی ref مورداعتماد — شرط از contextهای تغییرناپذیر (inputs/github)
+      # می‌آید، نه از env: کد گام اجرا می‌تواند `$GITHUB_ENV` را آلوده کند و
+      # `env.TRUSTED` را جعل کند (یافتهٔ P1 دور سوم نقش security). GH_TOKEN هم
+      # پشت همان عبارتِ ثابت خالی می‌شود.
       - name: Publish output to tracking issue
-        if: always() && env.TRUSTED == 'true'
+        if: always() && ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/'))
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && github.token || '' }}
           ROLE: ${{ inputs.role }}
           RUN_ID: ${{ github.run_id }}
         run: |
