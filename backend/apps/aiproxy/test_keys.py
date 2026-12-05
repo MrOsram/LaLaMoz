@@ -54,6 +54,9 @@ class KeyPoolTests(TestCase):
         self.assertNotIn("k1", p.available(keys))
         snap = p.snapshot(keys)
         self.assertEqual(snap["ready"], 2)
+        # عدد خالص باشد تا پارسر لاگ دیپلوی درست بخواند (نه true/false)
+        self.assertIsInstance(snap["ready"], int)
+        self.assertEqual(snap["total"], 3)
         p.reward("k1")
         self.assertIn("k1", p.available(keys))
 

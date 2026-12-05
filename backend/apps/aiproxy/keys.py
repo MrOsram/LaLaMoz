@@ -73,11 +73,17 @@ class KeyPool:
             items.append({
                 "index": i,
                 "last4": key[-4:],
+                # ناشناس‌سازی: json.dumps کاراکترهای کنترلی را \u00XX می‌کند و
+                # در لاگ به‌شکل عجیب دیده می‌شود؛ برای گزارش فقط حروف/ارقام می‌ماند.
+                "masked": "".join(c if c.isalnum() else "*" for c in key[-4:]),
                 "fails": fails,
                 "cooldown_s": left,
                 "ready": left == 0,
             })
-        return {"total": len(items), "ready": sum(1 for x in items if x["ready"]), "items": items}
+        # «ready» صریحاً با == True تا خروجی همیشه 0/1 باشد (نه True/False)؛
+        # parsers لاگ (sed) با true/false گیج می‌شوند.
+        ready = sum(1 for x in items if x["ready"] is True)
+        return {"total": len(items), "ready": ready, "items": items}
 
 
 pool = KeyPool()
