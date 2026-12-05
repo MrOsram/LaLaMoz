@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-eQM40FMfKhldDneDm23Tdh+PhEvssgkGgq0Iw/fTXBQ=' 'sha256-jPFN1ZSCpzLs6R0aKZY6O5nYxwtNlyjMXYijY3mYxYU=' 'sha256-+mskWXMgghD2gscryviBGHZ1WWNj9MdiLkaYInEwWUU=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-/uKmPaJ0H5IING7YY39oq8JcyWaBpzxP5R3m294T9r4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-eQM40FMfKhldDneDm23Tdh+PhEvssgkGgq0Iw/fTXBQ=' 'sha256-m0ykSEmTneXRRzizFpOO2WnHNNadgbNLB1CbtNWMMX4=' 'sha256-9ed7upWvNfhBzdG2kOsS8LmFA9AibUP3dgNBYDb7BC8=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-in82nObdKeZD8eHrkk0cpftp5BW55gfsJe+UejzHOwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -22,7 +22,7 @@
 <script src="./assets/js/api-client.js?v=1" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=2" defer></script>
-<script src="./assets/js/fullscreen-gate.js?v=23" defer></script>
+<script src="./assets/js/fullscreen-gate.js?v=24" defer></script>
 <title>LaLaMoz — سیستم شخصیِ در حال تکامل</title>
 <meta name="description" content="- — پلتفرم مدیریت و تکامل زندگی با هوش مصنوعی. هستهٔ شخصی خودت را در دو دقیقه بساز.">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=15">
@@ -83,10 +83,10 @@
   .num[role="button"]{border-radius:4px}
   ::selection{background:rgba(var(--accent-rgb),.35);color:#fff}
   input,textarea,select{caret-color:var(--accent)}
-  ::-webkit-scrollbar{width:9px;height:9px}
-  ::-webkit-scrollbar-track{background:var(--abyss)}
-  ::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--abyss)}
-  ::-webkit-scrollbar-thumb:hover{background:var(--line2)}
+  /* هیچ نوار اسکرولی در آنبوردینگ دیده نمی‌شود (محتوا فشرده می‌شود، نه اسکرول).
+     اگر جایی واقعاً لازم شد، اسکرول با لمس/چرخ انجام می‌شود ولی ریل دیده نمی‌شود. */
+  *{scrollbar-width:none}
+  ::-webkit-scrollbar{width:0;height:0;display:none}
 
   /* ارتفاع «قطعی» لازم است، نه فقط min-height: با min-height، ارتفاع ظرف نامعین
      می‌ماند و آیتم‌های flex با محتوا رشد می‌کنند (صفحه ۹۰۱px می‌شد) و همین
@@ -186,19 +186,18 @@
   /* صفحه‌های قد/وزن: فضای خالی بین بلوک‌ها پخش می‌شود، نه یک‌جا زیر ریل */
   .screen[data-screen="height"],.screen[data-screen="weight"]{justify-content:space-between}
   .screen[data-screen="height"] .cta-area,.screen[data-screen="weight"] .cta-area{margin-top:0}
-  .cta-area{position:static;z-index:30;margin-top:auto;margin-inline:auto;margin-bottom:calc(var(--edge-gap) + env(safe-area-inset-bottom));
+  .cta-area{position:static;z-index:30;margin-top:auto;margin-inline:auto;margin-bottom:calc(var(--edge-gap) + env(safe-area-inset-bottom) - 1px);
     max-width:660px;width:100%;padding:16px 0 0;background:none}
   /* صفحهٔ بلند: نوار دکمه پایین دید می‌ماند (پس‌زمینهٔ یکدست، نه شیشه‌ای)،
      و آخرین بلوک محتوا فضای کافی می‌گیرد تا کامل بالای نوار بیاید */
-  .screen.is-long .cta-area{position:fixed;bottom:0;margin:0;z-index:40;transform:none;
-    inset-inline:var(--pad);width:auto;max-width:none;
-    padding:10px 0 calc(var(--edge-gap) + env(safe-area-inset-bottom));
-    background:var(--void);border-top:1px solid var(--line)}
+  /* دکمهٔ اصلی هرگز شناور نمی‌شود: همیشه آخرین ردیفِ همان ستون است.
+     اگر محتوا جا نشد (فقط صفحهٔ بسیار کوتاه/افقی)، کل ستون بدون ریل اسکرول می‌شود. */
+  .screen.is-long .cta-area{position:static}
   /* محتوا هم‌عرض نوار دکمه، و یک نفس فضای خالی زیر آخرین ردیف
      (بدون margin-collapse — وگرنه میان بلوک‌های فاصله‌دار گم می‌شود) */
   /* فضای اسکرول زیر آخرین محتوا تا نوار چسبان دکمه روی چیزی نیفتد
      (دکمه در جریان نیست، پس padding خود صفحه درست‌ترین جاست) */
-  .screen.is-long{padding-bottom:104px}
+  .screen.is-long{padding-bottom:0}
   .cta-area > .btn{width:100%}
   .cta-area > .linklike,.cta-area > p{text-align:center}
   #app.typing .cta-area{position:static;background:none;padding-top:14px}
@@ -273,8 +272,8 @@
     overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
     scrollbar-width:thin;padding-inline-end:2px;
     animation:wlcMoreIn .2s var(--ease) both}
-  .wlc-more::-webkit-scrollbar{width:4px}
-  .wlc-more::-webkit-scrollbar-thumb{background:var(--line2);border:0}
+  .wlc-more::-webkit-scrollbar{width:0;height:0;display:none}
+  .wlc-more{scrollbar-width:none}
   @keyframes wlcMoreIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   .wlc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:9px;
     padding:8px 10px;background:rgba(var(--blue-rgb),.12);border:1px solid var(--line);
@@ -696,6 +695,71 @@
     .gender-card .g-name{font-size:1.1rem}
   }
   @media(max-width:360px){.grid-2:not(.gender-grid),.grid-3{grid-template-columns:1fr}.wheel{height:200px}}
+  /* ── نوارهای ثابت روی صفحهٔ کوتاه کوچک می‌شوند تا محتوا جا شود ── */
+  @media (max-height:640px){
+    #masthead{--rail-h:44px;height:44px}
+    #topbar{min-height:36px;margin-bottom:6px}
+    .icon-btn{width:36px;height:36px}
+    .step-count{font-size:11px}
+  }
+  /* ═══ پله‌های «هیچ اسکرولی» ═══
+     پله با اندازه‌گیری واقعیِ ارتفاع محتوا انتخاب می‌شود (fitScreen → data-fit)، نه با media query.
+     پله‌ها تراکمی‌اند: ۱ ⊂ ۲ ⊂ ۳ (پلهٔ بالاتر همهٔ فشرده‌سازی‌های پایین‌تر را هم دارد). */
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:4px;row-gap:7px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin:6px 0 10px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1.12rem;line-height:1.3}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.78rem;line-height:1.55;margin-top:3px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid{gap:6px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt{min-height:0;padding:6px 9px;gap:8px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt .opt-ico{width:26px;height:26px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt .opt-ico svg{width:16px;height:16px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-t{font-size:.8rem;line-height:1.35}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-s{font-size:.75rem;line-height:1.35}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .chips{gap:6px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .chips .chip{min-height:36px;font-size:.76rem;padding:5px 8px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-section{margin-bottom:7px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .sec-lbl{font-size:.82rem;margin:0 0 2px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .sec-hint{font-size:.75rem;margin:0 0 5px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid-3 .opt{min-height:64px;padding:8px 4px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .meter-row{min-height:56px;padding:6px 10px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .wheel{height:210px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .h-hero{height:150px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .w-hero img{height:130px}
+
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:2px;row-gap:6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin:2px 0 6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1rem;line-height:1.25}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.75rem;line-height:1.4;margin-top:2px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt{min-height:44px;padding:5px 8px;gap:7px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt .opt-ico{width:22px;height:22px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt .opt-ico svg{width:14px;height:14px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt-t{font-size:.76rem}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt-s{font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt-grid-3 .opt{min-height:0;padding:6px 3px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt-grid-3 .opt-t{font-size:.75rem}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .chips .chip{min-height:34px;font-size:.75rem;padding:4px 7px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .opt-section{margin-bottom:6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .sec-lbl{font-size:.78rem}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .sec-hint{font-size:.75rem;margin-bottom:4px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .screen .cta-area{padding-top:4px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .btn{min-height:40px;font-size:.8rem}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .meter-row{min-height:50px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .goal-list{gap:6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .pace-card{min-height:44px;padding:6px 9px}
+
+  #app[data-fit="3"] #masthead{--rail-h:40px;height:40px}
+  #app[data-fit="3"] .screen{padding-top:0;row-gap:5px}
+  #app[data-fit="3"] .q-head{margin:0 0 4px}
+  #app[data-fit="3"] .q-sub{display:none}
+  /* پنل تأیید سن/قد/وزن روی گوشی کوچک جای واقعی می‌خواهد:
+     تصویر تزئینی و ریلِ کشویی (که پنل جایگزینش است) کنار می‌روند تا هیچ اسکرولی لازم نشود. */
+  #app[data-fit="2"] .screen:has(.body-confirm:not([hidden])) .w-hero,
+  #app[data-fit="2"] .screen:has(.body-confirm:not([hidden])) .h-hero,
+  #app[data-fit="3"] .screen:has(.body-confirm:not([hidden])) .w-hero,
+  #app[data-fit="3"] .screen:has(.body-confirm:not([hidden])) .h-hero,
+  .screen:has(.body-confirm:not([hidden])) .ruler{display:none}
+  #app[data-fit="3"] .opt-s{display:none}
   @media(max-height:520px){#masthead{height:64px}.cta-area{padding-top:14px}.btn{min-height:44px}}
   @media(max-width:340px){.stat-grid{grid-template-columns:1fr}.bmi-val{font-size:1.65rem}}
 </style>
@@ -1309,8 +1373,9 @@ function go(name, opts = {}) {
   paintProgress(name);
   if (enterHooks[name]) enterHooks[name]();
   announceStep(name);
+  /* fitScreen خودش is-long را تعیین می‌کند؛ فراخوانی دوبارهٔ markLongScreen
+     با تأخیر، تصمیم درست را با یک اندازه‌گیری نیمه‌کاره باطل می‌کرد (۱px اسکرول سرگردان). */
   requestAnimationFrame(() => requestAnimationFrame(fitScreen));
-  setTimeout(() => markLongScreen(scr(name)), 120);
 }
 
 /* اعلام تغییر مرحله به صفحه‌خوان + انتقال فوکوس روی تیتر همان مرحله */
@@ -1621,7 +1686,6 @@ function showBodyConfirm() {
   bodyConfirmChk.checked = false;
   bodyConfirmMsg.textContent = "این مقادیر هنوز لمس نشده‌اند: " + list.join("، ") +
     ". برنامهٔ کالری دقیقاً از همین‌ها ساخته می‌شود؛ یا تغییرشان بده، یا صریحاً تأیید کن.";
-  bodyConfirmEl.scrollIntoView({ block: "center", behavior: "smooth" });
   bodyConfirmChk.focus({ preventScroll: true });
 }
 $("#nextWeight").addEventListener("click", () => {
@@ -1634,6 +1698,7 @@ $("#nextWeight").addEventListener("click", () => {
     return;
   }
   showBodyConfirm();
+  requestAnimationFrame(() => requestAnimationFrame(fitScreen));
 });
 
 /* --- activity --- */
@@ -2211,11 +2276,65 @@ const REFLOW = {
   weight: () => rulerW.reflow(),
   target: () => rulerT && rulerT.reflow(),
 };
-function fitScreen() {
-  /* چیدمان کاملاً روان است؛ دیگر نه zoom داریم نه حالت «فشرده». فقط ابزارهای اندازه‌محور را دوباره می‌چینیم. */
-  const s = document.querySelector(".screen.active"); if (!s) return;
+/* پلهٔ فشرده‌سازی: کمترین فشرده‌سازی‌ای که محتوا را بی‌اسکرول جا می‌دهد.
+   ۰ = طبیعی، ۱ = ملایم، ۲ = کامل، ۳ = حذف متن کمکی. اندازه‌گیری واقعی، نه حدس.
+   اندازه‌گیری همیشه با دکمهٔ «در جریان عادی» انجام می‌شود؛ دکمهٔ شناور (is-long)
+   ارتفاعی از محتوا نمی‌گیرد و اگر با آن بسنجیم، نتیجهٔ خوش‌بینانهٔ غلط می‌گیریم. */
+const TIERS = [0, 1, 2, 3];
+function fitsNow() {
+  const sc = document.getElementById("screens");
+  if (!sc) return true;
+  /* سخت‌گیرانه: حتی ۱px سرریز هم یعنی یک محور اسکرول سرگردان.
+     گرد‌کردن کسری‌ها با شمارشِ صحیح مرورگر انجام می‌شود (هر دو عدد صحیح‌اند). */
+  return sc.scrollHeight <= sc.clientHeight;
+}
+/* میکرو‌تنظیم: اگر بعد از بهترین پله هنوز ۱ تا ۱۰px سرریز ماند،
+   همان‌قدر از فاصلهٔ زیر دکمه کم می‌کنیم تا صفر شود (به‌جای باز کردن اسکرول). */
+function microFit(s) {
+  const sc = document.getElementById("screens");
+  if (!sc) return false;
+  if (fitsNow()) return true;
+  const cta = s.querySelector(".cta-area");
+  if (!cta) return false;
+  cta.style.marginBottom = "";
+  const base = parseFloat(getComputedStyle(cta).marginBottom) || 0;
+  const over = sc.scrollHeight - sc.clientHeight;
+  if (over <= 0 || over > 12 || base - over < 2) return false;
+  cta.style.marginBottom = (base - over) + "px";
+  void s.offsetHeight;
+  return fitsNow();
+}
+function applyTier(t, s) {
+  appEl.dataset.fit = String(t);
+  s.classList.remove("is-long");
   if (REFLOW[current]) { try { REFLOW[current](); } catch (e) {} }
+  void s.offsetHeight; /* چیدمان را مجبور کن دوباره حساب شود */
+  return fitsNow();
+}
+function fitScreen() {
+  const s = document.querySelector(".screen.active"); if (!s) return;
+  const sc = document.getElementById("screens");
+  if (s.dataset.screen === "welcome") {
+    appEl.dataset.fit = "0"; s.classList.remove("is-long");
+    if (sc) sc.style.overflowY = "hidden";
+    return;
+  }
+  if (sc) sc.style.overflowY = "hidden";
+  let chosen = -1;
+  for (const t of TIERS) {
+    if (applyTier(t, s) || microFit(s)) { chosen = t; break; }
+  }
+  if (chosen >= 0) {
+    applyTier(chosen, s);              /* پلهٔ برنده را تثبیت کن */
+    microFit(s);                       /* و باقی‌ماندهٔ زیر‌پیکسلی را صفر کن */
+    if (sc) sc.scrollTop = 0;
+    return;
+  }
+  /* حتی پلهٔ ۳ هم جا نشد (مثلاً گوشی افقی): دکمه شناور می‌شود و
+     اسکرول آخرین راه‌حل است — و ریلش هم دیده نمی‌شود. */
+  appEl.dataset.fit = "3";
   markLongScreen(s);
+  if (sc) sc.style.overflowY = "auto";
 }
 /* اگر محتوا از ارتفاع دید بلندتر شد، دکمهٔ اصلی شناور می‌شود (وگرنه در جریان عادی می‌ماند) */
 function markLongScreen(s) {

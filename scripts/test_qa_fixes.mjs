@@ -250,6 +250,18 @@ test('CSS مسیر تمام‌صفحه ثبت شده و مودال را خنثی
   assert.match(css, /\.aop-route-magicbox \.aop-magic-layer\{position:static/);
 });
 
+/* ── هیچ متنِ جای‌نگهدارِ خالی («-»، «…»، «TODO») در UI نمی‌ماند ──
+ * مورد واقعی: عنوان دیالوگ تمام‌صفحه در بازدید تازه فقط یک «-» بود؛
+ * aria-labelledby هم همان را اعلام می‌کرد. متن دیده‌شده باید واقعی باشد. */
+test('۳۵ · عنوان دیالوگ تمام‌صفحه متن واقعی دارد، نه جای‌نگهدار', async () => {
+  const gate = await readFile(new URL('../assets/js/fullscreen-gate.js', import.meta.url), 'utf8');
+  const m = gate.match(/id="aop-fullscreen-title">([^<]*)</);
+  assert.ok(m, 'fullscreen title element not found');
+  const text = m[1].trim();
+  assert.ok(text.length >= 4, `title too short: "${text}"`);
+  assert.ok(!/^[-–—.…]+$/.test(text), `title is a placeholder: "${text}"`);
+});
+
 console.log(`\n${results.join('\n')}\n`);
 console.log(`# pass ${pass}  # fail ${fail}`);
 process.exit(fail ? 1 : 0);
