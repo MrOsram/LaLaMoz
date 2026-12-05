@@ -614,3 +614,12 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="
   width: 28px;
   height: 28px;
 }
+
+/* fit۳ گوشی افقی: target چیپ‌های پیش‌بینی (۹۷px سرریز) و راهنمای ثانویهٔ بخش‌ها
+   جمع می‌شوند تا عدد بزرگ، خط‌کش و دکمهٔ «بعدی» کاملاً بدون اسکرول بمانند. */
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="target"] .target-info {
+  display: none;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen .sec-hint {
+  display: none;
+}
