@@ -526,7 +526,7 @@ export function AopMagicBoxView({
       }
     };
     const rootEl = typeof document !== "undefined" ? document.documentElement : null;
-    const mainEl = pageRef.current && pageRef.current.closest("main#aop-main");
+    const mainEl = pageRef.current && pageRef.current.closest("main#aop-main-content");
     if (mainEl) mainEl.classList.add("aop-main-fs-active");
     const clearVars = () => {
       if (rootEl && rootEl.style && rootEl.style.removeProperty) {

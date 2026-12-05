@@ -29,6 +29,8 @@ try{
  const results={};
  for(const [label,source] of cases){
   const page=await browser.newPage();let maps=0,paid=0;
+  // تزریق ابزار تست با addScriptTag است؛ متا-CSP صفحه آن را بلاک می‌کند → فقط برای تست دور زده می‌شود.
+  await page.setBypassCSP(true);
   await page.setRequestInterception(true);
   page.on('request',async req=>{
    if(req.url().includes('/chat/completions')||req.url().includes('/api/ai/')){paid++;await req.abort();return;}

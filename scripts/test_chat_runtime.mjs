@@ -17,7 +17,7 @@ let puppeteer = null;
 const tryImport = async (spec) => { try { const m = await import(spec); return m.default || m; } catch { return null; } };
 puppeteer = await tryImport('puppeteer');
 if (!puppeteer) { try { const { createRequire } = await import('node:module'); puppeteer = createRequire('/tmp/package.json')('puppeteer'); } catch { puppeteer = null; } }
-if (!puppeteer) { console.log('magicbox route: SKIPPED (puppeteer not installed)'); process.exit(0); }
+if (!puppeteer) { console.log('chat runtime: SKIPPED (puppeteer not installed)'); process.exit(0); }
 
 const server = createServer(async (req, res) => {
   try {
@@ -38,7 +38,7 @@ const launchOpts = { headless: 'shell', args: ['--no-sandbox', '--disable-dev-sh
 if (process.env.CHROME_PATH) launchOpts.executablePath = process.env.CHROME_PATH;
 let browser;
 try { browser = await puppeteer.launch(launchOpts); }
-catch (err) { console.log('magicbox route: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
+catch (err) { console.log('chat runtime: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
 
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
@@ -77,9 +77,11 @@ await dismissOverlays();
 
 let turn=0, mode='create';
 await page.setRequestInterception(true);
+let aiCalls=0;
 page.on('request',async req=>{
  if(req.url().includes('/chat/completions')&&req.method()==='OPTIONS'){await req.respond({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'}});return;}
  if(!req.url().includes('/chat/completions')||req.method()!=='POST'){await req.continue();return;}
+ aiCalls++;
  const data=JSON.parse(req.postData());
  let message={role:'assistant',content:'**انجام شد**\n\n| کار | وضعیت |\n| --- | --- |\n| مطالعه | ساخته شد |\n\n$$1+2=3$$\n- ادامه بده'};
  if(turn++%2===0){
@@ -97,12 +99,23 @@ page.on('request',async req=>{
 await page.evaluate(()=>location.hash='#/ai');
 await page.waitForSelector('.aop-composer textarea');
 await page.waitForFunction(()=>!document.body.innerText.includes('SYSTEM BOOT'));
-async function send(){
+const press=async()=>{
  await page.evaluate(()=>{const el=document.querySelector('.aop-composer textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,'برام ماموریت بساز');el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.evaluate(()=>document.querySelector('.aop-composer').requestSubmit());
+};
+async function send(){
+ await press();
  await page.waitForFunction(()=>document.querySelectorAll('.aop-msg-ai .aop-copy').length>0);
- await page.waitForFunction(()=>!document.querySelector('.aop-chat-scroll').textContent.includes('در حال اجرای ابزارها')); 
+ await page.waitForFunction(()=>!document.querySelector('.aop-chat-scroll').textContent.includes('در حال اجرای ابزارها'));
 }
+// فاز ۱ — بدون کلید: ارسال باید بدون هیچ درخواست شبکه‌ای مسدود شود (قرارداد NO_KEY).
+await press();
+await new Promise(r=>setTimeout(r,1500));
+if(aiCalls!==0)throw new Error(`AI request fired without a key: ${aiCalls}`);
+// فاز ۲ — کلید تستی فقط در sessionStorage همین صفحه؛ پیش‌نیاز mock است نه تضعیف تست.
+await page.evaluate(()=>sessionStorage.setItem('aop.coarena.key.v2','test-key'));
+await page.evaluate(()=>document.querySelector('[aria-label="پاک‌سازی گفتگو"]')?.click());
+await page.waitForSelector('.aop-empty');
 await send();
 await page.waitForFunction(()=>document.querySelector('.aop-text table'));
 let count=await page.evaluate(()=>JSON.parse(localStorage.getItem('aop.state.v1')).quests.length);
