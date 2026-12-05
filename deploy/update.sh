@@ -184,6 +184,32 @@ step "── مجوز خواندن فایل‌های استاتیک برای Ngi
 # Nginx (www-data) باید index.html/assets را بخواند؛ ریلیز تازه مالکش کاربر aop است.
 chmod -R a+rX "$REL" 2>/dev/null || true
 
+step "── پیکربندی Nginx (فشرده‌سازی/کش) ──"
+# تنظیمات nginx داخل ریپو است ولی ریلیز فقط فایل‌ها را جایگزین می‌کند؛ بدون این
+# مرحله تغییرات aop.conf (مثل gzip_comp_level و کش چانک انیمیشن) هرگز روی سرور
+# اعمال نمی‌شد. تست می‌کنیم و اگر خراب بود، نسخهٔ قبلی برمی‌گردد.
+NGX_SRC="$REL/deploy/nginx/aop.conf"
+NGX_DST="/etc/nginx/sites-available/aop.conf"
+if [[ -f "$NGX_SRC" ]]; then
+  if cmp -s "$NGX_SRC" "$NGX_DST"; then
+    echo "nginx_conf=unchanged"
+  else
+    NGX_BAK="$(mktemp)"; cat "$NGX_DST" >"$NGX_BAK" 2>/dev/null || true
+    install -m 644 "$NGX_SRC" "$NGX_DST"
+    if /usr/sbin/nginx -t >/tmp/aop-nginx-t 2>&1; then
+      /usr/bin/systemctl reload nginx && echo "nginx_conf=applied"
+    else
+      echo "⚠️ پیکربندی تازهٔ nginx خطا داشت → برگشت به نسخهٔ قبل"
+      sed 's/^/   /' /tmp/aop-nginx-t | tail -5
+      if [[ -s "$NGX_BAK" ]]; then install -m 644 "$NGX_BAK" "$NGX_DST"; fi
+      /usr/sbin/nginx -t >/dev/null 2>&1 && /usr/bin/systemctl reload nginx || true
+    fi
+    rm -f "$NGX_BAK"
+  fi
+else
+  echo "nginx_conf=missing_in_release"
+fi
+
 step "── بررسی سلامت (۶۰ ثانیه) ──"
 ok=0
 for i in $(seq 1 30); do
