@@ -110,22 +110,23 @@ test('۹ · پس از بستن مودال صوتی فوکوس به #aop-main ب�
   assert.match(voice, /closePromptAndRestoreFocus\(\)/);
 });
 
-/* ── بند ۱۰: ویدئوی پایانی ── */
-test('۱۰ · ویدئو نگهبان خودکار دارد (بدون گیر افتادن)', () => {
-  assert.match(entry, /VIDEO_START_TIMEOUT\s*=\s*\d+/);
-  assert.match(entry, /function armVideoWatchdog\(\)/);
-  assert.match(entry, /if \(!playing\) finishOnboardingVideo\(\)/);
+/* ── بند ۱۰: برآورد واقعی پیش از شخصی‌سازی اختیاری ── */
+test('۱۰ · compute() نتیجه را پیش از مسیر اختیاری نمایش می‌دهد', () => {
+  assert.match(entry, /data-screen="result"/);
+  assert.match(entry, /function paintResult\(\)[\s\S]*?const result = compute\(\)/);
+  assert.match(entry, /enterHooks\.calc[\s\S]*?go\("result"\)/);
+  assert.match(entry, /id="resultCal"/);
+  assert.match(entry, /id="resultProtein"/);
 });
-test('۱۰ · رد کردن حذف شده و نگهبان پنج ثانیه است', () => {
-  assert.ok(!entry.includes('id="doneVideoSkip"'));
-  assert.ok(!entry.includes('done-video-skip'));
-  assert.ok(/VIDEO_START_TIMEOUT\s*=\s*5000/.test(entry));
+test('۱۰ · از نتیجه ورود مستقیم یا شخصی‌سازی اختیاری ممکن است', () => {
+  assert.match(entry, /id="btnEnterApp"/);
+  assert.match(entry, /id="btnPersonalize"/);
+  assert.match(entry, /S\.optionalStarted = true;[\s\S]*?go\("diet"\)/);
+  assert.match(entry, /const OPTIONAL_STEPS = \["diet", "work", "mind", "rest", "habits", "social", "name"\]/);
 });
-test('۱۰ · پخش ویدئو همچنان اولویت است (نگهبان فقط در شکست)', () => {
-  assert.match(entry, /onboardingVideo\.addEventListener\("playing"/);
-  assert.match(entry, /const playRequest = onboardingVideo\.play\(\)/);
-  assert.ok(Number(entry.match(/VIDEO_START_TIMEOUT\s*=\s*(\d+)/)[1]) >= 2500,
-    'مهلت پخش نباید پخش موفق را بکشد');
+test('۱۰ · مسیر وزن خنثی pace و target را از مسیر و پیشرفت حذف می‌کند', () => {
+  assert.match(entry, /if \(!WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}/);
 });
 
 /* ── بند ۱۱: تأیید صریح سن/قد/وزن ── */
@@ -142,35 +143,23 @@ test('۱۱ · هر سه ابزار ژست واقعی کاربر را ثبت می
   assert.equal([...entry.matchAll(/\$\("#hPlus"\)\.addEventListener\("click", \(\) => markBodyTouched/g)].length, 1);
 });
 
-/* ── بند ۱۲: شمارهٔ موبایل به‌جای ایمیل ── */
-test('۱۲ · فرم ثبت‌نام فیلد شماره دارد و کد تأیید نمی‌خواهد', () => {
-  assert.match(entry, /id="phoneIn" type="tel" inputmode="tel"/);
-  assert.doesNotMatch(entry, /id="emailIn"/);
-  assert.doesNotMatch(entry, /EMAIL_RE/);
+/* ── بند ۱۲: نام نمایشی اختیاری، بدون شماره یا ساخت حساب ── */
+test('۱۲ · فقط نام نمایشی اختیاری در مسیر تکمیلی وجود دارد', () => {
+  assert.match(entry, /data-screen="name"/);
+  assert.match(entry, /id="fName" type="text" autocomplete="given-name" maxlength="40"/);
+  assert.match(entry, /نام نمایشی <span>\(اختیاری\)<\/span>/);
+  assert.match(entry, /شمارهٔ موبایل و ساخت حساب لازم نیست/);
 });
-test('۱۲ · الگوی شمارهٔ موبایل درست escape شده (نه \\\\d)', () => {
-  assert.ok(entry.includes('const PHONE_RE = /^09\\d{9}$/'),
-    'الگو باید /^09\\d{9}$/ باشد؛ \\\\d یعنی هیچ شماره‌ای قبول نمی‌شود');
+test('۱۲ · مسیر جدید فیلد موبایل، اعتبارسنجی تلفن یا مرحلهٔ phone ندارد', () => {
+  assert.doesNotMatch(entry, /data-screen="phone"/);
+  assert.doesNotMatch(entry, /id="phoneIn"/);
+  assert.doesNotMatch(entry, /PHONE_RE|normalizePhone|btnSaveProfile/);
+  assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE/);
 });
-test('۱۲ · منطق normalizePhone با چند ورودی درست کار می‌کند', () => {
-  const m = entry.match(/function normalizePhone\(raw\) \{[\s\S]*?\n\}/);
-  assert.ok(m, 'normalizePhone پیدا نشد');
-  const fn = new Function(`${m[0].replace('function normalizePhone', 'return function normalizePhone')};`)();
-  assert.equal(fn('09123456789'), '09123456789');
-  assert.equal(fn('+989123456789'), '09123456789');
-  assert.equal(fn('989123456789'), '09123456789');
-  assert.equal(fn('0912 345 6789'), '09123456789');
-  assert.equal(fn('0912-345-6789'), '09123456789');
-  const reM = [...entry.matchAll(/const PHONE_RE = (\/\^09\\d\{9\}\$\/)/g)][0];
-  assert.ok(reM, 'PHONE_RE استخراج نشد');
-  const RE = eval(reM[1]);
-  assert.ok(RE.test(fn('09123456789')), 'شمارهٔ معتبر باید بپذیرفته شود');
-  assert.ok(!RE.test(fn('02112345678')), 'خط ثابت نباید پذیرفته شود');
-  assert.ok(!RE.test(fn('09123456')), 'شمارهٔ ناقص نباید پذیرفته شود');
-});
-test('۱۲ · شماره در پروفایل اپ ذخیره می‌شود', () => {
-  assert.match(entry, /phone: S\.phone \|\| prevProfile\.phone \|\| ""/);
-  assert.match(entry, /S\.phone = tel;/);
+test('۱۲ · می‌توان بدون واردکردن نام وارد اپ شد', () => {
+  assert.match(entry, /function finishOnboarding\(\)[\s\S]*?captureOptionalName\(\)[\s\S]*?enterApp\(/);
+  assert.match(entry, /function enterApp\([\s\S]*?syncToApp\(result\)[\s\S]*?location\.replace\(APP_URL\)/);
+  assert.doesNotMatch(entry, /if \(fn\.length < 2\)/);
 });
 
 /* ── بند ۱۳: لینک شروع دوبارهٔ هسته ── */
@@ -184,14 +173,16 @@ test('۱۳ · entry-restore با ?fresh=1 و تأیید ریدایرکت نمی�
   assert.match(restore, /location\.replace\(backTo\);/);
 });
 
-/* ── بند ۱۴: کپی‌های یتیم ── */
-test('۱۴ · پس از sync موفق، aop.profile و aop_onboarding_v1 پاک می‌شوند', () => {
-  assert.match(entry, /localStorage\.removeItem\("aop\.profile"\)/);
-  assert.match(entry, /localStorage\.removeItem\(KEY\)/);
-  assert.match(entry, /onboardingSynced = true/);
+/* ── بند ۱۴: ذخیرهٔ پاسخ‌ها و انتقال یکپارچه به state اصلی ── */
+test('۱۴ · پاسخ‌ها در کلید onboarding باقی می‌مانند تا ورود موفق', () => {
+  assert.match(entry, /const KEY = "aop_onboarding_v1"/);
+  assert.match(entry, /localStorage\.setItem\(KEY, JSON\.stringify\(S\)\)/);
+  assert.match(entry, /if \(!syncToApp\(result\)\)[\s\S]*?ذخیرهٔ برنامه انجام نشد[\s\S]*?پاسخ‌ها حفظ شده‌اند/);
 });
-test('۱۴ · در sync ناموفق کپی نگه داشته می‌شود (داده از بین نمی‌رود)', () => {
-  assert.match(entry, /localStorage\.setItem\("aop\.profile", JSON\.stringify\(\{ profile: S, plan: R \}\)\)/);
+test('۱۴ · پس از sync موفق، state اصلی ثبت و کلید موقت پاک می‌شود', () => {
+  assert.match(entry, /localStorage\.setItem\(STATE_KEY, JSON\.stringify\(cur\)\)/);
+  assert.match(entry, /onboardingSynced = true/);
+  assert.match(entry, /localStorage\.removeItem\(KEY\)/);
 });
 
 /* ── بند ۱۶: CI ── */

@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-F4/d39z3zXw4bwkP0Uoz4qmiP/H2Uz8o5XEEpw3SesE=' 'sha256-hVonv8c3Y4Z73u2KYc5Dla6sMuXl6rNAxXiY05qZoek=' 'sha256-9ed7upWvNfhBzdG2kOsS8LmFA9AibUP3dgNBYDb7BC8=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-in82nObdKeZD8eHrkk0cpftp5BW55gfsJe+UejzHOwQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-SIuBIAfqUtYdkukzChWst3OrbeLaSZfSktQwr9zMexg=' 'sha256-zJADxXVrNAjzT+ZPChv+Wz3VLhdO3l4YgPphMn1kXtI=' 'sha256-ojBudMVMSrVnqDIyCZwQ/mwHZcqae15PSlDSTBmsZxY=' 'sha256-8wXueU6BALpoOz93tNFuGadsMXWapt4ZkTYxSD+SAko=' 'sha256-iJdSYENhDgY24nOMI+AM0KZRN3GRy2ao211cpaPCw6o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -24,7 +24,7 @@
 <script src="./assets/js/backend-sync.js?v=2" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=24" defer></script>
 <title>LaLaMoz — سیستم شخصیِ در حال تکامل</title>
-<meta name="description" content="- — پلتفرم مدیریت و تکامل زندگی با هوش مصنوعی. هستهٔ شخصی خودت را در دو دقیقه بساز.">
+<meta name="description" content="LaLaMoz — پاسخ‌های پایه را وارد کن، برآورد شخصی‌ات را ببین و هر بخش تکمیلی را که خواستی انتخاب کن.">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=15">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/images/icon-512.png?v=15">
 <link rel="stylesheet" href="./assets/css/start-choice.css?v=16">
@@ -672,8 +672,7 @@
   [data-screen="target"] .target-info{margin-bottom:auto}
   [data-screen="target"]:has(.warn-chip.show) .target-info{margin-bottom:0}
   [data-screen="target"] .warn-chip.show{margin-bottom:auto}
-  [data-screen="phone"] .grid-2g{margin-top:auto}
-  [data-screen="phone"]>.field{margin-bottom:auto}
+  [data-screen="name"] .identity-name-field{margin-block:auto}
   [data-screen="diet"] .sec-lbl:first-of-type{margin-top:0}
   [data-screen="work"] .sec-lbl:first-of-type,[data-screen="mind"] .sec-lbl:first-of-type,[data-screen="rest"] .sec-lbl:first-of-type,[data-screen="habits"] .sec-lbl:first-of-type,[data-screen="social"] .sec-lbl:first-of-type{margin-top:0}
   [hidden]{display:none!important}
@@ -769,6 +768,7 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=1" />
 </head>
 <body data-aop-shell="entry">
 <div id="app">
@@ -789,8 +789,8 @@
       <button id="btnSkip">رد این بخش</button>
     </div>
     <div class="tb-meter">
-      <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="مرحلهٔ ۱ از ۱۸"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="step-count" id="stepCount" aria-hidden="true">مرحلهٔ ۱ از ۱۸</span>
+      <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="مرحلهٔ ۱ از ۱"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="step-count" id="stepCount" aria-hidden="true">مرحلهٔ ۱ از ۱</span>
     </div>
   </div>
   <main id="screens"></main>
@@ -897,7 +897,7 @@ function optCards(host, list, key, tpl, onChange) {
 const APP_URL = "./index.html" + (/^#\/?[A-Za-z0-9_-]/.test(location.hash) ? location.hash : "");  /* اپ اصلی AOP (index-22.html → index.html) — مسیر برنامه (مثل #/workout) حفظ می‌شود */
 const STATE_KEY = "aop.state.v1";        /* کلید state اپ اصلی؛ باید با index.html یکی باشد */
 const KEY = "aop_onboarding_v1";
-const DEFAULTS = { gender: "", age: null, height: null, weight: null, weightEdited: false, ageTouched: false, heightTouched: false, weightTouched: false, activity: "", diet: "", restrictions: [], goal: "", targetWeight: null, pace: "", work: "", moneyFocus: [], learnAreas: [], learnTime: "", sleep: 7.5, water: 8, restSet: false, chrono: "", habits: [], socialStyle: "", socialFocus: [], firstName: "", lastName: "", email: "", phone: "", verified: false, step: "welcome" };
+const DEFAULTS = { gender: "", age: null, height: null, weight: null, weightEdited: false, ageTouched: false, heightTouched: false, weightTouched: false, activity: "", diet: "", restrictions: [], goal: "", targetWeight: null, pace: "", work: "", moneyFocus: [], learnAreas: [], learnTime: "", sleep: 7.5, water: 8, restSet: false, chrono: "", habits: [], socialStyle: "", socialFocus: [], firstName: "", lastName: "", email: "", phone: "", verified: false, optionalStarted: false, step: "welcome" };
 let S = { ...DEFAULTS };
 try { const raw = localStorage.getItem(KEY); if (raw) S = { ...DEFAULTS, ...JSON.parse(raw) }; } catch (e) {}
 /* پس از sync موفق، آنبوردینگ دیگر چیزی در کلید خودش ذخیره نمی‌کند تا دادهٔ
@@ -966,7 +966,7 @@ screensEl.innerHTML = `
 
     <div class="wlc-copy">
       <h1 class="wlc-title">دستیارِ خونگیِ <span class="hl">هوشمندِت</span></h1>
-      <p class="wlc-sub">برای ساخت هستهٔ شخصی، مراحل اولیه را کامل کن <span class="t">(کمتر از ۱ دقیقه)</span></p>
+      <p class="wlc-sub">چند پرسش کوتاه برای دیدن برآورد اولیه؛ بعد می‌توانی مستقیم وارد شوی یا بخش‌های تکمیلی را که خواستی انتخاب کنی.</p>
     </div>
     </div>
     <div class="wlc-spacer" aria-hidden="true"></div>
@@ -1085,7 +1085,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="diet">
   <div class="q-head">
     <h1 class="q-title">غذات رو چطور بچینیم<span class="accent">؟</span></h1>
-    <p class="q-sub">پیشنهادهای - بر اساس همین انتخاب چیده می‌شوند</p>
+    <p class="q-sub">اگر بخواهی، پیشنهادهای غذایی دقیق‌تر می‌شوند؛ می‌توانی از این بخش بگذری.</p>
   </div>
   <div class="opt-section">
     <p class="sec-lbl">سبک غذایی</p>
@@ -1238,38 +1238,54 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextTarget">بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
-<!-- ۱۰. محاسبه -->
+<!-- محاسبهٔ کوتاه؛ نتیجه پیش از هر بخش تکمیلی دیده می‌شود. -->
 <section class="screen" data-screen="calc">
-  <div class="calc-wrap" role="status" aria-live="polite" aria-label="در حال ساخت برنامه">
+  <div class="calc-wrap" role="status" aria-live="polite" aria-label="در حال محاسبهٔ برآورد اولیه">
     <div class="aop-loader" aria-hidden="true"></div>
   </div>
 </section>
 
-<!-- ۱۲. نام و شماره -->
-<section class="screen" data-screen="phone">
+<section class="screen" data-screen="result">
   <div class="q-head">
-    <h1 class="q-title">برنامه‌ات را ذخیره کن</h1>
-    <p class="q-sub">با چند مشخصهٔ ساده، برنامهٔ شخصی‌ات همیشه همراهت می‌مونه</p>
+    <h1 class="q-title">برآورد اولیهٔ تو</h1>
+    <p class="q-sub">بر پایهٔ اطلاعاتی که وارد کردی؛ هر وقت خواستی می‌توانی تغییرش بدهی.</p>
   </div>
-  <div class="grid-2g">
-    <div class="field"><label for="fName">نام</label><input id="fName" autocomplete="given-name" placeholder="مثلاً آرمان"><div class="f-err" id="errFName" role="alert" aria-live="polite"></div></div>
-    <div class="field"><label for="lName">نام خانوادگی</label><input id="lName" autocomplete="family-name" placeholder="مثلاً نیا"><div class="f-err" id="errLName" role="alert" aria-live="polite"></div></div>
+  <div class="result-hero">
+    <div class="result-energy"><span>انرژی روزانهٔ پیشنهادی</span><strong id="resultCal">—</strong><small>کیلوکالری در روز</small></div>
+    <div class="result-goal"><span>هدف انتخابی</span><strong id="resultGoal">—</strong><small id="resultGoalMeta"></small></div>
   </div>
-  <div class="field">
-    <label for="phoneIn">شمارهٔ موبایل</label>
-    <div class="mail-box"><span class="cc">${I.phone.replace('<svg ', '<svg style="width:18px;height:18px" ')}</span><input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" dir="ltr" placeholder="09123456789" aria-describedby="errPhone"></div>
-    <div class="f-err" id="errPhone" role="alert" aria-live="polite"></div>
+  <div class="result-macros" aria-label="درشت‌مغذی‌های برآوردشده">
+    <div><span>پروتئین</span><strong id="resultProtein">—</strong><small>گرم در روز</small></div>
+    <div><span>چربی</span><strong id="resultFat">—</strong><small>گرم در روز</small></div>
+    <div><span>کربوهیدرات</span><strong id="resultCarb">—</strong><small>گرم در روز</small></div>
   </div>
+  <div class="result-details">
+    <p><span>سوخت‌وساز پایه</span><b id="resultBmr">—</b><small>کیلوکالری</small></p>
+    <p><span>نیاز روزانهٔ بدون تغییر وزن</span><b id="resultTdee">—</b><small>کیلوکالری</small></p>
+    <p><span>BMI فعلی</span><b id="resultBmi">—</b><small>برآورد شاخص تودهٔ بدنی</small></p>
+    <p><span>زمان تقریبی تا هدف</span><b id="resultDuration">—</b><small>با فرض پایبندی پیوسته</small></p>
+  </div>
+  <p class="result-disclaimer">این اعداد تخمینی‌اند و جایگزین نظر پزشک یا متخصص تغذیه نیستند.</p>
+  <p class="result-status" id="entrySaveError" role="alert" aria-live="polite" hidden></p>
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnSaveProfile">ذخیره و ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <p style="text-align:center;font-size:12px;color:var(--mute)">بدون ارسال کد؛ فقط برای همین دستگاه ذخیره می‌شود</p>
+    <button class="btn btn-primary" id="btnEnterApp">ورود مستقیم به برنامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost" id="btnPersonalize">شخصی‌سازی اختیاری</button>
   </div>
 </section>
 
-<!-- ۱۴. پایان -->
-<section class="screen" data-screen="done">
-  <div class="done-wrap" id="doneBody">
-    <div class="aop-loader" aria-hidden="true"></div>
+<section class="screen" data-screen="name">
+  <div class="q-head">
+    <h1 class="q-title">یک نام نمایشی؟</h1>
+    <p class="q-sub">اختیاری است؛ بدون نام هم می‌توانی وارد برنامه شوی.</p>
+  </div>
+  <div class="field identity-name-field">
+    <label for="fName">نام نمایشی <span>(اختیاری)</span></label>
+    <input id="fName" type="text" autocomplete="given-name" maxlength="40" placeholder="مثلاً آرمان" aria-describedby="nameHint">
+    <p class="field-hint" id="nameHint">شمارهٔ موبایل و ساخت حساب لازم نیست.</p>
+  </div>
+  <p class="result-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
+  <div class="cta-area">
+    <button class="btn btn-primary" id="btnFinishOnboarding">ذخیره و ورود به برنامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   </div>
 </section>
 `;
@@ -1342,31 +1358,36 @@ window.$$ = $$;
 window.scr = scr;
 const topbar = $("#topbar"), btnBack = $("#btnBack"), btnSkip = $("#btnSkip");
 
-const STAGES = [["gender", "age", "height", "weight"], ["activity", "diet"], ["work", "mind", "rest", "habits", "social"], ["goal", "pace", "target"], ["calc"], ["phone", "done"]];
-/* شمارش واقعی گام‌ها — نوار ۶ تکه‌ای، متن «مرحلهٔ X از Y» بر پایهٔ ترتیب واقعی صفحه‌ها */
-const ALL_STEPS = ["welcome", "gender", "age", "height", "weight", "activity", "diet", "work", "mind", "rest", "habits", "social", "goal", "pace", "target", "calc", "phone", "done"];
+const OPTIONAL_STEPS = ["diet", "work", "mind", "rest", "habits", "social", "name"];
+function routeSteps() {
+  const steps = ["gender", "age", "height", "weight", "activity", "goal"];
+  if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
+  steps.push("calc", "result");
+  if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
+  return steps;
+}
 const segs = $$("#progress i");
 function paintProgress(name) {
-  const gi = STAGES.findIndex((g) => g.includes(name));
+  const counted = routeSteps().filter((step) => step !== "calc");
+  const pos = counted.indexOf(name);
+  const total = Math.max(1, counted.length);
+  const ratio = pos < 0 ? 0 : (pos + 1) / total;
   segs.forEach((el, i) => {
-    let p = 0;
-    if (gi >= 0 && i <= gi) p = 1;
-    el.style.setProperty("--p", p); el.classList.toggle("live", i === gi && name !== "done");
+    const fill = Math.min(1, Math.max(0, ratio * segs.length - i));
+    el.style.setProperty("--p", fill);
+    el.classList.toggle("live", fill > 0 && fill < 1);
   });
-  const now = Math.max(0, gi + (name === "done" ? 1 : 0));
-  $("#progress").setAttribute("aria-valuenow", String(now));
-  /* `welcome` نوار ندارد و مرحلهٔ حساب نمی‌شود؛ شمارش از اولین پرسش واقعی
-     شروع می‌شود تا «مرحلهٔ ۱ از ۱۸» با اولین صفحه‌ای که کاربر می‌بیند بخواند. */
-  const COUNTED = ALL_STEPS.filter((n) => n !== "welcome");
-  const pos = COUNTED.indexOf(name);
-  const cur = pos < 0 ? 1 : pos + 1;
-  const label = `مرحلهٔ ${fa(cur)} از ${fa(COUNTED.length)}`;
-  $("#progress").setAttribute("aria-valuetext", label);
+  const now = Math.max(0, pos + 1);
+  const progress = $("#progress");
+  progress.setAttribute("aria-valuemax", String(total));
+  progress.setAttribute("aria-valuenow", String(now));
+  const label = `مرحلهٔ ${fa(pos < 0 ? 1 : now)} از ${fa(total)}`;
+  progress.setAttribute("aria-valuetext", label);
   const counter = $("#stepCount");
   if (counter) counter.textContent = label;
 }
-const NOBAR = ["welcome", "calc", "done"];
-const SKIPPABLE = { activity: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
+const NOBAR = ["welcome", "calc"];
+const SKIPPABLE = { activity: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
 let current = null, trail = [];
 const enterHooks = {};
 
@@ -1728,7 +1749,7 @@ $$("#activityGrid .opt").forEach((c) => {
   c.addEventListener("click", pick);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
-$("#nextActivity").addEventListener("click", () => go("diet"));
+$("#nextActivity").addEventListener("click", () => go("goal"));
 
 /* --- diet --- */
 $("#dietGrid").innerHTML = DIETS.map((o) => optTpl3(o)).join("");
@@ -1835,12 +1856,12 @@ function paintLife() {
   mark($("#socialStyleGrid"), [S.socialStyle]); mark($("#socialChips"), S.socialFocus || []);
   paintRest();
 }
-const LIFE_NEXT = { work: "mind", mind: "rest", rest: "habits", habits: "social", social: "goal" };
+const LIFE_NEXT = { work: "mind", mind: "rest", rest: "habits", habits: "social", social: "name" };
 $("#nextWork").addEventListener("click", () => go("mind"));
 $("#nextMind").addEventListener("click", () => go("rest"));
 $("#nextRest").addEventListener("click", () => { S.restSet = true; save(); go("habits"); });
 $("#nextHabits").addEventListener("click", () => go("social"));
-$("#nextSocial").addEventListener("click", () => go("goal"));
+$("#nextSocial").addEventListener("click", () => go("name"));
 
 /* --- goal --- */
 const PATHS = {
@@ -1906,13 +1927,19 @@ $$("#goalList .goal-card").forEach((c) => {
     $$("#goalList .goal-card").forEach((x) => x.classList.remove("selected"));
     c.classList.add("selected");
     if (S.goal !== c.dataset.goal) { S.pace = ""; S.targetWeight = null; }
-    S.goal = c.dataset.goal; save(); paintPath();
+    S.goal = c.dataset.goal;
+    if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; }
+    save(); paintPath(); paintProgress(current);
     $("#nextGoal").disabled = false;
   };
   c.addEventListener("click", pick);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
-$("#nextGoal").addEventListener("click", () => go(WEIGHT_NEUTRAL(S.goal) ? "calc" : "pace"));
+$("#nextGoal").addEventListener("click", () => {
+  if (!S.goal) return;
+  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; save(); go("calc"); }
+  else go("pace");
+});
 
 /* --- pace --- */
 function buildPace() {
@@ -1982,8 +2009,10 @@ $("#nextTarget").addEventListener("click", () => go("calc"));
 
 /* --- skip --- */
 btnSkip.addEventListener("click", () => {
-  if (current === "activity") { if (!S.activity) { S.activity = "light"; S.activityAuto = true; save(); } go("diet"); }
-  else if (current === "diet") go("work");
+  if (current === "activity") {
+    if (!S.activity) { S.activity = "light"; S.activityAuto = true; save(); }
+    go("goal");
+  } else if (current === "name") finishOnboarding();
   else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
@@ -2016,38 +2045,64 @@ function compute() {
   return { bmr: Math.round(bmr), tdee: Math.round(tdee), cal, protein, fat, carb, bmi, weeks, realRate: Math.round(realRate * 100) / 100, proteinAdjusted: adjW !== w };
 }
 
-/* --- calc: یک بارگذاری کوتاه و ساده، بدون تصویر و بدون متن مرحله --- */
+/* --- result: compute() is shown before any optional personalization --- */
+function paintResult() {
+  const result = compute();
+  const goal = GOALS.find((item) => item.id === S.goal);
+  const pace = PACES.find((item) => item.id === S.pace);
+  $("#resultCal").textContent = faSep(result.cal);
+  $("#resultGoal").textContent = goal ? goal.t : "هدف انتخابی";
+  $("#resultProtein").textContent = fa(result.protein);
+  $("#resultFat").textContent = fa(result.fat);
+  $("#resultCarb").textContent = fa(result.carb);
+  $("#resultBmr").textContent = faSep(result.bmr);
+  $("#resultTdee").textContent = faSep(result.tdee);
+  $("#resultBmi").textContent = fa(result.bmi.toFixed(1));
+  if (WEIGHT_NEUTRAL(S.goal)) {
+    $("#resultGoalMeta").textContent = S.goal === "maintain" ? "بر پایهٔ حفظ وزن فعلی" : "بر پایهٔ هدف تناسب اندام";
+    $("#resultDuration").textContent = "بدون هدف وزنی";
+  } else {
+    $("#resultGoalMeta").textContent = [
+      S.targetWeight ? `هدف ${faW(S.targetWeight, true)} کیلوگرم` : "",
+      pace ? `سرعت ${pace.t}` : "",
+    ].filter(Boolean).join(" · ");
+    $("#resultDuration").textContent = result.weeks ? `${fa(result.weeks)} هفته` : "برآورد نشده";
+  }
+}
+enterHooks.result = paintResult;
+
+/* محاسبه کوتاه می‌ماند؛ نتیجهٔ واقعی بلافاصله بعد از compute نمایش داده می‌شود. */
 let calcTimer = [];
 enterHooks.calc = () => {
   calcTimer.forEach(clearTimeout); calcTimer = [];
   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  calcTimer.push(setTimeout(() => go("phone"), reduce ? 200 : 1500));
+  calcTimer.push(setTimeout(() => go("result"), reduce ? 120 : 320));
 };
 
 </script>
 <script>
-/* =============== Identity (name + phone, no verification code) =============== */
-const fNameIn = $("#fName"), lNameIn = $("#lName"), phoneIn = $("#phoneIn");
-function setErr(inp, errEl, msg) { inp.classList.toggle("err", !!msg); errEl.textContent = msg || ""; if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
-/* شمارهٔ موبایل ایران: ۰۹ + ۹ رقم. کد تأییدی در کار نیست. */
-const PHONE_RE = /^09\d{9}$/;
-function normalizePhone(raw) {
-  return String(raw || "").replace(/[\s\-()]/g, "").replace(/^\+98/, "0").replace(/^98/, "0");
+/* =============== Optional name; no account or mobile gate =============== */
+const fNameIn = $("#fName");
+function captureOptionalName() {
+  S.firstName = String(fNameIn?.value || "").trim().slice(0, 40);
+  save();
 }
-$("#btnSaveProfile").addEventListener("click", () => {
-  let ok = true;
-  const fn = fNameIn.value.trim(), ln = lNameIn.value.trim(), tel = normalizePhone(phoneIn.value);
-  if (fn.length < 2) { setErr(fNameIn, $("#errFName"), "نام را وارد کن"); ok = false; } else setErr(fNameIn, $("#errFName"), "");
-  if (ln.length < 2) { setErr(lNameIn, $("#errLName"), "نام خانوادگی را وارد کن"); ok = false; } else setErr(lNameIn, $("#errLName"), "");
-  if (!PHONE_RE.test(tel)) { setErr(phoneIn, $("#errPhone"), "شمارهٔ موبایل معتبر نیست — مثلاً 09123456789"); ok = false; } else setErr(phoneIn, $("#errPhone"), "");
-  if (!ok) { const bad = document.querySelector(".field input.err"); if (bad) bad.focus(); return; }
-  S.firstName = fn; S.lastName = ln; S.phone = tel; S.email = ""; S.verified = true; save();
-  go("done");
+if (fNameIn) {
+  fNameIn.addEventListener("input", () => {
+    S.firstName = String(fNameIn.value || "").slice(0, 40);
+    save();
+    $("#nameSaveError").hidden = true;
+  });
+}
+$("#btnPersonalize").addEventListener("click", () => {
+  S.optionalStarted = true;
+  save();
+  $("#entrySaveError").hidden = true;
+  go("diet");
 });
-/* Enter در فیلدها، همان ذخیره را اجرا می‌کند */
-[phoneIn, fNameIn, lNameIn].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#btnSaveProfile").click(); } }));
+$("#btnEnterApp").addEventListener("click", () => enterApp($("#entrySaveError")));
+$("#btnFinishOnboarding").addEventListener("click", () => finishOnboarding());
 
-/* =============== Done =============== */
 /* =============== Bridge → main app (aop.state.v1) =============== */
 function appOnboarded() {
   try {
@@ -2063,7 +2118,7 @@ function syncToApp(R) {
     const labs = (list, ids) => (ids || []).map((i) => pick(list, i)).filter(Boolean);
     const goalT = pick(GOALS, S.goal), dietT = pick(DIETS, S.diet), actT = pick(ACTIVITIES, S.activity);
     const resT = labs(RESTRICTIONS, (S.restrictions || []).filter((r) => r !== "none"));
-    const name = [S.firstName, S.lastName].map((x) => (x || "").trim()).filter(Boolean).join(" ");
+    const name = String(S.firstName || "").trim();
     const workT = pick(WORKS, S.work), chronoT = pick(CHRONO, S.chrono), socT = pick(SOC_STYLES, S.socialStyle), ltT = pick(LEARN_TIMES, S.learnTime);
     const money = labs(MONEY, S.moneyFocus), learn = labs(LEARN, S.learnAreas), habits = labs(HABITS, S.habits), socF = labs(SOC_FOCUS, S.socialFocus);
     const uniq = (a, b, n) => Array.from(new Set([...(Array.isArray(a) ? a : []), ...b])).slice(0, n);
@@ -2094,7 +2149,6 @@ function syncToApp(R) {
     cur.profile = {
       ...prevProfile,
       name: name || prevProfile.name || "",
-      phone: S.phone || prevProfile.phone || "",
       focus: prevProfile.focus || goalT,
       body: { gender: S.gender, age: S.age, height: S.height, weight: S.weight, targetWeight: S.targetWeight, activity: S.activity, diet: S.diet, restrictions: S.restrictions, goal: S.goal, pace: S.pace, plan: R },
       life: { work: S.work, moneyFocus: S.moneyFocus, learnAreas: S.learnAreas, learnTime: S.learnTime, sleep: S.restSet ? S.sleep : null, water: S.restSet ? S.water : null, chrono: S.chrono, habits: S.habits, socialStyle: S.socialStyle, socialFocus: S.socialFocus },
@@ -2115,106 +2169,29 @@ function syncToApp(R) {
   } catch (err) { return false; }
 }
 
-let onboardingVideo = null;
-let onboardingVideoFinished = false;
-let onboardingVideoStarted = false;
-let onboardingVideoTimers = [];
-function clearOnboardingVideoTimers() {
-  onboardingVideoTimers.forEach((id) => { try { clearTimeout(id); } catch (e) {} });
-  onboardingVideoTimers = [];
-}
-function finishOnboardingVideo() {
-  if (onboardingVideoFinished) return;
-  onboardingVideoFinished = true;
-  clearOnboardingVideoTimers();
-  try { sessionStorage.setItem("aop.onboarding.video-arrival.v1", "1"); } catch (e) {}
-  const screen = scr("done");
-  screen.classList.add("is-exiting");
-  const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440;
-  setTimeout(() => { if (APP_URL) location.replace(APP_URL); }, delay);
-}
-/* نگهبان: پخش ویدئو اولویت اول است، ولی هیچ‌وقت کاربر را زندانی نمی‌کند.
-   اگر تا START_TIMEOUT میلی‌ثانیه پخش واقعاً شروع نشود (شبکه بسته، decode گیرکرده،
-   autoplay مسدود…) خودکار وارد سایت می‌شویم. بدون دکمهٔ رد کردن، نگهبان پنج‌ثانیه‌ای راه ورود را باز نگه می‌دارد. */
-const VIDEO_START_TIMEOUT = 5000;
-const VIDEO_MAX_DURATION = 30000; /* سقف ایمن؛ کلیپ ~۹٫۴ ثانیه است */
-function armVideoWatchdog() {
-  clearOnboardingVideoTimers();
-  onboardingVideoTimers.push(setTimeout(() => {
-    if (onboardingVideoFinished) return;
-    const v = onboardingVideo;
-    const playing = onboardingVideoStarted && v && !v.paused && !v.ended && v.readyState >= 2;
-    if (!playing) finishOnboardingVideo();
-  }, VIDEO_START_TIMEOUT));
-  onboardingVideoTimers.push(setTimeout(() => {
-    if (!onboardingVideoFinished) finishOnboardingVideo();
-  }, VIDEO_MAX_DURATION));
-}
-function startOnboardingVideo() {
-  const retry = $("#doneVideoRetry"), status = $("#doneVideoStatus");
-  if (!onboardingVideo) {
-    onboardingVideo = $("#doneVideo");
-    onboardingVideo.preload = "auto";
-    onboardingVideo.playsInline = true;
-    onboardingVideo.controls = false;
-    onboardingVideo.disablePictureInPicture = true;
-    onboardingVideo.disableRemotePlayback = true;
-    onboardingVideo.addEventListener("ended", finishOnboardingVideo, { once: true });
-    onboardingVideo.addEventListener("playing", () => {
-      onboardingVideoStarted = true;
-      clearOnboardingVideoTimers();
-      /* پخش شد: فقط سقف ایمن باقی می‌ماند تا «ended» هم اگر نیامد گیر نکنیم. */
-      onboardingVideoTimers.push(setTimeout(() => { if (!onboardingVideoFinished) finishOnboardingVideo(); }, VIDEO_MAX_DURATION));
-    });
-    onboardingVideo.addEventListener("error", () => {
-      status.textContent = "ویدئو پخش نشد؛ چند لحظه دیگر خودکار وارد می‌شوی یا دوباره بزن.";
-      retry.hidden = false;
-      /* خطای واقعی هم نباید کاربر را نگه دارد. */
-      onboardingVideoTimers.push(setTimeout(() => { if (!onboardingVideoFinished) finishOnboardingVideo(); }, VIDEO_START_TIMEOUT));
-    });
-    onboardingVideo.addEventListener("contextmenu", (event) => event.preventDefault());
-  }
-  retry.hidden = true;
-  status.textContent = "";
-  onboardingVideoStarted = false;
-  armVideoWatchdog();
-  try {
-    const playRequest = onboardingVideo.play();
-    if (playRequest && typeof playRequest.catch === "function") {
-      playRequest.catch(() => {
-        /* autoplay رد شد: دکمهٔ تلاش نشان داده می‌شود ولی نگهبان واردشدن خودکار را فعال می‌ماند. */
-        status.textContent = "برای پخش ویدئو بزن؛ اگر نزدی، خودکار وارد می‌شوی.";
-        retry.hidden = false;
-      });
+function enterApp(errorTarget = $("#entrySaveError")) {
+  if (errorTarget) errorTarget.hidden = true;
+  const result = compute();
+  if (!syncToApp(result)) {
+    if (errorTarget) {
+      errorTarget.textContent = "ذخیرهٔ برنامه انجام نشد. اتصال ذخیره‌سازی را بررسی کن و دوباره بزن؛ پاسخ‌ها حفظ شده‌اند.";
+      errorTarget.hidden = false;
     }
-  } catch (e) {
-    status.textContent = "برای پخش ویدئو بزن؛ اگر نزدی، خودکار وارد می‌شوی.";
-    retry.hidden = false;
+    return false;
   }
+  onboardingSynced = true;
+  try {
+    localStorage.removeItem("aop.profile");
+    localStorage.removeItem(KEY);
+  } catch (e) {}
+  if (APP_URL) location.replace(APP_URL);
+  return true;
 }
-
-enterHooks.done = () => {
-  const R = compute();
-  /* فقط یک منبع حقیقت: aop.state.v1. کپی‌های یتیم aop.profile و
-     aop_onboarding_v1 پس از sync پاک می‌شوند تا شماره/سن/وزن سه‌جا نماند. */
-  const synced = syncToApp(R);
-  if (synced) {
-    onboardingSynced = true;
-    try { localStorage.removeItem("aop.profile"); } catch (e) {}
-    try { localStorage.removeItem(KEY); } catch (e) {}
-  } else {
-    /* sync ناموفق: کپی موقت نگه داشته می‌شود تا داده از بین نرود. */
-    try { localStorage.setItem("aop.profile", JSON.stringify({ profile: S, plan: R })); } catch (e) {}
-  }
-  /* صفحه پایان سیاه و ویدئو در قاب AOP می‌ماند؛ ورود پس از پایان کلیپ است. */
-  const body = $("#doneBody");
-  body.innerHTML = '<div class="done-video-frame"><video id="doneVideo" class="done-video" playsinline preload="auto" aria-label="ویدئوی پایانی آنبوردینگ"><source src="./VID_20261201_113305_613.mp4" type="video/mp4"></video></div><p id="doneVideoStatus" class="sr-only" role="status" aria-live="polite"></p><div class="done-video-actions"><button id="doneVideoRetry" class="done-video-retry" type="button" hidden>برای پخش ویدئو دوباره بزن</button></div>';
-  $("#doneVideoRetry").addEventListener("click", () => {
-    if (onboardingVideo && onboardingVideo.error) onboardingVideo.load();
-    startOnboardingVideo();
-  });
-  startOnboardingVideo();
-};
+function finishOnboarding() {
+  captureOptionalName();
+  $("#nameSaveError").hidden = true;
+  return enterApp($("#nameSaveError"));
+}
 
 /* =============== Restore & init =============== */
 function restoreUI() {
@@ -2223,20 +2200,17 @@ function restoreUI() {
   if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); $("#nextActivity").disabled = false; } }
   if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
-  (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
   if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; paintPath(); } }
   if (S.firstName) fNameIn.value = S.firstName;
-  if (S.lastName) lNameIn.value = S.lastName;
-  if (S.phone) phoneIn.value = S.phone;
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }
 function canonicalTrail(upTo) {
-  const order = ["gender", "age", "height", "weight", "activity", "diet", "work", "mind", "rest", "habits", "social", "goal", ...(WEIGHT_NEUTRAL(S.goal) ? [] : ["pace", "target"]), "phone", "done"];
+  const order = routeSteps().filter((step) => step !== "calc");
   const i = order.indexOf(upTo);
   return i > 0 ? order.slice(0, i) : [];
 }
-/* demo/QA deep-link: #step=phone&demo=1 */
+/* Local visual QA: #step=result&demo=1 (also accepts any active screen name). */
 const AOP_LOCAL_DEMO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
 function initFromHash() {
   const h = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -2244,8 +2218,9 @@ function initFromHash() {
   if (!step || !scr(step)) return false;
   if (!AOP_LOCAL_DEMO) return false;
   if (h.get("demo")) {
-    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "نیا", phone: "09123456789" });
+    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "", optionalStarted: OPTIONAL_STEPS.includes(step) });
   }
+  if (OPTIONAL_STEPS.includes(step)) S.optionalStarted = true;
   restoreUI();
   trail = canonicalTrail(step);
   go(step, { push: false });
@@ -2254,12 +2229,21 @@ function initFromHash() {
 function boot() {
   restoreUI();
   if (initFromHash()) return;
-  const resumable = S.step && S.step !== "welcome" && S.gender && scr(S.step);
+  let target = S.step;
+  if (target === "calc") target = S.goal ? "result" : "goal";
+  if (target === "phone" || target === "done") { S.optionalStarted = true; target = "name"; }
+  if (OPTIONAL_STEPS.includes(target)) {
+    if (S.goal) S.optionalStarted = true;
+    else { S.optionalStarted = false; target = "goal"; }
+  }
+  if (target === "result" && !S.goal) target = "goal";
+  if (WEIGHT_NEUTRAL(S.goal) && ["pace", "target"].includes(target)) target = "result";
+  const resumable = target && target !== "welcome" && S.gender && scr(target);
   if (resumable) {
-    const target = S.step === "calc" ? "goal" : S.step;
+    const resumeTarget = target;
     const btn = $("#btnResume");
     btn.hidden = false;
-    btn.addEventListener("click", () => { trail = canonicalTrail(target); go(target, { push: false }); });
+    btn.addEventListener("click", () => { trail = canonicalTrail(resumeTarget); go(resumeTarget, { push: false }); });
   }
   current = null;
   go("welcome", { push: false });
