@@ -1,17 +1,19 @@
-/* LaLaMoz — Quick Access (≡)
+/* LaLaMoz — Quick Access (≡) · v2
  *
- * یک صفحهٔ تمام‌قاب، بدون اسکرول، ۱۰۰٪ با همان هویت بصری اپ:
- *   ۱) بنر قفل‌شده + دکمهٔ «تمام صفحه» (قابلیت آینده: فیلم/بازی)
- *   ۲) کادر اصلی: ۸ میان‌بر در ۲×۴
- *   ۳) دو کارت تصویری (مات، آمادهٔ عکس)
- *   ۴) ردیف دوم: ۴ میان‌بر مکمل
- *   ۵) نوار وضعیت کوتاه (اعلان/سینک)
+ * جایگزین کامل منوی قبلی «فهرست بخش‌ها» است (همان دکمهٔ ≡، یک صفحه، نه یک مودال کوچک).
  *
- * اولویت‌بندی آیکون‌ها بر اساس دفعات استفاده و مسیر روزانه انتخاب شده است:
- *   ردیف ۱: امروز (خانه) · ماموریت‌ها · اهداف · سلامت
- *   ردیف ۲: ورزش · مهارت‌ها · نقشهٔ ذهنی · هستهٔ AI
- *   ردیف دوم: پروژه‌ها · انبار · آمار · تنظیمات
- * هیچ درخواست شبکه‌ای نمی‌فرستد و به وضعیت ذخیرهٔ کاربر دست نمی‌زند.
+ * هم‌هویتی با پلتفرم:
+ *   - آیکون‌ها همان lucideهایی هستند که منوی اصلی پلتفرم استفاده می‌کند (استخراج‌شده
+ *     از خود اپ، نه بازسازی؛ 17px، stroke 2، linecap/linejoin round).
+ *   - توکن‌های رنگ/خط/گوشه دقیقاً از assets/css/app.css: :root گرفته می‌شوند
+ *     (--line #50648a، --panel2 #0e1524، --r-md 12px، --accent #3be8ff).
+ *   - هندسه: پنل تمام‌صفحه با همان «گوشهٔ بریده» (.frame) که کارت‌های پلتفرم دارند.
+ *
+ * بدون اسکرول:
+ *   - ارتفاع پنل = 100dvh منهای حاشیهٔ امن؛ محتوا با گریدهای 1fr کشسان می‌شود.
+ *   - اگر گوشی واقعاً کوتاه باشد (max-height:640px) فقط تایپوگرافی/فاصله‌ها فشرده می‌شوند.
+ *
+ * هیچ درخواست شبکه‌ای نمی‌فرستد و به وضعیت ذخیره‌شدهٔ کاربر دست نمی‌زند.
  */
 (function () {
   'use strict';
@@ -19,210 +21,207 @@
   var doc = root.document;
   if (!doc) return;
 
-  /* مسیر بخش‌ها همان ماشین‌حساب app.js است؛ اگر نبود، خاموش می‌مانیم. */
-  function target(id) {
-    if (root.AOPNavigate && typeof root.AOPNavigate === 'function') {
-      try { root.AOPNavigate(id); return true; } catch (_) {}
-    }
+  /* ── ناوبری: اول API عمومی، بعد hash (همان قرارداد app.js) ── */
+  function goto(id) {
+    close(true);
     try {
-      var ev = new CustomEvent('aop:goto', { detail: { id: id }, cancelable: true });
-      return !doc.dispatchEvent(ev);
-    } catch (_) { return false; }
+      if (root.AOPNavigate && typeof root.AOPNavigate === 'function') { root.AOPNavigate(id); return; }
+    } catch (_) {}
+    try { root.location.hash = '#/' + id; } catch (_) {}
   }
 
-  var ICONS = {
-    home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
-    quests: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
-    goals: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-13a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6',
-    health: 'M12 21s-8-4.9-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5C20 16.1 12 21 12 21',
-    workout: 'M20.6 6.4 17.6 3.4 15.5 5.5l1 1-1.4 1.4-1-1L12 8.6l1 1-1.4 1.4-1-1L8.4 12l1 1-1.4 1.4-1-1L4.9 15.5l1 1-2.1 2.1-3-3L20.6 6.4',
-    skills: 'M12 2 9.5 8.5 2 9l5.5 5-1.6 7L12 17.8 18.1 21l-1.6-7L22 9l-7.5-.5z',
-    mind: 'M12 3a4 4 0 0 0-4 4 4 4 0 0 0-1 7.9V17a3 3 0 0 0 5 2.2A3 3 0 0 0 17 17v-2.1A4 4 0 0 0 16 7a4 4 0 0 0-4-4m0 2a2 2 0 0 1 2 2v1h1a2 2 0 0 1 0 4h-1v3a1 1 0 0 1-1 1 1 1 0 0 1-1-1v-2h-2v2a1 1 0 0 1-2 0v-3H9a2 2 0 0 1 0-4h1v-1a2 2 0 0 1 2-2',
-    ai: 'm12 2 2.2 5.3L19.5 9l-5.3 2.2L12 16l-2.2-4.8L4.5 9l5.3-1.7M19 15l-1.2 2.8L15 19l2.8 1.2L19 23l1.2-2.8L23 19l-2.8-1.2',
-    dungeons: 'M4 3h16v4H4zm0 6h16v12h-6v-5h-4v5H4z',
-    inventory: 'M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.3 3.5L12 11.3 5.7 7.8zM5 9.6l6 3.3v7L5 16.6zm14 0v7L13 20v-7z',
-    stats: 'M5 21V9h3v12zm5.5 0V3h3v18zM16 21v-8h3v8z',
-    settings: 'M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.6L4.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.4a.5.5 0 0 0 .6.2l2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7',
-    lock: 'M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5m0 2a3 3 0 0 1 3 3v3H9V7a3 3 0 0 1 3-3m0 10a2 2 0 0 1 1 3.7V20h-2v-2.3A2 2 0 0 1 12 14',
-    expand: 'M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z',
-    close: 'M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4L10.6 10.6l6.3-6.3z'
+  /* ── آیکون‌ها: عیناً از منوی پلتفرم ── */
+  var S = 'stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  var I = {
+    home: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    quests: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>',
+    goals: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    health: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+    workout: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    player: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    magic: '<path d="M14 4V2M18 6l2-2M20 10h2M6 6V2M4 4h4"/><path d="m3 19 2 2L19 7l-2-2ZM13 9l2 2"/>',
+    ai: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+    skills: '<path d="M12 2 15 9l7 .6-5.3 4.6L18.3 21 12 17.2 5.7 21l1.6-6.8L2 9.6 9 9z"/>',
+    mind: '<path d="M9.5 2A5.5 5.5 0 0 0 4 7.5c0 1.2.4 2.3 1 3.2A4.5 4.5 0 0 0 7.5 19H9v3h6v-3h1.5a4.5 4.5 0 0 0 2.5-8.3c.6-.9 1-2 1-3.2A5.5 5.5 0 0 0 14.5 2c-1 0-1.9.3-2.6.9A4.4 4.4 0 0 0 9.5 2Z"/>',
+    dungeons: '<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/>',
+    inventory: '<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8M8 18h8M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+    stats: '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>',
+    settings: '<path d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.6 7.6 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.6L4.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.4a.5.5 0 0 0 .6.2l2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.6z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    expand: '<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    spark: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
+    sync: '<path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9"/><path d="M21 3v6h-6"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>'
+  };
+  function svg(name, size) {
+    var s = size || 20;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" ' + S + ' aria-hidden="true">' + (I[name] || I.spark) + '</svg>';
+  }
+
+  /* ── اولویت‌بندی: مسیر روزانهٔ کوتاه‌ترین مسیر اول.
+       ردیف ۱ (کار روز) → ردیف ۲ (رشد) · کارت‌ها (محتوا) · ردیف ۳ (ابزار) ── */
+  var TILES = [
+    { id: 'home', label: 'خانه', en: 'HOME' },
+    { id: 'quests', label: 'ماموریت‌ها', en: 'QUESTS' },
+    { id: 'goals', label: 'اهداف', en: 'GOALS' },
+    { id: 'health', label: 'سلامت', en: 'HEALTH' },
+    { id: 'workout', label: 'ورزش', en: 'TRAINING' },
+    { id: 'skills', label: 'مهارت‌ها', en: 'SKILLS' },
+    { id: 'mind', label: 'نقشهٔ ذهن', en: 'MIND' },
+    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' }
+  ];
+  var MINIS = [
+    { id: 'dungeons', label: 'پروژه‌ها' },
+    { id: 'inventory', label: 'انبار' },
+    { id: 'stats', label: 'آمار' },
+    { id: 'settings', label: 'تنظیمات' }
+  ];
+  var ICON_OF = {
+    home: 'home', quests: 'quests', goals: 'goals', health: 'health', workout: 'workout',
+    skills: 'skills', mind: 'mind', ai: 'ai', dungeons: 'dungeons', inventory: 'inventory',
+    stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player'
   };
 
-  function svg(name, size) {
-    var d = ICONS[name] || ICONS.spark || ICONS.stats;
-    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="' + (size || 22) + '" height="' + (size || 22) + '"><path d="' + d + '"/></svg>';
+  var el = null, lastFocus = null, onKey = null;
+
+  function questCount() {
+    try {
+      var st = JSON.parse(root.localStorage.getItem('aop.state.v1') || 'null') || {};
+      var list = st.quests || [];
+      var done = list.filter(function (q) { return q && (q.done || q.completed || q.status === 'done'); }).length;
+      var open = list.length - done;
+      return { open: open > 0 ? open : 0, done: done, total: list.length };
+    } catch (_) { return { open: 0, done: 0, total: 0 }; }
   }
 
-  var MAIN = [
-    { id: 'home', label: 'امروز', icon: 'home' },
-    { id: 'quests', label: 'ماموریت‌ها', icon: 'quests', badge: 'quests' },
-    { id: 'goals', label: 'اهداف', icon: 'goals' },
-    { id: 'health', label: 'سلامت', icon: 'health' },
-    { id: 'workout', label: 'ورزش', icon: 'workout' },
-    { id: 'skills', label: 'مهارت‌ها', icon: 'skills' },
-    { id: 'mind', label: 'نقشهٔ ذهن', icon: 'mind' },
-    { id: 'ai', label: 'هستهٔ AI', icon: 'ai' }
-  ];
-  var EXTRA = [
-    { id: 'dungeons', label: 'پروژه‌ها', icon: 'dungeons' },
-    { id: 'inventory', label: 'انبار', icon: 'inventory' },
-    { id: 'stats', label: 'آمار', icon: 'stats' },
-    { id: 'settings', label: 'تنظیمات', icon: 'settings' }
-  ];
-  var CARDS = [
-    { id: 'magicbox', label: 'جعبهٔ جادویی', hint: 'آمادهٔ تصویر' },
-    { id: 'player', label: 'کارنامهٔ من', hint: 'آمادهٔ تصویر' }
-  ];
-
-  var el = null, lastFocus = null, built = false;
-
   function build() {
+    var q = questCount();
+    var tileHtml = TILES.map(function (t) {
+      var badge = (t.id === 'quests' && q.open) ? '<i class="aop-qa-badge" aria-hidden="true">' + (q.open > 9 ? '۹+' : String(q.open).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; })) + '</i>' : '';
+      return '<button type="button" class="aop-qa-tile" data-go="' + t.id + '" aria-label="' + t.label + '">' +
+        '<span class="aop-qa-glyph">' + svg(ICON_OF[t.id], 22) + '</span>' + badge +
+        '<span class="aop-qa-t">' + t.label + '</span>' +
+        '<span class="aop-qa-en">' + t.en + '</span></button>';
+    }).join('');
+
+    var miniHtml = MINIS.map(function (m) {
+      return '<button type="button" class="aop-qa-mini" data-go="' + m.id + '" aria-label="' + m.label + '">' +
+        '<span class="aop-qa-glyph sm">' + svg(ICON_OF[m.id], 18) + '</span>' +
+        '<span class="aop-qa-t sm">' + m.label + '</span></button>';
+    }).join('');
+
     el = doc.createElement('div');
     el.className = 'aop-qa';
     el.id = 'aopQuickAccess';
-    el.hidden = true;
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'دسترسی سریع');
-
-    var tiles = MAIN.map(function (m) {
-      return '<button type="button" class="aop-qa-tile" data-goto="' + m.id + '">' +
-        '<span class="aop-qa-ico">' + svg(m.icon) + '</span>' +
-        '<span class="aop-qa-lbl">' + m.label + '</span>' +
-        (m.badge ? '<span class="aop-qa-dot" data-badge="' + m.badge + '" hidden></span>' : '') +
-        '</button>';
-    }).join('');
-
-    var extra = EXTRA.map(function (m) {
-      return '<button type="button" class="aop-qa-mini" data-goto="' + m.id + '">' +
-        '<span class="aop-qa-mini-ico">' + svg(m.icon, 18) + '</span>' +
-        '<span>' + m.label + '</span></button>';
-    }).join('');
-
-    var cards = CARDS.map(function (c) {
-      return '<button type="button" class="aop-qa-card" data-goto="' + c.id + '">' +
-        '<span class="aop-qa-card-veil"></span>' +
-        '<span class="aop-qa-card-txt"><b>' + c.label + '</b><small>' + c.hint + '</small></span>' +
-        '</button>';
-    }).join('');
-
     el.innerHTML =
-      '<div class="aop-qa-panel">' +
+      '<div class="aop-qa-sheet">' +
         '<header class="aop-qa-head">' +
-          '<span class="aop-qa-title">دسترسی سریع</span>' +
-          '<button type="button" class="aop-qa-close" aria-label="بستن">' + svg('close', 20) + '</button>' +
+          '<div class="aop-qa-title-wrap">' +
+            '<span class="aop-qa-eyebrow">QUICK ACCESS</span>' +
+            '<h2 class="aop-qa-title">دسترسی سریع</h2>' +
+          '</div>' +
+          '<button type="button" class="aop-qa-close" aria-label="بستن دسترسی سریع">' + svg('close', 18) + '</button>' +
         '</header>' +
-        '<section class="aop-qa-locked" aria-label="قابلیت ویژهٔ در راه">' +
+
+        '<section class="aop-qa-locked" aria-label="قابلیت ویژه">' +
           '<div class="aop-qa-banner">' +
-            '<span class="aop-qa-lock">' + svg('lock', 26) + '</span>' +
-            '<span class="aop-qa-banner-txt"><b>سالن تجربه</b><small>فیلم و بازی — به‌زودی فعال می‌شود</small></span>' +
-            '<span class="aop-qa-soon">در راه</span>' +
+            '<span class="aop-qa-lock" aria-hidden="true">' + svg('lock', 22) + '</span>' +
+            '<div class="aop-qa-banner-copy">' +
+              '<b>سالن تجربه</b>' +
+              '<small>فیلم و بازی — به‌زودی فعال می‌شود</small>' +
+            '</div>' +
+            '<span class="aop-qa-pill">در راه</span>' +
           '</div>' +
           '<button type="button" class="aop-qa-fs" disabled aria-disabled="true">' +
-            svg('expand', 16) + '<span>تمام صفحه</span></button>' +
+            svg('expand', 16) + '<span>تمام صفحه</span>' +
+          '</button>' +
         '</section>' +
-        '<div class="aop-qa-sep" aria-hidden="true"></div>' +
-        '<section class="aop-qa-grid" aria-label="بخش‌های اصلی">' + tiles + '</section>' +
-        '<section class="aop-qa-cards" aria-label="میان‌برهای تصویری">' + cards + '</section>' +
-        '<div class="aop-qa-sep" aria-hidden="true"></div>' +
-        '<section class="aop-qa-row" aria-label="میان‌برهای بیشتر">' + extra + '</section>' +
+
+        '<div class="aop-qa-rule" role="separator"></div>' +
+
+        '<section class="aop-qa-board" aria-label="بخش‌های اصلی">' +
+          '<div class="aop-qa-grid">' + tileHtml + '</div>' +
+        '</section>' +
+
+        '<section class="aop-qa-cards" aria-label="کارت‌ها">' +
+          '<button type="button" class="aop-qa-card" data-go="magicbox" aria-label="جعبهٔ جادویی">' +
+            '<span class="aop-qa-card-veil" aria-hidden="true"></span>' +
+            '<span class="aop-qa-card-t">جعبهٔ جادویی</span>' +
+            '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
+          '</button>' +
+          '<button type="button" class="aop-qa-card" data-go="player" aria-label="کارنامهٔ من">' +
+            '<span class="aop-qa-card-veil" aria-hidden="true"></span>' +
+            '<span class="aop-qa-card-t">کارنامهٔ من</span>' +
+            '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
+          '</button>' +
+        '</section>' +
+
+        '<section class="aop-qa-minis" aria-label="ابزارها">' + miniHtml + '</section>' +
+
         '<footer class="aop-qa-foot">' +
-          '<span class="aop-qa-chip" data-qa="sync">همگام‌سازی: محلی</span>' +
-          '<span class="aop-qa-chip" data-qa="ai">هوش مصنوعی: —</span>' +
+          '<span class="aop-qa-chip">' + svg('sync', 13) + 'همگام‌سازی: محلی</span>' +
+          '<span class="aop-qa-chip">' + svg('bell', 13) + (q.open ? q.open + ' ماموریت باز' : 'همه‌چیز مرتب') + '</span>' +
         '</footer>' +
       '</div>';
 
     doc.body.appendChild(el);
-    built = true;
 
-    el.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (t === el) { close(); return; }
-      if (t.closest('.aop-qa-close')) { close(); return; }
-      var go = t.closest('[data-goto]');
-      if (go) {
-        var id = go.getAttribute('data-goto');
-        close();
-        target(id);
-      }
+    el.addEventListener('click', function (e) {
+      if (e.target === el) { close(); return; }
+      var btn = e.target.closest('[data-go]');
+      if (btn) { goto(btn.getAttribute('data-go')); return; }
+      if (e.target.closest('.aop-qa-close')) { close(); }
     });
   }
 
-  /* وضعیت کوتاه: از همان منبع‌هایی که بقیهٔ اپ استفاده می‌کند، بدون درخواست. */
-  function paintStatus() {
-    if (!el) return;
-    var sync = el.querySelector('[data-qa="sync"]');
-    var ai = el.querySelector('[data-qa="ai"]');
-    if (sync) {
-      var st = root.AOPSync && root.AOPSync.status ? root.AOPSync.status() : null;
-      var text = 'همگام‌سازی: محلی';
-      if (st && st.backend) text = st.lastError ? 'همگام‌سازی: تلاش دوباره' : 'همگام‌سازی: ابری';
-      else if (st && st.pending) text = 'همگام‌سازی: در صف';
-      sync.textContent = text;
-      sync.dataset.state = st && st.backend ? 'on' : 'off';
-    }
-    if (ai) {
-      var ready = root.AOPSync && root.AOPSync.status && root.AOPSync.status() && root.AOPSync.status().aiProxy;
-      ai.textContent = ready ? 'هوش مصنوعی: آماده' : 'هوش مصنوعی: مستقیم';
-      ai.dataset.state = ready ? 'on' : 'off';
-    }
-  }
-
-  function paintBadges() {
-    if (!el) return;
-    var counts = {};
-    try {
-      var raw = root.localStorage && root.localStorage.getItem('aop.state.v1');
-      var state = raw ? JSON.parse(raw) : null;
-      if (state && state.quests) {
-        counts.quests = state.quests.filter(function (q) { return q && q.status !== 'done'; }).length;
-      }
-    } catch (_) {}
-    var dot = el.querySelector('[data-badge="quests"]');
-    if (dot && counts.quests) { dot.hidden = false; dot.textContent = counts.quests > 9 ? '9+' : String(counts.quests); }
-  }
-
-  function onKey(ev) {
-    if (ev.key === 'Escape') { ev.preventDefault(); close(); return; }
-    if (ev.key !== 'Tab') { return; }
-    var f = el.querySelectorAll('button:not([disabled])');
-    if (!f.length) return;
-    var first = f[0], last = f[f.length - 1];
-    if (ev.shiftKey && doc.activeElement === first) { ev.preventDefault(); last.focus(); }
-    else if (!ev.shiftKey && doc.activeElement === last) { ev.preventDefault(); first.focus(); }
-  }
-
   function open() {
-    if (!built) build();
+    if (!el) build();
     lastFocus = doc.activeElement;
-    paintStatus(); paintBadges();
-    el.hidden = false;
-    doc.documentElement.classList.add('aop-qa-open');   /* اسکرول صفحهٔ پشت قفل می‌شود */
-    doc.addEventListener('keydown', onKey);
-    var first = el.querySelector('button:not([disabled])');
-    if (first) first.focus();
-    if (root.AOPQuickAccess) root.AOPQuickAccess.isOpen = true;
+    el.classList.add('is-open');
+    doc.documentElement.classList.add('aop-qa-open');
+    var first = el.querySelector('[data-go]') || el.querySelector('.aop-qa-close');
+    if (first) { try { first.focus({ preventScroll: true }); } catch (_) {} }
+    onKey = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = el.querySelectorAll('button:not([disabled])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    doc.addEventListener('keydown', onKey, true);
   }
 
-  function close() {
-    if (!el || el.hidden) return;
-    el.hidden = true;
+  function close(silent) {
+    if (!el) return;
+    el.classList.remove('is-open');
     doc.documentElement.classList.remove('aop-qa-open');
-    doc.removeEventListener('keydown', onKey);
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (_) {} }
-    if (root.AOPQuickAccess) root.AOPQuickAccess.isOpen = false;
+    if (onKey) { doc.removeEventListener('keydown', onKey, true); onKey = null; }
+    if (!silent && lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (_) {} }
   }
 
-  root.AOPQuickAccess = { open: open, close: close, toggle: function () { (el && !el.hidden) ? close() : open(); }, isOpen: false };
+  function isOpen() { return !!(el && el.classList.contains('is-open')); }
+  function toggle() { isOpen() ? close() : open(); }
 
-  /* ≡ هر اپ را بگیر: هر دکمه‌ای با aria-label/عنوان «منو/دسترسی سریع» */
-  doc.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('button,a,[role="button"]');
-    if (!t || (el && el.contains(t))) return;
-    var label = (t.getAttribute('aria-label') || '') + ' ' + (t.getAttribute('title') || '') + ' ' + (t.className || '');
-    if (/دسترسی سریع|quick.?access|aop-menu|aop-nav-toggle/i.test(label)) {
-      ev.preventDefault();
-      root.AOPQuickAccess.toggle();
-    }
-  }, true);
+  /* ── جایگزینی منوی قدیمی: همان دکمهٔ ≡ را می‌گیریم ── */
+  var SEL = '.aop-menu-trigger,[aria-label="باز کردن فهرست بخش‌ها"],.aop-nav-toggle';
+  function hijack(e) {
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!t) return;
+    /* فقط اگر منوی قدیمی باز نشده باشد؛ اگر باز است، کاربر می‌خواهد ببندد → خودمان می‌بندیم */
+    var oldLayer = doc.querySelector('.aop-menu-layer');
+    if (oldLayer) { oldLayer.remove(); }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toggle();
+  }
+  /* فاز capture تا قبل از هندلر React اجرا شویم */
+  doc.addEventListener('click', hijack, true);
+
+  root.AOPQuickAccess = { open: open, close: close, toggle: toggle, isOpen: isOpen };
 })();

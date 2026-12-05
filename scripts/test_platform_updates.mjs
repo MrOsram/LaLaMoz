@@ -24,7 +24,9 @@ const chatRow=(cls)=>({classList:{contains:c=>c===cls}});
 function makeEl(){
   const el={className:'',textContent:'',children:[],listeners:{},
     setAttribute(k,v){el[k]=v;},remove(){banner=null;},
-    append(child){el.children.push(child);},
+    // Real DOM append() takes any number of nodes; the fixture must too, otherwise
+    // a correct append(text,go,close) looks like it dropped the buttons.
+    append(){for(var i=0;i<arguments.length;i++)el.children.push(arguments[i]);},
     addEventListener(name,fn){el.listeners[name]=fn;},
     get lastElementChild(){return el.children[el.children.length-1]||null;}};
   return el;
@@ -132,3 +134,14 @@ try{
   assert((await readFile(join(dir,'index.html'),'utf8')).includes(latest));
 }finally{await rm(dir,{recursive:true,force:true});}
 console.log('PASS — release stamping, automatic cache-busted update, unsaved-edit protection (live draft check, selects, unmounted editors), chat busy vs idle, modal deferral, offline failure, and reload-loop guard.');
+
+/* ── BUG: the banner must keep its text AND its buttons ───────────────────── */
+let hb=await harness({activeField:field({value:'draft'})}); await new Promise(r=>setImmediate(r));
+assert(hb.banner,'banner shown while a draft blocks the update');
+const textNode=hb.banner.children.find(c=>/نسخهٔ تازه|ذخیره‌نشده/.test(c.textContent||''));
+assert(textNode,'banner still shows a message (old code wiped it)');
+const goBtn=hb.banner.children.find(c=>c.className==='aop-update-go');
+const closeBtn=hb.banner.children.find(c=>c.className==='aop-update-close');
+assert(goBtn&&typeof goBtn.listeners.click==='function','explicit «به‌روزرسانی» button survives');
+assert(closeBtn&&typeof closeBtn.listeners.click==='function','dismiss button survives');
+console.log('PASS — update banner keeps its message, its explicit button and its dismiss control.');

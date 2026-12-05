@@ -394,12 +394,6 @@
       ]
     },
     {
-      "text": "آمادهٔ تصویر",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
       "text": "آماده‌ای؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -579,6 +573,12 @@
       "text": "ابزار یا ورودی پیشنهادی AI معتبر نیست؛ عملیاتی اجرا نشد.",
       "sources": [
         "assets/js/ai-tool-guard.js"
+      ]
+    },
+    {
+      "text": "ابزارها",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -947,7 +947,6 @@
       "text": "امروز",
       "sources": [
         "assets/js/app.js",
-        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -1387,6 +1386,12 @@
       "text": "باز کردن فرم ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "باز کردن فهرست بخش‌ها",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -1935,9 +1940,14 @@
         "assets/js/app.js",
         "assets/js/dialog-accessibility.js",
         "assets/js/platform-updates.js",
-        "assets/js/quick-access.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "بستن دسترسی سریع",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -2041,6 +2051,12 @@
     },
     {
       "text": "به‌روزرسانی",
+      "sources": [
+        "assets/js/platform-updates.js"
+      ]
+    },
+    {
+      "text": "به‌روزرسانی قبلی کامل نشد. یک‌بار صفحه را کامل ببند و باز کن.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
@@ -2910,6 +2926,7 @@
       "text": "خانه",
       "sources": [
         "assets/js/aop-workout.js",
+        "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -5035,7 +5052,7 @@
       ]
     },
     {
-      "text": "قابلیت ویژهٔ در راه",
+      "text": "قابلیت ویژه",
       "sources": [
         "assets/js/quick-access.js"
       ]
@@ -5401,6 +5418,12 @@
       ]
     },
     {
+      "text": "متنی ذخیره‌نشده داری. اول ذخیره کن، بعد به‌روزرسانی را بزن.",
+      "sources": [
+        "assets/js/platform-updates.js"
+      ]
+    },
+    {
       "text": "متوسط",
       "sources": [
         "assets/js/aop-workout.js",
@@ -5753,18 +5776,6 @@
       ]
     },
     {
-      "text": "میان‌برهای بیشتر",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "میان‌برهای تصویری",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
       "text": "میان‌وعده",
       "sources": [
         "assets/js/app.js"
@@ -5957,13 +5968,7 @@
       ]
     },
     {
-      "text": "نسخهٔ تازه آماده است. برای اعمال، دکمه را بزن.",
-      "sources": [
-        "assets/js/platform-updates.js"
-      ]
-    },
-    {
-      "text": "نسخهٔ تازه آماده است. برای اعمال، ✕ را بزن یا همین‌جا را فشار بده.",
+      "text": "نسخهٔ تازه آماده است؛ برای اعمال، دکمه را بزن.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
@@ -6396,30 +6401,6 @@
       ]
     },
     {
-      "text": "همگام‌سازی: ابری",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "همگام‌سازی: تلاش دوباره",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "همگام‌سازی: در صف",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "همگام‌سازی: محلی",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
       "text": "همین وزن رو سالم نگه دارم",
       "sources": [
         "aop-entry.html"
@@ -6495,18 +6476,6 @@
       "text": "هوش مصنوعی در دسترس نیست؛ تنظیمات اتصال را بررسی کنید.",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "هوش مصنوعی: آماده",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "هوش مصنوعی: مستقیم",
-      "sources": [
-        "assets/js/quick-access.js"
       ]
     },
     {
@@ -7376,6 +7345,12 @@
       "text": "کارت STATS؛ عملکرد کلی",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "کارت‌ها",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {

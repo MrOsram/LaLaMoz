@@ -5,13 +5,13 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-EI06Mb/l+cPeux5oSiGJh2kC5KwmmrcyPIteSMWVWGo=' 'sha256-jPFN1ZSCpzLs6R0aKZY6O5nYxwtNlyjMXYijY3mYxYU=' 'sha256-ntFBD6L833zAntYQFgx2//QD4sHHGk+LkbNzYvSdVUE=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-/uKmPaJ0H5IING7YY39oq8JcyWaBpzxP5R3m294T9r4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-n4Bef7XUevQyM797ZTS+3CQaLpGCKxm3XwMPM2j5Wz8=' 'sha256-eQM40FMfKhldDneDm23Tdh+PhEvssgkGgq0Iw/fTXBQ=' 'sha256-jPFN1ZSCpzLs6R0aKZY6O5nYxwtNlyjMXYijY3mYxYU=' 'sha256-+mskWXMgghD2gscryviBGHZ1WWNj9MdiLkaYInEwWUU=' 'sha256-w3o/U7BsM19v+axqmi2gh45tSlhTUUXfrPm5OAqP/TE=' 'sha256-/uKmPaJ0H5IING7YY39oq8JcyWaBpzxP5R3m294T9r4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=1"></script>
 <meta name="aop-release" content="development">
-<script src="./assets/js/platform-updates.js?v=4" defer></script>
+<script src="./assets/js/platform-updates.js?v=5" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090F1A">
@@ -203,88 +203,107 @@
 
   .screen h1,.screen h2,.q-title{text-wrap:balance}
 
-  /* ---------- Welcome — یک صفحه، بدون اسکرول ---------- */
-  /* ارتفاع: 100dvh منهای حاشیهٔ امن؛ هیچ‌کدام از فرزندان نباید سرریز کنند. */
-  .screen--welcome{display:flex;flex-direction:column;gap:clamp(8px,1.6dvh,14px);
-    height:calc(100dvh - var(--rail-h) - 2 * var(--edge-gap));min-height:0;max-height:none;
-    justify-content:center;overflow:hidden}
-  /* کارت هرگز از صفحه بلندتر نمی‌شود؛ اگر لازم شد فقط فهرست «اطلاعات بیشتر» داخلِ خودش اسکرول می‌شود */
-  .screen--welcome .welcome-hero{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:center;
-    margin-top:0;margin-bottom:0}
-  .screen--welcome .welcome-brand,
-  .screen--welcome .hero-duo,
-  .screen--welcome .q-head{flex:0 0 auto}
-  .screen--welcome .cta-area{flex:0 0 auto;margin-top:0;margin-bottom:0}
-  .screen--welcome .welcome-hero{flex:0 1 auto;display:flex;flex-direction:column;
-    gap:clamp(8px,1.8dvh,14px);padding:clamp(14px,3.4vw,22px) clamp(12px,3.4vw,20px)}
-  .welcome-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;z-index:0}
-  .welcome-hero > *:not(.welcome-bg){position:relative;z-index:1}
+  /* ═══════════ Welcome · v3 (بازنویسی کامل) ═══════════
+     قاعدهٔ سخت: دقیقاً یک صفحه، هیچ اسکرولی، هیچ کشیدگی.
+     ارتفاع = 100dvh منهای نوار بالا؛ همهٔ بخش‌ها flex با پایهٔ 0 1 auto
+     و «min-height:0» تا هیچ فرزندی نتواند والد را بکشد. */
+  .screen--welcome{
+    /* flex:1 از .screen مقدار height را در ستون خنثی می‌کرد (رشد محتوا)؛
+       اینجا پایهٔ خودکار است تا ارتفاع دقیقاً همان ارتفاع دید باشد. */
+    flex:0 0 auto;
+    display:flex;flex-direction:column;gap:clamp(8px,1.5dvh,14px);
+    height:calc(100dvh - var(--rail-h) - 2*var(--edge-gap));
+    min-height:0;max-height:none;overflow:hidden;padding:0;justify-content:center;align-items:stretch}
 
-  /* نشان برند: نقطهٔ نور + نام، بدون لوگوی تصویری (سیاست محصول) */
-  .welcome-brand{display:flex;align-items:center;justify-content:center;gap:8px}
-  .welcome-brand .brand-mark{width:22px;height:22px;display:grid;place-items:center;color:var(--accent);
-    filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.55))}
-  .welcome-brand .brand-mark svg{width:100%;height:100%}
-  .welcome-brand .brand-name{font-family:var(--font-tech);font-size:12px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--ink);opacity:.92}
+  /* کارت: کشسان تا فضا را پر کند، ولی هرگز بیشتر از فضای موجود */
+  .wlc{position:relative;flex:0 1 auto;min-height:0;max-height:100%;display:flex;flex-direction:column;
+    justify-content:center;gap:clamp(8px,1.7dvh,16px);
+    padding:clamp(14px,2.4dvh,22px) clamp(13px,3.6vw,20px);
+    overflow:hidden;isolation:isolate}
+  .wlc::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 70% at 50% -10%,rgba(var(--accent-rgb),.12),transparent 62%)}
+  .wlc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;z-index:-1}
+  .wlc > *:not(.wlc-bg){position:relative;z-index:1}
 
-  /* دو سیلوئت: قدشان کشسان است، پهنایشان از نسبت تصویر می‌آید → هیچ‌وقت سرریز نمی‌کنند */
-  .hero-duo{display:flex;direction:ltr;justify-content:center;align-items:flex-end;
-    gap:clamp(8px,2.4vw,14px);height:clamp(104px,26dvh,200px);margin:0 auto;max-width:100%}
-  .hero-duo figure{height:100%;aspect-ratio:346/684;max-height:100%;overflow:hidden;border:1px solid var(--line);
-    position:relative;background:var(--panel2);
+  /* برند: نشان + نام، بدون لوگوی تصویری */
+  .wlc-brand{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px}
+  .wlc-brand .mk{width:20px;height:20px;display:grid;place-items:center;color:var(--accent);
+    filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),.6))}
+  .wlc-brand .mk svg{width:100%;height:100%}
+  .wlc-brand .nm{font-family:var(--font-tech);font-size:clamp(14px,4.1vw,17px);font-weight:700;
+    letter-spacing:.18em;direction:ltr;unicode-bidi:isolate;color:var(--ink);text-transform:uppercase;
+    text-shadow:0 0 16px rgba(var(--accent-rgb),.3)}
+
+  /* قهرمان: قد کشسان، عرض از نسبت تصویر → هرگز سرریز نمی‌کند */
+  .wlc-hero{flex:0 1 auto;min-height:0;height:clamp(104px,26dvh,224px);max-height:26dvh;display:flex;
+    direction:ltr;align-items:flex-end;justify-content:center;gap:clamp(8px,2.6vw,16px)}
+  .wlc-hero figure{height:100%;aspect-ratio:346/684;min-height:0;overflow:hidden;
+    border:1px solid var(--line);background:var(--panel2);position:relative;
     clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
-  .hero-duo img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+  .wlc-hero img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 
-  [data-screen="welcome"] .q-head{margin:0}
-  [data-screen="welcome"] .q-title{text-align:center;font-size:clamp(1.15rem,5.6vw,1.6rem);line-height:1.35}
-  [data-screen="welcome"] .q-sub{text-align:center;margin:6px auto 0;max-width:34ch;line-height:1.85}
-  .q-sub-time{white-space:nowrap;color:var(--accent);opacity:.9}
+  /* متن: تیتر + زیرتیتر، مرکزچین و متعادل */
+  .wlc-copy{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;
+    gap:clamp(4px,1dvh,8px);min-height:0}
+  /* ستون متن/تصویر با هم در بالای کارت می‌نشیند و فضای باقی‌مانده زیرشان خالی می‌ماند
+     (بعداً همان‌جا کادر «اطلاعات بیشتر» باز می‌شود) */
+  .wlc-stack{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(8px,1.9dvh,18px);min-height:0}
+  .wlc-spacer{display:none}
+  .wlc-title{margin:0;font-size:clamp(1.22rem,6vw,1.7rem);line-height:1.32;font-weight:800;
+    color:var(--ink);text-wrap:balance}
+  .wlc-title .hl{color:var(--accent)}
+  .wlc-sub{margin:0;font-size:clamp(.78rem,3.5vw,.875rem);line-height:1.8;color:var(--mute);
+    max-width:36ch;margin-inline:auto;text-wrap:pretty}
+  .wlc-sub .t{white-space:nowrap;color:var(--accent);opacity:.92}
 
-  /* دکمهٔ «اطلاعات بیشتر» → همین کارت باز می‌شود (بدون مودال، بدون صفحهٔ جدید) */
-  .welcome-more{display:flex;flex-direction:column;gap:8px;margin-top:2px;
-    animation:welcomeMoreIn .22s var(--ease) both}
-  /* وقتی فهرست باز است، هنر تصویری جا می‌دهد تا همه‌چیز در یک صفحه بماند */
-  .screen--welcome.more-open .hero-duo{display:none}
-  .screen--welcome.more-open .welcome-hero{justify-content:flex-start}
-  /* فهرست باز شو داخل خودش اسکرول می‌شود تا صفحهٔ تک‌صفحه‌ای کش نیاید */
-  .welcome-more{flex:0 1 auto;min-height:0;max-height:min(54dvh,392px);overflow-y:auto;
-    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-inline-end:2px;
-    scrollbar-width:thin}
-  .welcome-more::-webkit-scrollbar{width:4px}
-  .welcome-more::-webkit-scrollbar-thumb{background:var(--line2);border:0}
-  @media (max-height:700px){
-    .hero-duo{height:clamp(84px,18dvh,118px)}
-    .screen--welcome.more-open .welcome-hero{padding:10px}
-    /* گوشی‌های کوتاه: فهرست بلند نمی‌شود، خودش اسکرول می‌کند و صفحه تک‌صفحه می‌ماند */
-    .screen--welcome.more-open .welcome-more{max-height:min(34dvh,200px)}
-    .screen--welcome.more-open .q-sub{font-size:.8rem;line-height:1.6;margin-top:2px}
-    .wa-row{padding:6px 8px}
-    .wa-row small{line-height:1.55}
-    .wa-row small{font-size:.75rem;line-height:1.6}
-  }
-  @keyframes welcomeMoreIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .wa-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;
-    background:rgba(var(--blue-rgb),.10);border:1px solid var(--line);padding:8px 10px;
+  /* «اطلاعات بیشتر» ← کادر همان‌جا باز می‌شود (بدون مودال/صفحهٔ جدید) */
+  .wlc-more{flex:1 1 auto;min-height:60px;display:flex;flex-direction:column;
+    justify-content:flex-start;gap:7px;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;padding-inline-end:2px;
+    animation:wlcMoreIn .2s var(--ease) both}
+  .wlc-more::-webkit-scrollbar{width:4px}
+  .wlc-more::-webkit-scrollbar-thumb{background:var(--line2);border:0}
+  @keyframes wlcMoreIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .wlc-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:9px;
+    padding:8px 10px;background:rgba(var(--blue-rgb),.12);border:1px solid var(--line);
     clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-  .wa-row .dot{width:26px;height:26px;display:grid;place-items:center;flex:0 0 auto;color:var(--accent);
-    border:1px solid rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.08)}
-  .wa-row .dot svg{width:15px;height:15px}
-  .wa-row b{display:block;font-size:.8rem;color:var(--ink);line-height:1.6}
-  .wa-row small{display:block;font-size:.75rem;color:var(--mute);line-height:1.75;text-wrap:pretty}
+  .wlc-row .ic{width:26px;height:26px;display:grid;place-items:center;flex:0 0 auto;
+    color:var(--accent);border:1px solid rgba(var(--accent-rgb),.34);background:rgba(var(--accent-rgb),.09)}
+  .wlc-row .ic svg{width:15px;height:15px}
+  .wlc-row b{display:block;font-size:.8rem;line-height:1.6;color:var(--ink)}
+  .wlc-row small{display:block;font-size:.75rem;line-height:1.7;color:var(--mute);text-wrap:pretty}
 
-  .btn-more{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  .btn-more .chev{width:16px;height:16px;fill:currentColor;transition:transform .18s var(--ease)}
-  .btn-more[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  /* در حالت باز: تصویرها جا می‌دهند (نه اینکه صفحه کشیده شود) */
+  /* حالت باز: کارت تمام فضای موجود را می‌گیرد و فقط فهرست داخلش اسکرول می‌کند
+     (صفحه هرگز کشیده نمی‌شود) */
+  .screen--welcome.is-open-hero .wlc{flex:1 1 auto;justify-content:flex-start;
+    padding-bottom:clamp(8px,1.6dvh,14px)}
+  .screen--welcome.is-open-hero .wlc-more{padding-bottom:0}
+  /* ردیف‌ها فضای باقی‌مانده را مساوی تقسیم می‌کنند → نه فضای مرده، نه کشیدگی صفحه */
+  .screen--welcome.is-open-hero .wlc-row{flex:1 1 auto;align-items:center;min-height:0}
+  .screen--welcome.is-open-hero .wlc-hero{display:none}
+  .screen--welcome.is-open-hero .wlc-title{font-size:clamp(1.1rem,5.2vw,1.4rem)}
 
-  /* صفحه‌های کوتاه: پا نه لازم است؛ صفحه‌های بلند همان رفتار قبلی را دارند */
-  @media (max-height:640px){
-    .hero-duo{height:clamp(78px,20dvh,132px)}
-    .welcome-brand .brand-name{font-size:11px}
+  /* CTA */
+  .screen--welcome .cta-area{flex:0 0 auto;margin:0}
+  .wlc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .wlc-btn .chev{width:16px;height:16px;fill:currentColor;transition:transform .18s var(--ease)}
+  .wlc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+  /* گوشی‌های کوتاه */
+  @media (max-height:700px){
+    .wlc-hero{height:clamp(84px,19dvh,132px);max-height:19dvh}
+    .wlc-row small{line-height:1.6}
+    .wlc{gap:8px}
+  }
+  @media (max-height:600px){
+    .wlc-hero{display:none}
+    .screen--welcome .wlc-title{font-size:1.1rem}
   }
   @media (prefers-reduced-motion:reduce){
-    .welcome-more{animation:none}
-    .btn-more .chev{transition:none}
+    .wlc-more{animation:none}
+    .wlc-btn .chev{transition:none}
   }
 
   /* ---------- Choice cards — .frame anatomy ---------- */
@@ -854,27 +873,38 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <div class="welcome-hero frame">
-    <img class="welcome-bg" src="./assets/images/dashboard-background.webp?v=8" alt="" aria-hidden="true">
-    <div class="welcome-brand">
-      <span class="brand-mark">${I.spark}</span>
-      <span class="brand-name">LaLaMoz</span>
+  <div class="wlc frame">
+    <img class="wlc-bg" src="./assets/images/dashboard-background.webp?v=8" alt="" aria-hidden="true">
+
+    <div class="wlc-brand">
+      <span class="mk">${I.spark}</span>
+      <span class="nm">LaLaMoz</span>
     </div>
-    <div class="hero-duo" aria-hidden="true"><figure><img src="${IMG_M}" alt=""></figure><figure><img src="${IMG_F}" alt=""></figure></div>
-    <div class="q-head">
-      <h1 class="q-title">دستیارِ خونگیِ هوشمندِت</h1>
-      <p class="q-sub">لطفاً برای ساخت هستهٔ شخصی، اطلاعات اولیه را کامل کن <span class="q-sub-time">(کمتر از ۱ دقیقه)</span></p>
+
+    <div class="wlc-stack">
+      <div class="wlc-hero" aria-hidden="true">
+        <figure><img src="${IMG_M}" alt=""></figure>
+        <figure><img src="${IMG_F}" alt=""></figure>
+      </div>
+
+    <div class="wlc-copy">
+      <h1 class="wlc-title">دستیارِ خونگیِ <span class="hl">هوشمندِت</span></h1>
+      <p class="wlc-sub">برای ساخت هستهٔ شخصی، مراحل اولیه را کامل کن <span class="t">(کمتر از ۱ دقیقه)</span></p>
     </div>
-    <div class="welcome-more" id="welcomeMore" hidden>
-      <div class="wa-row"><span class="dot">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
-      <div class="wa-row"><span class="dot">${I.bolt}</span><div><b>کمتر از یک دقیقه</b><small>چند پرسش کوتاه، بعد مستقیم می‌روی داخل.</small></div></div>
-      <div class="wa-row"><span class="dot">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در همهٔ پیشنهادها لحاظ می‌شود.</small></div></div>
-      <div class="wa-row"><span class="dot">${I.leaf}</span><div><b>خصوصی و بی‌سر‌و‌صدا</b><small>کلید هوش مصنوعی سمت سرور می‌ماند؛ هیچ کلیدی روی گوشی تو نیست.</small></div></div>
+    </div>
+    <div class="wlc-spacer" aria-hidden="true"></div>
+
+    <div class="wlc-more" id="welcomeMore" hidden>
+      <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
+      <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند پرسش کوتاه، بعد مستقیم می‌روی داخل.</small></div></div>
+      <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در همهٔ پیشنهادها لحاظ می‌شود.</small></div></div>
+      <div class="wlc-row"><span class="ic">${I.leaf}</span><div><b>خصوصی و بی‌سر‌و‌صدا</b><small>کلید هوش مصنوعی سمت سرور می‌ماند؛ هیچ کلیدی روی گوشی تو نیست.</small></div></div>
     </div>
   </div>
+
   <div class="cta-area">
     <button class="btn btn-primary" id="btnStart">شروع کنیم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <button class="btn btn-ghost btn-more" id="btnMore" aria-expanded="false" aria-controls="welcomeMore">
+    <button class="btn btn-ghost wlc-btn" id="btnMore" aria-expanded="false" aria-controls="welcomeMore">
       <span>اطلاعات بیشتر</span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
@@ -1482,7 +1512,7 @@ $("#btnStart").addEventListener("click", () => { trail = []; go("gender"); });
     btn.setAttribute("aria-expanded", String(!open));
     box.hidden = open;
     const sec = btn.closest(".screen");
-    if (sec) sec.classList.toggle("more-open", !open);
+    if (sec) sec.classList.toggle("is-open-hero", !open);
     btn.querySelector("span").textContent = open ? "اطلاعات بیشتر" : "بستن";
     if (typeof fitScreen === "function") requestAnimationFrame(fitScreen);
   });
