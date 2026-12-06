@@ -39,6 +39,8 @@ class _Upstream(BaseHTTPRequestHandler):
         behavior = _Upstream.behavior
         if behavior == "error429":
             self._send(429, {"error": "rate limited"})
+        elif behavior == "error500":
+            self._send(500, {"error": "upstream exploded"})
         elif behavior == "sleep":
             time.sleep(1.2)
             self._send(200, {"ok": True})
@@ -331,6 +333,35 @@ class AiProxyTests(TestCase):
                 url, {"messages": [{"role": "user", "content": "پیام دیگر"}]}, format="json"
             )
             self.assertEqual(other.status_code, 200)
+        cache.clear()
+
+    def test_failed_attempt_does_not_block_retry(self):
+        """شکستِ بالادست نباید نشان تکرار را نگه دارد؛ تلاش مجدد همان بدنه باید به بالادست برسد.
+
+        قبلاً نشان لحظهٔ ورود گذاشته می‌شد و حتی بعد از 502/504 هم پابرجا می‌ماند؛
+        فرانتِ در حال retry با 429 duplicate_request می‌خورد و پیام اشتباه می‌گرفت.
+        """
+        from django.core.cache import cache
+
+        url = "/api/v1/ai/chat/completions"
+        payload = {"messages": [{"role": "user", "content": "تلاش بعد از شکست"}]}
+        cache.clear()
+        with self._settings(AI_DUPLICATE_WINDOW=5):
+            _Upstream.behavior = "error500"
+            anon = APIClient()
+            first = anon.post(url, payload, format="json")
+            self.assertGreaterEqual(first.status_code, 500)
+            # همان درخواستِ شکست‌خورده نباید 429 تکراری بگیرد
+            retry = anon.post(url, payload, format="json")
+            self.assertNotEqual(retry.status_code, 429)
+            self.assertNotEqual(retry.json().get("code"), "duplicate_request")
+            # وقتی بالادست سالم شود، همان بدنه موفق می‌شود و بعد از آن دوبارهٔ واقعی کنترل می‌شود
+            _Upstream.behavior = "echo"
+            third = anon.post(url, payload, format="json")
+            self.assertEqual(third.status_code, 200)
+            fourth = anon.post(url, payload, format="json")
+            self.assertEqual(fourth.status_code, 429)
+            self.assertEqual(fourth.json()["code"], "duplicate_request")
         cache.clear()
 
     def test_messages_must_be_list_when_present(self):

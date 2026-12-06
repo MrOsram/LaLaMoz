@@ -125,6 +125,29 @@ h.advance(1000);
 assert.equal(h.replacements.length,0);
 assert(!h.storage.has('aop.update.attempt'),'a landed reload must not keep the loop guard');
 
+/* ── سد تلاش: خودکار بعد از ۴۵ ثانیه، خطا فقط بعد از ۳ تلاش، دکمه کار می‌کند ── */
+const T=1700000000000;
+// تلاش تازه (کمتر از ۴۵ ثانیه) → بدون ریدیور و بدون پیام (سکوت، نه بن‌بست)
+h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:1})});
+assert.equal(h.replacements.length,0);
+assert(!h.banner,'the cooldown must be silent');
+// تلاش کهنه (بیش از ۴۵ ثانیه) → ریدیور خودکار با شمارندهٔ بالاتر
+h=await harness({attempt:JSON.stringify({v:latest,at:T-60000,n:1})});
+assert.equal(h.replacements.length,1,'after the cooldown the update retries by itself');
+assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,2);
+// سقف ۳ تلاش → پیام خطا بدون توصیهٔ «ببند و باز کن»، و دکمه‌ای که سد را دور می‌زند
+h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:3})});
+assert.equal(h.replacements.length,0);
+assert(h.banner,'after three attempts the user is told what happened');
+const bannerText=h.banner.children.map(c=>c.textContent||'').join(' ');
+assert(/کامل نشد/.test(bannerText),'error message shown');
+assert(!/کامل ببند/.test(bannerText),'no more «close the whole tab» advice');
+const retryBtn=h.banner.children.find(c=>c.className==='aop-update-go');
+assert(retryBtn&&typeof retryBtn.listeners.click==='function','retry button exists');
+retryBtn.listeners.click();
+assert.equal(h.replacements.length,1,'the retry button bypasses the guard');
+assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,1,'a manual retry starts a fresh cycle');
+
 /* ── release stamping ────────────────────────────────────────────────────── */
 const dir=await mkdtemp(join(tmpdir(),'aop-release-'));
 try{

@@ -33,7 +33,7 @@ const server = createServer(async (req, res) => {
         : chat === 'wait'
         ? '<div class="aop-chat"><div class="aop-msgs"><div class="aop-msg aop-msg-ai"><div class="aop-text">پاسخ</div></div><div class="aop-msg aop-msg-user"><div class="aop-text">سؤال تازه</div></div></div></div>'
         : '';
-      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end('<meta name="aop-release" content="'+fixtureVersion+'"><script src="./assets/js/platform-updates.js?v=3" defer></script>'+chatHtml+'<textarea aria-label="draft"></textarea>');return;
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end('<meta name="aop-release" content="'+fixtureVersion+'"><script src="./assets/js/platform-updates.js?v=6" defer></script>'+chatHtml+'<textarea aria-label="draft"></textarea>');return;
     }
     if(url.pathname==='/assets/data/release.json'){
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({version:release}));return;

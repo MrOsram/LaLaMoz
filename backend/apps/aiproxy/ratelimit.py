@@ -168,6 +168,26 @@ def check_global(*, uses_server_key: bool) -> JsonResponse | None:
     )
 
 
+def clear_duplicate(request, body: bytes) -> None:
+    """حذف نشان تکرار وقتی درخواستِ ثبت‌شده شکست خورده است.
+
+    نشان تکرار لحظهٔ ورود گذاشته می‌شود؛ اگر همان درخواست به بالادست نرسید یا
+    بالادست جواب نداد، کاربر حق دارد همان بدنه را دوباره بفرستد. بدون این، تلاش
+    مجددِ سمت فرانت (مثلاً بعد از 502/504) با 429 duplicate_request می‌خورد و
+    کاربر پیام اشتباه «درخواست تکراری» می‌گرفت در حالی که اصلاً پاسخی نگرفته بود.
+    فقط پاسخ‌های موفق نشان را نگه می‌دارند (رفتار قبلی برای ارسال دوبارهٔ واقعی).
+    """
+    window = float(getattr(settings, "AI_DUPLICATE_WINDOW", 5) or 0)
+    if window <= 0 or not body:
+        return
+    ip = client_ip(request)
+    digest = hashlib.sha256(ip.encode("utf8") + b"\x00" + body).hexdigest()
+    try:
+        cache.delete("ai:dup:" + digest)
+    except Exception:  # noqa: BLE001
+        logger.warning("AI duplicate-cache unavailable", exc_info=True)
+
+
 def check_duplicate(request, body: bytes) -> JsonResponse | None:
     """درخواست کاملاً یکسان از یک IP در پنجرهٔ کوتاه → کنترل (بدون مصرف بالادست)."""
     window = float(getattr(settings, "AI_DUPLICATE_WINDOW", 5) or 0)
