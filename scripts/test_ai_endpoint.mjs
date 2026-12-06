@@ -23,8 +23,8 @@ assert.equal(q('quota_exceeded','سهمیه سراسری تمام شد').code,'Q
 assert.equal(q('duplicate_request','درخواست تکراری').code,'QUOTA');
 // پیام کاربر همان detail فارسی سرور است
 assert.equal(q('daily_limit','سهمیه روز تمام شد').message,'سهمیه روز تمام شد');
-// خطای کلیدها (بدون کد سهمیه) مثل قبل retry می‌شود
-assert.equal(classify(429,JSON.stringify({code:'ai_all_keys_failed'})).code,'RATE');
+// خطای «همهٔ کلیدها» در بک‌اند 503 است → SERVER (retry)، نه QUOTA
+assert.equal(classify(503,JSON.stringify({code:'ai_all_keys_failed'})).code,'SERVER');
 // پروکسی: مسیر هم‌مبدأ و آدرس origin به‌جای رشتهٔ خالی
 assert(source.includes('${k}/api/v1/ai/chat/completions'));
 assert(source.includes('W1=()=>typeof location<"u"&&location.origin||""'));
