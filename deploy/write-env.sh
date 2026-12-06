@@ -112,7 +112,7 @@ if [[ "$RESTART" == "1" ]]; then
   systemctl restart aop-gunicorn
   for i in $(seq 1 20); do
     sleep 1
-    curl -fsS http://127.0.0.1/api/v1/health/ >/dev/null 2>&1 && { echo "✓ سرویس ری‌استارت شد (health ok)"; exit 0; }
+    curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ >/dev/null 2>&1 && { echo "✓ سرویس ری‌استارت شد (health ok)"; exit 0; }
   done
   echo "⚠️ سرویس بالا نیامد: journalctl -u aop-gunicorn -n 30 --no-pager"; exit 1
 fi

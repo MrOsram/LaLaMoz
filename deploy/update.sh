@@ -214,7 +214,7 @@ step "── بررسی سلامت (۶۰ ثانیه) ──"
 ok=0
 for i in $(seq 1 30); do
   sleep 2
-  if curl -fsS http://127.0.0.1/api/v1/health/ >/dev/null 2>&1; then ok=1; break; fi
+  if curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ >/dev/null 2>&1; then ok=1; break; fi
 done
 if [[ $ok -ne 1 ]]; then
   rollback_code
@@ -224,7 +224,7 @@ fi
 # ── اثبات نشست زنده از همین اجرا (root + سرویس تازه) ──
 # قدم «Assert live session lifetime» در workflow همین خطوط را از update.log می‌خوانَد؛
 # curl کاربر دیپلوی (aopdeploy) بهتازگی خالی برمی‌گرداند و نباید دروازهٔ سبز/قرمز شود.
-HEALTH=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null || true)
+HEALTH=$(curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ 2>/dev/null || true)
 SD=$(printf '%s' "$HEALTH" | grep -o '"session_days": *[0-9]*' | grep -o '[0-9]*$' | tail -1 || true)
 echo "session_days=${SD:-0}"
 printf 'health_json=%s\n' "$(printf '%s' "$HEALTH" | tr -d '\n')"

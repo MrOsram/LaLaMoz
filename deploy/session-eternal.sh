@@ -139,7 +139,7 @@ fi
 systemctl restart aop-gunicorn
 for i in $(seq 1 20); do
   sleep 1
-  if curl -fsS "http://127.0.0.1/api/v1/health/" >/dev/null 2>&1; then
+  if curl -fsS -H "X-Forwarded-Proto: https" "http://127.0.0.1:8001/api/v1/health/" >/dev/null 2>&1; then
     say "✓ سرویس با نشست بی‌پایان بالا آمد (health ok)"
     exit 0
   fi
