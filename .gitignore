@@ -36,3 +36,6 @@ Unselected files/
 
 # بررسی بصری محلی (scripts/visual_check.mjs) — اسکرین‌شات/گزارش موقت
 visual-shots/
+
+# خروجی موقت تست‌های مرورگری
+.tmp-shots/

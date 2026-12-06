@@ -24,3 +24,9 @@ REST_FRAMEWORK = {  # noqa: F405
     },
 }
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# سهمیه‌ها در تست عملاً خاموش؛ تست‌های محدودیت خودشان override_settings می‌کنند.
+AI_RATE_LIMIT_PER_MINUTE = 100000
+AI_RATE_LIMIT_PER_DAY = 1000000
+AI_GLOBAL_MINUTE_LIMIT = 1000000
+AI_GLOBAL_DAILY_LIMIT = 1000000
+AI_DUPLICATE_WINDOW = 0

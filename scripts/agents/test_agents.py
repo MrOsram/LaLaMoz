@@ -243,7 +243,9 @@ class AgentsTest(unittest.TestCase):
             {"planner", "builder", "reviewer", "qa", "tester",
              "security", "architect", "researcher", "docs",
              "visual-auditor", "a11y", "sync-auditor", "api-contract",
-             "projection-integrity", "release-readiness"},
+             "projection-integrity", "release-readiness",
+             "perf-auditor", "i18n-auditor", "data-auditor",
+             "cost-auditor", "observability", "dependency-auditor"},
         )
         for name, role in roles_mod.ROLES.items():
             self.assertTrue(role.get("label"), name)
@@ -298,7 +300,9 @@ class AgentsTest(unittest.TestCase):
         for name in ("planner", "builder", "reviewer", "qa", "tester",
                      "security", "architect", "researcher", "docs",
                      "visual-auditor", "a11y", "sync-auditor", "api-contract",
-                     "projection-integrity", "release-readiness"):
+                     "projection-integrity", "release-readiness",
+                     "perf-auditor", "i18n-auditor", "data-auditor",
+                     "cost-auditor", "observability", "dependency-auditor"):
             self.assertIn(name, proc.stdout)
 
     def test_cli_dry_run_masks_key(self):

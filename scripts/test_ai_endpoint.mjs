@@ -15,4 +15,17 @@ assert.equal(classify(400,'unknown model').code,'MODEL');
 assert.equal(classify(401,'unauthorized').code,'AUTH');
 assert.equal(classify(402,'insufficient balance').code,'PAY');
 assert.equal(classify(429,'rate limited').code,'RATE');
+// کدهای سهمیهٔ سرور → QUOTA (نمایش بدون retry تا درخواست بیشتر نزند)
+const q=(code,detail)=>classify(429,JSON.stringify({code,detail,retry_after:30}));
+assert.equal(q('rate_limited','ظرفیت پر شد').code,'QUOTA');
+assert.equal(q('daily_limit','سهمیه روز تمام شد').code,'QUOTA');
+assert.equal(q('quota_exceeded','سهمیه سراسری تمام شد').code,'QUOTA');
+assert.equal(q('duplicate_request','درخواست تکراری').code,'QUOTA');
+// پیام کاربر همان detail فارسی سرور است
+assert.equal(q('daily_limit','سهمیه روز تمام شد').message,'سهمیه روز تمام شد');
+// خطای کلیدها (بدون کد سهمیه) مثل قبل retry می‌شود
+assert.equal(classify(429,JSON.stringify({code:'ai_all_keys_failed'})).code,'RATE');
+// پروکسی: مسیر هم‌مبدأ و آدرس origin به‌جای رشتهٔ خالی
+assert(source.includes('${k}/api/v1/ai/chat/completions'));
+assert(source.includes('W1=()=>typeof location<"u"&&location.origin||""'));
 console.log('Coarena endpoint and error classification: OK');

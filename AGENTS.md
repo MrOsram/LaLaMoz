@@ -92,8 +92,11 @@ Rules of engagement:
 
 ## Local dev agents (`scripts/agents/`)
 
-A stdlib-only multi-agent CLI — **9 roles**: `planner` · `builder` · `reviewer` ·
-`qa` · `tester` · `security` · `architect` · `researcher` · `docs` — that talk to
+A stdlib-only multi-agent CLI — **21 roles**: `planner` · `builder` · `reviewer` ·
+`qa` · `tester` · `security` · `architect` · `researcher` · `docs` ·
+`visual-auditor` · `a11y` · `sync-auditor` · `api-contract` · `projection-integrity` ·
+`release-readiness` · `perf-auditor` · `i18n-auditor` · `data-auditor` ·
+`cost-auditor` · `observability` · `dependency-auditor` — that talk to
 the same Coarena gateway as the frontend (default model `gpt-6-luna`). The session
 agent orchestrates them: it dispatches, applies output, and still runs the real
 tests itself.

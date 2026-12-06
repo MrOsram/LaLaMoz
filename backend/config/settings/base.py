@@ -149,7 +149,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@example.com")
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2            # ۲ ساعت
 
 # ── پروکسی هوش مصنوعی (کلید فقط سمت سرور) ──
-AI_PROXY_ENABLED = env.bool("AI_PROXY_ENABLED", default=False)
+# پیش‌فرض روشن: با وجود کلیدها در سکرت‌های گیت‌هاب، اتصال بدون هیچ var دستی
+# انجام می‌شود. نبودِ کلید یعنی health.ai_proxy=false و فرانت حالت direct می‌ماند.
+AI_PROXY_ENABLED = env.bool("AI_PROXY_ENABLED", default=True)
 AI_UPSTREAM_BASE = env("AI_UPSTREAM_BASE", default="https://coarena.ai/api/v1")
 AI_UPSTREAM_KEY = env("AI_UPSTREAM_KEY", default="")
 # ── استخر کلیدها: چند کلید که «از هم حمایت می‌کنند» ──
@@ -192,6 +194,15 @@ AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودک�
 AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=0)
 AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=120.0)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
+# ── سهمیه‌های سمت سرور (هیچ‌کدام در فرانت‌اند پیاده نمی‌شوند) ──
+# per-IP: دقیقهٔ لغزان و روز ثابت — شناسه از X-Real-IP (nginx).
+AI_RATE_LIMIT_PER_MINUTE = env.int("AI_RATE_LIMIT_PER_MINUTE", default=7)
+AI_RATE_LIMIT_PER_DAY = env.int("AI_RATE_LIMIT_PER_DAY", default=100)
+# سراسری (فقط مصرف‌کنندهٔ کلید سرور): تخلیهٔ اعتبار از IPهای متعدد را می‌بندد.
+AI_GLOBAL_MINUTE_LIMIT = env.int("AI_GLOBAL_MINUTE_LIMIT", default=120)
+AI_GLOBAL_DAILY_LIMIT = env.int("AI_GLOBAL_DAILY_LIMIT", default=1000)
+# درخواست کاملاً یکسان از یک IP در این پنجره (ثانیه) → 429 duplicate_request. 0 = خاموش.
+AI_DUPLICATE_WINDOW = env.int("AI_DUPLICATE_WINDOW", default=5)
 
 # ── سرو فرانت‌اند توسط جنگو (فقط dev/preview؛ در production با Nginx) ──
 SERVE_FRONTEND = env.bool("SERVE_FRONTEND", default=False)

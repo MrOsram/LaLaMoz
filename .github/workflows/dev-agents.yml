@@ -39,6 +39,12 @@ on:
           - api-contract
           - projection-integrity
           - release-readiness
+          - perf-auditor
+          - i18n-auditor
+          - data-auditor
+          - cost-auditor
+          - observability
+          - dependency-auditor
       task:
         description: "Task / question for the agent"
         required: true
