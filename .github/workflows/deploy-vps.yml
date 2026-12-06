@@ -246,6 +246,21 @@ jobs:
           ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
             "rm -f '$APP_DIR/incoming/$RELEASE' '$APP_DIR/incoming/ai-${{ github.sha }}.env'"
 
+      # حتی وقتی Update شکست بخورد، فایلِ حاوی اسرار باید از incoming پاک شود
+      # (یافتهٔ sync-auditor: پاک‌سازی فقط در مسیر موفقیت بود).
+      - name: Cleanup staged AI env file (always)
+        if: always()
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes -o ConnectTimeout=15 \
+            "$VPS_USER@$VPS_HOST" \
+            "rm -f '$APP_DIR/incoming/ai-${{ github.sha }}.env' '$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz'" \
+            || echo "::warning::پاک‌سازی incoming انجام نشد؛ فایل مرحله‌شده را دستی حذف کن."
+
       # ادعای «نشست بی‌پایان» فقط وقتی پذیرفته است که خودِ سرور آن را تأیید کند.
       # جدا از update.sh نوشته شده تا مقدار قدیمی .env (۱۴ روز) اجرای سبز جعل نکند.
       - name: Assert live session lifetime on the server (10y)
