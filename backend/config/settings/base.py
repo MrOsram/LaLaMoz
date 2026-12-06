@@ -192,11 +192,19 @@ AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودک�
 # سقف مدل‌های امتحان‌شده در یک درخواست. ۰ = همهٔ زنجیره (اولویت ۱ + ۳۲ مدل اولویت ۲).
 # با ۹ کلید، بدترین حالت ۹×۳۳ تلاش است؛ برای پاسخ سریع‌تر مثلاً 3 بگذارید.
 AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=0)
-AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=120.0)
+# مهلت هر تلاش به بالادست. ۶۰ ثانیه کافی است (فرانت در ۹۰ ثانیه قطع می‌کند) و
+# failover به کلید بعدی را سریع‌تر می‌کند؛ برای تولید بلند ابزار هم کافی است.
+AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=60.0)
+# گفت‌وگوی آزاد (بدون tools): مهلت کوتاه‌تر + تلاش کمتر تا پاسخ در چند ثانیه برسد.
+# سقف تلاش چت = یک دور کامل کلیدها با حداقل این مقدار (fallback مدل).
+AI_CHAT_TIMEOUT = env.float("AI_CHAT_TIMEOUT", default=30.0)
+AI_CHAT_MAX_ATTEMPTS = env.int("AI_CHAT_MAX_ATTEMPTS", default=4)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 # ── سهمیه‌های سمت سرور (هیچ‌کدام در فرانت‌اند پیاده نمی‌شوند) ──
 # per-IP: دقیقهٔ لغزان و روز ثابت — شناسه از X-Real-IP (nginx).
-AI_RATE_LIMIT_PER_MINUTE = env.int("AI_RATE_LIMIT_PER_MINUTE", default=7)
+# ۲۰ در دقیقه: گفت‌وگوی پیوسته (چت) نباید بعد از ۷ پیام 429 بگیرد؛ سقف روزانه
+# (۱۰۰) و سقف سراسری همچنان تخلیهٔ اعتبار را می‌بندند.
+AI_RATE_LIMIT_PER_MINUTE = env.int("AI_RATE_LIMIT_PER_MINUTE", default=20)
 AI_RATE_LIMIT_PER_DAY = env.int("AI_RATE_LIMIT_PER_DAY", default=100)
 # سراسری (فقط مصرف‌کنندهٔ کلید سرور): تخلیهٔ اعتبار از IPهای متعدد را می‌بندد.
 AI_GLOBAL_MINUTE_LIMIT = env.int("AI_GLOBAL_MINUTE_LIMIT", default=120)
