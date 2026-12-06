@@ -293,25 +293,53 @@
    * (ai_keys.ready > 0). تا وقتی این مقدار معلوم نشده، false فرض می‌کنیم تا
    * پیام «کلید ثبت نشده» دقیقاً مثل قبل بماند. هیچ کلیدی خوانده یا چاپ نمی‌شود. */
   var SERVER_KEY_READY = false;
-  var SERVER_HEALTH_ASKED = false;
+  var SERVER_KEY_STATE = 0; /* 0 = نامعلوم، 1 = درخواست در جریان، 2 = پاسخ گرفتیم */
+  var SERVER_KEY_WAITERS = [];
 
-  function knowServerKey() {
-    if (SERVER_HEALTH_ASKED || typeof root.fetch !== 'function') return;
-    SERVER_HEALTH_ASKED = true;
+  /* بررسی سلامت سرور «تنبل» است و هرگز در زمان نصب fetch اجرا نمی‌شود:
+   * پیام‌های آنی (سلام/ممنون) باید صفر درخواست شبکه بفرستند. این تابع فقط
+   * زمانی صدا زده می‌شود که خودِ چت به نتیجه رسیده باشد (پایین، شاخهٔ NO_KEY).
+   * یک بار در هر بارگذاری صفحه؛ پاسخ در SERVER_KEY_READY نگه داشته می‌شود. */
+  function knowServerKey(done) {
+    if (typeof root.fetch !== 'function') { if (done) done(); return; }
+    if (SERVER_KEY_STATE === 2) { if (done) done(); return; }
+    if (done) SERVER_KEY_WAITERS.push(done);
+    if (SERVER_KEY_STATE === 1) return;
+    SERVER_KEY_STATE = 1;
+    function settle() {
+      SERVER_KEY_STATE = 2;
+      var waiters = SERVER_KEY_WAITERS;
+      SERVER_KEY_WAITERS = [];
+      for (var i = 0; i < waiters.length; i++) { try { waiters[i](); } catch (_) {} }
+    }
     try {
       root.fetch('/api/v1/health/', { credentials: 'same-origin' }).then(function (r) {
         return r.ok ? r.json() : null;
       }).then(function (data) {
         var keys = data && data.ai_keys;
         SERVER_KEY_READY = !!(keys && Number(keys.ready) > 0);
-      }).catch(function () { /* شبکه نه: همان وضع قبلی */ });
-    } catch (_) {}
+        settle();
+      }).catch(function () { settle(); /* شبکه نه: همان وضع «نامعلوم» */ });
+    } catch (_) { settle(); }
   }
 
-  /* «وضعیت» را فقط روی پیام خطای NO_KEY و فقط وقتی سرور مغز دارد بازنویسی می‌کنیم.
-   * پیش‌فرض no-op است: app.js دست‌نخورده می‌ماند و رفتار قبلی حفظ می‌شود. */
-  function patchNoKeyResponse(input, init, response) {
+  /* «وضعیت» را فقط روی خطای «کلید روی سرور نیست» و فقط وقتی سرور مغز دارد
+   * بازنویسی می‌کنیم. پیش‌فرض no-op است: app.js دست‌نخورده می‌ماند و رفتار
+   * قبلی حفظ می‌شود.
+   * منبع حقیقت دو حالت دارد:
+   *   ۱) app.js محلی (کلید دستگاه) → پاسخ every «کد NO_KEY» نیست، بلکه خطای
+   *      شبکه/سرور؛ در آن حالت سرور می‌گوید {"code":"ai_no_keys"}.
+   *   ۲) مسیر پروکسی محلی که خودِ app.js پرتاب می‌کند (پیش از هر درخواست).
+   * هر دو پوشش داده می‌شوند؛ هیچ کلیدی خوانده یا چاپ نمی‌شود. */
+  function isNoKeyResponse(response, raw) {
+    if (!response) return false;
+    if (raw && /"code"\s*:\s*"ai_no_keys"/.test(raw)) return true;
+    return false;
+  }
+
+  function patchNoKeyResponse(input, init, response, raw) {
     if (!SERVER_KEY_READY) return response;
+    if (!isNoKeyResponse(response, raw)) return response;
     var text = '';
     try {
       var body = init && init.body;
@@ -446,7 +474,9 @@
       if (!res.ok || ctype.indexOf('text/event-stream') < 0) {
         /* SSE برنگشت: همان پاسخ کامل را برگردان تا app.js مثل قبل مصرف کند */
         return res.text().then(function (txt) {
-          return { raw: txt, streamed: false };
+          /* کد وضعیت را نگه می‌داریم: پیش‌تر خطای 5xx به پاسخ 200 با بدنهٔ
+           * خطا تبدیل می‌شد و app.js پیام «ساختار ندارد» می‌گرفت. */
+          return { raw: txt, streamed: false, status: res.status };
         });
       }
       var reader = res.body.getReader();
@@ -521,10 +551,25 @@
   }
 
 
+  /* پاسخِ عادی را رد نمی‌کنیم؛ فقط وقتی خودِ پاسخ می‌گوید «کلیدی روی سرور
+   * نیست» و سرویس سلامت می‌گوید مغز موجود است، متن صادقانه جایگزین می‌شود.
+   * بررسی سلامت «تنبل» است: اول پاسخ واقعی، بعد (فقط در همین حالت) یک
+   * درخواست GET؛ پیام‌های آنی و پاسخ‌های سالم هیچ درخواست اضافه‌ای نمی‌زنند. */
+  function withNoKeyPatch(origFetch, input, opts) {
+    return Promise.resolve(origFetch(input, opts)).then(function (response) {
+      if (!response || response.status === 200) return response;
+      return response.clone().text().then(function (raw) {
+        if (!isNoKeyResponse(response, raw)) return response;
+        return new Promise(function (resolve) {
+          knowServerKey(function () { resolve(patchNoKeyResponse(input, opts, response, raw)); });
+        });
+      }).catch(function () { return response; });
+    });
+  }
+
   /* ── رهگیری fetch: فقط POST به chat/completions را لمس می‌کند ── */
   function installFetch() {
     if (typeof root.fetch !== 'function') return;
-    knowServerKey();
     var origFetch = root.fetch.bind(root);
     root.fetch = function (input, init) {
       try {
@@ -561,7 +606,13 @@
                   clearStream();
                   var text = rawContent(r.raw);
                   if (text.trim()) return assembleResponse(text, next.model);
-                  return new Response(r.raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+                  var status = (r && Number(r.status)) || 200;
+                  return withNoKeyPatch(function () {
+                    return Promise.resolve(new Response(r.raw, {
+                      status: (status >= 200 && status < 300) ? 502 : status,
+                      headers: { 'Content-Type': 'application/json' },
+                    }));
+                  }, input, opts);
                 }
                 /* جریان خالی یا خطا: مسیر عادی، ولی دیگر استریم را امتحان نکن */
                 clearStream();
@@ -572,7 +623,9 @@
                 return origFetch(input, opts);
               });
             }
-            return origFetch(input, opts);
+            /* مسیر عادی: پاسخ را می‌بینیم و اگر خطای «کلید روی سرور نیست»
+             * بود و سلامت سرور تأیید کرد که مغز دارد، پیام صادقانه می‌دهیم. */
+            return withNoKeyPatch(origFetch, input, opts);
           }
         }
       } catch (_) { /* در صورت خطا، رفتار اصلی حفظ می‌شود */ }
