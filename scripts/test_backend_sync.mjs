@@ -234,6 +234,21 @@ test('relative AI path stays same-origin: CSRF without key, own key header with 
   assert.equal(new Headers(calls[2].opts.headers).get('X-CSRFToken'), null);
 });
 
+test('CSRF unavailable → request is never sent; honest network-style rejection', async (t) => {
+  const { sync } = setup(t);
+  const calls = [];
+  globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true, status: 200 }; };
+  sync.configure({ backend: true, aiProxy: true });
+  globalThis.AOPApi.getCsrf = () => '';
+  globalThis.AOPApi.ensureCsrf = async () => { throw new Error('offline'); };
+  await assert.rejects(
+    () => globalThis.fetch('/api/v1/ai/chat/completions', { method: 'POST', body: '{"messages":[]}' }),
+    (e) => /fetch|network/i.test(String(e && e.message)),
+    'باید با خطای شبکهٔ صادقانه رد شود (پیام با نگاشت NET در app.js هم‌خوان)',
+  );
+  assert.equal(calls.length, 0, 'درخواست بدون توکن CSRF نباید اصلاً ارسال شود');
+});
+
 test('no AI key literal is embedded in the shipped bundle', () => {
   const app = readFileSync(join(here, '..', 'assets', 'js', 'app.js'), 'utf8');
   assert.equal(/coa_[a-f0-9]{16,}/.test(app), false, 'app.js still contains a coa_ key literal');

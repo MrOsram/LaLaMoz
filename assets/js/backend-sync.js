@@ -347,7 +347,12 @@
           if (method !== 'GET' && method !== 'HEAD') {
             var token = root.AOPApi.getCsrf();
             if (!token) { try { await root.AOPApi.ensureCsrf(); token = root.AOPApi.getCsrf(); } catch (_) {} }
-            if (token) headers.set('X-CSRFToken', token);
+            if (!token) {
+              /* P0 (بررسی api-contract): بدون توکن، ارسال = 403 قطعی. درخواست را
+                 اصلاً نفرست؛ خطاِ صادقانهٔ شبکه بده (پیام با نگاشت NET در app.js هم‌خوان). */
+              return Promise.reject(new DOMException('Failed to fetch', 'TypeError'));
+            }
+            headers.set('X-CSRFToken', token);
           }
           opts.headers = headers;
           opts.credentials = 'same-origin';
