@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-vmrIbZ7Gk4xc+2oA4iCnUhoBksPHBGlj1DjkvbKJqFQ=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -1467,7 +1467,9 @@ function makeRuler(el, cfg) {
       setVal(st.val + vu); vu *= 0.93;
       st.raf = requestAnimationFrame(decay);
     };
-    if (Math.abs(vu) > st.step * 0.6) st.raf = requestAnimationFrame(decay); else setVal(st.val);
+    /* کاهش حرکت: بدون اینرسی — چسبیدن آنی به ارزش، نه لغزش چند فریمی */
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion && Math.abs(vu) > st.step * 0.6) st.raf = requestAnimationFrame(decay); else setVal(st.val);
   };
   el.addEventListener("pointerup", endDrag); el.addEventListener("pointercancel", endDrag);
   el.addEventListener("wheel", (e) => { e.preventDefault(); const k = st.step >= 1 ? 1 : 5; setVal(st.val + (e.deltaY > 0 ? 1 : -1) * st.step * k); }, { passive: false });
@@ -1561,7 +1563,12 @@ function paintWheel() {
 }
 let wheelRaf = 0;
 wheelEl.addEventListener("scroll", () => { cancelAnimationFrame(wheelRaf); wheelRaf = requestAnimationFrame(() => { paintWheel(); save(); }); });
-wheelEl.addEventListener("click", (e) => { const it = e.target.closest(".wheel-item"); if (it) wheelEl.scrollTo({ top: (+it.dataset.age - AGE_MIN) * ITEM_H, behavior: "smooth" }); });
+wheelEl.addEventListener("click", (e) => {
+  const it = e.target.closest(".wheel-item");
+  if (!it) return;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  wheelEl.scrollTo({ top: (+it.dataset.age - AGE_MIN) * ITEM_H, behavior: reduceMotion ? "auto" : "smooth" });
+});
 wheelEl.addEventListener("keydown", (e) => {
   const map = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 };
   let next = null;
