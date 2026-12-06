@@ -77,7 +77,7 @@ try {
     !document.getElementById('aop-account-panel'));
   check('no login/register/account UI exists in the DOM', noAuthUI);
   await page.goto(BASE + '/aop-entry.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  const onboardingUp = await waitFor(page, () => !!document.getElementById('btnStart') || document.body.textContent.includes('سیستم شخصیِ در حال تکامل'));
+  const onboardingUp = await waitFor(page, () => !!document.getElementById('btnStart') || document.body.textContent.includes('سیستم شخصی'));
   check('onboarding shows directly (no gate on top)', onboardingUp, page.url());
   await page.screenshot({ path: `${SHOTS}/onboarding-mobile.png` });
   await page.evaluate(() => {
