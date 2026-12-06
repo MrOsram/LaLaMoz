@@ -3918,7 +3918,7 @@ header.sticky .aop-topbar.aop-topbar-v2{
 header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
   order:0;
   direction:ltr;
-  margin:0 0 0 6px;
+  margin:0 0 0 12px;
 }
 header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
   order:1;
