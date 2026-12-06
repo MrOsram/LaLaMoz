@@ -30,3 +30,6 @@ AI_RATE_LIMIT_PER_DAY = 1000000
 AI_GLOBAL_MINUTE_LIMIT = 1000000
 AI_GLOBAL_DAILY_LIMIT = 1000000
 AI_DUPLICATE_WINDOW = 0
+
+# پرداخت آزمایشی تعهد روزانه — تا اتصال درگاه واقعی و بررسی حقوقی (مأموریت بخش ۲۰)
+COMMITMENT_SANDBOX_PAY = True

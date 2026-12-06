@@ -158,6 +158,12 @@
       ]
     },
     {
+      "text": "(آزمایشی)",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "(خالی)",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -170,9 +176,21 @@
       ]
     },
     {
+      "text": "(قابل پرداخت:",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "(پروکسی) پاسخ می‌دهد و این دستگاه به آن متصل نشده است — بنابراین به‌جای",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": ")؛ مبلغ مورد اختلاف از قابل‌پرداخت جدا شد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -197,6 +215,12 @@
       "text": ". برنامهٔ کالری دقیقاً از همین‌ها ساخته می‌شود؛ یا تغییرشان بده، یا صریحاً تأیید کن.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": ". تصمیم با شماست.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -497,6 +521,12 @@
       "text": "آهنگ",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "آیا از پذیرش جریمهٔ",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -959,6 +989,24 @@
       ]
     },
     {
+      "text": "اعتراض ثبت شد (",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "اعتراضی ثبت نشده است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "اعتراض‌ها",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "افزایش تدریجی",
       "sources": [
         "aop-entry.html"
@@ -1004,6 +1052,12 @@
       "text": "افزودن غذا",
       "sources": [
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "افزودن فعالیت به تعهد",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -1145,7 +1199,8 @@
     {
       "text": "انجام‌شده",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/app.js",
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -1583,6 +1638,7 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js",
+        "assets/js/commitment-daily.js",
         "assets/js/voice-vocabulary.js"
       ]
     },
@@ -1650,6 +1706,12 @@
       "text": "باشگاه",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "باقی‌مانده",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -1886,6 +1948,12 @@
       "sources": [
         "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "بررسی و تصمیم",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2159,6 +2227,12 @@
       ]
     },
     {
+      "text": "بستن این پنجره بدون تأیید، جریمه‌ای ثبت نمی‌کند.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "بستن بدون تصمیم",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -2188,6 +2262,12 @@
       "text": "بستن فهرست",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "بستن فهرست فعالیت‌ها",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2427,6 +2507,12 @@
       ]
     },
     {
+      "text": "تأیید پذیرش جریمه",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "تا پایان حرکت",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2658,7 +2744,25 @@
       ]
     },
     {
+      "text": "تعهد روزانه",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه باز شد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "تعهد فعال شد. هر روز فقط یک صورتحساب برایت صادر می‌شود.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "تعهد متوقف شد. سوابق و جریمه‌های پذیرفته‌شدهٔ قبلی دست‌نخورده ماندند.",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -2822,6 +2926,7 @@
       "text": "تنظیمات",
       "sources": [
         "assets/js/app.js",
+        "assets/js/commitment-daily.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
@@ -2872,6 +2977,12 @@
       "text": "توضیح کوتاه فارسی درباره فرض مقدار",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "توقف تعهد برای آینده",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2952,6 +3063,12 @@
       ]
     },
     {
+      "text": "ثبت اعتراض",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "ثبت تعداد لیوان آب",
       "sources": [
         "assets/js/app.js"
@@ -2992,6 +3109,12 @@
       "text": "ثبت روزانهٔ من",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ثبت شد. پرداخت واقعی پس از اتصال درگاه فعال می‌شود.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -3086,6 +3209,12 @@
     },
     {
       "text": "جریمه پذیرفته شد. پرداخت کاملاً اختیاری و دستی است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "جریمهٔ احتمالی:",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -3331,7 +3460,8 @@
       "text": "حذف",
       "sources": [
         "assets/js/ai-fast-chat.js",
-        "assets/js/app.js"
+        "assets/js/app.js",
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -3356,6 +3486,18 @@
       "text": "حذف و تغییر ابعاد را در یک درخواست جداگانه انجام دهید.",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "حذف یک فعالیت فقط تعهدِ آینده را متوقف می‌کند؛ جریمه‌های قبی پذیرفته‌شده دست‌نخورده می‌مانند.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "حذف‌شده از سند",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -3447,6 +3589,7 @@
       "text": "خانه",
       "sources": [
         "assets/js/aop-workout.js",
+        "assets/js/commitment-daily.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
@@ -3748,6 +3891,12 @@
       ]
     },
     {
+      "text": "داشبورد تعهد روزانه",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "دانشجو / دانش‌آموز",
       "sources": [
         "aop-entry.html"
@@ -3785,6 +3934,12 @@
       ]
     },
     {
+      "text": "در انتظار",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "در انتظار تایید تو",
       "sources": [
         "assets/js/app.js"
@@ -3812,6 +3967,12 @@
       "text": "در این کادر طبیعی بنویس: «برای امروز دو مأموریت بساز». نتیجه را بررسی کن؛ کار حساس تأیید می‌خواهد.",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "در بررسی",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -4108,6 +4269,18 @@
       "text": "دلم گرفته",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "دلیل",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "دلیل اعتراض، مثلاً: فعالیت را انجام داده‌ام",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -4434,6 +4607,12 @@
       ]
     },
     {
+      "text": "رد‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "رشد جدی",
       "sources": [
         "aop-entry.html"
@@ -4611,6 +4790,12 @@
       "text": "زمان بندی",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "زمان پذیرش",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -5027,6 +5212,12 @@
       ]
     },
     {
+      "text": "سوابق پرداخت",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "سوال",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -5258,6 +5449,12 @@
       ]
     },
     {
+      "text": "شروع دوبارهٔ تعهد",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "شروع دیکته",
       "sources": [
         "assets/js/voice-control.js",
@@ -5454,6 +5651,18 @@
       ]
     },
     {
+      "text": "صدور گزارش امروز",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "صدور/به‌روزرسانی گزارش امروز",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "صفت",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -5551,7 +5760,25 @@
       ]
     },
     {
+      "text": "صورتحساب #",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "صورتحساب مورد اعتراض",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "صورتحساب پیدا نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "صورتحساب‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -5795,7 +6022,8 @@
       "text": "فعال",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/app.js",
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -5811,6 +6039,12 @@
       ]
     },
     {
+      "text": "فعالیت از تعهد آینده حذف شد؛ سوابق مالی قبلی دست‌نخورده ماند.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "فعالیت انجام‌نشده",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -5823,15 +6057,33 @@
       ]
     },
     {
+      "text": "فعالیت متعهدشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "فعالیت متوسط",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
+      "text": "فعالیت مشمول تعهد شد؛ مبلغ جریمهٔ احتمالی آن:",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "فعالیت و مدت آن را بنویس؛ برآورد را پیش از ثبت بررسی و در صورت نیاز اصلاح کن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "فعالیت واجد شرایط دیگری نداری.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -5844,6 +6096,12 @@
       "text": "فعالیت گروهی",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "فعالیت‌ها",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -6166,6 +6424,12 @@
       ]
     },
     {
+      "text": "لغوشده — معاف",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "لواش",
       "sources": [
         "assets/js/app.js"
@@ -6373,6 +6637,18 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "مبلغ مورد اعتراض (تومان)",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "مبلغ مورد اعتراض از قابل‌پرداخت جدا می‌شود؛ هیچ سابقهٔ حسابرسی حذف نمی‌شود.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -6618,6 +6894,18 @@
       ]
     },
     {
+      "text": "مشاهده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "مشاهده گزارش",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "مشاهدهٔ جزئیات ریزمغذی‌ها، ویتامین‌ها و املاح معدنی (RDA)",
       "sources": [
         "assets/js/app.js"
@@ -6639,6 +6927,12 @@
       "text": "مشاوره‌ی تمرینی",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "مشمول می‌کنم",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -6714,6 +7008,18 @@
       ]
     },
     {
+      "text": "من موز قرمز را بردم",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "منتظر تصمیم شما",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "منتظر مقدار",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -6759,9 +7065,33 @@
       ]
     },
     {
+      "text": "مهلت نامشخص — معاف",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "مهلت:",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "موز",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "موز قرمز بردم",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "موز قرمز را بردم",
+      "sources": [
+        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -6909,6 +7239,12 @@
       ]
     },
     {
+      "text": "ناموفق",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "نام‌های قابل گفتن در صفحهٔ فعلی",
       "sources": [
         "assets/js/voice-control.js"
@@ -6996,6 +7332,12 @@
       "text": "نسخهٔ تازه آماده است؛ برای اعمال، دکمه را بزن.",
       "sources": [
         "assets/js/platform-updates.js"
+      ]
+    },
+    {
+      "text": "نسخهٔ قوانین (قفل‌شده)",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -7506,6 +7848,18 @@
       ]
     },
     {
+      "text": "هنوز صورتحسابی صادر نشده است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "هنوز فعالیتی مشمول تعهد نکرده‌ای. فقط با تأیید خودت اضافه می‌شود.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "هنوز ماموریت ویژه‌ای نداری",
       "sources": [
         "assets/js/app.js"
@@ -7664,7 +8018,8 @@
     {
       "text": "وضعیت",
       "sources": [
-        "assets/js/ai-fast-chat.js"
+        "assets/js/ai-fast-chat.js",
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -8006,6 +8361,12 @@
       ]
     },
     {
+      "text": "پذیرفته‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "پر کردن با AI",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -8013,6 +8374,42 @@
     },
     {
       "text": "پرداخت",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت #",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت آزمایشی",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداختی ثبت نشده است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌نشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌های ثبت‌شده",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -8223,6 +8620,12 @@
       "text": "پیدا نشد",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "پیش از افزودن، جریمهٔ احتمالی هر فعالیت نمایش داده می‌شود. فعالیت‌های قدیمی خودکار مشمول نمی‌شوند.",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -8997,6 +9400,18 @@
       "text": "گزارش CSV دانلود شد.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "گزارش امروز",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "گزارش تعهد روزانه آماده است —",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {

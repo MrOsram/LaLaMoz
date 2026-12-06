@@ -195,6 +195,7 @@ function execute(command){
   if(visibleModal())return 'برای اجرای فرمان، ابتدا پنجرهٔ باز را ببندید.';
   const focused=document.activeElement;
   if(!['route','subroute','up','down','left','right','top','bottom'].includes(command.type)&&focused && (focused.matches('input, textarea, select') || focused.isContentEditable))return 'برای اجرای فرمان ابتدا از کادر نوشتن خارج شوید.';
+  if(command.type==='commitment-open'){window.dispatchEvent(new CustomEvent('aop:commitment-open'));return 'تعهد روزانه باز شد.';}
   if(command.type==='subroute'){
     const token=generation, navigation=pendingNavigation;
     location.hash='#/'+command.route;

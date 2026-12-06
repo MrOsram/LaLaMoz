@@ -4,6 +4,8 @@
  * - هیچ محاسبهٔ مالی این‌جا نیست: مبلغ/سقف/تصمیم فقط از سرور می‌آید.
  * - بستن مدال = هیچ تصمیمی؛ پذیرش نیازمند کلیک صریح «تأیید نهایی» است.
  * - «رد می‌کنم» هیچ محدودیتی در پلتفرم ایجاد نمی‌کند و چیزی ثبت نمی‌شود (فقط لاگ سرور).
+ * - پذیرش جریمه دو مرحله دارد (پیشنهاد ← تأیید نهایی)؛ پرداخت فقط با اقدام مستقیم کاربر
+ *   و تأیید سمت سرور (حالت آزمایشی تا اتصال درگاه واقعی).
  * - هیچ MutationObserver ای روی document.body نیست (علت ریشه‌ای فریز قبلی چت)؛
  *   فقط یک‌بار `#aop-commit-root` ساخته می‌شود و state داخلی با replaceChildren
  *   به‌روز می‌شود — بدون حلقهٔ بازخورد.
@@ -17,14 +19,21 @@
   var API = "/api/v1/commitments";
   var state = {
     open: false,
-    step: "intro", // intro | confirm | invoice | done | error
+    step: "intro", // intro | confirm | invoice | invoice-confirm | home | done
+    tab: "home", // home | tasks | invoices | disputes | settings
     intro: null,
+    status: null,
     invoice: null,
+    disputes: null,
+    picker: false,
+    pickerQuests: null,
     loading: false,
     error: "",
     message: "",
   };
   var root = null;
+  var lastFocus = null;
+  var issueTried = false;
 
   /* ------------------------------------------------------------------ utils */
 
@@ -83,6 +92,21 @@
     return node;
   }
 
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function commitment() {
+    return (state.status && state.status.commitment) || null;
+  }
+
+  function refreshStatus() {
+    return api("/status/").then(function (data) {
+      state.status = data;
+      return data;
+    });
+  }
+
   /* ------------------------------------------------------------------- root */
 
   function ensureRoot() {
@@ -106,8 +130,6 @@
     lastFocus = null;
   }
 
-  var lastFocus = null;
-
   function trapFocus(panel) {
     panel.addEventListener("keydown", function (event) {
       if (event.key === "Escape") { event.preventDefault(); close(); return; }
@@ -119,6 +141,60 @@
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
+  }
+
+  /* ------------------------------------------------------- اعلان روزانه (Toast) */
+
+  /* اعلان غیرمستقیم و غیرتهدیدآمیز؛ یک بار برای هر صورتحساب، فقط برای دارندگان تعهد فعال. */
+  function showToast(invoice) {
+    try {
+      if (sessionStorage.getItem("aop.commit.seen." + invoice.id)) return;
+      sessionStorage.setItem("aop.commit.seen." + invoice.id, "1");
+    } catch (_) {}
+    var host = document.getElementById("aop-commit-toast-root");
+    if (!host) {
+      host = el("div", { id: "aop-commit-toast-root" });
+      document.body.appendChild(host);
+    }
+    host.replaceChildren();
+    var toast = el("div", { class: "aop-commit-toast", role: "status" }, [
+      el("p", { class: "aop-commit-toast-text",
+        text: "گزارش تعهد روزانه آماده است — " + money(invoice.amount || 0) + ". تصمیم با شماست." }),
+      el("div", { class: "aop-commit-toast-actions" }, [
+        el("button", { class: "aop-commit-btn aop-commit-btn--primary aop-commit-toast-btn", type: "button",
+          text: "مشاهده گزارش",
+          onclick: function () { host.replaceChildren(); open({ invoiceId: invoice.id }); } }),
+        el("button", { class: "aop-commit-btn aop-commit-btn--quiet aop-commit-toast-btn", type: "button",
+          text: "بستن", onclick: function () { host.replaceChildren(); } }),
+      ]),
+    ]);
+    host.appendChild(toast);
+    setTimeout(function () { if (host.contains(toast)) host.replaceChildren(); }, 9000);
+  }
+
+  /* جایگزین cron سمت سرور (که روی VPS محدودیت دارد): سرور idempotent است؛
+     کلاینت فقط یک‌بار در روز درخواست می‌زند و در صورت وجود گزارشِ تصمیم‌نشده اعلان می‌دهد. */
+  function maybeIssueToday() {
+    if (issueTried) return;
+    issueTried = true;
+    var day = todayISO();
+    try { if (sessionStorage.getItem("aop.commit.issued." + day)) { notifyPending(); return; } } catch (_) {}
+    api("/invoices/issue/", { method: "POST", body: {} })
+      .then(function (invoice) {
+        try { sessionStorage.setItem("aop.commit.issued." + day, "1"); } catch (_) {}
+        if (invoice && invoice.decision === "pending") showToast(invoice);
+        return refreshStatus();
+      })
+      .then(function () { if (state.open && state.step === "home") render(); })
+      .catch(function () { /* بدون تعهد فعال یا خطا — بی‌صدا؛ هیچ فشاری به کاربر */ });
+  }
+
+  function notifyPending() {
+    var rows = (state.status && state.status.invoices) || [];
+    var pending = rows.filter(function (row) {
+      return row.date === todayISO() && row.decision === "pending";
+    })[0];
+    if (pending) showToast(pending);
   }
 
   /* ---------------------------------------------------------------- content */
@@ -204,6 +280,20 @@
       rows = [el("li", { class: "aop-commit-row aop-commit-row--safe" }, [el("span", { text: "هیچ فعالیت انجام‌نشده‌ای ثبت نشد." })])];
     }
     var decided = invoice.decision && invoice.decision !== "pending";
+    var payable = Number(invoice.payable) || 0;
+    var payRow = [];
+    if (invoice.decision === "accepted" && payable > 0) {
+      payRow = [
+        el("div", { class: "aop-commit-actions" }, [
+          el("button", {
+            class: "aop-commit-btn aop-commit-btn--primary", type: "button",
+            text: "پرداخت " + money(payable) + " (آزمایشی)",
+            disabled: state.loading ? "disabled" : null, onclick: pay,
+          }),
+        ]),
+        el("p", { class: "aop-commit-hint", text: "مبلغ دقیق پیش از پرداخت نمایش داده شد. پرداخت واقعی پس از اتصال درگاه و بررسی حقوقی فعال می‌شود؛ هیچ برداشت خودکاری وجود ندارد." }),
+      ];
+    }
     return el("div", {}, [
       el("div", { class: "aop-commit-math" }, [
         el("div", { class: "aop-commit-stat" }, [el("b", { text: fa(invoice.missed_count || 0) }), el("span", { text: "فعالیت انجام‌نشده" })]),
@@ -211,12 +301,12 @@
       ]),
       el("ul", { class: "aop-commit-list" }, rows),
       decided
-        ? el("p", { class: "aop-commit-hint", text: invoice.decision === "accepted" ? "این جریمه را پذیرفته‌ای. مبلغ قابل پرداخت: " + money(invoice.payable || 0) : "این جریمه را رد کردی؛ هیچ بدهی ثبت نشد." })
+        ? el("p", { class: "aop-commit-hint", text: invoice.decision === "accepted" ? "این جریمه را پذیرفته‌ای. مبلغ قابل پرداخت: " + money(payable) : "این جریمه را رد کردی؛ هیچ بدهی ثبت نشد." })
         : el("div", { class: "aop-commit-actions" }, [
             el("button", {
               class: "aop-commit-btn aop-commit-btn--danger", type: "button", text: "این جریمه را می‌پذیرم",
               disabled: state.loading ? "disabled" : null,
-              onclick: function () { decide(invoice.id, "accepted"); },
+              onclick: function () { state.step = "invoice-confirm"; render(); },
             }),
             el("button", {
               class: "aop-commit-btn aop-commit-btn--quiet", type: "button", text: "رد می‌کنم، بدون بدهی",
@@ -224,7 +314,346 @@
               onclick: function () { decide(invoice.id, "rejected"); },
             }),
           ]),
+      payRow.length ? el("div", {}, payRow) : null,
       statusBlock(),
+    ]);
+  }
+
+  /* مرحلهٔ مستقل تأیید پذیرش جریمه (مأموریت بخش ۷) — بدون این مرحله هیچ چیزی ثبت نمی‌شود. */
+  function invoiceConfirmView() {
+    var invoice = state.invoice || {};
+    return el("div", {}, [
+      el("p", { class: "aop-commit-body",
+        text: "آیا از پذیرش جریمهٔ " + money(invoice.amount || 0) + " اطمینان داری؟\n\nبا تأیید این مرحله، مبلغ به صورتحساب تعهداتت اضافه می‌شود." }),
+      el("div", { class: "aop-commit-actions" }, [
+        el("button", {
+          class: "aop-commit-btn aop-commit-btn--primary", type: "button", text: "تأیید پذیرش جریمه",
+          disabled: state.loading ? "disabled" : null,
+          onclick: function () { decide(invoice.id, "accepted"); },
+        }),
+        el("button", {
+          class: "aop-commit-btn aop-commit-btn--quiet", type: "button", text: "بازگشت",
+          onclick: function () { state.error = ""; state.step = "invoice"; render(); },
+        }),
+      ]),
+      el("p", { class: "aop-commit-hint", text: "بستن این پنجره بدون تأیید، جریمه‌ای ثبت نمی‌کند." }),
+      statusBlock(),
+    ]);
+  }
+
+  /* --------------------------------------------------------------- داشبورد */
+
+  var TABS = [
+    { id: "home", label: "خانه" },
+    { id: "tasks", label: "فعالیت‌ها" },
+    { id: "invoices", label: "صورتحساب‌ها" },
+    { id: "disputes", label: "اعتراض‌ها" },
+    { id: "settings", label: "تنظیمات" },
+  ];
+
+  function tabsBar() {
+    return el("div", { class: "aop-commit-tabs", role: "tablist" }, TABS.map(function (tab) {
+      return el("button", {
+        class: "aop-commit-tab" + (state.tab === tab.id ? " is-on" : ""),
+        type: "button", role: "tab",
+        "aria-selected": state.tab === tab.id ? "true" : "false",
+        text: tab.label,
+        onclick: function () { switchTab(tab.id); },
+      });
+    }));
+  }
+
+  function switchTab(id) {
+    state.tab = id;
+    state.error = "";
+    if (id === "disputes" && !state.disputes) {
+      state.loading = true;
+      render();
+      api("/disputes/list/").then(function (data) {
+        state.disputes = data.results || [];
+        state.loading = false;
+        render();
+      }).catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+      return;
+    }
+    render();
+  }
+
+  function decisionChip(decision) {
+    if (decision === "accepted") return el("span", { class: "aop-commit-chip aop-commit-chip--warn", text: "پذیرفته‌شده" });
+    if (decision === "rejected") return el("span", { class: "aop-commit-chip aop-commit-chip--ok", text: "رد‌شده" });
+    return el("span", { class: "aop-commit-chip", text: "منتظر تصمیم شما" });
+  }
+
+  function homeView() {
+    var st = state.status || {};
+    var c = st.commitment;
+    if (!c) return introView();
+    var counts = c.counts || { committed: 0, done: 0, remaining: 0 };
+    var invoices = st.invoices || [];
+    var payments = st.payments || [];
+    var todayRows = invoices.filter(function (row) { return row.date === todayISO(); });
+    var pending = todayRows.filter(function (row) { return row.decision === "pending"; })[0];
+    var decidedToday = todayRows.filter(function (row) { return row.decision !== "pending"; })[0];
+    var acceptedUnpaid = invoices.reduce(function (sum, row) {
+      return sum + (row.decision === "accepted" ? Number(row.payable) || 0 : 0);
+    }, 0);
+    var paidTotal = payments.reduce(function (sum, p) {
+      return sum + (p.state === "paid" ? Number(p.amount) || 0 : 0);
+    }, 0);
+
+    var blocks = [
+      el("div", { class: "aop-commit-math" }, [
+        el("div", { class: "aop-commit-stat" }, [el("b", { text: fa(counts.committed) }), el("span", { text: "فعالیت متعهدشده" })]),
+        el("div", { class: "aop-commit-stat" }, [el("b", { text: fa(counts.remaining) }), el("span", { text: "باقی‌مانده" })]),
+      ]),
+      el("div", { class: "aop-commit-math" }, [
+        el("div", { class: "aop-commit-stat" }, [el("b", { text: fa(counts.done) }), el("span", { text: "انجام‌شده" })]),
+        el("div", { class: "aop-commit-stat" }, [el("b", { text: money(acceptedUnpaid) }), el("span", { text: "پرداخت‌نشده" })]),
+      ]),
+      el("ul", { class: "aop-commit-list" }, [
+        el("li", { class: "aop-commit-row" }, [
+          el("span", {}, [el("b", { text: "گزارش امروز " }), decisionChip(pending ? "pending" : (decidedToday && decidedToday.decision))]),
+          pending
+            ? el("button", { class: "aop-commit-btn aop-commit-btn--primary aop-commit-inline", type: "button",
+                text: "بررسی و تصمیم", onclick: function () { state.invoice = pending; state.step = "invoice"; render(); } })
+            : decidedToday
+              ? el("button", { class: "aop-commit-btn aop-commit-inline", type: "button",
+                  text: "مشاهده", onclick: function () { state.invoice = decidedToday; state.step = "invoice"; render(); } })
+              : el("button", { class: "aop-commit-btn aop-commit-inline", type: "button",
+                  text: "صدور گزارش امروز", onclick: issueToday }),
+        ]),
+        el("li", { class: "aop-commit-row" }, [
+          el("span", { text: "پرداخت‌های ثبت‌شده" }),
+          el("span", { class: "aop-commit-amount", text: money(paidTotal) }),
+        ]),
+      ]),
+      el("p", { class: "aop-commit-hint",
+        text: "گزارش روزانه فقط پیشنهاد است؛ تا خودت تأیید نکنی هیچ بدهی‌ای ثبت نمی‌شود. بستن پنجره هیچ تصمیمی نیست." }),
+      statusBlock(),
+    ];
+    return el("div", {}, blocks);
+  }
+
+  function statusLabel(s) {
+    if (s === "done") return el("span", { class: "aop-commit-chip aop-commit-chip--ok", text: "انجام‌شده" });
+    if (s === "canceled" || s === "cancelled" || s === "exempt") return el("span", { class: "aop-commit-chip aop-commit-chip--ok", text: "لغوشده — معاف" });
+    if (s === "removed") return el("span", { class: "aop-commit-chip", text: "حذف‌شده از سند" });
+    return el("span", { class: "aop-commit-chip aop-commit-chip--warn", text: "در انتظار" });
+  }
+
+  function tasksView() {
+    var c = commitment();
+    if (!c) return introView();
+    var amount = (state.intro || {}).per_task_amount || 10000;
+    var rows = (c.tasks || []).map(function (task) {
+      var meta = el("span", { class: "aop-commit-meta" }, [
+        el("b", { text: task.title || task.quest_client_id }),
+        task.due_date ? el("i", { text: "مهلت: " + fa(task.due_date) }) : el("i", { text: "مهلت نامشخص — معاف" }),
+        statusLabel(task.status),
+      ]);
+      var canRemove = task.status !== "done" && task.status !== "canceled";
+      return el("li", { class: "aop-commit-row aop-commit-task" }, [
+        meta,
+        el("span", { class: "aop-commit-task-side" }, [
+          el("span", { class: "aop-commit-amount", text: money(task.per_task_amount || amount) }),
+          canRemove
+            ? el("button", { class: "aop-commit-btn aop-commit-mini", type: "button", text: "حذف",
+                onclick: function () { excludeTask(task.quest_client_id); } })
+            : null,
+        ]),
+      ]);
+    });
+    if (!rows.length) {
+      rows = [el("li", { class: "aop-commit-row aop-commit-row--safe" },
+        [el("span", { text: "هنوز فعالیتی مشمول تعهد نکرده‌ای. فقط با تأیید خودت اضافه می‌شود." })])];
+    }
+
+    var picker = null;
+    if (state.picker) {
+      var quests = state.pickerQuests;
+      picker = el("div", { class: "aop-commit-picker" }, [
+        el("p", { class: "aop-commit-hint",
+          text: "پیش از افزودن، جریمهٔ احتمالی هر فعالیت نمایش داده می‌شود. فعالیت‌های قدیمی خودکار مشمول نمی‌شوند." }),
+        quests === null
+          ? el("div", { class: "aop-commit-skeleton" }, [el("span"), el("span")])
+          : quests.length
+            ? el("ul", { class: "aop-commit-list" }, quests.map(function (q) {
+                return el("li", { class: "aop-commit-row" }, [
+                  el("span", { class: "aop-commit-meta" }, [
+                    el("b", { text: q.title || q.id }),
+                    q.due ? el("i", { text: "مهلت: " + fa(String(q.due).slice(0, 10)) }) : null,
+                    el("i", { text: "جریمهٔ احتمالی: " + money(amount) }),
+                  ]),
+                  el("button", { class: "aop-commit-btn aop-commit-mini aop-commit-mini--go", type: "button",
+                    text: "مشمول می‌کنم", onclick: function () { includeTask(q.id); } }),
+                ]);
+              }))
+            : el("ul", { class: "aop-commit-list" },
+                [el("li", { class: "aop-commit-row aop-commit-row--safe" },
+                  [el("span", { text: "فعالیت واجد شرایط دیگری نداری." })])]),
+      ]);
+    }
+
+    return el("div", {}, [
+      el("ul", { class: "aop-commit-list" }, rows),
+      el("div", { class: "aop-commit-actions" }, [
+        el("button", { class: "aop-commit-btn", type: "button",
+          text: state.picker ? "بستن فهرست فعالیت‌ها" : "افزودن فعالیت به تعهد",
+          onclick: togglePicker }),
+      ]),
+      picker,
+      el("p", { class: "aop-commit-hint",
+        text: "حذف یک فعالیت فقط تعهدِ آینده را متوقف می‌کند؛ جریمه‌های قبی پذیرفته‌شده دست‌نخورده می‌مانند." }),
+      statusBlock(),
+    ]);
+  }
+
+  function invoicesView() {
+    var st = state.status || {};
+    var invoices = st.invoices || [];
+    var payments = st.payments || [];
+    var rows = invoices.map(function (inv) {
+      return el("li", { class: "aop-commit-row", tabindex: "0", role: "button",
+        onclick: function () { state.invoice = inv; state.step = "invoice"; render(); } }, [
+        el("span", { class: "aop-commit-meta" }, [
+          el("b", { text: fa(inv.date) }),
+          decisionChip(inv.decision),
+        ]),
+        el("span", { class: "aop-commit-amount", text: money(inv.amount) }),
+      ]);
+    });
+    if (!rows.length) {
+      rows = [el("li", { class: "aop-commit-row aop-commit-row--safe" },
+        [el("span", { text: "هنوز صورتحسابی صادر نشده است." })])];
+    }
+    var payRows = payments.map(function (p) {
+      var chip = p.state === "paid"
+        ? el("span", { class: "aop-commit-chip aop-commit-chip--ok", text: "پرداخت‌شده" })
+        : p.state === "failed"
+          ? el("span", { class: "aop-commit-chip aop-commit-chip--bad", text: "ناموفق" })
+          : el("span", { class: "aop-commit-chip", text: p.state });
+      return el("li", { class: "aop-commit-row" }, [
+        el("span", { class: "aop-commit-meta" }, [el("b", { text: "پرداخت #" + fa(p.id) }), chip]),
+        el("span", { class: "aop-commit-amount", text: money(p.amount) }),
+      ]);
+    });
+    if (!payRows.length) {
+      payRows = [el("li", { class: "aop-commit-row aop-commit-row--safe" },
+        [el("span", { text: "پرداختی ثبت نشده است." })])];
+    }
+    return el("div", {}, [
+      el("ul", { class: "aop-commit-list" }, rows),
+      el("div", { class: "aop-commit-actions" }, [
+        el("button", { class: "aop-commit-btn", type: "button", text: "صدور/به‌روزرسانی گزارش امروز",
+          onclick: issueToday }),
+      ]),
+      el("h3", { class: "aop-commit-sub", text: "سوابق پرداخت" }),
+      el("ul", { class: "aop-commit-list" }, payRows),
+      statusBlock(),
+    ]);
+  }
+
+  function disputesView() {
+    var st = state.status || {};
+    var accepted = (st.invoices || []).filter(function (inv) { return inv.decision === "accepted"; });
+    var list = state.disputes;
+    var rows = list === null
+      ? el("div", { class: "aop-commit-skeleton" }, [el("span"), el("span")])
+      : list && list.length
+        ? el("ul", { class: "aop-commit-list" }, list.map(function (d) {
+            var chip = d.state === "accepted"
+              ? el("span", { class: "aop-commit-chip aop-commit-chip--ok", text: "پذیرفته‌شده" })
+              : d.state === "rejected"
+                ? el("span", { class: "aop-commit-chip aop-commit-chip--bad", text: "رد‌شده" })
+                : el("span", { class: "aop-commit-chip aop-commit-chip--warn", text: "در بررسی" });
+            return el("li", { class: "aop-commit-row" }, [
+              el("span", { class: "aop-commit-meta" }, [
+                el("b", { text: "صورتحساب #" + fa(d.invoice_id) }), chip,
+              ]),
+              el("span", { class: "aop-commit-amount", text: money(d.amount) }),
+            ]);
+          }))
+        : el("ul", { class: "aop-commit-list" },
+            [el("li", { class: "aop-commit-row aop-commit-row--safe" },
+              [el("span", { text: "اعتراضی ثبت نشده است." })])]);
+
+    var form = null;
+    if (accepted.length) {
+      var select = el("select", { class: "aop-commit-input", id: "aop-commit-dispute-invoice" },
+        accepted.map(function (inv) {
+          return el("option", { value: String(inv.id),
+            text: fa(inv.date) + " — " + money(inv.amount) + " (قابل پرداخت: " + money(inv.payable) + ")" });
+        }));
+      var amountInput = el("input", { class: "aop-commit-input", type: "number", min: "0", step: "1000",
+        id: "aop-commit-dispute-amount" });
+      var reasonInput = el("textarea", { class: "aop-commit-input", rows: "2", maxlength: "2000",
+        id: "aop-commit-dispute-reason", placeholder: "دلیل اعتراض، مثلاً: فعالیت را انجام داده‌ام" });
+      var syncAmount = function () {
+        var inv = accepted.filter(function (row) { return String(row.id) === select.value; })[0];
+        if (inv) amountInput.value = String(inv.payable || 0);
+      };
+      select.addEventListener("change", syncAmount);
+      form = el("div", { class: "aop-commit-field" }, [
+        el("label", { for: "aop-commit-dispute-invoice", text: "صورتحساب مورد اعتراض" }),
+        select,
+        el("label", { for: "aop-commit-dispute-amount", text: "مبلغ مورد اعتراض (تومان)" }),
+        amountInput,
+        el("label", { for: "aop-commit-dispute-reason", text: "دلیل" }),
+        reasonInput,
+        el("div", { class: "aop-commit-actions" }, [
+          el("button", { class: "aop-commit-btn aop-commit-btn--primary", type: "button",
+            text: "ثبت اعتراض", disabled: state.loading ? "disabled" : null,
+            onclick: function () {
+              createDispute(Number(select.value), Number(amountInput.value) || 0, reasonInput.value);
+            } }),
+        ]),
+        el("p", { class: "aop-commit-hint",
+          text: "مبلغ مورد اعتراض از قابل‌پرداخت جدا می‌شود؛ هیچ سابقهٔ حسابرسی حذف نمی‌شود." }),
+      ]);
+      syncAmount();
+    }
+
+    return el("div", {}, [rows, form, statusBlock()]);
+  }
+
+  function settingsView() {
+    var c = commitment();
+    if (!c) return introView();
+    return el("div", {}, [
+      el("ul", { class: "aop-commit-list" }, [
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "وضعیت" }), el("span", { class: "aop-commit-amount", text: "فعال" })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "نسخهٔ قوانین (قفل‌شده)" }), el("span", { class: "aop-commit-amount", text: fa(c.rule_version) })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "زمان پذیرش" }), el("span", { class: "aop-commit-amount", text: fa(String(c.accepted_at).slice(0, 10)) })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "سقف روزانه" }), el("span", { class: "aop-commit-amount", text: money((state.intro || {}).daily_cap || 50000) })]),
+      ]),
+      el("div", { class: "aop-commit-actions" }, [
+        el("button", { class: "aop-commit-btn aop-commit-btn--danger", type: "button",
+          text: "توقف تعهد برای آینده", disabled: state.loading ? "disabled" : null,
+          onclick: stopCommitment }),
+      ]),
+      el("p", { class: "aop-commit-hint",
+        text: "توقف، فعالیت‌های جدید را مشمول نمی‌کند اما سوابق، صورتحساب‌ها و جریمه‌های پذیرفته‌شدهٔ قبلی را حذف نمی‌کند. هر زمان بخواهی دوباره می‌توانی فعال کنی." }),
+      statusBlock(),
+    ]);
+  }
+
+  function doneView() {
+    var c = commitment();
+    var actions = [el("button", { class: "aop-commit-btn", type: "button", text: "بستن", onclick: close })];
+    if (!c && state.status && !state.status.commitment) {
+      actions.push(el("button", { class: "aop-commit-btn aop-commit-btn--primary", type: "button",
+        text: "شروع دوبارهٔ تعهد",
+        onclick: function () { state.step = "intro"; state.message = ""; state.error = ""; render(); } }));
+    }
+    return el("div", {}, [
+      el("p", { class: "aop-commit-body", text: state.message }),
+      statusBlock(),
+      el("div", { class: "aop-commit-actions" }, actions),
     ]);
   }
 
@@ -261,8 +690,9 @@
         state.loading = false;
         state.message = "تعهد فعال شد. هر روز فقط یک صورتحساب برایت صادر می‌شود.";
         state.step = "done";
-        render();
+        return refreshStatus();
       })
+      .then(function () { render(); })
       .catch(function (error) {
         state.loading = false;
         state.error = error.message;
@@ -279,7 +709,147 @@
       .then(function (invoice) {
         state.invoice = invoice;
         state.loading = false;
-        state.message = decision === "accepted" ? "جریمه پذیرفته شد. پرداخت کاملاً اختیاری و دستی است." : "رد شد؛ هیچ بدهی ثبت نشد.";
+        state.step = "invoice";
+        state.message = decision === "accepted"
+          ? "جریمه پذیرفته شد. پرداخت کاملاً اختیاری و دستی است."
+          : "رد شد؛ هیچ بدهی ثبت نشد.";
+        return refreshStatus();
+      })
+      .then(function () { render(); })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+  }
+
+  function pay() {
+    var invoice = state.invoice;
+    if (!invoice || !invoice.id) return;
+    state.loading = true;
+    state.error = "";
+    render();
+    api("/payments/intent/", {
+      method: "POST",
+      body: { invoice_id: invoice.id, idempotency_key: "ui-" + invoice.id + "-" + Date.now() },
+    })
+      .then(function (intent) {
+        return api("/payments/verify/", { method: "POST", body: { payment_id: intent.payment_id } });
+      })
+      .then(function (payment) {
+        state.loading = false;
+        state.message = "پرداخت آزمایشی " + money(payment.amount) + " ثبت شد. پرداخت واقعی پس از اتصال درگاه فعال می‌شود.";
+        return refreshStatus();
+      })
+      .then(function () { render(); })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+  }
+
+  function excludeTask(questId) {
+    state.loading = true;
+    state.error = "";
+    render();
+    api("/tasks/exclude/", { method: "POST", body: { quest_client_id: questId } })
+      .then(function () {
+        state.loading = false;
+        state.message = "فعالیت از تعهد آینده حذف شد؛ سوابق مالی قبلی دست‌نخورده ماند.";
+        return refreshStatus();
+      })
+      .then(function () { render(); })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+  }
+
+  function includeTask(questId) {
+    state.loading = true;
+    state.error = "";
+    render();
+    api("/tasks/include/", { method: "POST", body: { quest_client_id: questId } })
+      .then(function () {
+        state.loading = false;
+        state.message = "فعالیت مشمول تعهد شد؛ مبلغ جریمهٔ احتمالی آن: " +
+          money((state.intro || {}).per_task_amount || 10000) + ".";
+        state.picker = false;
+        state.pickerQuests = null;
+        return refreshStatus();
+      })
+      .then(function () { render(); })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+  }
+
+  function togglePicker() {
+    state.picker = !state.picker;
+    state.error = "";
+    if (state.picker && !state.pickerQuests) {
+      state.loading = true;
+      render();
+      fetch("/api/v1/state/", { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var committed = {};
+          (commitment() || { tasks: [] }).tasks.forEach(function (t) { committed[t.quest_client_id] = true; });
+          var blocked = { done: true, canceled: true, cancelled: true, exempt: true, archived: true };
+          state.pickerQuests = ((data && data.data && data.data.quests) || (data && data.quests) || [])
+            .filter(function (q) {
+              return q && q.id && !committed[String(q.id)] && !blocked[String(q.status || "todo").toLowerCase()];
+            })
+            .slice(0, 20);
+          state.loading = false;
+          render();
+        })
+        .catch(function (error) {
+          state.loading = false;
+          state.error = error.message;
+          render();
+        });
+      return;
+    }
+    render();
+  }
+
+  function stopCommitment() {
+    state.loading = true;
+    state.error = "";
+    render();
+    api("/stop/", { method: "POST", body: {} })
+      .then(function () {
+        state.loading = false;
+        state.message = "تعهد متوقف شد. سوابق و جریمه‌های پذیرفته‌شدهٔ قبلی دست‌نخورده ماندند.";
+        state.step = "done";
+        return refreshStatus();
+      })
+      .then(function () { render(); })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
+  }
+
+  function createDispute(invoiceId, amount, reason) {
+    state.loading = true;
+    state.error = "";
+    render();
+    api("/disputes/", { method: "POST", body: { invoice_id: invoiceId, amount: amount, reason: reason } })
+      .then(function (result) {
+        state.loading = false;
+        state.message = "اعتراض ثبت شد (" + money(result.amount) + ")؛ مبلغ مورد اختلاف از قابل‌پرداخت جدا شد.";
+        state.disputes = null;
+        return Promise.all([refreshStatus(), api("/disputes/list/")]);
+      })
+      .then(function (res) {
+        state.disputes = res[1].results || [];
         render();
       })
       .catch(function (error) {
@@ -295,7 +865,23 @@
     if (!state.open) return;
     var host = ensureRoot();
     var title = (state.intro && state.intro.title) || "به قولی که به خودت دادی پایبند بمون!";
-    var heading = state.step === "invoice" ? "خلاصهٔ جریمهٔ امروز" : title;
+    var heading = state.step === "invoice" ? "خلاصهٔ جریمهٔ امروز"
+      : state.step === "invoice-confirm" ? "تأیید پذیرش جریمه"
+        : state.step === "home" ? "داشبورد تعهد روزانه"
+          : title;
+    var body;
+    if (state.step === "confirm") body = confirmView();
+    else if (state.step === "invoice") body = invoiceView();
+    else if (state.step === "invoice-confirm") body = invoiceConfirmView();
+    else if (state.step === "home") body = el("div", {}, [tabsBar(),
+      state.tab === "tasks" ? tasksView()
+        : state.tab === "invoices" ? invoicesView()
+          : state.tab === "disputes" ? disputesView()
+            : state.tab === "settings" ? settingsView()
+              : homeView()]);
+    else if (state.step === "done") body = doneView();
+    else body = introView();
+
     var panel = el("div", {
       class: "aop-commit-panel", role: "dialog", "aria-modal": "true",
       "aria-labelledby": "aop-commit-title", dir: "rtl",
@@ -311,11 +897,7 @@
           onclick: close,
         }),
       ]),
-      state.step === "confirm" ? confirmView()
-        : state.step === "invoice" ? invoiceView()
-          : state.step === "done" ? el("div", {}, [el("p", { class: "aop-commit-body", text: state.message }), statusBlock(),
-              el("div", { class: "aop-commit-actions" }, [el("button", { class: "aop-commit-btn", type: "button", text: "بستن", onclick: close })])])
-            : introView(),
+      body,
     ]);
     var scrim = el("div", {
       class: "aop-commit-scrim",
@@ -336,12 +918,15 @@
     state.error = "";
     state.message = "";
     state.invoice = null;
-    state.step = opt.invoiceId ? "invoice" : "intro";
-    state.loading = !state.intro || !!opt.invoiceId;
-    render();
+    state.picker = false;
+    state.pickerQuests = null;
     if (opt.invoiceId) {
+      state.step = "invoice";
+      state.loading = true;
+      render();
       api("/status/").then(function (data) {
         state.intro = state.intro || data.rules;
+        state.status = data;
         var match = (data.invoices || []).filter(function (row) { return row.id === opt.invoiceId; })[0];
         state.invoice = match || null;
         state.loading = false;
@@ -354,17 +939,29 @@
       });
       return;
     }
+    state.step = "intro";
     state.loading = true;
     render();
-    api("/intro/").then(function (data) {
-      state.intro = data;
-      state.loading = false;
-      render();
-    }).catch(function (error) {
-      state.loading = false;
-      state.error = error.message;
-      render();
-    });
+    Promise.all([api("/intro/"), api("/status/")])
+      .then(function (res) {
+        state.intro = res[0];
+        state.status = res[1];
+        state.loading = false;
+        if (res[1].commitment) {
+          state.step = "home";
+          state.tab = "home";
+          state.disputes = null;
+          render();
+          maybeIssueToday(); // جایگزین دور صبورانهٔ سرور: صدور idempotent + اعلان یک‌بار
+        } else {
+          render();
+        }
+      })
+      .catch(function (error) {
+        state.loading = false;
+        state.error = error.message;
+        render();
+      });
   }
 
   function issueToday() {
@@ -377,14 +974,17 @@
       .then(function (invoice) {
         state.invoice = invoice;
         state.loading = false;
-        render();
+        return refreshStatus();
       })
+      .then(function () { render(); })
       .catch(function (error) {
         state.loading = false;
         state.error = error.message;
         render();
       });
   }
+
+  window.addEventListener("aop:commitment-open", function () { open(); });
 
   window.AOPCommitment = { open: open, close: close, issueToday: issueToday, state: state };
 })();
