@@ -287,6 +287,7 @@
       "text": "،",
       "sources": [
         "aop-entry.html",
+        "assets/js/ai-fast-chat.js",
         "assets/js/aop-workout.js"
       ]
     },
@@ -300,6 +301,12 @@
       "text": "آب (لیوان)",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "آب خوردم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -390,7 +397,14 @@
     {
       "text": "آفرین",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "آفرین!",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -417,6 +431,12 @@
       "text": "آمار و گزارش عملکرد",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "آموزش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -465,6 +485,12 @@
       "text": "آهن",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "آهنگ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -566,6 +592,7 @@
     {
       "text": "ابزار",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -676,6 +703,12 @@
       "text": "ادامه در همین مرورگر",
       "sources": [
         "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "ادبیات",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -800,6 +833,12 @@
       ]
     },
     {
+      "text": "ازدواج",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "استامبولی",
       "sources": [
         "assets/js/app.js"
@@ -812,9 +851,21 @@
       ]
     },
     {
+      "text": "استراحت بده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "استراحت کن",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "استرس",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -875,6 +926,24 @@
       "text": "اصلی",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "اضافه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "اضافه کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "اضطراب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -969,6 +1038,24 @@
       ]
     },
     {
+      "text": "امروز چه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "امروز چی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "امروزم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "انبار",
       "sources": [
         "assets/js/app.js",
@@ -1038,6 +1125,18 @@
       ]
     },
     {
+      "text": "انجام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "انجام بده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "انجام‌شده",
       "sources": [
         "assets/js/app.js"
@@ -1095,6 +1194,12 @@
       ]
     },
     {
+      "text": "اهدافم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "اوج انرژی در شب",
       "sources": [
         "aop-entry.html"
@@ -1149,9 +1254,21 @@
       ]
     },
     {
+      "text": "ایجاد",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ایجاد ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "ایجاد کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1488,6 +1605,12 @@
       ]
     },
     {
+      "text": "بازی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "بازیکن",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1522,6 +1645,24 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "باهام حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بای",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "باید چی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1564,6 +1705,12 @@
       "text": "بخش‌های اصلی",
       "sources": [
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "بدون ابزار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1707,13 +1854,32 @@
     {
       "text": "بررسی",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "بررسی کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
       "text": "برش",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "برنامه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "برنامه ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1738,6 +1904,12 @@
       "text": "برنامهٔ سالانه",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "برنامه‌ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1927,6 +2099,18 @@
       ]
     },
     {
+      "text": "بساز",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بسازید",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "بستن",
       "sources": [
         "assets/js/aop-workout.js",
@@ -2043,9 +2227,27 @@
       ]
     },
     {
+      "text": "به روز",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "به نظرت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "بهترین زمان برای ساختن عادت‌های ماندگار",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "به‌روز",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2070,6 +2272,24 @@
       "text": "بودجه‌بندی",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "بگو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بگو ببینم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بگو چه کمکی از دستم برمیاد؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2110,6 +2330,12 @@
       ]
     },
     {
+      "text": "بیکار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تأیید انتخاب",
       "sources": [
         "assets/js/voice-control.js"
@@ -2143,6 +2369,12 @@
       "text": "تا پایان حرکت",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تاریخ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2214,6 +2446,12 @@
       ]
     },
     {
+      "text": "تبریک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تحرک (دقیقه)",
       "sources": [
         "assets/js/app.js"
@@ -2223,6 +2461,12 @@
       "text": "تحصیل",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "تحلیل",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2269,6 +2513,12 @@
       ]
     },
     {
+      "text": "ترجمه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ترجیحات",
       "sources": [
         "assets/js/app.js"
@@ -2290,6 +2540,12 @@
       "text": "تست فرمان",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تسک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2359,6 +2615,12 @@
       ]
     },
     {
+      "text": "تغییر بده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تغییر برنامه",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2368,6 +2630,12 @@
       "text": "تقسیم بر صفر",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "تقویم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2446,6 +2714,12 @@
       ]
     },
     {
+      "text": "تمرین کردم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تناسب اندام",
       "sources": [
         "aop-entry.html",
@@ -2469,6 +2743,12 @@
       "text": "تنظیم مقدار",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "تنظیم کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2498,9 +2778,21 @@
       ]
     },
     {
+      "text": "توصیه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "توضیح این حرکت هنوز اضافه نشده است.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "توضیح بده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2572,6 +2864,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ثبت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2672,6 +2970,12 @@
       ]
     },
     {
+      "text": "ثبت کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ثبت یک لیوان",
       "sources": [
         "assets/js/app.js"
@@ -2753,6 +3057,12 @@
       ]
     },
     {
+      "text": "جغرافیا",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جلسه تمام شد",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2819,6 +3129,12 @@
       ]
     },
     {
+      "text": "جوک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "حافظهٔ اختصاصی تو",
       "sources": [
         "assets/js/app.js"
@@ -2831,8 +3147,93 @@
       ]
     },
     {
+      "text": "حالت ابزار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت ابزار فعال شد؛ کارها را با ابزار انجام می‌دهم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت اتو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت خودکار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت خودکار فعال شد؛ اگر کاری لازم باشد ابزار می‌زنم، وگرنه فقط حرف می‌زنیم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت عادی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت چت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت کار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت کاری",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت گفت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت گفت‌وگو فعال شد؛ از این به بعد فقط حرف می‌زنیم، بدون ابزار.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت:",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "حذف",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -2858,6 +3259,18 @@
       "text": "حذف و تغییر ابعاد را در یک درخواست جداگانه انجام دهید.",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حرف بزن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2907,6 +3320,12 @@
       "text": "حفظ وضعیت",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "حوصله",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2997,6 +3416,30 @@
       ]
     },
     {
+      "text": "خداحافظ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خداحافظ! مراقب خودت باش.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خداحافظی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خدانگهدار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "خرما",
       "sources": [
         "assets/js/app.js"
@@ -3012,6 +3455,12 @@
       "text": "خروج بدون ذخیره",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "خسته",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3057,14 +3506,51 @@
       ]
     },
     {
+      "text": "خوابیدم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "خواندن اطلاعات بخش",
       "sources": [
         "assets/js/app.js"
       ]
     },
     {
+      "text": "خواهش می‌کنم! خوشحالم که کمک کردم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوبم، ممنون! تو چطوری؟ امروز چه خبر؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوبی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوبی؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خودکار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "خوراک",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -3072,6 +3558,18 @@
       "text": "خوراک لوبیا",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "خوردم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خورده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3084,6 +3582,24 @@
       "text": "خورش قیمه",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "خوش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوشحال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوشحالم که اینجایی. امروز چطور پیش می‌ره؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3108,6 +3624,12 @@
       "text": "داده‌های سلامت امروزم و ۳ روز اخیر را تحلیل کن؛ اگر فشار یا کمبود خواب می‌بینی پیشنهاد استراحت بده.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "داستان",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3306,6 +3828,7 @@
     {
       "text": "درخواست کاری را وارد کنید…",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -3313,6 +3836,12 @@
       "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "درود",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3325,6 +3854,12 @@
       "text": "دریافت پاسخ ناموفق بود.",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دستاورد",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3437,6 +3972,24 @@
       ]
     },
     {
+      "text": "دلم می خواد حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "دلم میخواد حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "دلم گرفته",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "دمبل",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3498,6 +4051,12 @@
       "text": "دوران طلایی رشد — تغذیه الان خیلی مهمه",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "دوست",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3617,6 +4176,7 @@
     {
       "text": "ذخیره",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/voice-vocabulary.js"
       ]
     },
@@ -3690,6 +4250,12 @@
       "text": "ربع",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "رتبه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3801,6 +4367,12 @@
       ]
     },
     {
+      "text": "روز بخیر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "روز دیروز",
       "sources": [
         "assets/js/voice-commands.js"
@@ -3867,6 +4439,12 @@
       ]
     },
     {
+      "text": "ریاضی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "زبان خارجی",
       "sources": [
         "aop-entry.html"
@@ -3888,6 +4466,12 @@
       "text": "زرشک پلو با مرغ",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "زمان بندی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3942,6 +4526,18 @@
       "text": "زیاد کردن لیوان آب",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "زیست",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "سؤال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4138,6 +4734,12 @@
       ]
     },
     {
+      "text": "سریال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سریع",
       "sources": [
         "aop-entry.html"
@@ -4168,6 +4770,12 @@
       ]
     },
     {
+      "text": "سطحم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سفر",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -4177,6 +4785,12 @@
       "text": "سقف ایمنی",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "سلام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4256,6 +4870,12 @@
       ]
     },
     {
+      "text": "سوال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سوخت‌وساز بدن رو با برنامه فعال نگه می‌داریم",
       "sources": [
         "aop-entry.html"
@@ -4294,6 +4914,7 @@
     {
       "text": "سکه",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -4387,6 +5008,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "شب بخیر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4537,6 +5164,12 @@
       ]
     },
     {
+      "text": "شعر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "شغل",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -4591,6 +5224,12 @@
       ]
     },
     {
+      "text": "شوخی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "شکلات",
       "sources": [
         "assets/js/app.js"
@@ -4616,6 +5255,18 @@
       ]
     },
     {
+      "text": "شیمی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "صبح بخیر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "صبحانه",
       "sources": [
         "assets/js/app.js"
@@ -4628,6 +5279,12 @@
       ]
     },
     {
+      "text": "صحبت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "صدا پخش نشد. صدای فارسی روی این سیستم نصب نیست؛ متن روی صفحه می‌ماند.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -4637,6 +5294,12 @@
       "text": "صدای راهنما فعال باشد",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "صفت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4773,6 +5436,12 @@
       ]
     },
     {
+      "text": "عالی‌ام! تو بگو چطوری؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "عدس پلو",
       "sources": [
         "assets/js/app.js"
@@ -4782,6 +5451,24 @@
       "text": "عدسی",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "عشق",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "عصبانی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "عصر بخیر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4809,6 +5496,12 @@
       ]
     },
     {
+      "text": "علوم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "عملیات حساس (مثلاً کسر سکه) فقط پس از تایید صریح تو اجرا می‌شود.",
       "sources": [
         "assets/js/app.js"
@@ -4833,6 +5526,12 @@
       ]
     },
     {
+      "text": "غذا",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "غذا و مقدار مصرف",
       "sources": [
         "assets/js/app.js"
@@ -4842,6 +5541,12 @@
       "text": "غذاهای دریایی",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "غمگین",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4912,6 +5617,12 @@
       ]
     },
     {
+      "text": "فروشگاه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "فریلنسر",
       "sources": [
         "aop-entry.html"
@@ -4979,9 +5690,45 @@
       ]
     },
     {
+      "text": "فعلا",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "فعلاً",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "فعلاً خداحافظ! منتظرتم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "فقط حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "فقط حرف بزن…",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "فلافل",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "فلسفه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5003,6 +5750,12 @@
       ]
     },
     {
+      "text": "فوتبال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "فوکوس تمرینی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -5012,6 +5765,12 @@
       "text": "فیبر",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "فیزیک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5057,9 +5816,21 @@
       ]
     },
     {
+      "text": "فیلم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "فیوچرسایت",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "قابلی نداشت! هر وقت لازم داشتی من اینجام.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5120,6 +5891,12 @@
       "text": "قزل‌آلا",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "قصه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5238,6 +6015,12 @@
       ]
     },
     {
+      "text": "لیوان آب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "لیوان‌های روز",
       "sources": [
         "assets/js/app.js"
@@ -5282,6 +6065,7 @@
     {
       "text": "ماموریت",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
@@ -5354,6 +6138,12 @@
       ]
     },
     {
+      "text": "ماموریتم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ماموریت‌ها",
       "sources": [
         "assets/js/app.js",
@@ -5408,6 +6198,18 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "متأسف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "متاسف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5581,6 +6383,12 @@
       ]
     },
     {
+      "text": "مرسی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "مرغ",
       "sources": [
         "assets/js/app.js"
@@ -5671,6 +6479,12 @@
       ]
     },
     {
+      "text": "معنی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "مقدار",
       "sources": [
         "aop-entry.html"
@@ -5695,9 +6509,27 @@
       ]
     },
     {
+      "text": "ممنون",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ممنونم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ممنونم. دارم بهترین برنامه‌ی موجود رو برای تو پیدا می‌کنم…",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "من اینجام؛ حرف بزنیم یا کاری انجام بدیم؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5721,6 +6553,7 @@
     {
       "text": "مهارت",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/magicbox-view.js",
         "assets/js/voice-commands.js"
       ]
@@ -5751,9 +6584,21 @@
       ]
     },
     {
+      "text": "موسیقی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "مکث",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "می خوام حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5772,6 +6617,12 @@
       "text": "میان‌وعده",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "میخوام حرف",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5847,6 +6698,12 @@
       ]
     },
     {
+      "text": "ناراحت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "نام ستون",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -5856,6 +6713,12 @@
       "text": "نام غذا",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "نام کاربر:",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5991,6 +6854,18 @@
       ]
     },
     {
+      "text": "نظر تو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "نظر شما",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "نقشه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -5999,6 +6874,7 @@
     {
       "text": "نقشه ذهنی",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -6113,6 +6989,12 @@
       ]
     },
     {
+      "text": "نوشیدم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "نوع سلول و فرمول پاسخ سازگار نیستند.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -6143,6 +7025,12 @@
       ]
     },
     {
+      "text": "نگران",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "نیم",
       "sources": [
         "assets/js/app.js"
@@ -6152,6 +7040,12 @@
       "text": "هالتر",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "های",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -6169,6 +7063,7 @@
     {
       "text": "هدف",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
@@ -6219,6 +7114,12 @@
       "text": "هدفت",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "هدفم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -6311,6 +7212,12 @@
       "text": "هشتم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هشدار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -6508,6 +7415,12 @@
       ]
     },
     {
+      "text": "ورزش کردم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "وزن",
       "sources": [
         "assets/js/app.js"
@@ -6550,15 +7463,39 @@
       ]
     },
     {
+      "text": "وزنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "وصل کردن به",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
     },
     {
+      "text": "وضعیت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "وضعیت اتصال",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "وضعیتم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "وظیفه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -6783,9 +7720,21 @@
       ]
     },
     {
+      "text": "پاک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "پاک کردن متن",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "پاک کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -6876,6 +7825,12 @@
       ]
     },
     {
+      "text": "پرسش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "پروتئین",
       "sources": [
         "assets/js/app.js"
@@ -6919,9 +7874,27 @@
       ]
     },
     {
+      "text": "پروژه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پروژه ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "پروژهٔ شخصی",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "پروژه‌ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7056,7 +8029,8 @@
     {
       "text": "پیشرفت",
       "sources": [
-        "aop-entry.html"
+        "aop-entry.html",
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7088,6 +8062,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "پیشنهاد",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7194,9 +8174,27 @@
       ]
     },
     {
+      "text": "چخبر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "چربی",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "چطوری",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چطوری؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7272,9 +8270,21 @@
       ]
     },
     {
+      "text": "چه خبر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "چه چیزی می‌خواهید بسازید؟",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "چه کار کنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7316,14 +8326,33 @@
       ]
     },
     {
+      "text": "چی کار کنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "چیزی برای پاک کردن نبود.",
       "sources": [
         "assets/js/app.js"
       ]
     },
     {
+      "text": "چیست",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چیه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "ک",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-commands.js"
@@ -7374,6 +8403,7 @@
     {
       "text": "کالری",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -7426,6 +8456,12 @@
       ]
     },
     {
+      "text": "کامل کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "کاندیدها:",
       "sources": [
         "assets/js/aop-workout.js"
@@ -7459,6 +8495,7 @@
     {
       "text": "کتاب",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/magicbox-view.js"
       ]
     },
@@ -7595,6 +8632,18 @@
       ]
     },
     {
+      "text": "کمک کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "کمکم کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "کمی",
       "sources": [
         "assets/js/app.js"
@@ -7710,6 +8759,12 @@
       ]
     },
     {
+      "text": "گره",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "گره پیدا نشد",
       "sources": [
         "assets/js/app.js"
@@ -7725,6 +8780,12 @@
       "text": "گره‌ها متصل شدند.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "گزارش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7758,6 +8819,12 @@
       ]
     },
     {
+      "text": "گفت و گو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "گفتن شرح خوراک",
       "sources": [
         "assets/js/app.js"
@@ -7772,6 +8839,7 @@
     {
       "text": "گفتگو",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -7785,6 +8853,12 @@
       "text": "گفتگو پاک شد.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "گفت‌وگو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7818,6 +8892,12 @@
       ]
     },
     {
+      "text": "گپ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "گیاه‌خواری",
       "sources": [
         "aop-entry.html"
@@ -7826,6 +8906,7 @@
     {
       "text": "ی",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-commands.js"
@@ -7835,6 +8916,24 @@
       "text": "یا میان‌وعده مصرف‌شده",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یاد بده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "یادآوری",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "یادداشت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7865,6 +8964,18 @@
       "text": "یازدهم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "یعنی چه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "یعنی چی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
