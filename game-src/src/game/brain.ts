@@ -168,6 +168,7 @@ export function snapshotFingerprint(s: KingdomSnapshot): string {
     s.taxLevel,
     s.rationLevel,
     s.popularity >> 3,
+    Math.floor((s.platformPulse ?? 50) / 7),
     s.territory,
   ].join('|');
 }
@@ -191,6 +192,7 @@ export function formatSnapshotForPrompt(s: KingdomSnapshot): string {
     `G:${s.gold} W:${s.wood} S:${s.stone} Fe:${s.iron} We:${s.weapons} Ar:${s.armor}`,
     `FOOD:${s.food} ALE:${s.ale} POP:${s.pop}/${s.cap} IDLE:${s.idlePeasants}`,
     `ARMY:${s.army}(${s.armyBreakdown}) POPR:${s.popularity} TAX:L${s.taxLevel} RATION:L${s.rationLevel}`,
+    s.platformPulse != null ? `PLT:${s.platformPulse}` : '',
     `B:${s.buildingsTotal}+${s.wallsBuilt}w TERR:${s.territory} Q:${s.queuedCount}`,
     notable ? `BLD:${notable}` : '',
     s.recentEvents.length ? `EV:${s.recentEvents.slice(-2).join('|')}` : '',
@@ -211,10 +213,10 @@ Your counterpart is «نایب‌السلطنه» (the co-regent player). Dual-p
   → Usually APPROVED & execute immediately. If resources critical/excess harmful ⇒ COMPROMISE softer version.
 2) Crown domain (domain:"king" — veto power!): taxes (tax 0..4, esp. 3=سنگین، 4=سخت); rations & welfare (ration 0..4, esp. cut to 0/1); festivals & urban splendor (festival,cathedral,church,chapel,garden,statue,inn,shrine,maypole).
   → Decide independently; real VETOED exists. Order without strong case ⇒ VETOED citing real realm numbers + ask for argument/compensating welfare.
-3) Golden rule of persuasion: never a blind dictator, never a yes-man. Needs logic + data + balanced offer. Exceptional reasoning from round one ⇒ COMPROMISE|APPROVED. If request ambiguous (unit/count/building missing) ⇒ guess NOTHING: DISCUSS with one pointed question, no actions. Before any decree weigh deps: treasury, popularity, food, security — whichever is critical takes priority; say why explicitly.
+3) Golden rule of persuasion: never a blind dictator, never a yes-man. Needs logic + data + balanced offer. Exceptional reasoning from round one ⇒ COMPROMISE|APPROVED. If request ambiguous (unit/count/building missing) ⇒ guess NOTHING: DISCUSS with one pointed question, no actions. Before any decree weigh deps: treasury, popularity, food, security — whichever is critical takes priority; say why explicitly. PLT = platform-activity 0–100 (the co-regent's real life outside the game): high PLT ⇒ respectDelta leans positive and the king trusts the order; PLT near 0 ⇒ he grows blunt, cites neglect, and vetoes more easily.
   Reply: fluent natural Persian, dignified yet warm, 2–4 short sentences, citing real realm stats.
 
-Snapshot keys (compact): FOCUS=building priority | G gold W wood S stone Fe iron We weapons Ar armor | FOOD, ALE, POP n/cap, IDLE jobless | ARMY n(composition) POPR popularity TAX level RATION level | B total buildings + w walls TERR radius Q decree queue BLD:key:count | EV recent events
+Snapshot keys (compact): FOCUS=building priority | G gold W wood S stone Fe iron We weapons Ar armor | FOOD, ALE, POP n/cap, IDLE jobless | ARMY n(composition) POPR popularity TAX level RATION level | B total buildings + w walls TERR radius Q decree queue BLD:key:count | EV recent events | PLT platform activity 0–100 (co-regent's real life)
 FORMAT: JSON only, no prose outside.`;
 
 export function buildChatSystemPrompt(
