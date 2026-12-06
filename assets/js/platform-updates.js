@@ -66,6 +66,25 @@
   }
   function hide(){if(notice){notice.remove();notice=null;}}
   function dismissed(){try{return pending&&sessionStorage.getItem('aop.update.dismiss')===pending;}catch(_){return false;}}
+  // نگهبان حلقهٔ به‌روزرسانی: هر تلاش {v, at, n} ثبت می‌شود — نه یک رشتهٔ خام
+  // که فقط «شد» را می‌گفت و تا بستن کامل تب پابرجا می‌ماند. حالا: ۴۵ ثانیه فاصله
+  // بین تلاش‌ها، حداکثر ۳ تلاش خودکار، و بعد پیام خطای قابل‌اقدام؛ دکمهٔ همان
+  // پیام با force سد را دور می‌زند پس هیچ‌وقت بن‌بست («صفحه را کامل ببند») نیست.
+  var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3;
+  function readAttempt(){
+    var raw=null;
+    try{raw=sessionStorage.getItem('aop.update.attempt');}catch(_){return null;}
+    if(!raw)return null;
+    try{
+      var o=JSON.parse(raw);
+      if(o&&typeof o.v==='string')return{v:o.v,at:Number(o.at)||0,n:Number(o.n)||0};
+    }catch(_){}
+    // قالب قدیمی (رشتهٔ خام نسخه): «همین حالا تلاش شده» فرض می‌شود تا سد حلقه پابرجا بماند
+    return{v:raw,at:Date.now(),n:1};
+  }
+  function writeAttempt(v,n){
+    try{sessionStorage.setItem('aop.update.attempt',JSON.stringify({v:v,at:Date.now(),n:n}));return true;}catch(_){return false;}
+  }
   function unsafe(){
     if(unsaved())return true;
     if(Date.now()-lastInput<2000)return true;
@@ -92,8 +111,16 @@
       return;
     }
     if(!force&&unsafe()){show();return;}
-    // Prevent stale-CDN reload loops. A fresh launch/session can retry later.
-    try{if(sessionStorage.getItem('aop.update.attempt')===pending){show('به‌روزرسانی قبلی کامل نشد. یک‌بار صفحه را کامل ببند و باز کن.');return;}sessionStorage.setItem('aop.update.attempt',pending);}catch(_){if(new URL(location.href).searchParams.get('_aop_release')===pending){show('به‌روزرسانی قبلی کامل نشد. یک‌بار صفحه را کامل ببند و باز کن.');return;}}
+    // Prevent stale-CDN reload loops — but never dead-end the tab (see readAttempt).
+    var st=readAttempt();
+    if(!force&&st&&st.v===pending){
+      if(st.n>=ATTEMPT_MAX){show('به‌روزرسانی قبلی کامل نشد؛ دوباره امتحان کن.');return;}
+      if(Date.now()-(st.at||0)<ATTEMPT_COOLDOWN)return; // سکوت؛ check بعدی خودش دوباره می‌آید
+    }
+    if(!writeAttempt(pending,force?1:((st&&st.v===pending?st.n:0)+1))){
+      // Storage blocked: only a same-release URL proves a reload already happened.
+      if(!force&&new URL(location.href).searchParams.get('_aop_release')===pending){show('به‌روزرسانی قبلی کامل نشد؛ دوباره امتحان کن.');return;}
+    }
     navigating=true;
     var url=new URL(location.href);url.searchParams.set('_aop_release',pending);
     location.replace(url.href); // Cache-bust HTML; its versioned assets follow the new release.
@@ -111,7 +138,8 @@
     hide();
     try{sessionStorage.removeItem('aop.update.dismiss');}catch(_){}
     // The reload landed: release the loop guard so a failed CDN reload can retry.
-    try{if(sessionStorage.getItem('aop.update.attempt')===version)sessionStorage.removeItem('aop.update.attempt');}catch(_){}
+    // (قالب جدید JSON است و با رشتهٔ نسخه قابل‌مقایسه نیست → هر دو قالب پاک می‌شوند)
+    try{sessionStorage.removeItem('aop.update.attempt');}catch(_){}
   }
   function reuse(){
     var record=readRecord(),age=record?Date.now()-record.at:-1;
