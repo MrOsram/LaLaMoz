@@ -3869,7 +3869,7 @@ header.sticky .aop-topbar .aop-brand .aop-brand-name {
   overflow: visible;
   text-overflow: clip;
   color: var(--color-cyan, #3be8ff);
-  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30));
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30)) brightness(.82);
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   header.sticky .aop-topbar .aop-brand .aop-brand-name {
