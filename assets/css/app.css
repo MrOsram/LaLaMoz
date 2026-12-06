@@ -3910,37 +3910,45 @@ aside nav button.group { flex-wrap: wrap; row-gap: 2px; }
 aside nav button.group > span.tech { flex: 0 0 100%; }
 .tech.text-mute\/60 { color: rgba(138, 160, 191, .8); }
 
-/* --- 9.5 چیدمان نهایی هدر: برند ← فرمان صوتی ← Chat ← فهرست --- */
+/* --- 9.5 هدر: برند کمی داخل‌تر، کنترل‌های اصلی چسبیده به سمت راست --- */
 header.sticky .aop-topbar.aop-topbar-v2{
   direction:ltr;
-  justify-content:flex-start;
-}
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
-  display:contents;
+  justify-content:space-between;
 }
 header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
-  order:1;
-  direction:ltr;
-  margin:0;
-}
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-voice-header-trigger{
-  order:2;
-  direction:rtl;
-}
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-ai-header-trigger{
-  order:3;
-  direction:rtl;
-}
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{
-  order:4;
-}
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat,
-header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-fs-trigger{
   order:0;
+  direction:ltr;
+  margin:0 0 0 6px;
 }
 header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
-  order:5;
+  order:1;
   direction:rtl;
-  margin-inline-start:auto;
+  flex:1 1 auto;
   min-width:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
+  display:flex;
+  order:2;
+  direction:ltr;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  justify-content:flex-end;
+  margin-inline-start:auto;
+  gap:6px;
+}
+@media(min-width:640px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:8px}
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat{order:0}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-voice-header-trigger{order:1}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-ai-header-trigger{order:2}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{order:3}
+@media(max-width:639px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat{display:none!important}
+}
+@media(max-width:420px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:5px}
+}
+@media(max-width:359px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:4px}
 }
