@@ -44,6 +44,58 @@ test("کشف: .skills/ ریپوی میزبان روی هم‌نام built-in م�
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test("context-budget: کپسول، حفظ خطوط شکست، بازیابی کامل، و --lines", () => {
+  const repo = mkdtempSync(join(tmpdir(), "skillbox-cb-"));
+  try {
+    const original = [
+      "run step 1", "run step 1", "run step 1",
+      "config loaded", "", "", "",
+      "progress 50%", "progress 50%",
+      "ERROR: database refused connection",
+      "progress 50%",
+      "done",
+    ].join("\n") + "\n";
+    writeFileSync(join(repo, "out.log"), original);
+
+    const r = spawnSync(process.execPath, [
+      "scripts/skillbox/run.mjs", "run", "context-budget", "--repo", repo, "--", "--compress", "out.log",
+    ], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    // خط شکست عیناً در کپسول می‌ماند
+    assert.match(r.stdout, /ERROR: database refused connection/);
+    const sha = /CAPSULE sha=([0-9a-f]{12})/.exec(r.stdout);
+    assert.ok(sha, "sha در خروجی کپسول نیست");
+    // آرشیو = اصلِ کامل
+    const archive = join(repo, ".skills", "capsules", sha[1] + ".log");
+    assert.ok(existsSync(archive), "بایگانی ساخته نشد: " + archive);
+    // بازیابی کامل (roundtrip)
+    const rr = spawnSync(process.execPath, [
+      "scripts/skillbox/run.mjs", "run", "context-budget", "--repo", repo, "--", "--retrieve", sha[1],
+    ], { encoding: "utf8" });
+    assert.equal(rr.status, 0, rr.stderr);
+    assert.equal(rr.stdout, original);
+    // بازیابی بازه‌ای
+    const rl = spawnSync(process.execPath, [
+      "scripts/skillbox/run.mjs", "run", "context-budget", "--repo", repo, "--", "--retrieve", sha[1], "--lines", "10-10",
+    ], { encoding: "utf8" });
+    assert.equal(rl.status, 0, rl.stderr);
+    assert.equal(rl.stdout.trim(), "ERROR: database refused connection");
+    // آمار: بایت‌سنجی بدون ادعای توکن
+    const st = spawnSync(process.execPath, [
+      "scripts/skillbox/run.mjs", "run", "context-budget", "--repo", repo, "--", "--stats", "out.log",
+    ], { encoding: "utf8" });
+    assert.equal(st.status, 0, st.stderr);
+    const stats = JSON.parse(st.stdout);
+    assert.equal(typeof stats.bytes, "number");
+    assert.ok(stats.failureLines >= 1);
+    assert.match(stats.note, /توکن/);
+    // ورودیِ کوچک: بدون درصد منفی
+    assert.doesNotMatch(r.stdout, /--\d+%/);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
 test("CLI: list و scaffold", () => {
   const r = spawnSync(process.execPath, ["scripts/skillbox/run.mjs", "list", "--json"], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
