@@ -3827,3 +3827,60 @@ header.sticky .aop-topbar .aop-voice-header-trigger .aop-voice-header-label{orde
 .aop-smart-activity .aop-activity-list{margin-top:8px}
 .aop-training-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px;margin:12px auto 0;max-width:520px}
 .aop-training-actions>.btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;min-width:0;min-height:44px;text-align:center;white-space:normal;line-height:1.7;padding:8px 14px}
+
+/* ==========================================================================
+   9) هدر — قفل برند (۲۰۲۶-۱۲-۰۶): نشانِ بدون پس‌زمینه سمت چپ، نام سمت راست آن
+   ========================================================================== */
+
+/* نشانِ شفافِ برند جایگزین آیکون پلتفرم (که صفحهٔ تیرهٔ مربعی دارد) می‌شود؛
+   زیر لوگو هیچ پس‌زمینه‌ای نیست. ?v=1 کش را می‌شکند. */
+header.sticky .aop-topbar .aop-brand .aop-logo-mark {
+  content: url("../images/logo-mark.png?v=1");
+}
+
+/* چیدمان قفل برند: لوگو سمت چپ، نام سمت راستِ لوگو.
+   قفل LTR است (نام لاتین)؛ نشان با order:1 بعد از نام چیده می‌شود و در RTL
+   سمت چپِ او می‌نشیند. */
+header.sticky .aop-topbar .aop-brand .aop-logo-mark {
+  order: 1;
+}
+
+/* یک توکن فاصله برای گروه قفل: ۸px میان نشان و نام در همهٔ عرض‌ها؛
+   لبه‌ها با padding همان ردیف (۱۰/۲۰px) تنظیم‌اند، نه با فاصلهٔ پراکنده.
+   (سِلکتور با specificity قاعدهٔ v2 هم‌تراز است تا همین‌جا برنده شود.) */
+header.sticky .aop-topbar.aop-topbar-v2>.aop-brand {
+  gap: 8px;
+  align-items: center;
+}
+
+/* فاصلهٔ حروف بعد از آخرین نویسهٔ نام، جعبه را از جوهر دور می‌کرد؛ همان قاعدهٔ
+   .aop-stat .tech: حاشیهٔ منفی هم‌اندازه، تا فاصله‌ها از لبهٔ جوهر سنجیده شوند. */
+header.sticky .aop-topbar .aop-brand .aop-brand-name {
+  margin-inline-end: -.14em;
+  text-overflow: ellipsis;
+}
+@media(max-width:479px) {
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    margin-inline-end: -.06em;
+  }
+}
+
+/* زیر ۳۴۰px (کف ۳۲۰) جا واقعاً تنگ است: قفل برند جمع می‌شود تا نشان از لبهٔ
+   چپ بیرون نزند و روی کنترل‌ها نیفتد — نشان ۲۶px، فاصله ۴px، نام با ellipsis
+   در همان پاکت تاریخی برند (~۶۲px). برچسب‌های کنترل‌ها (به‌خصوص «فرمان صوتی»)
+   طبق خواستهٔ کاربر دست‌نخورده می‌مانند. */
+@media(max-width:340px) {
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-brand {
+    gap: 4px;
+  }
+  header.sticky .aop-topbar .aop-brand .aop-logo-mark {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+  }
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    letter-spacing: 0;
+    max-width: 34px;
+    margin-inline-end: 0;
+  }
+}
