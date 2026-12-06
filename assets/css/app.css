@@ -1711,8 +1711,8 @@ div.aop-floor .btn{min-height:38px;white-space:nowrap}
     header.sticky{--aop-hc:36px}
     header.sticky .aop-topbar{align-items:center;padding-block:10px}
 
-    /* لوگو حذف شده است؛ برند فقط با نام متنی «LaLaMoz» نمایش داده می‌شود. */
-    .aop-logo-mark{display:none!important}
+    /* لوگوی پلتفرم: نشان کنار نام برند در هدر (سایز با قاعدهٔ ۳۴px در پایین). */
+    .aop-logo-mark{display:block}
 
     /* brand (phones / tablets) */
     header.sticky .aop-brand{gap:10px;align-items:center;flex:0 0 auto}
@@ -2091,7 +2091,7 @@ header.sticky .aop-topbar .aop-brand img{
   height:34px;
   flex:0 0 34px;
 }
-/* لوگو حذف شده؛ پس نام برند حتی در گوشی هم می‌ماند (کوتاه‌تر و جمع‌تر). */
+/* در گوشی نام برند کوتاه‌تر می‌شود تا کنار لوگو جا بماند (کوتاه‌تر و جمع‌تر). */
 @media(max-width:479px){
   header.sticky .aop-topbar .aop-brand .aop-brand-name{font-size:12px;letter-spacing:.06em;max-width:84px}
 }
