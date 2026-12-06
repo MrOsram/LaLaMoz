@@ -227,7 +227,8 @@ function $1({go:t}){
   const toBottom=(force,smooth)=>{const el=sc.current;if(!el||(!force&&!stick.current))return;el.scrollTo({top:el.scrollHeight,behavior:smooth&&!rm?"smooth":"auto"})};
   xe.useEffect(()=>{const h=document.documentElement;h.classList.add("aop-chat-open");if(window.matchMedia("(hover: hover) and (pointer: fine)").matches&&ta.current)ta.current.focus({preventScroll:true});return()=>h.classList.remove("aop-chat-open")},[]);
   xe.useEffect(()=>{if(k&&k.role==="assistant"&&!rm&&k.id!==init.current)s({id:k.id,n:0})},[k?.id,rm]);
-  xe.useEffect(()=>{if(!c)return;const L=a.chat.find(h=>h.id===c.id);if(!L||c.n>=L.content.length)return;const M=window.setTimeout(()=>s({id:c.id,n:Math.min(L.content.length,c.n+4)}),16);return()=>window.clearTimeout(M)},[c,a.chat]);
+  /* Keep progressive Markdown rendering bounded; 24 commits are enough for a visible reveal. */
+  xe.useEffect(()=>{if(!c)return;const L=a.chat.find(h=>h.id===c.id);if(!L||c.n>=L.content.length)return;const step=Math.max(4,Math.ceil(L.content.length/24));const timer=window.setTimeout(()=>s({id:c.id,n:Math.min(L.content.length,c.n+step)}),16);return()=>window.clearTimeout(timer)},[c,a.chat]);
   xe.useEffect(()=>{toBottom(!0,!0)},[a.chat.length,i]);
   xe.useEffect(()=>{toBottom(!1,!1)},[c&&c.n]);
   xe.useEffect(()=>{const el=sc.current;if(!el||typeof ResizeObserver==="undefined")return;const ro=new ResizeObserver(()=>{if(stick.current)el.scrollTop=el.scrollHeight});ro.observe(el);return()=>ro.disconnect()},[]);
