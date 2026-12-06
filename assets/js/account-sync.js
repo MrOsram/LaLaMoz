@@ -46,13 +46,19 @@
 
     var me = null;
     try { me = await root.AOPApi.me(); } catch (_) { me = null; }
-    if (!me || !me.user) { silentConfigure(false, false); return; }
 
-    try {
-      await root.AOPSync.start(me.user);
-      silentConfigure(true, !!health.ai_proxy);
-    } catch (_) {
-      silentConfigure(false, false);
+    // پروکسی AI به نشست وابسته نیست: بازدیدکنندهٔ ناشناس هم باید از کلید سرور
+    // استفاده کند (بدون ثبت‌نام/ورود). سینک state فقط برای کاربرِ نشست‌دار روشن می‌شود.
+    var aiProxy = !!health.ai_proxy;
+    if (me && me.user) {
+      try {
+        await root.AOPSync.start(me.user);
+        silentConfigure(true, aiProxy);
+      } catch (_) {
+        silentConfigure(false, aiProxy);
+      }
+    } else {
+      silentConfigure(false, aiProxy);
     }
   }
 
