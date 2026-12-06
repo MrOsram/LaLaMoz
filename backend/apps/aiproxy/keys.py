@@ -90,13 +90,15 @@ pool = KeyPool()
 
 
 # ── مدل‌ها و زنجیرهٔ اولویت ─────────────────────────────────────────────────
-# تصمیم صاحب محصول:
-#   اولویت ۱ = gpt-6-luna  (تنها مدل اول)
-#   اولویت ۲ = فهرست کامل زیر، به همین ترتیب (۳۲ مدل رسمی Coarena)
+# تصمیم صاحب محصول (دسامبر ۲۰۲۶):
+#   اولویت ۱ = gemini-3-8-flash  (ترجیحِ هم پلتفرم و هم ایجنت‌ها)
+#   اولویت ۲ = فهرست کامل زیر، به همین ترتیب (۳۲ مدل رسمی Coarena) — gpt-6-luna
+#              که پیش‌تر اولویت ۱ بود، حالا اولین پشتیبان است.
 # منبع فهرست: GET https://coarena.ai/api/v1/models — دسامبر ۲۰۲۶.
-PREFERRED_MODEL = "gpt-6-luna"
+PREFERRED_MODEL = "gemini-3-8-flash"
 
 SECOND_PRIORITY_MODELS = [
+    "gpt-6-luna",
     "claude-fable-5",
     "claude-fable-5-1",
     "claude-fable-5-2",
@@ -105,7 +107,6 @@ SECOND_PRIORITY_MODELS = [
     "claude-sonnet-5-5",
     "deepseek-v4-1-flash-1017",
     "ergo-1-0",
-    "gemini-3-8-flash",
     "gemini-4-argon",
     "gemini-4-carbon",
     "glm-5-3-flash",
@@ -136,7 +137,7 @@ COARENA_MODELS = SECOND_PRIORITY_MODELS
 
 
 def default_model_chain(preferred: str = "") -> list[str]:
-    """اولویت ۱ (gpt-6-luna) و بعد اولویت ۲ با همان ترتیب ثبت‌شده.
+    """اولویت ۱ (gemini-3-8-flash) و بعد اولویت ۲ با همان ترتیب ثبت‌شده.
 
     اگر `preferred` چیز دیگری باشد، اول می‌آید و سپس همان زنجیره.
     """

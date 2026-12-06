@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 DEFAULT_BASE = "https://coarena.ai/api/v1"
-DEFAULT_MODEL = "gpt-6-luna"  # همان پیش‌فرض فرانت‌اند (app.js)
+DEFAULT_MODEL = "gemini-3-8-flash"  # ترجیح صاحب محصول — هم پلتفرم، هم ایجنت‌ها
 KEY_VARS = ("AGENT_API_KEY", "COARENA_API_KEY", "AI_UPSTREAM_KEY")
 
 

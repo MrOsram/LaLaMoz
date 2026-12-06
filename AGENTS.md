@@ -97,7 +97,7 @@ A stdlib-only multi-agent CLI — **21 roles**: `planner` · `builder` · `revie
 `visual-auditor` · `a11y` · `sync-auditor` · `api-contract` · `projection-integrity` ·
 `release-readiness` · `perf-auditor` · `i18n-auditor` · `data-auditor` ·
 `cost-auditor` · `observability` · `dependency-auditor` — that talk to
-the same Coarena gateway as the frontend (default model `gpt-6-luna`). The session
+the same Coarena gateway as the frontend (default model `gemini-3-8-flash`). The session
 agent orchestrates them: it dispatches, applies output, and still runs the real
 tests itself.
 

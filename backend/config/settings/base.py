@@ -180,7 +180,7 @@ def _load_keys() -> list[str]:
 AI_UPSTREAM_KEYS = _load_keys()
 # مدل ترجیحی و زنجیرهٔ پشتیبان (هر کدام جدا با کاما). اگر خالی باشد، مدل خواستهٔ کلاینت
 # دست‌نخورده می‌ماند و فقط کلیدها می‌چرخند.
-AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gpt-6-luna")
+AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gemini-3-8-flash")
 # زنجیرهٔ پشتیبان: اگر خالی باشد، فهرست رسمی Coarena (۳۳ مدل) به‌ترتیب اولویت استفاده
 # می‌شود — از apps.aiproxy.keys.default_model_chain. اگر پر باشد، همان اولویت است.
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]
