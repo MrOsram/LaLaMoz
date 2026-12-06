@@ -261,13 +261,12 @@
   .wlc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;z-index:-1}
   .wlc > *:not(.wlc-bg){position:relative;z-index:1}
 
-  /* برند: نشان + نام، بدون لوگوی تصویری */
+  /* برند: فقط نام — لوگو فقط آیکون PWA است و در رابط دیده نمی‌شود (۲۰۲۶-۱۲-۰۶) */
   .wlc-brand{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px}
-  .wlc-brand .mk{width:20px;height:20px;display:grid;place-items:center;color:var(--accent);
-    filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),.6))}
+  .wlc-brand .mk{display:none}
   .wlc-brand .mk svg,.wlc-brand .mk img{width:100%;height:100%;object-fit:contain;display:block}
   .wlc-brand .nm{font-family:var(--font-tech);font-size:clamp(14px,4.1vw,17px);font-weight:700;
-    letter-spacing:.18em;direction:ltr;unicode-bidi:isolate;color:var(--ink);text-transform:uppercase;
+    letter-spacing:.03em;direction:ltr;unicode-bidi:isolate;color:var(--ink);text-transform:none;
     text-shadow:0 0 16px rgba(var(--accent-rgb),.3)}
 
   /* قهرمان: قد کشسان، عرض از نسبت تصویر → هرگز سرریز نمی‌کند */
