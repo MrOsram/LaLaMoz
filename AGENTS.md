@@ -146,6 +146,18 @@ New skill = `scaffold` + `skill.json` contract — no build tooling, no new depe
 - After merge: verify Pages deploy AND VPS deploy (`deploy-vps.yml`, gated by `VPS_DEPLOY_ENABLED`),
   run field Lighthouse + real device/SR pass.
 
+## Context economy (POLARIS)
+
+- Compress long/repetitive tool output before it stays in context:
+  `node scripts/skillbox/run.mjs run context-budget -- --compress <file>` — failure lines
+  stay verbatim, the full original is archived under `.skills/capsules/` and retrievable
+  with `--retrieve <sha> [--lines A-B]`. Stats are measured bytes only; never present
+  them as model-token counts.
+- Run independent reads/commands in parallel; do not re-read unchanged files or re-run
+  commands that already succeeded; keep one short task ledger (objective, constraints,
+  changed files, unresolved failures, next action).
+- Token savings never outrank correctness, verification depth, or finishing the task.
+
 ## Honesty rules (non-negotiable)
 
 - No fabricated runs, screenshots, or "tested" claims. If a check could not run, say so and why.

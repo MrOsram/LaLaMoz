@@ -57,6 +57,7 @@ node scripts/skillbox/serve.mjs                        # رابط وب: http://0
 | `repo-health` | git، فایل‌های بزرگ، TODO، الگوی احتمالی نشت کلید (بدون چاپ مقدار) | گزارش + `--strict` |
 | `release-notes` | commitهای اخیر → پیش‌نویس فارسی گروه‌بندی‌شده | markdown |
 | `site-e2e` | زنجیرهٔ کامل: مآmock AI + Django (sqlite موقت) + سرور استاتیک/پراکسی + مرورگر | ۹ assertion از «ناشناس بدون کلید، AI وصل است» |
+| `context-budget` | کپسول شواهد خروجی‌های بلند/تکراری (شکست‌ها عینی؛ اصل در `.skills/capsules/`) | کپسول + آمار بایت + بازیابی `--retrieve <sha>` |
 
 ### site-e2e — الگوی راستی‌آزمایی «AI برای همه»
 
