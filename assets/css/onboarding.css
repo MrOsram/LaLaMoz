@@ -614,6 +614,54 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="
   width: 28px;
   height: 28px;
 }
+/* pace: سرریز ۲۳px روی 320×568 — سطرِ بج «پیشنهاد متخصصان» در پلهٔ۳ جمع می‌شود
+   (۴۰px صرفه‌جویی؛ انتخابِ پیش‌فرض همچنان متعادل است و زیرکارت لمسی نمی‌نشیند). */
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="pace"] .pace-card .reco-row {
+  display: none;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="pace"] .goal-list {
+  gap: 6px;
+}
+/* diet: سرریز ۲۸px — راهنمای زیر برچسب و فاصلهٔ بخش‌ها در پلهٔ۳ فشرده می‌شود
+   (برچسب‌ها و همهٔ گزینه‌ها با ارتفاع لمسی ۴۴px باقی می‌مانند). */
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .sec-hint {
+  display: none;
+}
+/* چیپ‌های محدودیت غذایی (۷ مورد): دوستونهٔ پایه → سه‌ستونه در پلهٔ۳ و فقطِ عمودی
+   (۴ ردیف × ۴۴px → ۳ ردیف = −۵۰px)؛ در گوشیِ افقی قانونِ ۶ستونهٔ خودِ سایت
+   (orientation:landscape و ارتفاع ≤480) برقرار می‌ماند. ارتفاع لمسی ۴۴px حفظ است. */
+@media (orientation: portrait), (min-height: 481px) {
+  body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips .chip {
+    padding: 4px 4px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .opt-section {
+  margin-bottom: 3px;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips {
+  gap: 4px;
+}
+
+/* fit۳ گوشی افقی (diet): چیپ‌های محدودیت در ۷ستون → یک ردیف (۹۲px → ۴۴px)
+   تا سرریز ۲۲px این صفحه روی 844×390 برطرف شود؛ min-height لمسی ۴۴px حفظ است. */
+@media (orientation: landscape) and (max-height: 480px) {
+  body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips .chip {
+    padding: 4px 3px;
+    font-size: 0.7rem;
+    gap: 3px;
+    justify-content: center;
+  }
+}
 
 /* fit۳ گوشی افقی: target چیپ‌های پیش‌بینی (۹۷px سرریز) و راهنمای ثانویهٔ بخش‌ها
    جمع می‌شوند تا عدد بزرگ، خط‌کش و دکمهٔ «بعدی» کاملاً بدون اسکرول بمانند. */

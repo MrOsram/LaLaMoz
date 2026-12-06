@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -734,7 +734,7 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=6" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=7" />
 </head>
 <body data-aop-shell="entry">
 <div id="app">
@@ -2350,7 +2350,15 @@ function applyTier(t, s) {
   appEl.dataset.fit = String(t);
   s.classList.remove("is-long");
   if (REFLOW[current]) { try { REFLOW[current](); } catch (e) {} }
-  void s.offsetHeight; /* چیدمان را مجبور کن دوباره حساب شود */
+  /* Flush واقعی استایل: خواندنِ صرفاً layout (offsetHeight) داخل همان تسک،
+     cascade وابسته به data-fit را تازه نمی‌کرد و اندازهٔ «کهنهٔ» پلهٔ قبلی
+     سنجیده می‌شد (پلهٔ ۰ِ غلط + پرش چیدمان بعد از tap). toggle نمایش،
+     recalc کامل را در همان تسک وادار می‌کند؛ قبل از paint است، پس چشمک نمی‌زند. */
+  const prevDisplay = s.style.display;
+  s.style.display = "none";
+  void s.offsetHeight;
+  s.style.display = prevDisplay;
+  void s.offsetHeight;
   return fitsNow(s);
 }
 function fitScreen(isRetry = false) {
