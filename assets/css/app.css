@@ -2007,14 +2007,27 @@ header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
 @media(min-width:640px){
   header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:8px}
 }
+/* نام پلتفرم در «سرِ» هدر می‌ایستد (راست در RTL): اولین چیزی که چشم می‌بیند
+   هویت است، نه انتهای خالی نوار. کنترل‌ها بلافاصله بعد از آن می‌نشینند و
+   خوش‌آمد گویی (فقط دسکتاپ، flex-1) تا انتهای نوار امتداد می‌یابد. */
 header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
-  order:3;
-  margin-inline-start:auto;
+  order:-1;
+  margin-inline-start:0;
   display:flex;
   align-items:center;
   gap:8px;
   flex:0 0 auto;
   min-width:0;
+}
+/* ترتیب بصری: نام (-1) · کنترل‌ها (0) · خوش‌آمد (1). margin-inline-start:0
+   روی کنترل‌ها، کلاس ms-auto تیلویند را خنثی می‌کند تا ≡ در موبایل کنارِ نام
+   بماند (سمت راست = شروع RTL) و به لبهٔ چپ پرت نشود. */
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
+  order:0;
+  margin-inline-start:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
+  order:1;
 }
 /* آیکن ≡ دقیقاً در لبهٔ راست و با فاصلهٔ استاندارد از دکمهٔ گفت‌وگو */
 header.sticky .aop-topbar .aop-header-controls>.aop-menu-trigger{
@@ -2123,7 +2136,8 @@ header.sticky .aop-topbar .aop-brand img{
 /* زیر ۳۶۰px فقط یک ردیف جا می‌شود. به‌جای شکستن ردیف (که هدر را دوطبقه و
    شلخته می‌کند) همان کاری را می‌کنیم که پروژه از قبل برای RANK و سکه کرده:
    کم‌اهمیت‌ترها فضا می‌دهند و بلندترین برچسب ثابت می‌ماند.
-   ترتیب اولویت از چپ: ≡ · فرمان صوتی · گفت‌وگو · سکه · RANK · لوگو */
+   ترتیب اولویت از چپ: سکه · RANK · گفت‌وگو · فرمان صوتی · ≡؛ نام پلتفرم
+   در سرِ راست می‌ایستد و هرگز پنهان یا جابه‌جا نمی‌شود */
 @media(max-width:359px){
   header.sticky .aop-topbar.aop-topbar-v2{padding-inline:6px;gap:4px;column-gap:4px}
   header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:4px}
