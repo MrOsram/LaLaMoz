@@ -145,11 +145,14 @@ class FailoverTests(TestCase):
 
 
 class ModelChainTests(TestCase):
-    def test_gpt_6_luna_is_priority_one(self):
-        from .keys import PREFERRED_MODEL, default_model_chain
+    def test_gemini_3_8_flash_is_priority_one(self):
+        # تصمیم صاحب محصول (دسامبر ۲۰۲۶): ترجیح اول gemini-3-8-flash برای
+        # هم پلتفرم و هم ایجنت‌ها؛ gpt-6-luna حالا اولین پشتیبان است.
+        from .keys import PREFERRED_MODEL, SECOND_PRIORITY_MODELS, default_model_chain
 
-        self.assertEqual(PREFERRED_MODEL, "gpt-6-luna")
-        self.assertEqual(default_model_chain()[0], "gpt-6-luna")
+        self.assertEqual(PREFERRED_MODEL, "gemini-3-8-flash")
+        self.assertEqual(default_model_chain()[0], "gemini-3-8-flash")
+        self.assertEqual(SECOND_PRIORITY_MODELS[0], "gpt-6-luna")
 
     def test_priority_two_is_exactly_the_requested_order(self):
         from .keys import SECOND_PRIORITY_MODELS, default_model_chain
@@ -159,7 +162,7 @@ class ModelChainTests(TestCase):
         self.assertEqual(len(SECOND_PRIORITY_MODELS), 32)
 
     def test_chain_covers_all_provider_families(self):
-        from .keys import SECOND_PRIORITY_MODELS, default_model_chain
+        from .keys import PREFERRED_MODEL, SECOND_PRIORITY_MODELS, default_model_chain
 
         chain = default_model_chain()
         families = ("gpt-", "claude-", "gemini-", "grok-", "kimi-", "qwen", "glm-",
@@ -168,7 +171,7 @@ class ModelChainTests(TestCase):
             self.assertTrue(any(m.startswith(prefix) for m in chain), f"missing family {prefix}")
         lowered = [m.lower() for m in chain]
         self.assertEqual(len(lowered), len(set(lowered)))
-        self.assertTrue(set(chain) <= set(SECOND_PRIORITY_MODELS) | {"gpt-6-luna"})
+        self.assertTrue(set(chain) <= set(SECOND_PRIORITY_MODELS) | {PREFERRED_MODEL})
 
     def test_explicit_fallbacks_win_over_default_chain(self):
         with override_settings(AI_MODEL_FALLBACKS=["nova-lite"], AI_PREFERRED_MODEL="gpt-6-luna"):

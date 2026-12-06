@@ -5,7 +5,7 @@ const source=await readFile(new URL('../assets/js/app.js',import.meta.url),'utf8
 assert(source.includes('var R4="/api/v1/ai",'));
 assert.equal(source.includes('coarena.ai'), false, 'app.js must not depend on an external AI origin');
 assert(source.includes('`${P?P.base:AIBase()}/chat/completions`'));
-assert(source.includes('pe=()=>"gpt-6-luna"'));
+assert(source.includes('pe=()=>"gemini-3-8-flash"'));
 const start=source.indexOf('function O4('),end=source.indexOf('var Hx=',start);
 assert(start>=0&&end>start);
 const context=vm.createContext({Dt:class extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status}}});
