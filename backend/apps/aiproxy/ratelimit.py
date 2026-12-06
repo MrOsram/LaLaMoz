@@ -88,7 +88,7 @@ def _minute_check(
     limit: int,
     ip: str = "",
     code: str = "rate_limited",
-    detail: str = "ظرفیت مجاز برای این لحظه پر است؛ چند لحظه دیگر دوباره تلاش کن.",
+    detail: str = "تعداد درخواست‌های مجاز در این بازه تمام شده است؛ چند لحظهٔ دیگر دوباره تلاش کن.",
 ) -> JsonResponse | None:
     """پنجرهٔ لغزان ۶۰ثانیهای؛ `limit<=0` یعنی خاموش."""
     if limit <= 0:
@@ -115,7 +115,7 @@ def _day_check(
     limit: int,
     ip: str = "",
     code: str = "daily_limit",
-    detail: str = "سهمیهٔ روزانهٔ این آدرس به پایان رسیده؛ فردا دوباره در دسترس است.",
+    detail: str = "سهمیهٔ روزانهٔ این آدرس اینترنتی به پایان رسیده؛ تا فردا دوباره تلاش کن.",
 ) -> JsonResponse | None:
     """پنجرهٔ ثابت روزانهٔ UTC؛ `limit<=0` یعنی خاموش."""
     if limit <= 0:
@@ -180,7 +180,7 @@ def check_duplicate(request, body: bytes) -> JsonResponse | None:
         if cache.get(cache_key):
             return _deny(
                 "duplicate_request",
-                "این درخواست چند لحظه پیش ارسال شده است؛ کمی صبر کن و دوباره تلاش کن.",
+                "این درخواست را به‌تازگی فرستاده‌ای؛ چند لحظه صبر کن و سپس دوباره تلاش کن.",
                 int(window),
                 ip=ip,
             )
