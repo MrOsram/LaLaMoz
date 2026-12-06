@@ -299,7 +299,7 @@ jobs:
           # اگر لاگ هنوز خط را ندارد (update.sh قدیمی)، curl زنده با چند بار تلاش جایگزین می‌شود
           [ -n "$AIJSON" ] || AIJSON="$LOGHEALTH"
           # عیب‌یابی در صورت شکست: کد HTTP واقعی curl کاربر دیپلوی (بدون هیچ مقدار محرمانه)
-          CURLDIAG=$(curl -sS -o /dev/null -w '%{http_code}' --max-time5 http://127.0.0.1/api/v1/health/ 2>&1 | tr '\n' ' ' | cut -c1-120)
+          CURLDIAG=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1/api/v1/health/ 2>&1 | tr '\n' ' ' | cut -c1-120)
           # چرا AI روشن/خاموش است؟ خطوط تشخیصی از لاگ سرور (بدون مقدار کلید)
           AIDIAG=$(grep -a 'writer=\|set: AI_\|اسرار AI\|env با تنظیمات' /opt/aop/shared/update.log 2>/dev/null | tail -3 | tr '\n' ';')
           # همهٔ اعداد با grep -o از JSON بیرون کشیده می‌شوند؛ sed با آرایهٔ items
