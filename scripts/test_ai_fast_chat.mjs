@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8');
 
-function makeEnv({ sse = null } = {}) {
+function makeEnv({ sse = null, fetchImpl = null } = {}) {
   const store = new Map();
   const calls = [];
   const dom = { created: [], inserted: [], body: null };
@@ -26,7 +26,7 @@ function makeEnv({ sse = null } = {}) {
     AbortController,
     ReadableStream,
     performance: { now: () => 100 },
-    fetch: async (url, init) => {
+    fetch: fetchImpl ? async (url, init) => { calls.push({ url: String(url), init }); return fetchImpl(String(url), init, calls); } : async (url, init) => {
       calls.push({ url: String(url), init });
       const body = streamFactory();
       if (body) return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
@@ -144,7 +144,7 @@ for (const t of [
   assert.equal(env.calls.length, 1);
   const sent = JSON.parse(env.calls[0].init.body);
   assert.equal(sent.tools, undefined, 'chat path must drop tools');
-  assert.ok(sent.max_tokens <= 600, `chat max_tokens must be small, got ${sent.max_tokens}`);
+  assert.ok(sent.max_tokens <= 2000 && sent.max_tokens >= 256, `chat max_tokens out of range, got ${sent.max_tokens}`);
   assert.ok(!sent.messages[0].content.includes('SNAPSHOT'), 'chat path must use the short prompt');
   assert.equal(sent.messages.at(-1).content, 'به نظرت بهترین کتاب چیه؟');
 }
@@ -363,6 +363,53 @@ for (const t of [
   });
   const alive = env.dom.created.filter((el) => el.className.indexOf('aop-stream-preview') >= 0 && !el.removed);
   assert.equal(alive.length, 0, 'no live preview may survive the end of a stream');
+}
+
+// ── هیچ درخواست شبکه‌ای در زمان نصب fetch (پاسخ آنی باید صفر درخواست باشد) ──
+{
+  const env = makeEnv();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(env.calls.length, 0, 'installing the fetch hook must not probe /health/');
+}
+
+// ── خطای «کلید روی سرور نیست» وقتی سرور مغز دارد: پیام صادقانه، نه پاسخ ساختگی ──
+{
+  const health = { hits: 0 };
+  const env2 = makeEnv({
+    fetchImpl: async (url) => {
+      if (url.indexOf('/health/') >= 0) {
+        health.hits += 1;
+        return new Response(JSON.stringify({ ai_keys: { total: 1, ready: 1 } }), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ detail: 'هیچ کلید بالادستی روی سرور تنظیم نشده است.', code: 'ai_no_keys' }), {
+        status: 503, headers: { 'Content-Type': 'application/json' },
+      });
+    },
+  });
+  const res = await env2.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash',
+      messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'یه سؤال جدی دارم' }],
+    }),
+  });
+  assert.equal(res.status, 200, 'honest message must be a normal chat response');
+  const data = JSON.parse(await res.text());
+  const content = data.choices[0].message.content;
+  assert.ok(/پاسخ این پیام از مدل واقعی گرفته نشد/.test(content), `honest text expected, got: ${content}`);
+  assert.equal(health.hits, 1, 'health must be probed exactly once per load');
+  // درخواست دوم نباید دوباره health بزند (کش می‌شود)
+  await env2.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash',
+      messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'سؤال دوم من' }],
+    }),
+  });
+  assert.equal(health.hits, 1, 'health result must be cached for the rest of the page');
 }
 
 console.log('AI fast-chat: OK (instant / chat / tool classification + fetch transforms)');

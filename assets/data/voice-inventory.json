@@ -170,6 +170,12 @@
       ]
     },
     {
+      "text": "(پروکسی) پاسخ می‌دهد و این دستگاه به آن متصل نشده است — بنابراین به‌جای",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "+ خانه",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -1308,6 +1314,24 @@
       ]
     },
     {
+      "text": "این جریمه را رد کردی؛ هیچ بدهی ثبت نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "این جریمه را می‌پذیرم",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "این جریمه را پذیرفته‌ای. مبلغ قابل پرداخت:",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "این حافظه فقط برای همین مرورگر/حساب است و از داده‌های دیگر کاربران جداست.",
       "sources": [
         "assets/js/app.js"
@@ -1732,6 +1756,12 @@
       ]
     },
     {
+      "text": "بدون تعهد ادامه می‌دهی؛ هیچ بدهی و محدودیتی ایجاد نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "برآورد خودکار و ثبت در سیستم",
       "sources": [
         "assets/js/app.js"
@@ -2099,6 +2129,12 @@
       ]
     },
     {
+      "text": "برگشت",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "بساز",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -2115,10 +2151,17 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js",
+        "assets/js/commitment-daily.js",
         "assets/js/dialog-accessibility.js",
         "assets/js/platform-updates.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "بستن بدون تصمیم",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2221,6 +2264,12 @@
       ]
     },
     {
+      "text": "به ازای هر فعالیت انجام‌نشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "به دلیل پنهان شدن برگه، شنیدن متوقف شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -2230,6 +2279,12 @@
       "text": "به روز",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "به قولی که به خودت دادی پایبند بمون!",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2357,6 +2412,12 @@
       "text": "تأیید فرمان",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تأیید نهایی تعهد",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2597,6 +2658,12 @@
       ]
     },
     {
+      "text": "تعهد فعال شد. هر روز فقط یک صورتحساب برایت صادر می‌شود.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "تغذیه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -2772,6 +2839,12 @@
       ]
     },
     {
+      "text": "تنظیمات ← اتصال هوش مصنوعی، پروکسی سرور را انتخاب کن.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تو در بخش مشاوره‌ی تمرینی - هستی. پاسخ را کوتاه، روشن و کاربردی بنویس.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2820,6 +2893,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "تومان",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2997,6 +3076,24 @@
       "text": "جدول و تنظیمات",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "جریمه رو قبول می‌کنم",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "جریمه پذیرفته شد. پرداخت کاملاً اختیاری و دستی است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "جریمهٔ محاسبه‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -3464,6 +3561,12 @@
       ]
     },
     {
+      "text": "خطا در ارتباط با سرور",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "خطای ارتباط با هسته:",
       "sources": [
         "assets/js/app.js"
@@ -3473,6 +3576,12 @@
       "text": "خطای سرور (",
       "sources": [
         "assets/js/api-client.js"
+      ]
+    },
+    {
+      "text": "خلاصهٔ جریمهٔ امروز",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -3781,6 +3890,18 @@
       "text": "در حال تحلیل…",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "در حال دریافت اطلاعات از سرور…",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "در حال دریافت متن تعهد…",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -4283,6 +4404,24 @@
       ]
     },
     {
+      "text": "رد شد؛ هیچ بدهی ثبت نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "رد می‌کنم و بدون تعهد ادامه می‌دم",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "رد می‌کنم، بدون بدهی",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "رد پیشنهاد",
       "sources": [
         "assets/js/app.js"
@@ -4728,6 +4867,12 @@
       ]
     },
     {
+      "text": "سرویس سرور سالم است؛ برای گفت‌وگو با مدل، نصب روی VPS را باز کن یا در",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سری تمرین",
       "sources": [
         "assets/js/aop-workout.js"
@@ -4785,6 +4930,18 @@
       "text": "سقف ایمنی",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "سقف جریمهٔ هر روز",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "سقف روزانه",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -5394,6 +5551,12 @@
       ]
     },
     {
+      "text": "صورتحساب پیدا نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "طبقه ثبت شد.",
       "sources": [
         "assets/js/app.js"
@@ -5648,6 +5811,12 @@
       ]
     },
     {
+      "text": "فعالیت انجام‌نشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "فعالیت زیاد",
       "sources": [
         "aop-entry.html"
@@ -5705,6 +5874,12 @@
       "text": "فعلاً خداحافظ! منتظرتم.",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "فقط با اقدام مستقیم خودت — بدون برداشت خودکار",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -6198,6 +6373,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "مبلغ هر فعالیت انجام‌نشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -7367,6 +7548,12 @@
       ]
     },
     {
+      "text": "هیچ فعالیت انجام‌نشده‌ای ثبت نشد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "هیچ‌کدام",
       "sources": [
         "aop-entry.html"
@@ -7695,6 +7882,12 @@
       ]
     },
     {
+      "text": "پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "پاسخی دریافت نشد. دوباره امتحان کن.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -7816,6 +8009,12 @@
       "text": "پر کردن با AI",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "پرداخت",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -8006,6 +8205,12 @@
       "text": "پیام به مشاور",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیامت را دیدم. در حال حاضر مغز هوش مصنوعی این نصب فقط از مسیر سرور",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -9078,6 +9283,7 @@
         "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
+        "assets/js/commitment-daily.js",
         "assets/js/numeral-fa.js",
         "assets/js/site-tour.js",
         "assets/js/voice-control.js",

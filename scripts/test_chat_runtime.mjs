@@ -2,6 +2,7 @@
    No puppeteer installed -> explicit skip. */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,12 @@ const MIME = {
 let puppeteer = null;
 const tryImport = async (spec) => { try { const m = await import(spec); return m.default || m; } catch { return null; } };
 puppeteer = await tryImport('puppeteer');
-if (!puppeteer) { try { const { createRequire } = await import('node:module'); puppeteer = createRequire('/tmp/package.json')('puppeteer'); } catch { puppeteer = null; } }
+if (!puppeteer) {
+  // سندباکس بدون نصب محلی: puppeteer-core از مسیرهای شناخته‌شدهٔ محیط تست
+  for (const base of ['/tmp/pwtest/package.json', '/tmp/package.json']) {
+    try { const { createRequire } = await import('node:module'); puppeteer = createRequire(base)('puppeteer-core'); break; } catch { puppeteer = null; }
+  }
+}
 if (!puppeteer) { console.log('chat runtime: SKIPPED (puppeteer not installed)'); process.exit(0); }
 
 const server = createServer(async (req, res) => {
@@ -35,7 +41,11 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const launchOpts = { headless: 'shell', args: ['--no-sandbox', '--disable-dev-shm-usage'] };
-if (process.env.CHROME_PATH) launchOpts.executablePath = process.env.CHROME_PATH;
+const chromiumBin = process.env.CHROME_PATH || (existsSync('/tmp/chromium') ? '/tmp/chromium' : '');
+if (chromiumBin) launchOpts.executablePath = chromiumBin;
+if (existsSync('/tmp/al2023/lib/libnspr4.so')) {
+  launchOpts.env = { ...process.env, LD_LIBRARY_PATH: ['/tmp/al2023/lib', process.env.LD_LIBRARY_PATH || ''].join(':') };
+}
 let browser;
 try { browser = await puppeteer.launch(launchOpts); }
 catch (err) { console.log('chat runtime: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }

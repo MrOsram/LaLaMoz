@@ -8,6 +8,7 @@ urlpatterns = [
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.appstate.urls")),
     path("api/v1/ai/", include("apps.aiproxy.urls")),
+    path("api/v1/commitments/", include("apps.commitments.urls")),
 ]
 
 if settings.SERVE_FRONTEND:

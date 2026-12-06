@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.appstate",
     "apps.aiproxy",
+    "apps.commitments",
 ]
 
 MIDDLEWARE = [

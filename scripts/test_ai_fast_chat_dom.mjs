@@ -152,6 +152,12 @@ assert.ok(deliveries <= 2, `composer insertion should settle quickly, got ${deli
 assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar should be inserted above the composer');
 assert.equal(composer.previousSibling.children[0].textContent, 'حالت: خودکار');
 assert.equal(textarea.getAttribute('placeholder'), 'درخواست کاری را وارد کنید…');
-assert.match(index, /ai-fast-chat\.js\?v=\d+/, 'the fixed observer script must be cache-busted');
+assert.match(index, /ai-fast-chat\.js\?v=(\d+)/, 'ai-fast-chat must be cache-busted');
+// نسخه نباید به عدد ثابت قفل شود؛ اصل مهم «بالاتر از نسخهٔ باگ‌دار ۱» است
+{
+  const versions = [...index.matchAll(/ai-fast-chat\.js\?v=(\d+)/g)].map((m) => Number(m[1]));
+  assert.equal(new Set(versions).size, 1, `ai-fast-chat version mismatch: ${versions.join(',')}`);
+  assert.ok(versions[0] >= 2, `fixed observer script must be bumped (got v${versions[0]})`);
+}
 
 console.log('PASS — opening Chat settles the mode-bar MutationObserver without a self-triggered loop');
