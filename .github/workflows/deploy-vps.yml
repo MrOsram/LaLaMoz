@@ -56,6 +56,12 @@ jobs:
       AI_PREFERRED_MODEL: ${{ vars.AI_PREFERRED_MODEL }}
       AI_MODEL_FALLBACKS: ${{ vars.AI_MODEL_FALLBACKS }}
       AI_MODEL_STRICT: ${{ vars.AI_MODEL_STRICT }}
+      # سقف‌های سهمیه (اختیاری — اگر var ست نشود، پیش‌فرض کد اعمال می‌شود)
+      AI_RATE_LIMIT_PER_MINUTE: ${{ vars.AI_RATE_LIMIT_PER_MINUTE }}
+      AI_RATE_LIMIT_PER_DAY: ${{ vars.AI_RATE_LIMIT_PER_DAY }}
+      AI_GLOBAL_MINUTE_LIMIT: ${{ vars.AI_GLOBAL_MINUTE_LIMIT }}
+      AI_GLOBAL_DAILY_LIMIT: ${{ vars.AI_GLOBAL_DAILY_LIMIT }}
+      AI_DUPLICATE_WINDOW: ${{ vars.AI_DUPLICATE_WINDOW }}
     steps:
       - name: Refuse to run without SSH secrets
         env:
@@ -157,6 +163,11 @@ jobs:
             [ -n "${AI_PREFERRED_MODEL:-}" ] && printf 'AI_PREFERRED_MODEL=%s\n' "${AI_PREFERRED_MODEL//[^A-Za-z0-9._\/-]/}"
             [ -n "${AI_MODEL_FALLBACKS:-}" ] && printf 'AI_MODEL_FALLBACKS=%s\n' "${AI_MODEL_FALLBACKS//[^A-Za-z0-9._\/,-]/}"
             [ -n "${AI_MODEL_STRICT:-}" ] && printf 'AI_MODEL_STRICT=%s\n' "${AI_MODEL_STRICT//[^0-9a-zA-Z]/}"
+          [ -n "${AI_RATE_LIMIT_PER_MINUTE:-}" ] && printf 'AI_RATE_LIMIT_PER_MINUTE=%s\n' "${AI_RATE_LIMIT_PER_MINUTE//[^0-9]/}"
+          [ -n "${AI_RATE_LIMIT_PER_DAY:-}" ] && printf 'AI_RATE_LIMIT_PER_DAY=%s\n' "${AI_RATE_LIMIT_PER_DAY//[^0-9]/}"
+          [ -n "${AI_GLOBAL_MINUTE_LIMIT:-}" ] && printf 'AI_GLOBAL_MINUTE_LIMIT=%s\n' "${AI_GLOBAL_MINUTE_LIMIT//[^0-9]/}"
+          [ -n "${AI_GLOBAL_DAILY_LIMIT:-}" ] && printf 'AI_GLOBAL_DAILY_LIMIT=%s\n' "${AI_GLOBAL_DAILY_LIMIT//[^0-9]/}"
+          [ -n "${AI_DUPLICATE_WINDOW:-}" ] && printf 'AI_DUPLICATE_WINDOW=%s\n' "${AI_DUPLICATE_WINDOW//[^0-9]/}"
           } > /tmp/ai.env
           if [ ! -s /tmp/ai.env ]; then
             echo "::notice title=ai::هیچ مقدار AI برای نوشتن نبود (سرور دست‌نخورده)"
