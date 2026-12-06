@@ -110,6 +110,15 @@ VENDOR_ALLOW = {
     "assets/js/highlight.js": [("https://github.com", "link inside a console.warn string")],
 }
 
+# استثنای مستندِ srcdoc: فقط فایل‌هایی که همین نشانگر امنیتی را در متنِ خود
+# داشته باشند. شرط سخت‌گیرانه است: محتوا باید سندِ هم‌مبدأِ واکشی‌شده باشد
+# (ورودی کاربر/URL هرگز)، با base هم‌مبدأ و پاک‌سازی هنگام بستن.
+SRCDOC_ALLOW = {
+    "assets/js/quick-access.js":
+        "SECURITY-NOTE(srcdoc): content is the same-origin fetched game document; "
+        "never user input; torn down on close.",
+}
+
 FORBIDDEN_JS = [
     (r"window\s*\.\s*open\s*\(", "window.open("),
     (r"document\s*\.\s*write(?:ln)?\s*\(", "document.write("),
@@ -368,6 +377,10 @@ def check_script_files() -> None:
                 allow = next((reason for marker, reason in vendored if marker in label), None)
                 if allow is None and rel == "assets/js/security-guard.js":
                     allow = "the guard itself: these strings are the policy it enforces"
+                if allow is None and label == "iframe srcdoc":
+                    note = SRCDOC_ALLOW.get(rel)
+                    if note and note in text:
+                        allow = note
                 if allow is not None:
                     notes.append(f"{rel}:{line}: {label} — allowed: {allow}")
                     continue

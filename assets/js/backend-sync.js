@@ -356,7 +356,25 @@
           }
           opts.headers = headers;
           opts.credentials = 'same-origin';
-          return origFetch(target, opts);
+          var res = await origFetch(target, opts);
+          /* توکن CSRF چرخیده/منقضی شده؟ (403 با code=csrf_failed) → یک بار
+             توکن تازه بگیر و همان درخواست را دوباره بفرست؛ وگرنه پاسخ 403
+             به‌شکلِ گمراه‌کنندهٔ «کلید API نامعتبر» به کاربر می‌رسید. */
+          if (res && res.status === 403 && method !== 'GET' &&
+              typeof res.clone === 'function' && root.AOPApi) {
+            try {
+              var data403 = await res.clone().json();
+              if (data403 && data403.code === 'csrf_failed') {
+                var fresh = await root.AOPApi.ensureCsrf(true);
+                if (fresh) {
+                  headers.set('X-CSRFToken', fresh);
+                  opts.headers = headers;
+                  return await origFetch(target, opts);
+                }
+              }
+            } catch (_) { /* پاسخ غیر-JSON → همان پاسخ اصلی برگردد */ }
+          }
+          return res;
         }
       } catch (_) { /* در صورت خطا، رفتار اصلی حفظ می‌شود */ }
       return origFetch(input, init);

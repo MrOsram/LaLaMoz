@@ -249,6 +249,44 @@ test('CSRF unavailable → request is never sent; honest network-style rejection
   assert.equal(calls.length, 0, 'درخواست بدون توکن CSRF نباید اصلاً ارسال شود');
 });
 
+test('csrf_failed403 → token refreshed and the request retried once', async (t) => {
+  const { sync } = setup(t);
+  const calls = [];
+  let ensured = 0;
+  globalThis.AOPApi.getCsrf = () => 'stale-token';
+  globalThis.AOPApi.ensureCsrf = async () => { ensured++; return 'fresh-token'; };
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url, csrf: new Headers(opts.headers).get('X-CSRFToken') });
+    if (calls.length === 1) {
+      return {
+        ok: false, status: 403,
+        clone: () => ({ json: async () => ({ detail: 'توکن CSRF نامعتبر یا غایب است.', code: 'csrf_failed' }) }),
+      };
+    }
+    return { ok: true, status: 200 };
+  };
+  sync.configure({ backend: true, aiProxy: true });
+  const res = await globalThis.fetch('/api/v1/ai/chat/completions', { method: 'POST', body: '{"messages":[]}' });
+  assert.equal(res.status, 200, 'باید بعد از تازه‌سازی توکن، پاسخ سالم بگیرد');
+  assert.equal(calls.length, 2, 'دقیقاً یک بار تلاش مجدد');
+  assert.equal(calls[0].csrf, 'stale-token');
+  assert.equal(calls[1].csrf, 'fresh-token');
+  assert.equal(ensured, 1, 'ensureCsrf با force فقط یک بار');
+});
+
+test('non-csrf 403 passes through untouched (no infinite retry)', async (t) => {
+  const { sync } = setup(t);
+  const calls = [];
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url });
+    return { ok: false, status: 403, clone: () => ({ json: async () => ({ detail: 'model not allowed' }) }) };
+  };
+  sync.configure({ backend: true, aiProxy: true });
+  const res = await globalThis.fetch('/api/v1/ai/chat/completions', { method: 'POST', body: '{"messages":[]}' });
+  assert.equal(res.status, 403);
+  assert.equal(calls.length, 1, '403 غیر-CSRF نباید تکرار شود');
+});
+
 test('no AI key literal is embedded in the shipped bundle', () => {
   const app = readFileSync(join(here, '..', 'assets', 'js', 'app.js'), 'utf8');
   assert.equal(/coa_[a-f0-9]{16,}/.test(app), false, 'app.js still contains a coa_ key literal');
