@@ -31,7 +31,13 @@ def _ai_key_health():
         keys = _server_keys()
         if not keys:
             return {"total": 0, "ready": 0, "items": []}
-        return pool.snapshot(keys)
+        snap = pool.snapshot(keys)
+        # «نوبتِ بعدی» = کدام کلید در این لحظه اول صف است (چرخش پیوسته و مشترک بین workerها)
+        try:
+            snap["next_index"] = keys.index(pool.order(keys)[0])
+        except Exception:  # noqa: BLE001
+            snap["next_index"] = None
+        return snap
     except Exception:  # noqa: BLE001  (health هرگز نباید ۵۰۰ بدهد)
         return {"total": 0, "ready": 0, "items": []}
 

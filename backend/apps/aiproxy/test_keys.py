@@ -88,6 +88,10 @@ class FailoverTests(TestCase):
         _Flaky.seen_auth = []
         _Flaky.seen_models = []
         pool.__init__()  # وضعیت تمیز برای هر تست
+        # نشان «درخواست تکراری» در کش locmem می‌ماند و تست بعدی را 429 می‌کند
+        from django.core.cache import cache
+
+        cache.clear()
         self.user = User.objects.create_user(username="pool", password="S3cure-pass!")
         self.client = APIClient()
         self.client.force_authenticate(self.user)

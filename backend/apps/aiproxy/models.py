@@ -45,3 +45,37 @@ class AiCache(models.Model):
 
     def __str__(self) -> str:
         return f"ai-cache {self.hash[:12]}… ({self.hits} hits)"
+
+
+class AiKeyState(models.Model):
+    """وضعیت سرد/گرم هر کلید استخر — **مشترک بین همهٔ workerها** (دیتابیس).
+
+    چرا: قبلاً وضعیت pool در حافظهٔ هر پروسه بود؛ با ۳ worker، کلیدی که در worker ۱
+    سهمیه‌اش تمام می‌شد تا ۱۰ دقیقه (cooldown) در worker ۲ و ۳ هنوز «گرم» حساب
+    می‌شد و بدون هیچ سودی دوباره ۴۲۹ می‌گرفت. حالا یک منبع حقیقت مشترک است.
+
+    هیچ کلیدی اینجا ذخیره نمی‌شود: `slot` = «۴ کاراکتر آخر + ۱۲ کاراکتر هشِ
+    sha256» است؛ برای شناسایی چرخش کافی است و کلید را افشا نمی‌کند.
+    """
+
+    slot = models.CharField(max_length=40, unique=True)
+    fails = models.PositiveIntegerField(default=0)
+    cooldown_until = models.FloatField(default=0.0)   # epoch seconds
+    last_status = models.PositiveSmallIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["cooldown_until"])]
+
+    def __str__(self) -> str:
+        return f"key-state {self.slot} (fails={self.fails})"
+
+
+class AiPoolCursor(models.Model):
+    """شمارندهٔ چرخش نوبتی (round-robin) — مشترک بین workerها تا بار واقعاً پخش شود."""
+
+    slot = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    value = models.PositiveIntegerField(default=0)
+
+    def __str__(self) -> str:
+        return f"pool-cursor {self.value}"
