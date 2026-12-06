@@ -5063,12 +5063,6 @@
       ]
     },
     {
-      "text": "قابلیت ویژه",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
       "text": "قاشق",
       "sources": [
         "assets/js/app.js"
@@ -6843,6 +6837,18 @@
       "text": "پتاسیم",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "پخش زنده قلمرو",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پخش زنده لالاموز کروسیدر",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {

@@ -13,6 +13,7 @@ from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
+from . import cache as ai_cache
 from . import ratelimit
 from .keys import has_next_model, is_key_failure, pool
 
@@ -163,6 +164,8 @@ def _proxy(request, path: str, method: str):
     url = f"{base}/{path}"
     body = None
     payload = None
+    cache_token = ""      # توکن کش (فقط درخواست‌هایی که cache_key دارند)
+    cache_label = ""      # برچسب کوتاه برای ردیف کش (بدون دادهٔ حساس)
     if method == "POST":
         # اندازهٔ اعلام‌شده قبل از هر پردازشی؛ بعد از پارس، بایت واقعی دوباره سنجیده می‌شود.
         try:
@@ -202,6 +205,19 @@ def _proxy(request, path: str, method: str):
                 {"detail": "فیلد messages باید لیستی از پیام‌ها باشد.", "code": "bad_payload"},
                 status=400,
             )
+        # ── کش پاسخ (لایهٔ «دفعات بعد از دادهٔ ذخیره‌شده») ──
+        # cache_key فقط سمت کلاینت (مثلاً بازی) می‌آید؛ به بالادست فرستاده نمی‌شود.
+        # توکن شامل بدنه هم هست ⇒ تغییر پیام‌ها = کلید جدید (پاسخ هیچ‌وقت کهنه نمی‌شود).
+        raw_ck = payload.pop("cache_key", None)
+        if isinstance(raw_ck, str) and raw_ck.strip() and not payload.get("stream"):
+            cache_label = raw_ck.strip()[:80]
+            body = json.dumps(payload, ensure_ascii=False).encode("utf8")
+            if len(body) > settings.AI_PROXY_MAX_BODY:
+                return JsonResponse(
+                    {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
+                    status=413,
+                )
+            cache_token = ai_cache.make_token(cache_label, path, body)
 
     keys = _server_keys()
     client_key = _client_key(request)
@@ -219,6 +235,15 @@ def _proxy(request, path: str, method: str):
             {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
             status=503,
         )
+
+    # ── لایهٔ کش: پاسخ ذخیره‌شده — قبل از بررسی «درخواست تکراری» تا درخواستِ
+    # یکسانِ پیاپی (مثلاً retry بازی) به‌جای 429 همان پاسخ تازه را بگیرد ──
+    if cache_token:
+        cached_payload = ai_cache.get(cache_token)
+        if cached_payload is not None:
+            resp = HttpResponse(cached_payload, status=200, content_type="application/json")
+            resp["X-AI-Cache"] = "HIT"
+            return resp
 
     # ── لایهٔ سوم: درخواست تکراری (هش IP+بدنه، پنجرهٔ کوتاه) ──
     # عمداً بعد از همهٔ ردشدن‌های قطعی (پارس/پیام/سهمیه/کلید) گذاشته می‌شود:
@@ -290,6 +315,9 @@ def _proxy(request, path: str, method: str):
                 resp["X-AI-Key"] = ("key-" + key[-4:]) if key else "no-key"
                 if model:
                     resp["X-AI-Model"] = model
+                # ── ذخیره در کش برای دفعات بعد (فقط پاسخ کامل و کوچک) ──
+                if cache_token and content and ai_cache.store(cache_token, content, label=cache_label):
+                    resp["X-AI-Cache"] = "STORE"
                 return resp
 
             # ── خطا: تصمیم بگیر تلاش بعدی؟ ──

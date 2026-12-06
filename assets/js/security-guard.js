@@ -51,6 +51,11 @@
     scriptOrigins: [],
     /* Cross-origin document/frame origins: none. */
     frameOrigins: [],
+    /* استثنای باریکِ «پخش زنده» در QUICK ACCESS: فقط iframe هم‌مبدأ با کلاسِ
+       نشانه‌گذاری‌شده و مسیر ثابتِ بازیِ ساخته‌شدهٔ همین مخزن. هر iframe دیگری
+       (بدون کلاس، مسیر دیگر، مبدأ دیگر) همچنان حذف می‌شود. */
+    framePaths: ['./game/index.html'],
+    liveFrameClass: 'aop-qa-live-frame',
     /* Links carried by the Android browser guidance (intent://Host/path#Intent;…)
        are only accepted for this host, with a same-origin fallback URL. */
     intentSchemes: ['http:', 'https:'],
@@ -461,12 +466,30 @@
     return '';
   }
 
+  /* فقط iframeِ پخش زندهٔ QUICK ACCESS: کلاس نشانه + مسیر ثابت بازی (هم‌مبدأ).
+     data-src (قبل از روشن‌شدن) هم پذیرفته می‌شود چون src هنوز ست نشده است. */
+  function isLiveGameFrame(el) {
+    try {
+      var cls = el.getAttribute('class') || '';
+      if (cls.indexOf(POLICY.liveFrameClass) < 0) return false;
+      var src = el.getAttribute('src') || el.getAttribute('data-src') || '';
+      for (var i = 0; i < POLICY.framePaths.length; i += 1) {
+        var p = POLICY.framePaths[i];
+        if (src === p || src.indexOf(p + '?') === 0 || src.indexOf(p + '#') === 0) return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function checkElement(el) {
     if (!el || el.nodeType !== 1) return;
     var tag = (el.tagName || '').toLowerCase();
 
     if (tag === 'iframe' || tag === 'frame' || tag === 'frameset' || tag === 'object' ||
         tag === 'embed' || tag === 'applet' || tag === 'portal') {
+      if (tag === 'iframe' && isLiveGameFrame(el)) return; // پخش زندهٔ بازی (هم‌مبدأ، مسیر ثابت)
       removeNode(el, 'embedded-content', tag + ' ' + (el.getAttribute('src') || el.getAttribute('data') || '(inline)'));
       return;
     }

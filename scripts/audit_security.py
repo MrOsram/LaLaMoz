@@ -78,7 +78,8 @@ DIRECTIVES = [
     ("default-src", ["'self'"]),
     ("base-uri", ["'self'"]),
     ("object-src", ["'none'"]),
-    ("frame-src", ["'none'"]),
+    # iframe پخش زندهٔ بازی در QUICK ACCESS (هم‌مبدأ game/index.html) — فقط self.
+    ("frame-src", ["'self'"]),
     ("form-action", ["'self'"]),
     ("script-src", ["'self'"]),  # hashes appended at render time
     ("style-src", ["'self'", "'unsafe-inline'"]),

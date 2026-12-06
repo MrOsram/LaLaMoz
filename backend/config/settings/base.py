@@ -203,6 +203,12 @@ AI_GLOBAL_MINUTE_LIMIT = env.int("AI_GLOBAL_MINUTE_LIMIT", default=120)
 AI_GLOBAL_DAILY_LIMIT = env.int("AI_GLOBAL_DAILY_LIMIT", default=1000)
 # درخواست کاملاً یکسان از یک IP در این پنجره (ثانیه) → 429 duplicate_request. 0 = خاموش.
 AI_DUPLICATE_WINDOW = env.int("AI_DUPLICATE_WINDOW", default=5)
+# ── کش پاسخ AI (بازی/محتوای تکراری — «دفعات بعد از دادهٔ جمع‌آوری‌شده») ──
+# فقط با `cache_key` در بدنهٔ درخواست فعال می‌شود؛ 0 = خاموش. ذخیره در دیتابیس
+# (مشترک بین workerها) با سقف حجم و سقف ردیف تا فضای اشغال‌شده کوچک بماند.
+AI_CACHE_TTL = env.int("AI_CACHE_TTL", default=172800)          # ۴۸ ساعت
+AI_CACHE_MAX_BODY = env.int("AI_CACHE_MAX_BODY", default=32_768)  # ~۳۲KB هر پاسخ
+AI_CACHE_MAX_ROWS = env.int("AI_CACHE_MAX_ROWS", default=5000)    # سقف ردیف (قدیمی‌ها حذف)
 
 # ── سرو فرانت‌اند توسط جنگو (فقط dev/preview؛ در production با Nginx) ──
 SERVE_FRONTEND = env.bool("SERVE_FRONTEND", default=False)
