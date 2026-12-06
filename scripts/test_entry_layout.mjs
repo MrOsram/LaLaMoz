@@ -108,6 +108,18 @@ try {
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+        // fitScreen retries (80ms debounce + 120ms font re-check) can leave a transient
+        // data-fit tier for ~200ms; sample until it is stable so snapshots are deterministic.
+        {
+          const readFit = () => page.evaluate(() => document.getElementById('app')?.dataset.fit ?? null);
+          let prevFit = await readFit();
+          for (let i = 0; i < 10; i++) {
+            await page.waitForTimeout(200);
+            const nextFit = await readFit();
+            if (nextFit === prevFit) break;
+            prevFit = nextFit;
+          }
+        }
         // The app re-runs fitScreen after viewport/font events (debounced by 80ms).
         // Do not sample between the initial layout and that final sticky/scroll state.
         try {
@@ -312,6 +324,16 @@ try {
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'goal', null, { timeout: 10000 });
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+      {
+        const readFit = () => page.evaluate(() => document.getElementById('app')?.dataset.fit ?? null);
+        let prevFit = await readFit();
+        for (let i = 0; i < 10; i++) {
+          await page.waitForTimeout(200);
+          const nextFit = await readFit();
+          if (nextFit === prevFit) break;
+          prevFit = nextFit;
+        }
+      }
       const snapshot = () => page.evaluate(() => {
         const rect = (selector) => {
           const element = document.querySelector(selector);
