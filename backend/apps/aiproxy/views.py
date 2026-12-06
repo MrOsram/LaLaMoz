@@ -10,20 +10,16 @@ import logging
 import httpx
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
-from rest_framework.permissions import IsAuthenticated
-from apps.accounts.views import _FixedScopeThrottle
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import ParseError
+from rest_framework.permissions import AllowAny
+from . import ratelimit
 from .keys import has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
 
 # چند مدلِ اول زنجیره در یک درخواست امتحان شود (پیش‌فرض بودجه: کلیدها × این عدد).
 _DEFAULT_MODEL_TRIES = 2
-
-
-class AiThrottle(_FixedScopeThrottle):
-    scope = "ai"
 
 
 def _disabled_response():
@@ -157,30 +153,71 @@ def _attempt_plan(payload, keys, client_key):
 def _proxy(request, path: str, method: str):
     if not settings.AI_PROXY_ENABLED:
         return _disabled_response()
+
+    # ── لایهٔ اول: سقف per-IP (دقیقه لغزان + روز) — قبل از هر پردازشی ──
+    denied = ratelimit.check_ip(request)
+    if denied:
+        return denied
+
     base = settings.AI_UPSTREAM_BASE.rstrip("/")
     url = f"{base}/{path}"
     body = None
     payload = None
     if method == "POST":
-        body = request.body
+        # اندازهٔ اعلام‌شده قبل از هر پردازشی؛ بعد از پارس، بایت واقعی دوباره سنجیده می‌شود.
+        try:
+            declared = int(request.META.get("CONTENT_LENGTH") or 0)
+        except (TypeError, ValueError):
+            declared = 0
+        if declared > settings.AI_PROXY_MAX_BODY:
+            return JsonResponse(
+                {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
+                status=413,
+            )
+        if "json" not in (request.content_type or ""):
+            return JsonResponse(
+                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+            )
+        # پارس با DRF (کش‌شده): برخلاف request.body، بعد از خواندنِ stream توسط
+        # بررسی CSRF هم سالم کار می‌کند (وگرنه در production هر POST ناشناس 500 می‌شد).
+        try:
+            payload = request.data
+        except ParseError:
+            return JsonResponse(
+                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+            )
+        if not isinstance(payload, dict):
+            return JsonResponse(
+                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+            )
+        body = json.dumps(payload, ensure_ascii=False).encode("utf8")
         if len(body) > settings.AI_PROXY_MAX_BODY:
             return JsonResponse(
                 {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
                 status=413,
             )
-        try:
-            payload = json.loads(body)
-            if not isinstance(payload, dict):
-                raise ValueError()
-        except (ValueError, UnicodeDecodeError):
+        # ── لایهٔ دوم: درخواست تکراری (هش IP+بدنه، پنجرهٔ کوتاه) ──
+        denied = ratelimit.check_duplicate(request, body)
+        if denied:
+            return denied
+        messages = payload.get("messages")
+        if messages is not None and not isinstance(messages, list):
             return JsonResponse(
-                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+                {"detail": "فیلد messages باید لیستی از پیام‌ها باشد.", "code": "bad_payload"},
+                status=400,
             )
 
     keys = _server_keys()
     client_key = _client_key(request)
+    # ── لایهٔ سوم: سقف سراسری سرور — فقط وقتی کلید سرور مصرف می‌شود ──
+    denied = ratelimit.check_global(uses_server_key=not client_key)
+    if denied:
+        return denied
     if not client_key and not keys and method == "POST":
-        return _disabled_response()
+        return JsonResponse(
+            {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
+            status=503,
+        )
     if not keys and method == "GET":
         return JsonResponse(
             {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
@@ -303,15 +340,15 @@ def _proxy(request, path: str, method: str):
     return resp
 
 
+# بازدیدکنندهٔ بدون نشست می‌تواند استفاده کند؛ حفاظت = CSRF اجباری
+# (CsrfSessionAuthentication روی درخواست‌های ناامن) + سهمیه‌های سمت سرور.
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
-@throttle_classes([AiThrottle])
+@permission_classes([AllowAny])
 def chat_completions(request):
     return _proxy(request, "chat/completions", "POST")
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
-@throttle_classes([AiThrottle])
+@permission_classes([AllowAny])
 def models(request):
     return _proxy(request, "models", "GET")

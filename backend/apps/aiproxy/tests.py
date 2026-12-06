@@ -90,11 +90,23 @@ class AiProxyTests(TestCase):
         values.update(extra)
         return override_settings(**values)
 
-    def test_requires_auth(self):
+    def test_anonymous_visitor_can_chat_without_session(self):
+        """بازدیدکننده بدون ثبت‌نام/ورود/نشست باید پاسخ بگیرد و کلید سرور افشا نشود."""
         anon = APIClient()
         with self._settings():
-            resp = anon.post("/api/v1/ai/chat/completions", {"messages": []}, format="json")
-        self.assertEqual(resp.status_code, 401)
+            resp = anon.post(
+                "/api/v1/ai/chat/completions",
+                {"messages": [{"role": "user", "content": "سلام"}]},
+                format="json",
+            )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(_Upstream.last_auth, "Bearer test-server-key")
+        raw = resp.content.decode("utf8", "replace")
+        self.assertNotIn("test-server-key", raw)
+        for header, value in resp.items():
+            self.assertNotIn("test-server-key", str(value))
+        # هیچ هدر هویت/کلیدی در پاسخ به کلاینت برنمی‌گردد
+        self.assertNotIn("Authorization", dict(resp.headers))
 
     def test_disabled_returns_503(self):
         with self._settings(AI_PROXY_ENABLED=False):
@@ -162,3 +174,197 @@ class AiProxyTests(TestCase):
                 "/api/v1/ai/chat/completions", data="not-json", content_type="application/json"
             )
         self.assertEqual(resp.status_code, 400)
+
+    # ── دسترسی ناشناس + CSRF (بند ۵ و ۱۲ الزامات) ──
+
+    def test_anonymous_models_allowed(self):
+        anon = APIClient()
+        with self._settings():
+            resp = anon.get("/api/v1/ai/models")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.json()["data"]), 2)
+
+    def test_csrf_enforced_for_anonymous_post(self):
+        """بدون توکن CSRF نمی‌شود؛ با همان توکنی که فرانت از auth/csrf/ می‌گیرد، می‌شود."""
+        with self._settings():
+            strict = APIClient(enforce_csrf_checks=True)
+            denied = strict.post("/api/v1/ai/chat/completions", {"messages": []}, format="json")
+            self.assertEqual(denied.status_code, 403)
+            token = strict.get("/api/v1/auth/csrf/").json()["csrf"]
+            allowed = strict.post(
+                "/api/v1/ai/chat/completions",
+                {"messages": [{"role": "user", "content": "سلام"}]},
+                format="json",
+                HTTP_X_CSRFTOKEN=token,
+            )
+        self.assertEqual(allowed.status_code, 200)
+
+    # ── سهمیه‌های per-IP (بند ۳) ──
+
+    def test_minute_rate_limit_per_ip_with_separate_buckets(self):
+        url = "/api/v1/ai/chat/completions"
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=3, AI_RATE_LIMIT_PER_DAY=0):
+            anon = APIClient()
+            for i in range(3):
+                resp = anon.post(
+                    url, {"messages": [{"role": "user", "content": f"m{i}"}]}, format="json"
+                )
+                self.assertEqual(resp.status_code, 200)
+            denied = anon.post(
+                url, {"messages": [{"role": "user", "content": "fourth"}]}, format="json"
+            )
+            self.assertEqual(denied.status_code, 429)
+            body = denied.json()
+            self.assertEqual(body["code"], "rate_limited")
+            self.assertIn("Retry-After", denied)
+            self.assertTrue(body["detail"])
+            # IP دیگر (X-Real-IP بازنویسی‌شدهٔ nginx) سقف جدا دارد
+            other = APIClient()
+            ok = other.post(
+                url,
+                {"messages": [{"role": "user", "content": "other-ip"}]},
+                format="json",
+                HTTP_X_REAL_IP="203.0.113.9",
+            )
+            self.assertEqual(ok.status_code, 200)
+
+    def test_daily_rate_limit_per_ip(self):
+        url = "/api/v1/ai/chat/completions"
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=2):
+            anon = APIClient()
+            for i in range(2):
+                resp = anon.post(
+                    url, {"messages": [{"role": "user", "content": f"d{i}"}]}, format="json"
+                )
+                self.assertEqual(resp.status_code, 200)
+            denied = anon.post(
+                url, {"messages": [{"role": "user", "content": "third"}]}, format="json"
+            )
+            self.assertEqual(denied.status_code, 429)
+            self.assertEqual(denied.json()["code"], "daily_limit")
+
+    def test_x_forwarded_for_is_not_trusted(self):
+        """XFF قابل‌جعل است؛ فقط X-Real-IP (که nginx می‌نویسد) شناسه می‌شود."""
+        url = "/api/v1/ai/chat/completions"
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=1, AI_RATE_LIMIT_PER_DAY=0):
+            anon = APIClient()
+            first = anon.post(
+                url,
+                {"messages": [{"role": "user", "content": "a"}]},
+                format="json",
+                HTTP_X_FORWARDED_FOR="8.8.8.8",
+            )
+            self.assertEqual(first.status_code, 200)
+            spoofed = anon.post(
+                url,
+                {"messages": [{"role": "user", "content": "b"}]},
+                format="json",
+                HTTP_X_FORWARDED_FOR="9.9.9.9",
+            )
+            self.assertEqual(spoofed.status_code, 429)
+
+    # ── سقف سراسری سرور (بند ۴) ──
+
+    def test_global_server_quota_is_independent_of_ip_and_own_key(self):
+        url = "/api/v1/ai/chat/completions"
+        with self._settings(
+            AI_RATE_LIMIT_PER_MINUTE=0,
+            AI_RATE_LIMIT_PER_DAY=0,
+            AI_GLOBAL_MINUTE_LIMIT=2,
+            AI_GLOBAL_DAILY_LIMIT=0,
+        ):
+            ip_a = APIClient()
+            ip_b = APIClient()
+            self.assertEqual(
+                ip_a.post(
+                    url,
+                    {"messages": [{"role": "user", "content": "a"}]},
+                    format="json",
+                    HTTP_X_REAL_IP="203.0.113.1",
+                ).status_code,
+                200,
+            )
+            self.assertEqual(
+                ip_b.post(
+                    url,
+                    {"messages": [{"role": "user", "content": "b"}]},
+                    format="json",
+                    HTTP_X_REAL_IP="203.0.113.2",
+                ).status_code,
+                200,
+            )
+            # IP سوم — سقفِ سراسری (دقیقه) پر است، نه سقف IP
+            third = ip_a.post(
+                url,
+                {"messages": [{"role": "user", "content": "c"}]},
+                format="json",
+                HTTP_X_REAL_IP="203.0.113.3",
+            )
+            self.assertEqual(third.status_code, 429)
+            self.assertEqual(third.json()["code"], "quota_exceeded")
+            # درخواست با کلید شخصی کاربر از سهمیهٔ سراسری معاف است (اعتبار سرور مصرف نمی‌شود)
+            own = ip_a.post(
+                url,
+                {"messages": [{"role": "user", "content": "own-key"}]},
+                format="json",
+                HTTP_X_REAL_IP="203.0.113.4",
+                HTTP_AUTHORIZATION="Bearer user-own-key-999",
+            )
+            self.assertEqual(own.status_code, 200)
+
+    # ── درخواست تکراری و اعتبارسنجی ورودی (بند ۵ و ۶) ──
+
+    def test_duplicate_body_within_window_is_controlled(self):
+        from django.core.cache import cache
+
+        url = "/api/v1/ai/chat/completions"
+        payload = {"messages": [{"role": "user", "content": "پیام یکسان"}]}
+        cache.clear()
+        with self._settings(AI_DUPLICATE_WINDOW=5):
+            anon = APIClient()
+            first = anon.post(url, payload, format="json")
+            self.assertEqual(first.status_code, 200)
+            dup = anon.post(url, payload, format="json")
+            self.assertEqual(dup.status_code, 429)
+            self.assertEqual(dup.json()["code"], "duplicate_request")
+            other = anon.post(
+                url, {"messages": [{"role": "user", "content": "پیام دیگر"}]}, format="json"
+            )
+            self.assertEqual(other.status_code, 200)
+        cache.clear()
+
+    def test_messages_must_be_list_when_present(self):
+        with self._settings():
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions", {"messages": "not-a-list"}, format="json"
+            )
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "bad_payload")
+
+    def test_no_fake_auth_routes_in_aiproxy(self):
+        from django.urls import get_resolver
+
+        patterns = [str(u.pattern) for u in get_resolver("apps.aiproxy.urls").url_patterns]
+        self.assertEqual(sorted(patterns), ["chat/completions", "models"])
+        for pat in patterns:
+            low = pat.lower()
+            for word in ("login", "session", "token", "bypass", "admin"):
+                self.assertNotIn(word, low)
+
+    # ── بودجهٔ عملکرد (بند ۱۲) ──
+
+    def test_anonymous_latency_budget(self):
+        """۱۵ درخواست متوالی ناشناس با بالادستِ محلیِ echo؛ بودجهٔ سخاوتمندانهٔ CI."""
+        import time as _time
+
+        url = "/api/v1/ai/chat/completions"
+        with self._settings():
+            anon = APIClient()
+            start = _time.monotonic()
+            for i in range(15):
+                resp = anon.post(
+                    url, {"messages": [{"role": "user", "content": f"q{i}"}]}, format="json"
+                )
+                self.assertEqual(resp.status_code, 200)
+            elapsed = _time.monotonic() - start
+        self.assertLess(elapsed, 15.0, f"15 anonymous requests took {elapsed:.2f}s")

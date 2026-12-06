@@ -119,11 +119,15 @@ body[data-aop-shell="entry"] #progress i::after {
 
 body[data-aop-shell="entry"] .step-count {
   min-height: 24px;
+  min-width: 76px;
+  justify-content: center;
+  padding-inline: 10px;
   display: inline-flex;
   align-items: center;
   font-size: 12px;
   color: var(--mute);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* The 44px floor covers custom radios/chips as well as native form controls. */
@@ -456,7 +460,7 @@ body[data-aop-shell="entry"] .field-hint {
 
   body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-kg {
     padding: 3px 4px;
-    font-size: 11px;
+    font-size: 12px;
     white-space: normal;
     text-align: center;
   }
@@ -579,4 +583,43 @@ body[data-aop-shell="entry"] .field-hint {
     padding-block-start: 8px;
     padding-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* ── پلهٔ fit۳: فشرده‌سازی نهاییِ «اسکرول آخرین راه‌حل» ──
+   specificity کامل می‌دهیم تا بر media queryهای بالا (مثلاً افقی 844x390) پیروز شود؛
+   هدف: چرخ سن و کارت «روند وزن» کاملاً بالای دکمهٔ «بعدی» بنشینند، نه نیمه‌زیر آن. */
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="age"] .wheel {
+  height: 118px;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .path-preview {
+  height: 66px;
+  margin-block-start: 0;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .path-preview svg.chart {
+  min-height: 26px;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .path-preview .path-caption,
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .path-preview .path-time {
+  display: none;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .goal-card .c-sub {
+  display: none;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .goal-card {
+  min-height: 44px;
+  padding: 5px 7px;
+  gap: 6px;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="goal"] .goal-card .opt-ico {
+  width: 28px;
+  height: 28px;
+}
+
+/* fit۳ گوشی افقی: target چیپ‌های پیش‌بینی (۹۷px سرریز) و راهنمای ثانویهٔ بخش‌ها
+   جمع می‌شوند تا عدد بزرگ، خط‌کش و دکمهٔ «بعدی» کاملاً بدون اسکرول بمانند. */
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="target"] .target-info {
+  display: none;
+}
+body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen .sec-hint {
+  display: none;
 }
