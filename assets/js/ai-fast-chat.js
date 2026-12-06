@@ -241,7 +241,12 @@
         .concat(truncateMessages(history, 6, 1500));
       delete out.tools;
       delete out.tool_choice;
-      out.max_tokens = Math.min(Number(out.max_tokens) || 600, 600);
+      /* سقف ۶۰۰ برای «پاسخ کوتاه و سریع» بود؛ ولی خطای واقعی provider نشان داد
+       * پاسخ‌های فارسی چندبخشی با ۶۰۰ توکن بریده می‌شوند. اکنون بودجهٔ ورودی
+       * دست‌نخورده می‌ماند و فقط سقف بالایی (۲۰۰۰) اعمال می‌شود تا هزینه/تأخیر
+       * کنترل‌شده بماند. */
+      var wanted = Number(out.max_tokens) || 2000;
+      out.max_tokens = Math.max(256, Math.min(wanted, 2000));
       return out;
     }
     /* tool: همان ابزارها، فقط ورودی سبک‌تر */
@@ -282,6 +287,44 @@
     if (sys) return /هستهٔ|مدیر مرکزی|Arman of Polaris/.test(sys);
     /* بدون پرامپت سیستمی: فقط اگر ابزار داشته باشد (چت هسته همیشه Gx دارد) */
     return Array.isArray(payload.tools) && payload.tools.length > 0;
+  }
+
+  /* آیا این نصب به مغز متصل است؟ منبع حقیقت، سرویس سلامت سرور است
+   * (ai_keys.ready > 0). تا وقتی این مقدار معلوم نشده، false فرض می‌کنیم تا
+   * پیام «کلید ثبت نشده» دقیقاً مثل قبل بماند. هیچ کلیدی خوانده یا چاپ نمی‌شود. */
+  var SERVER_KEY_READY = false;
+  var SERVER_HEALTH_ASKED = false;
+
+  function knowServerKey() {
+    if (SERVER_HEALTH_ASKED || typeof root.fetch !== 'function') return;
+    SERVER_HEALTH_ASKED = true;
+    try {
+      root.fetch('/api/v1/health/', { credentials: 'same-origin' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (data) {
+        var keys = data && data.ai_keys;
+        SERVER_KEY_READY = !!(keys && Number(keys.ready) > 0);
+      }).catch(function () { /* شبکه نه: همان وضع قبلی */ });
+    } catch (_) {}
+  }
+
+  /* «وضعیت» را فقط روی پیام خطای NO_KEY و فقط وقتی سرور مغز دارد بازنویسی می‌کنیم.
+   * پیش‌فرض no-op است: app.js دست‌نخورده می‌ماند و رفتار قبلی حفظ می‌شود. */
+  function patchNoKeyResponse(input, init, response) {
+    if (!SERVER_KEY_READY) return response;
+    var text = '';
+    try {
+      var body = init && init.body;
+      if (typeof body === 'string') text = lastUserText(JSON.parse(body));
+    } catch (_) { text = ''; }
+    if (!text.trim()) return response;
+    return Promise.resolve(syntheticResponse(
+      'پیامت را دیدم. در حال حاضر مغز هوش مصنوعی این نصب فقط از مسیر سرور ' +
+      '(پروکسی) پاسخ می‌دهد و این دستگاه به آن متصل نشده است — بنابراین به‌جای ' +
+      'پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد. ' +
+      'سرویس سرور سالم است؛ برای گفت‌وگو با مدل، نصب روی VPS را باز کن یا در ' +
+      'تنظیمات ← اتصال هوش مصنوعی، پروکسی سرور را انتخاب کن.'
+    ));
   }
 
   function syntheticResponse(text) {
@@ -481,6 +524,7 @@
   /* ── رهگیری fetch: فقط POST به chat/completions را لمس می‌کند ── */
   function installFetch() {
     if (typeof root.fetch !== 'function') return;
+    knowServerKey();
     var origFetch = root.fetch.bind(root);
     root.fetch = function (input, init) {
       try {

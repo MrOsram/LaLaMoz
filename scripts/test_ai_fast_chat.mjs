@@ -144,7 +144,7 @@ for (const t of [
   assert.equal(env.calls.length, 1);
   const sent = JSON.parse(env.calls[0].init.body);
   assert.equal(sent.tools, undefined, 'chat path must drop tools');
-  assert.ok(sent.max_tokens <= 600, `chat max_tokens must be small, got ${sent.max_tokens}`);
+  assert.ok(sent.max_tokens <= 2000 && sent.max_tokens >= 256, `chat max_tokens out of range, got ${sent.max_tokens}`);
   assert.ok(!sent.messages[0].content.includes('SNAPSHOT'), 'chat path must use the short prompt');
   assert.equal(sent.messages.at(-1).content, 'به نظرت بهترین کتاب چیه؟');
 }
