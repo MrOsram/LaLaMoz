@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-72judjK6BRMS3KnvjsVOVg4Klp07cTWUBHeNiIuvKf0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-vmrIbZ7Gk4xc+2oA4iCnUhoBksPHBGlj1DjkvbKJqFQ=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -111,8 +111,10 @@
     white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(var(--blue-rgb),.10);border:1px solid var(--line);
     clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
   .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
-  h1.q-title:focus-visible{outline:2px solid var(--accent);outline-offset:0}
-  h1.q-title:focus:not(:focus-visible){outline:none}
+  /* تیترها فقط با تمرکز برنامه‌ای (tabindex=-1 پس از ورود مرحله) فوکوس می‌گیرند تا
+     کاربران صفحه‌خوان عنوان مرحلهٔ جدید را بشنوند؛ چون هرگز در تب‌گردش کیبورد قرار
+     نمی‌گیرند، حلقهٔ فوکوس روشن برایشان رسم نمی‌شود (تیتر را شبیه ورودی/دکمه می‌کرد). */
+  h1:focus-visible,h2:focus-visible{outline:none}
   /* فاصلهٔ امن زیر آخرین آیت محتوا تا نوار چسبانِ دکمه، آن را نپوشاند */
   .screen > *:last-child:not(.cta-area){margin-bottom:0}
 
@@ -152,7 +154,18 @@
      را به خودِ صفحه قید می‌کند و نوار دکمه را می‌برد زیر نوار بالا */
   .screen.active{display:flex;animation:rise .4s var(--ease) backwards}
   @keyframes rise{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  /* ورود پلکانی ملایم آیتم‌های شبکه‌ای — بدون وابستگی (الهام از motion-primitives)،
+     با prefers-reduced-motion در همان قاعدهٔ سراسری بالا خنثی می‌شود. */
+  @keyframes riseSm{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes selectPop{0%{transform:scale(.985)}60%{transform:scale(1.01)}to{transform:none}}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*{animation:riseSm .4s var(--ease) backwards}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(2){animation-delay:.05s}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(3){animation-delay:.1s}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(4){animation-delay:.15s}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(5){animation-delay:.2s}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(6){animation-delay:.25s}
+  .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>.selected{animation:selectPop .25s var(--ease)}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 
   /* content column — centered like the main app */
   .screen > *{max-width:660px;width:100%;margin-inline:auto}
@@ -175,7 +188,7 @@
     clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));overflow-wrap:anywhere;
   }
   .btn:hover:not(:disabled){border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.16);box-shadow:0 0 20px -8px var(--accent)}
-  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
   .btn:disabled,.btn-primary[disabled]{opacity:.4;cursor:not-allowed}
   .btn-primary{background:linear-gradient(180deg,rgba(var(--accent-rgb),.30),rgba(var(--accent-rgb),.13));
     border-color:rgba(var(--accent-rgb),.72);color:#f2fdff;font-size:.9rem;font-weight:800;
@@ -183,7 +196,11 @@
   .btn-ghost{background:transparent;border-color:var(--line);color:var(--mute)}
   .btn-ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line2);background:rgba(var(--accent-rgb),.06);box-shadow:none}
   .btn .arr{display:flex;flex:0 0 auto}
-  .btn .arr svg{width:18px;height:18px;transform:scaleX(-1);stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .btn .arr{transition:transform .2s var(--ease)}
+  .btn:hover:not(:disabled) .arr{transform:translateX(-3px)}
+  .btn:active:not(:disabled) .arr{transform:translateX(-1px)}
+  /* هم‌وزن با بقیهٔ آیکون‌ها (stroke-width:2 مثل icon-btn — یکپارچگی Lucide) */
+  .btn .arr svg{width:18px;height:18px;transform:scaleX(-1);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   /* دکمهٔ اصلی روی نقطهٔ ثقل ستون محتوا، با فاصلهٔ استاندارد از لبهٔ پایین */
   /* صفحه‌های قد/وزن: فضای خالی بین بلوک‌ها پخش می‌شود، نه یک‌جا زیر ریل */
   .screen[data-screen="height"],.screen[data-screen="weight"]{justify-content:space-between}
@@ -450,6 +467,9 @@
     gap:8px;padding:12px 6px 12px;min-height:92px;align-content:center}
   .opt-grid-3 .opt .opt-txt{align-items:center}
   .opt:hover{border-color:var(--line2)}
+  @media (hover:hover) and (pointer:fine){
+    .choice-card:hover:not(.selected),.opt:hover:not(.selected),.goal-card:hover:not(.selected){transform:translateY(-1px)}
+  }
   .opt .opt-ico{width:34px;height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
     border:1px solid var(--line);background:rgba(var(--blue-rgb),.06);color:var(--mute)}
   .opt .opt-ico svg{width:20px;height:20px}
@@ -594,8 +614,8 @@
   [data-screen="activity"] #activityGrid{margin-block:auto}
   [data-screen="age"] .wheel-wrap{margin-top:auto}
   [data-screen="age"] .age-badge{margin-bottom:0}
-  [data-screen="goal"] .goal-list{margin-top:auto}
-  [data-screen="goal"] .path-preview{margin-bottom:auto}
+  /* تراز هدف: فقط۱ auto بالای محتوا (q-head) و ۱ auto زیر آخرین المان (cta-area) —
+     margin-top لیست و margin-bottom پیش‌نمایش auto دوم و سوم می‌ساخت و Δ را به ۸۳ می‌رساند. */
 
   [data-screen="pace"] .goal-list{margin-block:auto 0!important}
   [data-screen="target"] .stepper-row{margin-top:auto!important}
@@ -638,7 +658,7 @@
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:4px;row-gap:7px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 10px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin-block:auto clamp(22px,3dvh,34px)}
-  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1.12rem;line-height:1.3}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1.12rem;line-height:1.4}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.78rem;line-height:1.55;margin-top:3px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid{gap:6px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -661,7 +681,7 @@
   :is(#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:2px;row-gap:6px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 6px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin-block:auto 6px}
-  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1rem;line-height:1.25}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1rem;line-height:1.4}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.75rem;line-height:1.4;margin-top:2px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .opt{min-height:44px;padding:5px 8px;gap:7px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .opt .opt-ico{width:22px;height:22px}
@@ -1480,7 +1500,11 @@ function editable(wrapEl, opts) {
   const num = wrapEl.querySelector(".num");
   num.setAttribute("role", "button");
   num.setAttribute("tabindex", "0");
-  if (!num.hasAttribute("aria-label")) num.setAttribute("aria-label", "ویرایش دستی مقدار");
+  /* برچسب دسترسی باید متن دیده‌شده (مقدار) را در خود داشته باشد (WCAG 2.5.3 —
+     axe: label-content-name-mismatch)؛ با هر تغییر مقدار به‌روز می‌شود. */
+  const syncName = () => num.setAttribute("aria-label", `${(num.textContent || "").trim()} — ویرایش دستی مقدار`);
+  syncName();
+  new MutationObserver(syncName).observe(num, { childList: true, characterData: true, subtree: true });
   const open = () => {
     if (wrapEl.querySelector("input")) return;
     const inp = document.createElement("input");
