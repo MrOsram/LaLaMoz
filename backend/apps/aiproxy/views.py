@@ -6,6 +6,8 @@
 """
 import json
 import logging
+import threading
+import time
 
 import httpx
 from django.conf import settings
@@ -21,6 +23,34 @@ logger = logging.getLogger(__name__)
 
 # چند مدلِ اول زنجیره در یک درخواست امتحان شود (پیش‌فرض بودجه: کلیدها × این عدد).
 _DEFAULT_MODEL_TRIES = 2
+
+# ── کلاینت ماندگار httpx (اتصال TCP/TLS دوباره استفاده می‌شود) ──
+# ساخت Client تازه در هر درخواست یعنی handshake تازه در هر پیام؛ با کلاینت
+# ماندگارِ هر thread، اتصال گرم می‌ماند و زمان انتظار اول (TTFT) خیلی کمتر
+# می‌شود. thread-local تا هیچ اتصالی بین threadها شریک نشود.
+_local = threading.local()
+
+
+def _client_for(timeout: httpx.Timeout) -> httpx.Client:
+    clients = getattr(_local, "clients", None)
+    if clients is None:
+        clients = {}
+        _local.clients = clients
+    key = f"{timeout.connect}/{timeout.read}/{timeout.write}/{timeout.pool}"
+    client = clients.get(key)
+    if client is None:
+        client = httpx.Client(
+            timeout=timeout,
+            follow_redirects=False,
+            limits=httpx.Limits(max_keepalive_connections=20, max_connections=50),
+        )
+        clients[key] = client
+    return client
+
+
+def _is_chat(payload) -> bool:
+    """گفت‌وگوی آزاد = بدون ابزار. این مسیر باید سریع بمیرد/سریع جواب بگیرد."""
+    return isinstance(payload, dict) and not payload.get("tools")
 
 
 def _disabled_response():
@@ -153,7 +183,13 @@ def _attempt_plan(payload, keys, client_key):
     # بودجهٔ تلاش پیش‌فرض = «یک دور کامل کلیدها × ۲ مدل»، نه کل زنجیره.
     # با ۹ کلید و ۳۳ مدل، بودجهٔ قبلی (طول کامل plan) در بدترین حالت ۲۹۷ درخواست
     # به بالادست می‌زد؛ با timeout ۱۲۰ ثانیه‌ای سقف نظری یک پیام کاربر ~۱۰ ساعت بود.
-    limit = settings.AI_MAX_ATTEMPTS or (len(ordered) * _DEFAULT_MODEL_TRIES)
+    explicit = int(getattr(settings, "AI_MAX_ATTEMPTS", 0) or 0)
+    limit = explicit or (len(ordered) * _DEFAULT_MODEL_TRIES)
+    # گفت‌وگوی آزاد (بدون ابزار) نباید زنجیرهٔ کامل را بچرخد: حداکثر یک دور کامل
+    # کلیدها (با حداقل ۴ تلاش برای fallback مدل) کافی است تا کاربر سریع جواب بگیرد
+    # یا خطای صادقانه ببیند، نه دقیقه‌ها صبر کند. سقف صریح اپراتور همیشه می‌برد.
+    if _is_chat(payload) and not explicit:
+        limit = min(limit, max(len(ordered), int(getattr(settings, "AI_CHAT_MAX_ATTEMPTS", 4) or 4)))
     return plan[: max(limit, 1)]
 
 
@@ -259,13 +295,22 @@ def _proxy(request, path: str, method: str):
     if denied:
         return denied
 
-    timeout = httpx.Timeout(settings.AI_PROXY_TIMEOUT, connect=15.0)
+    # گفت‌وگوی آزاد مهلت کوتاه‌تری دارد تا اگر بالادست کند بود، سریع به کلید
+    # بعدی برویم؛ مسیر ابزار (تولید بلند) مهلت کامل را نگه می‌دارد.
+    if method == "POST" and _is_chat(payload):
+        total = min(float(settings.AI_PROXY_TIMEOUT),
+                    float(getattr(settings, "AI_CHAT_TIMEOUT", 30.0) or 30.0))
+    else:
+        total = float(settings.AI_PROXY_TIMEOUT)
+    timeout = httpx.Timeout(total, connect=15.0)
     plan = _attempt_plan(payload, keys, client_key) if method == "POST" else [(k, None) for k in pool.order(keys)]
-    client = httpx.Client(timeout=timeout, follow_redirects=False)
+    # کلاینت ماندگار: اتصال گرم می‌ماند و handshake در هر پیام تکرار نمی‌شود.
+    # بستن آن در finally ممنوع است (اتصال برای درخواست بعدی لازم است).
+    client = _client_for(timeout)
     tried: list[dict] = []
     last_response = None
     last_kind = ""      # "timeout" | "connect" | ""
-    streamed = False
+    started_at = time.monotonic()
     try:
         for key, model in plan:
             if (not client_key and tried and key not in pool.available(keys)
@@ -304,14 +349,11 @@ def _proxy(request, path: str, method: str):
                     pool.reward(key)
                 ctype = upstream.headers.get("content-type", "application/json")
                 if content is None:  # SSE
-                    streamed = True
-
                     def stream():
                         try:
                             yield from upstream.iter_bytes(chunk_size=4096)
                         finally:
                             upstream.close()
-                            client.close()
                     resp = StreamingHttpResponse(stream(), status=status, content_type=ctype)
                     resp["Cache-Control"] = "no-cache"
                     resp["X-Accel-Buffering"] = "no"
@@ -319,6 +361,8 @@ def _proxy(request, path: str, method: str):
                 upstream.close()
                 resp = HttpResponse(content, status=status, content_type=ctype)
                 resp["X-AI-Key"] = ("key-" + key[-4:]) if key else "no-key"
+                resp["X-AI-Attempts"] = str(len(tried) + 1)
+                resp["X-AI-Time-Ms"] = str(int((time.monotonic() - started_at) * 1000))
                 if model:
                     resp["X-AI-Model"] = model
                 # ── ذخیره در کش برای دفعات بعد (فقط پاسخ کامل و کوچک) ──
@@ -345,12 +389,8 @@ def _proxy(request, path: str, method: str):
                 continue                                # همان کلید، مدل بعدی
             break                                       # خطای دیگر (مثلاً ۴۱۳/۵۰۰ بدنه): بازگردان
     finally:
-        # در حالت SSE، بستن کلاینت به عهدهٔ خود جریان است (بدنه هنوز در حال آمدن است).
-        if not streamed:
-            try:
-                client.close()
-            except Exception:  # noqa: BLE001
-                pass
+        # کلاینت ماندگار است و عمداً بسته نمی‌شود؛ اتصال برای درخواست بعدی می‌ماند.
+        pass
 
     if last_response is None:
         # نشان تکرار پاک می‌شود: هیچ پاسخ موفقی نگرفتیم، تلاش مجدد همان بدنه مجاز است.
