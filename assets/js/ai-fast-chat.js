@@ -216,11 +216,14 @@
 
   var TOOL_CLARIFY = '\n\nتوجه: اگر کاربر فقط می‌خواهد گفت‌وگو کند و هیچ تغییری در سیستم لازم نیست، بدون فراخوانی ابزار پاسخ بده.';
 
+  /* کوتاه‌سازی ایمن: هرگز JSON ساختاری را از وسط نمی‌بریم (پاسخ سرویس‌های دیگر
+   * باید سالم بماند). فقط پیام‌های متنیِ ساده بریده می‌شوند. */
   function truncateMessages(messages, keep, maxLen) {
     if (!Array.isArray(messages)) return messages;
     var out = messages.slice(-keep);
     return out.map(function (m) {
       if (m && typeof m.content === 'string' && m.content.length > maxLen) {
+        if (/^\s*[{[]/.test(m.content.trim())) return m; /* JSON: دست نزن */
         return Object.assign({}, m, { content: m.content.slice(0, maxLen) + '…' });
       }
       return m;
@@ -261,6 +264,26 @@
     return '';
   }
 
+  /* ── فقط چتِ هسته را لمس می‌کنیم ──
+   * همین مسیر /chat/completions برای «جعبهٔ جادویی»، تحلیل تمرین و برآورد
+   * تغذیه هم استفاده می‌شود؛ آن‌ها JSON ساختاری می‌خواهند و نباید دست‌کاری شوند
+   * (وگرنه پاسخ JSON آن‌ها با پرامپت کوتاه چت خراب می‌شود).
+   * نشانهٔ چت هسته: Abزار تعریف‌شده (tools) یا پرامپت سیستمیِ «هستهٔ».
+   * نشانهٔ سرویس‌های دیگر: پیام کاربرِ JSON یا نقش assistant/tool در ابتدا. */
+  function isCoreChat(payload) {
+    if (!payload || !Array.isArray(payload.messages) || !payload.messages.length) return false;
+    var lastUser = lastUserText(payload);
+    if (!lastUser) return false;
+    if (/^\s*[{[]/.test(lastUser)) return false; /* ورودی JSON = سرویس ساختاری */
+    var first = payload.messages[0];
+    var sys = first && first.role === 'system' && typeof first.content === 'string' ? first.content : '';
+    /* پرامپت‌های JSONسازِ بقیهٔ قابلیت‌ها: هرگز دست نزن (حتی اگر tools داشته باشند) */
+    if (/فقط JSON|JSON با کلید|فقط مبدل|You (fill|edit) a Persian planning|موتور برآورد/i.test(sys)) return false;
+    if (sys) return /هستهٔ|مدیر مرکزی|Arman of Polaris/.test(sys);
+    /* بدون پرامپت سیستمی: فقط اگر ابزار داشته باشد (چت هسته همیشه Gx دارد) */
+    return Array.isArray(payload.tools) && payload.tools.length > 0;
+  }
+
   function syntheticResponse(text) {
     var body = JSON.stringify({
       id: 'local-chat',
@@ -293,7 +316,8 @@
         if (method === 'POST' && url.indexOf('/chat/completions') >= 0 && typeof body === 'string') {
           var payload;
           try { payload = JSON.parse(body); } catch (_) { payload = null; }
-          if (payload && typeof payload === 'object') {
+          /* فقط چت اصلیِ هسته؛ ابزارهای ساختاری (جعبهٔ جادویی و…) دست‌نخورده می‌مانند */
+          if (payload && typeof payload === 'object' && isCoreChat(payload)) {
             var decision = classify(lastUserText(payload));
             if (decision.kind === 'instant') {
               if (decision.mode) setMode(decision.mode);
@@ -367,6 +391,7 @@
     instantReply: instantReply,
     shrinkSnapshot: shrinkSnapshot,
     chatSystemPrompt: chatSystemPrompt,
+    isCoreChat: isCoreChat,
     _internals: { normalize: normalize, stripPunct: stripPunct, lastUserText: lastUserText, syntheticResponse: syntheticResponse }
   };
 

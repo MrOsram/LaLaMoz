@@ -81,7 +81,7 @@ for (const t of [
   const env = makeEnv();
   const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
     method: 'POST',
-    body: JSON.stringify({ model: 'gemini-3-8-flash', messages: [{ role: 'user', content: 'سلام' }] }),
+    body: JSON.stringify({ model: 'gemini-3-8-flash', tools: [{ type: 'function', function: { name: 'create_quest' } }], messages: [{ role: 'user', content: 'سلام' }] }),
   });
   assert.equal(env.calls.length, 0, 'greeting must not hit the network');
   const data = JSON.parse(await res.text());
@@ -97,7 +97,7 @@ for (const t of [
       model: 'gemini-3-8-flash', max_tokens: 1800,
       tools: [{ type: 'function', function: { name: 'create_quest' } }],
       messages: [
-        { role: 'system', content: 'پرامپت بلند SNAPSHOT وضعیت فعلی (JSON):\n{"shop":["a:1"],"openQuests":[]}' },
+        { role: 'system', content: 'تو «هستهٔ» هستی.' },
         { role: 'user', content: 'به نظرت بهترین کتاب چیه؟' },
       ],
     }),
@@ -120,7 +120,7 @@ for (const t of [
       model: 'gemini-3-8-flash', max_tokens: 1800,
       tools: [{ type: 'function', function: { name: 'create_quest' } }],
       messages: [
-        { role: 'system', content: `قوانین\nSNAPSHOT وضعیت فعلی (JSON):\n${snap}` },
+        { role: 'system', content: `تو «هستهٔ» هستی — مدیر مرکزی.\nSNAPSHOT وضعیت فعلی (JSON):\n${snap}` },
         { role: 'user', content: 'برام یه ماموریت بساز' },
       ],
     }),
@@ -151,6 +151,61 @@ for (const t of [
   assert.equal(env.api.getMode(), 'tool');
   env.api.setMode('auto');
   assert.equal(env.api.getMode(), 'auto');
+}
+
+// ── سرویس‌های ساختاری (جعبهٔ جادویی، تحلیل تمرین) دست‌نخورده می‌مانند ──
+{
+  const env = makeEnv();
+  const gridMessages = [
+    { role: 'system', content: "You edit a Persian planning grid from the user prompt. Return ONLY JSON {\"cells\":[]}." },
+    { role: 'user', content: JSON.stringify({ instruction: 'ستون A تا A10 بشه سلام و سطون B متناظر با سطر های A ترجمه انگلیسی بشه', targets: ['B1','B2'], context: [] }) },
+  ];
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ model: 'gemini-3-8-flash', max_tokens: 4000, messages: gridMessages }),
+  });
+  assert.equal(env.calls.length, 1, 'magicbox request must reach the network');
+  const sent = JSON.parse(env.calls[0].init.body);
+  assert.equal(sent.messages.length, gridMessages.length, 'magicbox messages must not be rewritten');
+  assert.deepEqual(sent.messages, gridMessages, 'magicbox prompt must stay byte-identical');
+  assert.equal(sent.max_tokens, 4000, 'magicbox token budget must stay untouched');
+}
+{
+  const env = makeEnv();
+  const plan = [
+    { role: 'system', content: 'فقط JSON معتبر بدون markdown برگردان. یک ماموریت ویژه چندطبقه بساز.' },
+    { role: 'user', content: 'برای من یک ماموریت ویژه بساز' },
+  ];
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ model: 'gemini-3-8-flash', max_tokens: 1600, messages: plan }),
+  });
+  assert.deepEqual(JSON.parse(env.calls[0].init.body).messages, plan, 'special-quest JSON prompt must stay untouched');
+}
+{
+  const env = makeEnv();
+  assert.equal(env.api.isCoreChat({ messages: [{ role: 'user', content: '{"a":1}' }] }), false, 'raw JSON user input is not core chat');
+  assert.equal(env.api.isCoreChat({ messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'سلام' }] }), true);
+  // سرویس ساختاری است، حتی اگر tools هم داشته باشد
+  assert.equal(env.api.isCoreChat({ tools: [{ type: 'function', function: { name: 'x' } }], messages: [{ role: 'system', content: 'You fill a Persian planning spreadsheet. Return ONLY JSON.' }, { role: 'user', content: 'x' }] }), false, 'JSON service must stay untouched even with tools');
+  assert.equal(env.api.isCoreChat({ tools: [{ type: 'function', function: { name: 'create_quest' } }], messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'برام ماموریت بساز' }] }), true, 'tool-capable core chat is still core chat');
+  assert.equal(env.api.isCoreChat({ tools: [{ type: 'function', function: { name: 'x' } }], messages: [{ role: 'user', content: 'سلام' }] }), true, 'tool list without system prompt = core chat');
+  assert.equal(env.api.isCoreChat({ messages: [{ role: 'user', content: 'سلام' }] }), false, 'no system and no tools = unknown service, leave untouched');
+}
+
+// ── رگرسیون: پیام JSON بزرگ هرگز بریده نمی‌شود (خرابی جعبهٔ جادویی) ──
+{
+  const env = makeEnv();
+  const big = JSON.stringify({ instruction: 'x'.repeat(3000), targets: ['A1'], context: [] });
+  const out = env.api.transformPayload({
+    model: 'm', max_tokens: 4000,
+    messages: [
+      { role: 'system', content: 'You edit a Persian planning grid. Return ONLY JSON.' },
+      { role: 'user', content: big },
+    ],
+  }, 'tool');
+  assert.equal(out.messages.at(-1).content, big, 'JSON payload must not be truncated');
+  assert.doesNotThrow(() => JSON.parse(out.messages.at(-1).content), 'JSON payload must stay parseable');
 }
 
 console.log('AI fast-chat: OK (instant / chat / tool classification + fetch transforms)');
