@@ -118,6 +118,27 @@ External-agent output is **advisory only**: the session agent still runs the rea
 are reported as «not verified». Some sandboxes block non-allowlisted hosts — `doctor`
 reports reachability honestly; `--mock` exercises the pipeline offline.
 
+## Skill environment (`scripts/skillbox/`)
+
+A stdlib-only local runner for **skills** — run tests/audits/E2E/health/release-notes
+across *different repositories* with one CLI and one web UI (the local-browser-env
+pattern, generalized):
+
+```bash
+node scripts/skillbox/run.mjs list                     # what is available
+node scripts/skillbox/run.mjs run <skill> --repo <path> [-- args]
+node scripts/skillbox/serve.mjs                        # UI on 0.0.0.0:4173
+node scripts/skillbox/bootstrap.mjs --check|--repair   # chromium/al2023 runtime
+node scripts/test_skillbox.mjs                         # contracts (CI-wired)
+```
+
+Skills live in `scripts/skills/<name>/{skill.json,run.mjs}` (built-in) and
+`<repo>/.skills/` (per-repo, overrides same name). Skills get `SKILL_REPO` and must
+treat the target repo as **read-only** (only `scaffold` writes, and only into `.skills/`).
+Built-ins: `run-tests`, `visual-audit`, `repo-health`, `release-notes`, `site-e2e`
+(full anonymous-AI chain: mock upstream + Django + static proxy + headless browser).
+New skill = `scaffold` + `skill.json` contract — no build tooling, no new dependencies.
+
 ## Publishing
 
 - Current branch = session branch; `main` is published via PR only. Never push to `main` directly.
