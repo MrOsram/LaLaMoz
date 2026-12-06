@@ -3829,58 +3829,60 @@ header.sticky .aop-topbar .aop-voice-header-trigger .aop-voice-header-label{orde
 .aop-training-actions>.btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;min-width:0;min-height:44px;text-align:center;white-space:normal;line-height:1.7;padding:8px 14px}
 
 /* ==========================================================================
-   9) هدر — قفل برند (۲۰۲۶-۱۲-۰۶): نشانِ بدون پس‌زمینه سمت چپ، نام سمت راست آن
+   9) هدر — فقط wordmark «LaLaMoz»؛ لوگو فقط برای PWA (۲۰۲۶-۱۲-۰۶)
    ========================================================================== */
 
-/* نشانِ شفافِ برند جایگزین آیکون پلتفرم (که صفحهٔ تیرهٔ مربعی دارد) می‌شود؛
-   زیر لوگو هیچ پس‌زمینه‌ای نیست. ?v=1 کش را می‌شکند. */
+/* لوگوی تصویری فقط آیکون PWA است (favicon/manifest/apple-touch). در هیچ سطحی
+   از رابط — هدر، دسترسی سریع، صفحهٔ ورود/لودینگ — نشان داده نمی‌شود. */
 header.sticky .aop-topbar .aop-brand .aop-logo-mark {
-  content: url("../images/logo-mark.png?v=1");
+  display: none;
 }
 
-/* چیدمان قفل برند: لوگو سمت چپ، نام سمت راستِ لوگو.
-   قفل LTR است (نام لاتین)؛ نشان با order:1 بعد از نام چیده می‌شود و در RTL
-   سمت چپِ او می‌نشیند. */
-header.sticky .aop-topbar .aop-brand .aop-logo-mark {
-  order: 1;
-}
-
-/* یک توکن فاصله برای گروه قفل: ۸px میان نشان و نام در همهٔ عرض‌ها؛
-   لبه‌ها با padding همان ردیف (۱۰/۲۰px) تنظیم‌اند، نه با فاصلهٔ پراکنده.
-   (سِلکتور با specificity قاعدهٔ v2 هم‌تراز است تا همین‌جا برنده شود.) */
-header.sticky .aop-topbar.aop-topbar-v2>.aop-brand {
-  gap: 8px;
-  align-items: center;
-}
-
-/* فاصلهٔ حروف بعد از آخرین نویسهٔ نام، جعبه را از جوهر دور می‌کرد؛ همان قاعدهٔ
-   .aop-stat .tech: حاشیهٔ منفی هم‌اندازه، تا فاصله‌ها از لبهٔ جوهر سنجیده شوند. */
+/* wordmark «LaLaMoz»: چاپَک Chakra Petch، نویسه‌ها با قاعدهٔ خودِ اسم (camel)،
+   اندازهٔ متناسب با ردیف هدر (۱۸px)، فاصلهٔ حروف جمع‌وجور و رنگ دومرحله‌ای
+   فیروزه‌ای→طلایی (رنگ‌های برند) با درخشش ملایم. */
 header.sticky .aop-topbar .aop-brand .aop-brand-name {
-  margin-inline-end: -.14em;
-  text-overflow: ellipsis;
+  font-family: var(--font-tech, "Chakra Petch", sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .03em;
+  text-transform: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  color: var(--color-cyan, #3be8ff);
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30));
 }
-@media(max-width:479px) {
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
   header.sticky .aop-topbar .aop-brand .aop-brand-name {
-    margin-inline-end: -.06em;
+    background: linear-gradient(95deg, #3be8ff 0%, #6fd8ff 38%, #f2b33d 82%, #ffd98a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
-/* زیر ۳۴۰px (کف ۳۲۰) جا واقعاً تنگ است: قفل برند جمع می‌شود تا نشان از لبهٔ
-   چپ بیرون نزند و روی کنترل‌ها نیفتد — نشان ۲۶px، فاصله ۴px، نام با ellipsis
-   در همان پاکت تاریخی برند (~۶۲px). برچسب‌های کنترل‌ها (به‌خصوص «فرمان صوتی»)
-   طبق خواستهٔ کاربر دست‌نخورده می‌مانند. */
-@media(max-width:340px) {
-  header.sticky .aop-topbar.aop-topbar-v2>.aop-brand {
-    gap: 4px;
-  }
-  header.sticky .aop-topbar .aop-brand .aop-logo-mark {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-  }
+/* فاصلهٔ حروف بعد از آخرین نویسه می‌ماند؛ حاشیهٔ منفی هم‌اندازه (قاعدهٔ
+   .aop-stat .tech) تا فاصله‌های هدر از لبهٔ جوهر سنجیده شوند، نه از جعبه. */
+header.sticky .aop-topbar .aop-brand .aop-brand-name {
+  margin-inline-end: -.03em;
+}
+
+@media(max-width:639px) {
   header.sticky .aop-topbar .aop-brand .aop-brand-name {
-    letter-spacing: 0;
-    max-width: 34px;
-    margin-inline-end: 0;
+    font-size: 15px;
+    letter-spacing: .02em;
+    margin-inline-end: -.02em;
+  }
+}
+@media(max-width:340px) {
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    font-size: 13px;
+    letter-spacing: .015em;
+    margin-inline-end: -.015em;
   }
 }

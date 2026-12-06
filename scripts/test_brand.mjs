@@ -71,7 +71,9 @@ test('the old hyphen display name is not used as a brand string', () => {
 
 test('CSS bumps kept and phone brand stays visible', () => {
   const index = read('index.html');
-  assert.match(index, /app\.css\?v=7[0-9]/);
+  const appCssVersion = index.match(/app\.css\?v=(\d+)/);
+  assert.ok(appCssVersion, 'app.css must have a numeric cache-bust version');
+  assert.ok(Number(appCssVersion[1]) >= 80, 'app.css cache-bust version should include the current v80 brand update');
   const css = read('assets/css/app.css');
   assert.doesNotMatch(css, /aop-brand-name\{display:none\}/, 'brand name must not be hidden under 480px');
 });
