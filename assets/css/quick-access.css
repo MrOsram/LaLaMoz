@@ -45,6 +45,9 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 
 /* ── سرصفحه ── */
 .aop-qa-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }
+.aop-qa-logo { display: block; width: 30px; height: 30px; flex: 0 0 30px; }
+.aop-qa-head .aop-qa-title-wrap { flex: 1 1 auto; }
+.aop-qa-head .aop-qa-close { flex: 0 0 auto; }
 .aop-qa-title-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .aop-qa-eyebrow {
   font-family: var(--font-tech, "Chakra Petch", monospace); font-size: 9.5px; letter-spacing: .18em;
