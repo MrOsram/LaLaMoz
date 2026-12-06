@@ -3909,3 +3909,38 @@ details.frame.p-4 > summary.cursor-pointer { min-height: 44px; display: flex; al
 aside nav button.group { flex-wrap: wrap; row-gap: 2px; }
 aside nav button.group > span.tech { flex: 0 0 100%; }
 .tech.text-mute\/60 { color: rgba(138, 160, 191, .8); }
+
+/* --- 9.5 چیدمان نهایی هدر: برند ← فرمان صوتی ← Chat ← فهرست --- */
+header.sticky .aop-topbar.aop-topbar-v2{
+  direction:ltr;
+  justify-content:flex-start;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
+  display:contents;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
+  order:1;
+  direction:ltr;
+  margin:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-voice-header-trigger{
+  order:2;
+  direction:rtl;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-ai-header-trigger{
+  order:3;
+  direction:rtl;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{
+  order:4;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat,
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-fs-trigger{
+  order:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
+  order:5;
+  direction:rtl;
+  margin-inline-start:auto;
+  min-width:0;
+}
