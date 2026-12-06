@@ -187,8 +187,11 @@ AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gemini-3-8-flash")
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]
 AI_MODEL_STRICT = env.bool("AI_MODEL_STRICT", default=False)  # True = مدل کلاینت را عوض نکن
 # سوخت‌گیری استخر
-AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=30)        # پایه، ثانیه
-AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=600)
+# cooldown کلید خطادار: پایه ۶۰ ثانیه و سقف ۳۰ دقیقه. قبلاً ۳۰s/۶۰۰s بود؛ با سهمیهٔ
+# روزانهٔ بالادست، ۱۰ دقیقه خیلی زود تمام می‌شد و کلیدِ تمام‌شده دوباره امتحان می‌شد.
+# حالا بعد از چند خطا کلید عملاً برای نیم‌ساعت کنار می‌رود و بقیهٔ استخر کار می‌کنند.
+AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=60)        # پایه، ثانیه
+AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=1800)
 AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار
 # سقف مدل‌های امتحان‌شده در یک درخواست. ۰ = همهٔ زنجیره (اولویت ۱ + ۳۲ مدل اولویت ۲).
 # با ۹ کلید، بدترین حالت ۹×۳۳ تلاش است؛ برای پاسخ سریع‌تر مثلاً 3 بگذارید.
