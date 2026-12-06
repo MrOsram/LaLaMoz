@@ -304,6 +304,180 @@
     }
   }
 
+  /* ── استریم SSE (پاسخِ تدریجی) ──
+   * app.js پاسخ را با await res.text() کامل می‌خواهد و فقط بعد از آن افکت تایپ
+   * را شروع می‌کند؛ یعنی کاربر تا آخرین توکن منتظر می‌ماند. بک‌اند از قبل SSE را
+   * کامل عبور می‌دهد، پس درخواست را با stream:true می‌فرستیم و متنِ در حال رشد
+   * را در یک «پیش‌نمایشِ زنده» بالای کادر پیام نشان می‌دهیم. وقتی جریان تمام شد،
+   * پیش‌نمایش پاک می‌شود و پاسخِ کامل و رسمی از مسیر عادیِ app.js می‌آید (تایپ
+   * کوتاه و منطق/ذخیره‌سازی دست‌نخورده).
+   *
+   * عمداً به DOMِ حباب‌های React دست نمی‌زنیم: React آن گره‌ها را مالک است و
+   * نوشتن مستقیم در آن‌ها می‌تواند با re-render بعدی درگیر شود. یک نوار مستقل
+   * و قابل‌حذف، هم دیده می‌شود و هم هیچ چیز را نمی‌شکند. */
+
+  var STREAM_OK = true;      /* بعد از یک شکست، تا پایان نشست خاموش می‌شود */
+  var streamHost = null;     /* گرهٔ پیش‌نمایش */
+
+  function ensureStreamHost() {
+    if (streamHost && streamHost.isConnected) return streamHost;
+    if (typeof document === 'undefined' || !document.body) return null;
+    var el = document.createElement('div');
+    el.className = 'aop-stream-preview';
+    el.setAttribute('dir', 'rtl');
+    el.setAttribute('aria-live', 'polite');
+    var head = document.createElement('div');
+    head.className = 'aop-stream-head tech';
+    head.textContent = '- CORE · LIVE';
+    var body = document.createElement('div');
+    body.className = 'aop-stream-body';
+    el.appendChild(head);
+    el.appendChild(body);
+    /* ترجیح: داخل نوارِ خودمان (aop-fastchat-bar) که کنار کادر پیام است و React
+     * مالکش نیست. وگرنه appendChild روی body با جایگاه fixed — در هر دو حالت
+     * هیچ گره‌ای از React جابه‌جا نمی‌شود. */
+    var bar = document.querySelector('.aop-fastchat-bar');
+    if (bar) {
+      el.classList.add('is-in-bar');
+      bar.parentNode.insertBefore(el, bar);
+    } else {
+      document.body.appendChild(el);
+    }
+    streamHost = el;
+    return el;
+  }
+
+  function paintStream(text) {
+    var el = ensureStreamHost();
+    if (!el) return;
+    var body = el.querySelector('.aop-stream-body');
+    if (body) body.textContent = text;
+    var scroller = document.querySelector('.aop-msgs');
+    if (scroller && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160) {
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+  }
+
+  var lastStreamed = '';
+  var streamedAt = 0;
+
+  function clearStream() {
+    try {
+      var el = streamHost;
+      if (el) {
+        var body = el.querySelector('.aop-stream-body');
+        if (body && body.textContent) { lastStreamed = body.textContent; streamedAt = Date.now(); }
+        el.remove();
+      }
+    } catch (_) {}
+    streamHost = null;
+  }
+
+  /* رویداد داخلی برای تست/اندازه‌گیری زمان اولین توکن */
+  function markFirstToken(ms) {
+    try { root.dispatchEvent(new CustomEvent('aop:ai-first-token', { detail: { ms: ms } })); } catch (_) {}
+  }
+
+  /* SSE را می‌خواند و متنِ نهایی را برمی‌گرداند.
+   * send همان fetch اصلی است (نه fetchِ پچ‌شده) تا بازگشت بی‌نهایت نشود.
+   * خروجی: { text, streamed:true } یا { raw, streamed:false } یا null. */
+  function streamChat(send, url, init, onDelta) {
+    var payload;
+    try { payload = JSON.parse(init.body); } catch (_) { return Promise.resolve(null); }
+    payload.stream = true;
+    var opts = {};
+    for (var k in init) opts[k] = init[k];
+    opts.body = JSON.stringify(payload);
+    /* سیگنالِ بیرونی (لغو از طرف app.js) باید به جریان هم برسد */
+    var extern = init && init.signal;
+    if (extern && typeof root.AbortController === 'function') {
+      var ctrl = new root.AbortController();
+      if (extern.aborted) ctrl.abort(extern.reason);
+      else extern.addEventListener('abort', function () { ctrl.abort(extern.reason); }, { once: true });
+      opts.signal = ctrl.signal;
+    }
+    var t0 = (root.performance && root.performance.now) ? root.performance.now() : Date.now();
+    var firstMarked = false;
+    return send(url, opts).then(function (res) {
+      var ctype = (res.headers && (res.headers.get('content-type') || '')) || '';
+      if (!res.ok || ctype.indexOf('text/event-stream') < 0) {
+        /* SSE برنگشت: همان پاسخ کامل را برگردان تا app.js مثل قبل مصرف کند */
+        return res.text().then(function (txt) {
+          return { raw: txt, streamed: false };
+        });
+      }
+      var reader = res.body.getReader();
+      var dec = new root.TextDecoder('utf-8');
+      var buf = '', out = '';
+      function onLine(line) {
+        line = line.trim();
+        if (line.indexOf('data:') !== 0) return;
+        var data = line.slice(5).trim();
+        if (!data || data === '[DONE]') return;
+        try {
+          var obj = JSON.parse(data);
+          var ch = obj && obj.choices && obj.choices[0];
+          if (!ch || !ch.delta) return;   /* نقش/دستور ابزار در استریم رها می‌شود */
+          var piece = ch.delta.content;
+          if (typeof piece === 'string' && piece) {
+            if (!firstMarked) {
+              firstMarked = true;
+              var now = (root.performance && root.performance.now) ? root.performance.now() : Date.now();
+              markFirstToken(Math.round(now - t0));
+            }
+            out += piece;
+            onDelta(out);
+          }
+        } catch (_) { /* قطعهٔ ناقص */ }
+      }
+      function pump() {
+        return reader.read().then(function (chunk) {
+          if (chunk.done) {
+            if (buf) onLine(buf);
+            return out;
+          }
+          buf += dec.decode(chunk.value, { stream: true });
+          var lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (var i = 0; i < lines.length; i++) onLine(lines[i]);
+          return pump();
+        });
+      }
+      return pump().then(function (text) {
+        return { text: text || out, streamed: true };
+      });
+    }).catch(function () { return null; });
+  }
+
+  /* پاسخ OpenAI-compatible از متن خام تا app.js مثل همیشه آن را بخواند */
+  function assembleResponse(text, model) {
+    var body = JSON.stringify({
+      id: 'stream-chat',
+      object: 'chat.completion',
+      model: model || 'stream',
+      choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }]
+    });
+    try {
+      return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'X-AI-Stream': '1' } });
+    } catch (_) {
+      return {
+        ok: true, status: 200,
+        headers: { get: function (h) { return h === 'content-type' ? 'application/json' : null; } },
+        text: function () { return Promise.resolve(body); },
+        json: function () { return Promise.resolve(JSON.parse(body)); }
+      };
+    }
+  }
+
+  function rawContent(raw) {
+    try {
+      var data = JSON.parse(raw);
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      return (msg && typeof msg.content === 'string') ? msg.content : '';
+    } catch (_) { return ''; }
+  }
+
+
   /* ── رهگیری fetch: فقط POST به chat/completions را لمس می‌کند ── */
   function installFetch() {
     if (typeof root.fetch !== 'function') return;
@@ -327,12 +501,47 @@
             var opts = {};
             for (var k in init) opts[k] = init[k];
             opts.body = JSON.stringify(next);
+            /* مسیر ابزار (tool_calls) استریم نمی‌شود: پاسخِ دلتای ابزار ساختار دیگری دارد. */
+            var canStream = decision.kind === 'chat' && STREAM_OK
+              && typeof root.TextDecoder === 'function'
+              && typeof root.AbortController === 'function'
+              && typeof root.ReadableStream === 'function';
+            if (canStream) {
+              return streamChat(origFetch, url, opts, paintStream).then(function (r) {
+                if (r && r.streamed && typeof r.text === 'string' && r.text.trim()) {
+                  clearStream();
+                  return assembleResponse(r.text, next.model);
+                }
+                if (r && r.streamed === false && typeof r.raw === 'string') {
+                  /* SSE برنگشت؛ پاسخ کامل همان‌جاست */
+                  clearStream();
+                  var text = rawContent(r.raw);
+                  if (text.trim()) return assembleResponse(text, next.model);
+                  return new Response(r.raw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+                }
+                /* جریان خالی یا خطا: مسیر عادی، ولی دیگر استریم را امتحان نکن */
+                clearStream();
+                STREAM_OK = false;
+                return origFetch(input, opts);
+              }).catch(function () {
+                clearStream();
+                return origFetch(input, opts);
+              });
+            }
             return origFetch(input, opts);
           }
         }
       } catch (_) { /* در صورت خطا، رفتار اصلی حفظ می‌شود */ }
       return origFetch(input, init);
     };
+  }
+
+  function rawContent(raw) {
+    try {
+      var data = JSON.parse(raw);
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      return (msg && typeof msg.content === 'string') ? msg.content : '';
+    } catch (_) { return ''; }
   }
 
   /* ── دکمهٔ حالت بالای کادر پیام (تزریق DOM؛ React دوباره می‌سازد، پس دیده‌بان) ── */
@@ -361,6 +570,13 @@
     bar.appendChild(btn);
     var style = document.createElement('style');
     style.textContent =
+      '.aop-stream-preview{position:fixed;z-index:59;left:0;right:0;' +
+      'width:min(100% - 24px,640px);margin:0 auto;bottom:calc(112px + env(safe-area-inset-bottom));' +
+      'padding:8px 12px;border:1px solid var(--cyan,#22d3ee);border-radius:8px;' +
+      'background:rgba(8,16,26,.96);max-height:34vh;overflow:auto;direction:rtl}' +
+      '.aop-stream-preview.is-in-bar{position:static;width:auto;margin:0 0 6px;max-height:30vh}' +
+      '.aop-stream-head{font-size:10.5px;letter-spacing:.06em;color:var(--cyan,#22d3ee);margin-bottom:4px}' +
+      '.aop-stream-body{font-size:14.5px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;color:#e6f1ff}' +
       '.aop-fastchat-bar{display:flex;justify-content:flex-start;padding:0 2px 6px}' +
       '.aop-fastchat-btn{min-height:32px;padding:4px 12px;font-size:12px;line-height:1.6;border-radius:999px;' +
       'border:1px solid var(--line,#2a3441);background:var(--panel,#0b1220);color:var(--mute,#9fb0c3);cursor:pointer}' +
@@ -392,6 +608,8 @@
     shrinkSnapshot: shrinkSnapshot,
     chatSystemPrompt: chatSystemPrompt,
     isCoreChat: isCoreChat,
+    streamChat: streamChat,
+    assembleResponse: assembleResponse,
     _internals: { normalize: normalize, stripPunct: stripPunct, lastUserText: lastUserText, syntheticResponse: syntheticResponse }
   };
 
