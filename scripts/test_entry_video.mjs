@@ -1,11 +1,12 @@
 /**
- * مشخصات جدید ویدئوی پایانی آنبوردینگ (نسخهٔ ۲ — مشخصات صاحب محصول):
- *  - صفحهٔ کاملاً سیاه، ویدئو در مرکزِ صفحه، بدون هیچ متن/دکمه‌ای حین پخش.
- *  - اگر خطا باشد یا پخش شروع نشود → ورود خودکارِ حداکثر ۵ ثانیه بعد.
- *  - اگر بدون خطا پخش شود → تا انتها ادامه دارد، بعد از «پایان» با سایهٔ ریز fade می‌شود و ورود خودکار.
- *  - سایهٔ ریز در شروع پخش و در پایان (opacity روی خود ویدئو).
- *  - خطای ذخیره → تنها در آن لحظه دکمهٔ پشتیبان دیده می‌شود.
- * (نسخهٔ قبلی دقیقاً برعکس این‌ها را الزام می‌کرد؛ این فایل جایگزین همان شده است.)
+ * مشخصات ویدئوی پایانی آنبوردینگ (نسخهٔ ۳ — الزام جاری صاحب محصول):
+ *  - صفحهٔ کاملاً سیاه، ویدئوی وسط‌چین، بدون هیچ متن/دکمه‌ای حین پخش.
+ *  - اجباری: بدون کنترل‌های بومی (توقف/جابه‌جایی/بزرگ‌کردن)، بدون Escape،
+ *    بدون dblclick/fullscreen/PiP؛ توقفِ خارجی هم دوباره پخش می‌شود.
+ *  - فول‌اسکرین واقعی هرگز شرط/امکان نیست (AGENTS.md) — فقط مسیرهای بزرگ‌کردن بسته‌اند.
+ *  - خطا یا نشروع پخش → ورود خودکارِ حداکثر ۵ ثانیه بعد؛ پخش واقعی → تا انتها.
+ *  - پایان → سایهٔ ریز fade → ورود خودکار؛ خطای ذخیره → تنها آن لحظه دکمهٔ پشتیبان.
+ * (نسخهٔ ۲ کنترل‌های بومی و Escape را الزام می‌کرد؛ این نسخه جایگزین همان است.)
  */
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -27,8 +28,11 @@ test("صفحهٔ ویدئو: سیاه، تمام‌صفحه، بدون هیچ س
   // h1 فقط sr-only می‌ماند
   assert.match(source, /<h1 id="doneTitle" class="sr-only">/);
   assert.doesNotMatch(source, /<header class="done-head">/);
-  // فریم واقعی: ویدئوی mp4 با کنترل‌های بومی (توقف WCAG 2.2.2)، بدون کنترل اضافه
-  assert.match(source, /id="onboardingVideo"[^>]*controls[^>]*>/);
+  // ویدئوی mp4 بدون کنترل بومی (بدون توقف/جابه‌جایی/بزرگ‌کردن) و بدون PiP
+  const videoTag = (source.match(/<video id="onboardingVideo"[^>]*>/) || [""])[0];
+  assert.ok(videoTag, "تگ ویدئو پیدا نشد");
+  assert.doesNotMatch(videoTag, /\scontrols(\s|>|$)/, "کنترل بومی مجاز نیست");
+  assert.match(videoTag, /disablePictureInPicture/);
   assert.match(source, /src="\.\/VID_20261201_113305_613\.mp4"/);
   assert.match(source, /playsinline/);
   // پنل پشتیبان فقط برای خطای ذخیره (hidden تا خطا)
@@ -61,7 +65,7 @@ test("CSS: صفحهٔ مشکی تمام‌صفحه + ویدئوی متمرکز �
 test("JS: ورود خودکار ۵ ثانیه فقط برای خطا/نارسایی پخش", () => {
   // تایمر ۵ ثانیه‌ای در لحظهٔ ورود/تلاش پخش
   assert.match(source, /function armDoneAutoEnter\(\) \{[\s\S]*?setTimeout\(\(\) => \{ if \(current === "done"\) doneEnter\(\); \}, 5000\)/);
-  assert.match(source, /function startDoneVideo\(\) \{\s*armDoneAutoEnter\(\);/);
+  assert.match(source, /function startDoneVideo\(\) \{[\s\S]{0,140}?doneVideo\.controls = false;[\s\S]{0,80}?armDoneAutoEnter\(\);/);
   // شروع واقعی پخش → لغو ورود خودکار
   assert.match(
     source,
@@ -83,16 +87,31 @@ test("JS: ورود خودکار ۵ ثانیه فقط برای خطا/نارسا�
     1,
     "دقیقاً یک تایمر ۵ثانیه‌ایِ ورود خودکار باید وجود داشته باشد"
   );
-  // راه فرار صفحه‌کلید بدون دکمهٔ دیده‌شده
-  assert.match(
-    source,
-    /document\.addEventListener\("keydown", \(ev\) => \{\s*if \(ev\.key === "Escape" && current === "done"\)/
-  );
+  // بدون راه فرار با Escape (ویدئو اجباری است)
+  assert.doesNotMatch(source, /ev\.key === "Escape" && current === "done"/);
   // سایهٔ ریز شروع روی همان رویداد playing
   assert.match(source, /requestAnimationFrame\(\(\) => doneVideo\.classList\.add\("is-visible"\)\)/);
   // hook و مقصد ورود دست‌نخورده
   assert.match(source, /enterHooks\.done = enterDoneScreen;/);
   assert.match(source, /function finishOnboarding\(\) \{[\s\S]{0,120}?go\("done"\);/);
+});
+
+test("بدون توقف/بزرگ‌کردن: نگهبان‌های اجباریِ پخش", () => {
+  // دفاع لایهٔ دوم در شروع پخش
+  assert.match(source, /function startDoneVideo\(\) \{\s*doneVideo\.controls = false;/);
+  // دابل‌کلیک → بدون بزرگ‌کردن
+  assert.match(source, /doneVideo\.addEventListener\("dblclick", \(ev\) => \{ ev\.preventDefault\(\); \}\)/);
+  // مسیرهای fullscreen/bigger شدن ویدئو بی‌اثر شده‌اند
+  assert.match(source, /\["requestFullscreen", "webkitRequestFullscreen", "webkitEnterFullscreen", "webkitEnterFullScreen"\]\.forEach/);
+  // پرچم «پخش واقعی» روی playing و پاک‌سازی هنگام ورود مجدد
+  assert.match(source, /doneVideo\.dataset\.started = "1";/);
+  assert.match(source, /delete doneVideo\.dataset\.started;/);
+  // توقفِ خارجی → ادامهٔ اجباری؛ شکست → ورود خودکار ≤۵ثانیه
+  assert.match(
+    source,
+    /doneVideo\.addEventListener\("pause", \(\) => \{[\s\S]{0,200}?doneVideo\.ended \|\| !doneVideo\.dataset\.started[\s\S]{0,300}?armDoneAutoEnter\(\)/
+  );
+  // هیچ تایمر/مسیر دیگری برای ورود اضافه نشده (تک‌تایمر بودن در تست بالا)
 });
 
 test("ورود: خطای ذخیره → تنها آن‌وقت پنل پشتیبان دیده می‌شود", () => {

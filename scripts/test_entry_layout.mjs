@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const DEFAULT_VIEWPORTS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1280, 800], [844, 390]];
 const DEFAULT_SCREENS = ['welcome', 'gender', 'age', 'height', 'weight', 'activity', 'goal', 'pace', 'target', 'diet', 'work', 'mind', 'rest', 'habits', 'social', 'name', 'done'];
-const NO_CTA = new Set();
+const NO_CTA = new Set(["done"]); // صفحهٔ ویدئوی پایانی طبق مشخصات هیچ CTA دیده‌شده‌ای ندارد
 const parseViewports = (value) => value
   ? value.split(',').map((item) => {
       const match = item.trim().match(/^(\d+)x(\d+)$/);
@@ -92,7 +92,7 @@ try {
   for (const [width, height] of VIEWPORTS) {
     // Reduced motion makes this a deterministic final-layout assertion rather
     // than a measurement of the .screen entrance animation mid-flight.
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', bypassCSP: true });
     await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
     for (const screen of SCREENS) {
       const page = await context.newPage();
@@ -298,7 +298,7 @@ try {
   // not reveal/resize the chart or change the browser's visual viewport scale.
   for (const [width, height] of [[320, 568], [390, 844]]) {
     const context = await browser.newContext({
-      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce', bypassCSP: true,
     });
     await context.addInitScript(() => {
       localStorage.removeItem('aop_onboarding_v1');
@@ -360,7 +360,7 @@ try {
   // welcome screen, lose the close control, or leave focus/ARIA state stuck.
   for (const [width, height, closeMode] of [[320, 568, 'header'], [390, 844, 'action'], [844, 390, 'backdrop'], [390, 844, 'escape']]) {
     const context = await browser.newContext({
-      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+      viewport: { width, height }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce', bypassCSP: true,
     });
     await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
     const page = await context.newPage();

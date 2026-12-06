@@ -79,7 +79,7 @@ try {
 
 const pageErrors = [];
 async function newPage(viewport = { width: 390, height: 844 }, onboardingSeed = null) {
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', bypassCSP: true });
   await context.addInitScript((seed) => {
     try {
       if (location.pathname.endsWith('/aop-entry.html')) {

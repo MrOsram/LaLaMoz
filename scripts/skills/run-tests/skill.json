@@ -1,0 +1,9 @@
+{
+  "name": "run-tests",
+  "title": "اجرای تست‌های ریپو",
+  "description": "تشخیص خودکار نوع پروژه و اجرای تست‌ها؛ --only برای فیلتر، --json برای خروجی ماشین‌خوان.",
+  "version": 1,
+  "entry": "run.mjs",
+  "accepts": ["--only <substring>", "--json", "--list"],
+  "needs": ["node"]
+}

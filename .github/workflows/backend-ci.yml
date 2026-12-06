@@ -61,5 +61,15 @@ jobs:
           node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs
           rm -f package.json
 
+      - name: Skillbox contracts + anonymous-AI E2E (mock upstream, no real keys)
+        run: |
+          printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
+          node scripts/test_skillbox.mjs
+          npm install --no-save --no-audit --no-fund puppeteer@23
+          npx puppeteer browsers install chrome-headless-shell
+          CHROME_PATH="$(node -p "require('puppeteer').executablePath()")" \
+            node scripts/skillbox/run.mjs run site-e2e --repo .
+          rm -f package.json
+
       - name: Security audit (CSP hashes, navigation policy)
         run: python3 scripts/audit_security.py

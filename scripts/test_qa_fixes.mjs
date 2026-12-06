@@ -142,8 +142,13 @@ test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کر�
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
   assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; beginOptionalSetup\(\); \}/);
 });
-test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و ورود خودکار طبق مشخصات جدید است', () => {
-  assert.match(entry, /<video id="onboardingVideo"[^>]*playsinline[^>]*controls/);
+test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و ورود خودکار طبق مشخصات نسخهٔ ۳ است', () => {
+  // نسخهٔ ۳: بدون کنترل بومی (توقف/بزرگ‌کردن) و بدون PiP — الزام صاحب محصول
+  const videoTag = (entry.match(/<video id="onboardingVideo"[^>]*>/) || [''])[0];
+  assert.ok(videoTag, 'تگ ویدئو پیدا نشد');
+  assert.doesNotMatch(videoTag, /\scontrols(\s|>|$)/, 'کنترل بومی مجاز نیست');
+  assert.match(videoTag, /disablePictureInPicture/);
+  assert.doesNotMatch(entry, /ev\.key === "Escape" && current === "done"/, 'راه فرار Escape ممنوع');
   assert.match(entry, /VID_20261201_113305_613\.mp4/);
   // پایان پخش → سایهٔ ریز + ورود خودکار (بدون دکمهٔ دیده‌شده)
   assert.match(entry, /doneVideo\.addEventListener\("ended",[\s\S]*?classList\.add\("is-leaving"\)[\s\S]*?doneEnter\(\); \}, 700\)/);
