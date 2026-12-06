@@ -196,10 +196,6 @@ def _proxy(request, path: str, method: str):
                 {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
                 status=413,
             )
-        # ── لایهٔ دوم: درخواست تکراری (هش IP+بدنه، پنجرهٔ کوتاه) ──
-        denied = ratelimit.check_duplicate(request, body)
-        if denied:
-            return denied
         messages = payload.get("messages")
         if messages is not None and not isinstance(messages, list):
             return JsonResponse(
@@ -209,7 +205,7 @@ def _proxy(request, path: str, method: str):
 
     keys = _server_keys()
     client_key = _client_key(request)
-    # ── لایهٔ سوم: سقف سراسری سرور — فقط وقتی کلید سرور مصرف می‌شود ──
+    # ── لایهٔ دوم: سقف سراسری سرور — فقط وقتی کلید سرور مصرف می‌شود ──
     denied = ratelimit.check_global(uses_server_key=not client_key)
     if denied:
         return denied
@@ -223,6 +219,14 @@ def _proxy(request, path: str, method: str):
             {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
             status=503,
         )
+
+    # ── لایهٔ سوم: درخواست تکراری (هش IP+بدنه، پنجرهٔ کوتاه) ──
+    # عمداً بعد از همهٔ ردشدن‌های قطعی (پارس/پیام/سهمیه/کلید) گذاشته می‌شود:
+    # نشان تکرار فقط باید پاسخ‌هایی را پوشش دهد که واقعاً به بالادست رفته‌اند؛
+    # وگرنه شکستِ همان درخواست، تلاش مجددِ مشروعِ فرانت را 429 می‌کرد.
+    denied = ratelimit.check_duplicate(request, body)
+    if denied:
+        return denied
 
     timeout = httpx.Timeout(settings.AI_PROXY_TIMEOUT, connect=15.0)
     plan = _attempt_plan(payload, keys, client_key) if method == "POST" else [(k, None) for k in pool.order(keys)]
@@ -311,6 +315,8 @@ def _proxy(request, path: str, method: str):
                 pass
 
     if last_response is None:
+        # نشان تکرار پاک می‌شود: هیچ پاسخ موفقی نگرفتیم، تلاش مجدد همان بدنه مجاز است.
+        ratelimit.clear_duplicate(request, body)
         logger.warning("AI proxy: every key/model attempt failed: %s", tried)
         if last_kind == "timeout":
             return JsonResponse({"detail": "سرویس هوش مصنوعی پاسخ نداد؛ دوباره تلاش کن.",
@@ -325,6 +331,8 @@ def _proxy(request, path: str, method: str):
         )
     status, error_body, ctype = last_response
     logger.info("AI proxy final error: %s", tried)
+    # پاسخ بالادست خطا بود → نشان تکرار را نگه نداریم تا retry سمت فرانت کار کند.
+    ratelimit.clear_duplicate(request, body)
     # فقط وقتی «همهٔ کلیدها» واقعاً امتحان شده‌اند این پیام را می‌دهیم؛ با یک کلید،
     # پاسخ بالادست (۴۲۹/۴۰۱) دست‌نخورده برمی‌گردد تا رفتار قبلی حفظ شود.
     if (not client_key and is_key_failure(status) and len(keys) > 1
