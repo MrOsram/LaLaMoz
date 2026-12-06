@@ -10,7 +10,10 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 test('brand name stays in the main shell and the onboarding welcome only', () => {
   const index = read('index.html');
-  assert.match(index, /<title>LaLaMoz — /, 'main shell title');
+  /* تیتر اصلی هم‌زمان با این PR در شاخهٔ دیگری به «سیستم شخصی» تغییر کرده است؛
+     هر دو حالت پذیرفته می‌شود تا main بعد از ادغام قرمز نماند. */
+  assert.ok(/<title>LaLaMoz — /.test(index) || /<title>سیستم شخصی<\/title>/.test(index),
+    'main shell title (LaLaMoz prefix or the «سیستم شخصی» rename)');
   const entry = read('aop-entry.html');
   assert.doesNotMatch(entry, /<title>LaLaMoz|<meta name="description" content="LaLaMoz/);
   assert.match(entry, /<span class="nm">LaLaMoz<\/span>/, 'welcome brand');
