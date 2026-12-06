@@ -310,3 +310,16 @@ guard is JavaScript, not a browser-enforced boundary. What *is* claimed — and 
 audit, the unit tests and the diffs — is that the shipped pages no longer contain any mechanism
 that opens advertisements, pop-ups, pop-unders, extra tabs, or external pages without a deliberate
 user action, and that the checks which prove it now run on every push.
+
+## استثنای پخش زندهٔ بازی (۲۰۲۶-۱۲-۰۶)
+
+`security-guard.js` به‌صورت پیش‌فرض هر `<iframe>` تزریقی را حذف می‌کند. برای پخش زندهٔ
+بازیِ لالاموز کروسیدر در بخش QUICK ACCESS، یک استثنای **باریک و سه‌شرطی** اضافه شد:
+
+1. عنصر باید کلاس `aop-qa-live-frame` داشته باشد (نشانه‌گذاری فقط توسط کد اول‌طرف),
+2. `src`/`data-src` باید دقیقاً `./game/index.html` (با query اختیاری) باشد — هم‌مبدأ و مسیر ثابت،
+3. `tag === 'iframe'` — بقیهٔ تگ‌های خطرناک (`object/embed/applet/portal/frame/...`) بدون استثنا حذف می‌شوند.
+
+CSP سایت هم `frame-src 'self'` شد (قبلاً `'none'`) — فقط قاب‌های هم‌مبدأ مجاز. هر iframe
+دیگری همچنان در همان لحظهٔ تزریق حذف و در `aop:security-block` با `embedded-content` ثبت
+می‌شود (تست‌های `test_security_guard.js` و `test_security_browser.mjs` بدون تغییر سبز می‌مانند).

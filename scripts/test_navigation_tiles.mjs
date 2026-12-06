@@ -22,7 +22,7 @@ try{
  browser=await puppeteer.launch({headless:'shell',executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
  const page=await browser.newPage();
  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
- await page.evaluateOnNewDocument(()=>{localStorage.setItem('aop.site-tour.v1','seen');localStorage.setItem('aop.state.v1',JSON.stringify({v:1,profile:{name:'آزمایش'},settings:{onboarded:true,modules:{}},economy:{xp:0,coins:0,renown:0},inventory:[],achievements:[],quests:[],health:{}}));});
+ await page.evaluateOnNewDocument(()=>{localStorage.setItem('aop.site-tour.v1','seen');localStorage.setItem('aop.voice.consent.v1','dismissed');localStorage.setItem('aop.state.v1',JSON.stringify({v:1,profile:{name:'آزمایش'},settings:{onboarded:true,modules:{}},economy:{xp:0,coins:0,renown:0},inventory:[],achievements:[],quests:[],health:{}}));});
  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?skip-entry=1`,{waitUntil:'networkidle0'});
  await page.waitForSelector('.aop-menu-trigger');
  for(let i=0;i<6;i++)await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>['ادامه بدون تمام‌صفحه','بعداً','فعلاً','رد این بخش'].some(s=>b.textContent.includes(s))&&b.getClientRects().length);b?.click();});

@@ -60,8 +60,31 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 }
 .aop-qa-close:hover { color: #fff; border-color: var(--accent, #3be8ff); background: rgba(59,232,255,.1); }
 
-/* ── ۱. بنر قفل‌شده + ۲. دکمهٔ تمام‌صفحه ── */
+/* ── ۱. پخش زنده قلمرو (بنر + iframe بازی) + ۲. دکمهٔ تمام‌صفحه ── */
 .aop-qa-locked { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.aop-qa-live { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; min-width: 0; }
+.aop-qa-pill-live { color: #06210f; background: #3dff9a; }
+.aop-qa-live-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: min(32dvh, 190px);
+  border: 1px solid rgba(59, 232, 255, .34);
+  background: #0a0f1b;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.aop-qa-live-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0a0f1b; }
+.aop-qa-fs.is-live {
+  cursor: pointer; opacity: 1;
+  color: var(--ink, #e6f1ff);
+  background: linear-gradient(135deg, rgba(30, 79, 216, .38), rgba(59, 232, 255, .14));
+  border: 1px solid rgba(59, 232, 255, .55);
+}
+.aop-qa-fs.is-live svg { opacity: 1; }
+.aop-qa-fs.is-live:hover,
+.aop-qa-fs.is-live:focus-visible {
+  background: linear-gradient(135deg, rgba(30, 79, 216, .55), rgba(59, 232, 255, .24));
+}
 .aop-qa-banner {
   position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center; gap: 10px; padding: 10px 11px;

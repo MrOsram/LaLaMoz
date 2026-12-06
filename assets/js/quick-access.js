@@ -127,17 +127,21 @@
           '<button type="button" class="aop-qa-close" aria-label="بستن دسترسی سریع">' + svg('close', 18) + '</button>' +
         '</header>' +
 
-        '<section class="aop-qa-locked" aria-label="قابلیت ویژه">' +
+        '<section class="aop-qa-live" aria-label="پخش زنده قلمرو">' +
           '<div class="aop-qa-banner">' +
-            '<span class="aop-qa-lock" aria-hidden="true">' + svg('lock', 22) + '</span>' +
+            '<span class="aop-qa-lock" aria-hidden="true">' + svg('expand', 22) + '</span>' +
             '<div class="aop-qa-banner-copy">' +
-              '<b>سالن تجربه</b>' +
-              '<small>فیلم و بازی — به‌زودی فعال می‌شود</small>' +
+              '<b>پخش زنده قلمرو</b>' +
+              '<small>لالاموز کروسیدر — شهروندان در حال ساختن</small>' +
             '</div>' +
-            '<span class="aop-qa-pill">در راه</span>' +
+            '<span class="aop-qa-pill aop-qa-pill-live">زنده</span>' +
           '</div>' +
-          '<button type="button" class="aop-qa-fs" disabled aria-disabled="true">' +
-            svg('expand', 16) + '<span>تمام صفحه</span>' +
+          '<div class="aop-qa-live-stage">' +
+            '<iframe class="aop-qa-live-frame" data-src="./game/index.html?embed=1" ' +
+              'title="پخش زنده لالاموز کروسیدر" loading="lazy" allow="fullscreen"></iframe>' +
+          '</div>' +
+          '<button type="button" class="aop-qa-fs is-live" data-live-fs>' +
+            svg('expand', 16) + '<span>تمام صفحه بازی</span>' +
           '</button>' +
         '</section>' +
 
@@ -172,6 +176,12 @@
 
     el.addEventListener('click', function (e) {
       if (e.target === el) { close(); return; }
+      /* تمام‌صفحهٔ بازی: iframe پخش زنده تمام‌صفحه می‌شود (هم‌مبدأ، بدون پنجرهٔ جدید) */
+      if (e.target.closest('[data-live-fs]')) {
+        var fr = el.querySelector('.aop-qa-live-frame');
+        if (fr && fr.requestFullscreen) { try { fr.requestFullscreen(); } catch (_) {} }
+        return;
+      }
       var btn = e.target.closest('[data-go]');
       if (btn) { goto(btn.getAttribute('data-go')); return; }
       if (e.target.closest('.aop-qa-close')) { close(); }
@@ -180,6 +190,11 @@
 
   function open() {
     if (!el) build();
+    /* بار اولِ باز شدن، پخش زنده روشن می‌شود (تا بسته بودنِ پنل بارِ سرور/رم ندهد) */
+    var liveFrame = el.querySelector('.aop-qa-live-frame');
+    if (liveFrame && !liveFrame.getAttribute('src')) {
+      liveFrame.setAttribute('src', liveFrame.getAttribute('data-src'));
+    }
     lastFocus = doc.activeElement;
     el.classList.add('is-open');
     doc.documentElement.classList.add('aop-qa-open');
