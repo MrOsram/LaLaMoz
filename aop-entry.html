@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-rhPC2Ix3nZ+I9zYcrr55tcwI8LAX/gkrA5EEaCE0wNM=' 'sha256-72judjK6BRMS3KnvjsVOVg4Klp07cTWUBHeNiIuvKf0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-e57MGm34c8HM3RT8i7la8DDdFjjm8j9B35ORD3yjGHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-Z9mRENLJWDXFVD7w3scBHbe/K06slqOMLgZbNKBhb6I=' 'sha256-72judjK6BRMS3KnvjsVOVg4Klp07cTWUBHeNiIuvKf0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-Q0ziBGsYvjF8ZOG2hQhaAP/z4L/eHAmritmtscoBWAw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -166,7 +166,6 @@
   .q-sub{text-align:center;color:var(--mute);font-size:.95rem;margin-top:6px;line-height:1.8}
   /* فضای آزاد بین تیتر و کنترل‌ها تقسیم می‌شود: تیتر وسط‌گیر می‌شود نه چسبیده به بالا */
   .q-head{margin-block:auto clamp(22px,3dvh,34px)}
-  .screen[data-screen="height"] > .q-head,.screen[data-screen="weight"] > .q-head{margin-block:14px 22px}
 
   /* ---------- Buttons — same anatomy as .btn in app.css ---------- */
   .btn{
@@ -188,7 +187,6 @@
   /* دکمهٔ اصلی روی نقطهٔ ثقل ستون محتوا، با فاصلهٔ استاندارد از لبهٔ پایین */
   /* صفحه‌های قد/وزن: فضای خالی بین بلوک‌ها پخش می‌شود، نه یک‌جا زیر ریل */
   .screen[data-screen="height"],.screen[data-screen="weight"]{justify-content:space-between}
-  .screen[data-screen="height"] .cta-area,.screen[data-screen="weight"] .cta-area{margin-top:0}
   .cta-area{position:static;z-index:30;margin-top:auto;margin-inline:auto;margin-bottom:calc(var(--edge-gap) + env(safe-area-inset-bottom) - 1px);
     max-width:660px;width:100%;padding:16px 0 0;background:none}
   /* صفحهٔ بلند: نوار دکمه پایین دید می‌ماند (پس‌زمینهٔ یکدست، نه شیشه‌ای)،
@@ -339,7 +337,7 @@
   .choice-card .c-sub{font-size:.75rem;color:var(--mute);line-height:1.7}
 
   /* gender */
-  .gender-grid{direction:ltr;margin-block:auto;min-height:0}
+  .gender-grid{direction:ltr;margin-block:auto 0;min-height:0}
   .gender-card{padding:0;overflow:hidden;gap:0}
   .gender-card .check{inset-inline-end:auto;left:12px;top:12px;width:30px;height:30px;font-size:15px}
   .gender-card .g-img{width:100%;position:relative;overflow:hidden;background:var(--panel2);
@@ -595,16 +593,16 @@
   /* ---------- Vertical balance ---------- */
   [data-screen="activity"] #activityGrid{margin-block:auto}
   [data-screen="age"] .wheel-wrap{margin-top:auto}
-  [data-screen="age"] .age-badge{margin-bottom:auto}
+  [data-screen="age"] .age-badge{margin-bottom:0}
   [data-screen="goal"] .goal-list{margin-top:auto}
   [data-screen="goal"] .path-preview{margin-bottom:auto}
 
-  [data-screen="pace"] .goal-list{margin-block:auto!important}
+  [data-screen="pace"] .goal-list{margin-block:auto 0!important}
   [data-screen="target"] .stepper-row{margin-top:auto!important}
   [data-screen="target"] .target-info{margin-bottom:auto}
   [data-screen="target"]:has(.warn-chip.show) .target-info{margin-bottom:0}
   [data-screen="target"] .warn-chip.show{margin-bottom:auto}
-  [data-screen="name"] .identity-name-field{margin-block:auto}
+  [data-screen="name"] .identity-name-field{margin-block:auto 0}
   [data-screen="diet"] .sec-lbl:first-of-type{margin-top:0}
   [data-screen="work"] .sec-lbl:first-of-type,[data-screen="mind"] .sec-lbl:first-of-type,[data-screen="rest"] .sec-lbl:first-of-type,[data-screen="habits"] .sec-lbl:first-of-type,[data-screen="social"] .sec-lbl:first-of-type{margin-top:0}
   [hidden]{display:none!important}
@@ -639,7 +637,7 @@
      پله‌ها تراکمی‌اند: ۱ ⊂ ۲ ⊂ ۳ (پلهٔ بالاتر همهٔ فشرده‌سازی‌های پایین‌تر را هم دارد). */
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:4px;row-gap:7px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 10px}
-  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:6px 0 10px}
+  :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin-block:auto clamp(22px,3dvh,34px)}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1.12rem;line-height:1.3}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.78rem;line-height:1.55;margin-top:3px}
   :is(#app[data-fit="1"],#app[data-fit="2"],#app[data-fit="3"]) .opt-grid{gap:6px}
@@ -662,7 +660,7 @@
 
   :is(#app[data-fit="2"],#app[data-fit="3"]) .screen{padding-top:2px;row-gap:6px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-head{margin-block:auto 6px}
-  :is(#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:2px 0 6px}
+  :is(#app[data-fit="2"],#app[data-fit="3"]) .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin-block:auto 6px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-title{font-size:1rem;line-height:1.25}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .q-sub{font-size:.75rem;line-height:1.4;margin-top:2px}
   :is(#app[data-fit="2"],#app[data-fit="3"]) .opt{min-height:44px;padding:5px 8px;gap:7px}
@@ -685,7 +683,7 @@
   #app[data-fit="3"] #masthead{--rail-h:40px;height:40px}
   #app[data-fit="3"] .screen{padding-top:0;row-gap:5px}
   #app[data-fit="3"] .q-head{margin-block:auto 4px}
-  #app[data-fit="3"] .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin:0 0 4px}
+  #app[data-fit="3"] .screen:is([data-screen="height"],[data-screen="weight"]) > .q-head{margin-block:auto 4px}
   /* گوشی افقی (844x390): چرخ سن، کارت‌های هدف و کارت «روند وزن» تا جای ممکن جمع شوند
      تا کل محتوا بدون اسکرول بالای دکمهٔ «بعدی» بنشیند (قبلاً نیمهٔ زیری زیر دکمه بود) */
   #app[data-fit="3"] .wheel{height:118px}
@@ -1212,7 +1210,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="done" aria-labelledby="doneTitle">
   <div class="done-wrap">
     <h1 id="doneTitle" class="sr-only">شروع مسیر تازه — آفرین؛ آماده‌ای؟</h1>
-    <video id="onboardingVideo" class="done-video" playsinline webkit-playsinline controls preload="auto" aria-label="ویدئوی پایانی آنبوردینگ">
+    <video id="onboardingVideo" class="done-video" playsinline webkit-playsinline disablePictureInPicture preload="auto" aria-label="ویدئوی پایانی آنبوردینگ">
       <source src="./VID_20261201_113305_613.mp4" type="video/mp4">
       مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
     </video>
@@ -2139,12 +2137,14 @@ function enterDoneScreen() {
   doneVideoContinue.disabled = true;
   doneVideo.classList.remove("is-visible", "is-leaving");
   doneVideoStatus.textContent = "";
+  delete doneVideo.dataset.started; // ریست ورود: توقفِ ریست مشمول «ادامهٔ اجباری» نیست
   doneVideo.pause();
   try { doneVideo.currentTime = 0; } catch (e) {}
   doneVideo.load();
   startDoneVideo();
 }
 function startDoneVideo() {
+  doneVideo.controls = false; // بدون توقف/جابه‌جایی/بزرگ‌کردنِ بومی (خواستهٔ صاحب محصول)
   armDoneAutoEnter();
   const playback = doneVideo.play();
   if (playback && typeof playback.then === "function") {
@@ -2154,6 +2154,7 @@ function startDoneVideo() {
 }
 doneVideo.addEventListener("playing", () => {
   if (current !== "done") return;
+  doneVideo.dataset.started = "1"; // مجوز ادامهٔ اجباری در برابر توقف خارجی
   clearTimeout(doneEnterTimer); // پخش واقعی شروع شد → ورود خودکار لغو می‌شود
   doneVideoStatus.textContent = "ویدئو در حال پخش است.";
   requestAnimationFrame(() => doneVideo.classList.add("is-visible")); // سایهٔ ریزِ شروع
@@ -2169,12 +2170,19 @@ doneVideo.addEventListener("ended", () => {
   doneVideo.classList.add("is-leaving"); // سایهٔ ریزِ پایان (fadeOut)
   setTimeout(() => { if (current === "done") doneEnter(); }, 700);
 });
-/* راه فرار بدون هیچ دکمهٔ دیده‌شده (کنترل کاربر + دسترس‌پذیری) */
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && current === "done") {
-    clearTimeout(doneEnterTimer);
-    doneEnter();
-  }
+/* ویدئوی اجباری (نسخهٔ ۳ — الزام صاحب محصول): بدون توقف، بدون بزرگ‌کردن، تا پایان اجباری.
+   فول‌اسکرین واقعی هرگز شرط نمی‌شود (AGENTS.md) — اینجا فقط مسیرهای بزرگ‌کردنِ ویدئو بسته می‌شوند. */
+doneVideo.addEventListener("dblclick", (ev) => { ev.preventDefault(); });
+["requestFullscreen", "webkitRequestFullscreen", "webkitEnterFullscreen", "webkitEnterFullScreen"].forEach((m) => {
+  try { doneVideo[m] = function () { return Promise.resolve(); }; } catch (e) {}
+});
+/* توقفِ خارجی (کلید رسانه/سیستم) در حین پخش → ادامهٔ اجباری؛ شکست ادامه → ورود خودکار ≤۵ثانیه */
+doneVideo.addEventListener("pause", () => {
+  if (current !== "done" || doneVideo.ended || !doneVideo.dataset.started) return;
+  requestAnimationFrame(() => {
+    const p = doneVideo.play();
+    if (p && typeof p.catch === "function") p.catch(() => armDoneAutoEnter());
+  });
 });
 doneVideoContinue.addEventListener("click", () => { doneEnter(); });
 enterHooks.done = enterDoneScreen;
