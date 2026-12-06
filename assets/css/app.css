@@ -3886,3 +3886,12 @@ header.sticky .aop-topbar .aop-brand .aop-brand-name {
     margin-inline-end: -.015em;
   }
 }
+
+/* ── UI/UX audit (P2): legacy summary target, sidebar nav wrap, tech-label contrast ── */
+details.frame.p-4 > summary.cursor-pointer { min-height: 44px; display: flex; align-items: center; padding: 6px 2px; }
+/* سایدبار دسکتاپ: برچسب لاتین بلند (INVENTORY · STATS و…) فضای متن فارسی را
+   تا ۷px می‌چید و «انبار و آمار» حرف‌به‌حرف می‌شد (ارتفاع ۲۱۹px). لاتین به
+   خط دوم می‌رود تا فارسی یک‌خطی بماند. */
+aside nav button.group { flex-wrap: wrap; row-gap: 2px; }
+aside nav button.group > span.tech { flex: 0 0 100%; }
+.tech.text-mute\/60 { color: rgba(138, 160, 191, .8); }

@@ -595,8 +595,15 @@
       }
       paint();
     }
+    /* دیده‌بان فقط وقتی کار می‌کند که دکمه جابه‌جا/حذف شده باشد — کارِ بی‌جهت
+     * هنگامِ سرِ جایش از نظر کارایی بی‌اثر است و هرگز نباید تکرار شود. */
     try {
-      var obs = new MutationObserver(function () { ensure(); });
+      var obs = new MutationObserver(function () {
+        var c = document.querySelector('.aop-composer');
+        if (!c) return;
+        if (bar.isConnected && bar.parentNode === c.parentNode && c.previousSibling === bar) return;
+        ensure();
+      });
       obs.observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
     ensure();
