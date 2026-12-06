@@ -96,6 +96,7 @@ TEXT_ONLY_HOSTS = {
     "react.dev": "React production bundle error-message URL (string only)",
     "tailwindcss.com": "MIT licence banner comment in app.css (string only)",
     "www.w3.org": "SVG/MathML/XHTML namespace identifiers used by katex, lottie and React (never fetched)",
+    "lalamoz.ir": "the site's own apex domain — canonical/og:url metadata only, never fetched as an asset",
 }
 
 # Vendored libraries: third-party code kept byte-for-byte, with the reason it is safe.
@@ -324,6 +325,8 @@ def check_page(path: Path) -> None:
         url = attr(attrs, "src") if tag != "link" else attr(attrs, "href")
         if url is None:
             continue
+        if tag == "link" and re.search(r"rel\s*=\s*[\"']?canonical", attrs, re.I):
+            continue  # متادیتای SEO است، دانلود نمی‌شود؛ می‌تواند مطلق باشد
         if re.match(r"^(?:[a-z][a-z0-9+.-]*:|//)", url.strip(), re.I):
             fail(f"{name}: <{tag}> references an absolute URL: {url}")
     ok(f"{name}: every asset reference is relative")

@@ -125,7 +125,7 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
 خودش درست می‌کند (هیچ داده‌ای را پاک نمی‌کند):
 
 ```bash
-sudo bash /opt/aop/current/deploy/doctor.sh --domain 188.212.99.237
+sudo bash /opt/aop/current/deploy/doctor.sh --domain lalamoz.ir
 # نسخهٔ فعلی: اولین بار از داخل پوشهٔ ZIP هم قابل اجراست
 #   cd /root/z/LaLaMoz-* && sudo bash deploy/doctor.sh
 ```

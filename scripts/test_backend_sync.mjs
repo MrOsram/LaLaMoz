@@ -207,6 +207,33 @@ test('AI fetch is redirected to same-origin proxy without embedded key', async (
   assert.equal(calls[2].url, '/api/v1/health/');
 });
 
+test('relative AI path stays same-origin: CSRF without key, own key header with key', async (t) => {
+  const { sync } = setup(t);
+  const calls = [];
+  globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true, status: 200 }; };
+  sync.configure({ backend: true, aiProxy: true });
+  // بدون کلید: مسیر نسبی دست‌نخورده می‌ماند + CSRF برای POST
+  await globalThis.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"messages":[]}',
+  });
+  assert.equal(calls[0].url, '/api/v1/ai/chat/completions');
+  assert.equal(calls[0].opts.credentials, 'same-origin');
+  assert.equal(new Headers(calls[0].opts.headers).get('X-CSRFToken'), 'csrf-tok');
+  assert.equal(new Headers(calls[0].opts.headers).get('Authorization'), null);
+  // با کلید شخصی: همان مسیر هم‌مبدأ + هدر کلید خودِ کاربر
+  globalThis.AOPAiKey.set('my-own-key');
+  await globalThis.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"messages":[]}',
+  });
+  assert.equal(calls[1].url, '/api/v1/ai/chat/completions');
+  assert.equal(new Headers(calls[1].opts.headers).get('Authorization'), 'Bearer my-own-key');
+  globalThis.AOPAiKey.clear();
+  // GET بدون CSRF
+  await globalThis.fetch('/api/v1/ai/models', {});
+  assert.equal(calls[2].url, '/api/v1/ai/models');
+  assert.equal(new Headers(calls[2].opts.headers).get('X-CSRFToken'), null);
+});
+
 test('no AI key literal is embedded in the shipped bundle', () => {
   const app = readFileSync(join(here, '..', 'assets', 'js', 'app.js'), 'utf8');
   assert.equal(/coa_[a-f0-9]{16,}/.test(app), false, 'app.js still contains a coa_ key literal');

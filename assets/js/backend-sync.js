@@ -326,12 +326,15 @@
     root.fetch = async function (input, init) {
       try {
         var url = typeof input === 'string' ? input : (input && input.url) || '';
-        if (st.aiProxy && url.indexOf(AI_ORIGIN) === 0 && root.AOPApi) {
-          var path = url.slice(AI_ORIGIN.length);
+        var isAiOrigin = url.indexOf(AI_ORIGIN) === 0;
+        var isAiSelf = url.indexOf('/api/v1/ai/') === 0;
+        if ((isAiOrigin || isAiSelf) && root.AOPApi) {
           /* ترتیب تصمیم: کلید شخصی کاربر > پروکسی سرور > درخواست مستقیم.
              (هیچ کلید جاسازی‌شده‌ای در باندل نیست.) */
           var bypass = root.AOPAiKey ? !!root.AOPAiKey.has() : false;
-          var target = !bypass && st.aiProxy ? '/api/v1/ai' + path : null;
+          /* مسیر نسبیِ هم‌مبدأ (R4): بدون IP/دومین خارجی؛ با کلید شخصی، هدر خودِ
+             کاربر می‌رود، و بدون کلید به پروکسی سمت‌سرور می‌رسد (CSRF در ادامه). */
+          var target = isAiSelf ? url : (!bypass && st.aiProxy ? '/api/v1/ai' + url.slice(AI_ORIGIN.length) : null);
           if (!target) return origFetch(input, init);
           var opts = {};
           var src = init || {};
