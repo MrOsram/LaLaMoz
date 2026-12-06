@@ -14,6 +14,10 @@ USE_X_FORWARDED_HOST = False
 _ssl = env.bool("DJANGO_SSL", default=True)
 SESSION_COOKIE_SECURE = _ssl
 CSRF_COOKIE_SECURE = _ssl
+# دامنهٔ کوکی‌ها (اختیاری): مثلاً `.lalamoz.ir` تا نشست بین apex و www مشترک شود.
+# پیش‌فرض خالی = رفتار فعلی (کوکی فقط برای همان میزبان).
+SESSION_COOKIE_DOMAIN = env("DJANGO_SESSION_COOKIE_DOMAIN", default=None) or None
+CSRF_COOKIE_DOMAIN = env("DJANGO_CSRF_COOKIE_DOMAIN", default=None) or None
 SECURE_SSL_REDIRECT = _ssl and env.bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365 if _ssl else 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _ssl
