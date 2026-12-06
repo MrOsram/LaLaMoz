@@ -8,9 +8,11 @@ import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8');
 
-function makeEnv() {
+function makeEnv({ sse = null } = {}) {
   const store = new Map();
   const calls = [];
+  const dom = { created: [], inserted: [], body: null };
+  const streamFactory = typeof sse === 'function' ? sse : (() => sse);
   const sandbox = {
     console,
     CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts && opts.detail; } },
@@ -20,11 +22,48 @@ function makeEnv() {
       setItem: (k, v) => store.set(k, String(v)),
       removeItem: (k) => store.delete(k),
     },
+    TextDecoder,
+    AbortController,
+    ReadableStream,
+    performance: { now: () => 100 },
     fetch: async (url, init) => {
       calls.push({ url: String(url), init });
+      const body = streamFactory();
+      if (body) return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
       return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'پاسخ مدل' } }] }), {
         status: 200, headers: { 'Content-Type': 'application/json' },
       });
+    },
+    document: {
+      readyState: 'complete',
+      body: {
+        appendChild: (el) => { dom.inserted.push(el); return el; },
+        isConnected: true,
+      },
+      head: { appendChild: () => {} },
+      createElement: (tag) => {
+        const el = {
+          tagName: tag, className: '', children: [], attrs: {}, style: {},
+          setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
+          appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
+          remove() { this.removed = true; },
+          addEventListener() {},
+          insertBefore(c, ref) { this.children.unshift(c); c.parentNode = this; return c; },
+          isConnected: true,
+          querySelector(sel) {
+            if (sel === '.aop-stream-body') return this.children.find((c) => c.className === 'aop-stream-body') || null;
+            return null;
+          },
+        };
+        Object.defineProperty(el, 'textContent', {
+          get() { return this._text || ''; },
+          set(v) { this._text = String(v); },
+        });
+        dom.created.push(el);
+        return el;
+      },
+      querySelector: (sel) => (sel === '.aop-msgs' ? { scrollHeight: 0, scrollTop: 0, clientHeight: 0 } : null),
+      querySelectorAll: () => [],
     },
     dispatchEvent: () => true,
     addEventListener: () => {},
@@ -33,7 +72,7 @@ function makeEnv() {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox);
-  return { api: sandbox.AOPFastChat, calls, store, sandbox };
+  return { api: sandbox.AOPFastChat, calls, store, sandbox, dom };
 }
 
 const { api, calls } = makeEnv();
@@ -206,6 +245,124 @@ for (const t of [
   }, 'tool');
   assert.equal(out.messages.at(-1).content, big, 'JSON payload must not be truncated');
   assert.doesNotThrow(() => JSON.parse(out.messages.at(-1).content), 'JSON payload must stay parseable');
+}
+
+// ── استریم SSE: پاسخِ تدریجی، سپس متنِ کامل به app.js ──
+{
+  const enc = new TextEncoder();
+  const frames = [
+    'data: {"choices":[{"delta":{"content":"سلام"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":" دنیا"}}]}\n\n',
+    'data: [DONE]\n\n',
+  ];
+  const sse = new ReadableStream({
+    start(c) { for (const f of frames) c.enqueue(enc.encode(f)); c.close(); },
+  });
+  const env = makeEnv({ sse });
+  const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash', max_tokens: 1800,
+      tools: [{ type: 'function', function: { name: 'create_quest' } }],
+      messages: [
+        { role: 'system', content: 'تو «هستهٔ» هستی.' },
+        { role: 'user', content: 'به نظرت بهترین کتاب چیه؟' },
+      ],
+    }),
+  });
+  const sent = JSON.parse(env.calls[0].init.body);
+  assert.equal(sent.stream, true, 'chat request must ask for SSE');
+  assert.equal(sent.tools, undefined, 'chat stream must still drop tools');
+  const data = await res.json();
+  assert.equal(data.choices[0].message.content, 'سلام دنیا', 'assembled reply must equal concatenated deltas');
+  // پیش‌نمایش ساخته و بعد پاک شده باشد
+  const preview = env.dom.created.find((el) => el.className === 'aop-stream-preview');
+  assert.ok(preview, 'live preview element must be created');
+  assert.ok(preview.removed, 'live preview must be removed when the stream ends');
+}
+
+// ── استریم خالی/خطا: برگشت بی‌صدا به مسیر عادی ──
+{
+  const env = makeEnv();
+  const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash',
+      messages: [
+        { role: 'system', content: 'تو «هستهٔ» هستی.' },
+        { role: 'user', content: 'به نظرت بهترین کتاب چیه؟' },
+      ],
+    }),
+  });
+  const data = await res.json();
+  assert.equal(data.choices[0].message.content, 'پاسخ مدل', 'JSON fallback must be passed through');
+}
+
+// ── مسیر ابزار هرگز استریم نمی‌شود ──
+{
+  const env = makeEnv({ sse: new ReadableStream({ start(c) { c.close(); } }) });
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash', tools: [{ type: 'function', function: { name: 'create_quest' } }],
+      messages: [
+        { role: 'system', content: 'تو «هستهٔ» هستی.' },
+        { role: 'user', content: 'برام یه ماموریت بساز' },
+      ],
+    }),
+  });
+  assert.equal(JSON.parse(env.calls[0].init.body).stream, undefined, 'tool path must never request SSE');
+}
+
+
+// ── لغو درخواست: سیگنال بیرونی باید به جریان هم برسد ──
+{
+  const env = makeEnv({
+    sse: () => {
+      const enc = new TextEncoder();
+      return new ReadableStream({
+        start(c) {
+          c.enqueue(enc.encode('data: {"choices":[{"delta":{"content":"نیمه"}}]}\n\n'));
+          c.close();
+        },
+      });
+    },
+  });
+  const ctrl = new AbortController();
+  ctrl.abort();
+  const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST', signal: ctrl.signal,
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash',
+      messages: [
+        { role: 'system', content: 'تو «هستهٔ» هستی.' },
+        { role: 'user', content: 'به نظرت بهترین کتاب چیه؟' },
+      ],
+    }),
+  });
+  assert.ok(res, 'aborted stream must still resolve into a usable response');
+  assert.ok(env.calls.length <= 1, 'cancelled request must not be re-sent');
+}
+
+// ── پیش‌نمایش، پس از پایان جریان، پاک می‌شود (بدون باقی‌ماندن «LIVE») ──
+{
+  const env = makeEnv({
+    sse: () => {
+      const enc = new TextEncoder();
+      return new ReadableStream({
+        start(c) { c.enqueue(enc.encode('data: {"choices":[{"delta":{"content":"تنها"}}]}\n\n')); c.close(); },
+      });
+    },
+  });
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'gemini-3-8-flash',
+      messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'یه شعر بگو' }],
+    }),
+  });
+  const alive = env.dom.created.filter((el) => el.className.indexOf('aop-stream-preview') >= 0 && !el.removed);
+  assert.equal(alive.length, 0, 'no live preview may survive the end of a stream');
 }
 
 console.log('AI fast-chat: OK (instant / chat / tool classification + fetch transforms)');
