@@ -556,8 +556,11 @@
     btn.setAttribute('aria-label', 'حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار');
     function paint() {
       var m = getMode();
-      btn.textContent = 'حالت: ' + MODE_LABELS[m];
-      btn.setAttribute('data-mode', m);
+      var label = 'حالت: ' + MODE_LABELS[m];
+      /* textContent با مقدار یکسان هم گرهٔ متن را عوض می‌کند (mutate)؛ بدون این
+       * گارد، دیده‌بان childList دوباره paint را صدا می‌زند و صفحه freeze می‌شد. */
+      if (btn.textContent !== label) btn.textContent = label;
+      if (btn.getAttribute('data-mode') !== m) btn.setAttribute('data-mode', m);
       var ta = document.querySelector('.aop-composer textarea');
       if (ta) ta.setAttribute('placeholder', m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…');
     }
@@ -591,8 +594,15 @@
       }
       paint();
     }
+    /* دیده‌بان فقط وقتی کار می‌کند که دکمه جابه‌جا/حذف شده باشد (بازنصبِ
+     * مکرر داخل همان رخداد با React حلقهٔ نامتناهی می‌ساخت — freeze مسیر #/ai). */
     try {
-      var obs = new MutationObserver(function () { ensure(); });
+      var obs = new MutationObserver(function () {
+        var c = document.querySelector('.aop-composer');
+        if (!c) return;
+        if (bar.isConnected && bar.parentNode === c.parentNode && c.previousSibling === bar) return;
+        ensure();
+      });
       obs.observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
     ensure();

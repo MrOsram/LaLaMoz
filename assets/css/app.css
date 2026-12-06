@@ -3174,8 +3174,7 @@ header.sticky .aop-topbar .aop-voice-header-trigger.is-listening{
   box-shadow:none;
   animation:none;
 }
-/* برچسب «فرمان صوتی» تا عرض ۴۲۰ دیده می‌شود (استثنا: ≤۳۶۰px پایین‌تر پنهان
-   می‌شود تا برند سربرگ از لبهٔ چپ بیرون نزند — دکمه aria-label کامل دارد).
+/* برچسب «فرمان صوتی» در همهٔ عرض‌ها دیده می‌شود.
    ارتفاع و پدینگ این دکمه در بلوک ریسپانسیو بالاتر (نزدیک ۹.۴) یک‌جا تعیین
    می‌شود؛ اینجا فقط تاکید می‌کنیم که پنهان نشود. تکرار height اینجا باعث
    می‌شد دکمه از بقیهٔ ردیف بلندتر/کوتاه‌تر بماند. */
@@ -3888,13 +3887,7 @@ header.sticky .aop-topbar .aop-brand .aop-brand-name {
   }
 }
 
-/* ── UI/UX audit (P1/P2): header space at ≤360px, legacy summary target, tech-label contrast ── */
-@media (max-width: 360px) {
-  header.sticky .aop-topbar .aop-voice-header-trigger .aop-voice-header-label,
-  .aop-topbar .aop-voice-header-trigger .aop-voice-header-label { display: none; }
-  header.sticky .aop-topbar .aop-voice-header-trigger,
-  .aop-voice-header-trigger { min-width: 44px; }
-}
+/* ── UI/UX audit (P2): legacy summary target, sidebar nav wrap, tech-label contrast ── */
 details.frame.p-4 > summary.cursor-pointer { min-height: 44px; display: flex; align-items: center; padding: 6px 2px; }
 /* سایدبار دسکتاپ: برچسب لاتین بلند (INVENTORY · STATS و…) فضای متن فارسی را
    تا ۷px می‌چید و «انبار و آمار» حرف‌به‌حرف می‌شد (ارتفاع ۲۱۹px). لاتین به
