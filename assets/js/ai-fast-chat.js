@@ -557,12 +557,13 @@
     function paint() {
       var m = getMode();
       var label = 'حالت: ' + MODE_LABELS[m];
-      /* textContent با مقدار یکسان هم گرهٔ متن را عوض می‌کند (mutate)؛ بدون این
-       * گارد، دیده‌بان childList دوباره paint را صدا می‌زند و صفحه freeze می‌شد. */
+      /* This button lives under the body observer: rewriting identical text would
+         emit childList again and recursively schedule ensure() forever. */
       if (btn.textContent !== label) btn.textContent = label;
       if (btn.getAttribute('data-mode') !== m) btn.setAttribute('data-mode', m);
       var ta = document.querySelector('.aop-composer textarea');
-      if (ta) ta.setAttribute('placeholder', m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…');
+      var placeholder = m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…';
+      if (ta && ta.getAttribute('placeholder') !== placeholder) ta.setAttribute('placeholder', placeholder);
     }
     btn.addEventListener('click', function () {
       var order = ['auto', 'chat', 'tool'];
@@ -594,8 +595,8 @@
       }
       paint();
     }
-    /* دیده‌بان فقط وقتی کار می‌کند که دکمه جابه‌جا/حذف شده باشد (بازنصبِ
-     * مکرر داخل همان رخداد با React حلقهٔ نامتناهی می‌ساخت — freeze مسیر #/ai). */
+    /* دیده‌بان فقط وقتی کار می‌کند که دکمه جابه‌جا/حذف شده باشد — کارِ بی‌جهت
+     * هنگامِ سرِ جایش از نظر کارایی بی‌اثر است و هرگز نباید تکرار شود. */
     try {
       var obs = new MutationObserver(function () {
         var c = document.querySelector('.aop-composer');

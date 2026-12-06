@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
+
+const [source, index] = await Promise.all([
+  readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8'),
+  readFile(new URL('../index.html', import.meta.url), 'utf8'),
+]);
+
+const observers = [];
+const body = makeNode('body');
+const head = makeNode('head');
+const parent = makeNode('div');
+const composer = makeNode('form');
+const textarea = makeNode('textarea');
+composer.className = 'aop-composer';
+composer.appendChild(textarea);
+parent.appendChild(composer);
+body.appendChild(parent);
+
+function makeNode(tag) {
+  const node = {
+    tagName: String(tag).toUpperCase(),
+    className: '',
+    children: [],
+    attributes: new Map(),
+    parentNode: null,
+    appendChild(child) {
+      detach(child);
+      child.parentNode = this;
+      this.children.push(child);
+      recordMutation(this);
+      return child;
+    },
+    insertBefore(child, reference) {
+      const referenceIndex = this.children.indexOf(reference);
+      assert.notEqual(referenceIndex, -1, 'insertBefore reference must be a child');
+      detach(child);
+      const index = this.children.indexOf(reference);
+      child.parentNode = this;
+      this.children.splice(index, 0, child);
+      recordMutation(this);
+      return child;
+    },
+    setAttribute(name, value) { this.attributes.set(name, String(value)); },
+    getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; },
+    addEventListener() {},
+  };
+  let text = '';
+  Object.defineProperty(node, 'textContent', {
+    get() { return text; },
+    // Setting textContent replaces the element's text child, even if the value is
+    // unchanged; that produces childList records in the real DOM as well.
+    set(value) { text = String(value ?? ''); recordMutation(this); },
+  });
+  Object.defineProperty(node, 'previousSibling', {
+    get() {
+      if (!this.parentNode) return null;
+      const index = this.parentNode.children.indexOf(this);
+      return index > 0 ? this.parentNode.children[index - 1] : null;
+    },
+  });
+  return node;
+}
+
+function detach(node) {
+  if (!node.parentNode) return;
+  const oldParent = node.parentNode;
+  const index = oldParent.children.indexOf(node);
+  if (index >= 0) oldParent.children.splice(index, 1);
+  node.parentNode = null;
+  recordMutation(oldParent);
+}
+
+function insideBody(node) {
+  for (let current = node; current; current = current.parentNode) {
+    if (current === body) return true;
+  }
+  return false;
+}
+
+function recordMutation(target) {
+  if (!insideBody(target)) return;
+  for (const observer of observers) {
+    if (observer.target === body && observer.options?.childList
+      && (observer.options.subtree || target === body)) {
+      observer.records.push({ type: 'childList', target });
+    }
+  }
+}
+
+class FakeMutationObserver {
+  constructor(callback) {
+    this.callback = callback;
+    this.records = [];
+    this.target = null;
+    this.options = null;
+    observers.push(this);
+  }
+  observe(target, options) { this.target = target; this.options = options; }
+  disconnect() {}
+}
+
+function drainMutationObservers(maxPasses = 8) {
+  let passes = 0;
+  while (observers.some((observer) => observer.records.length)) {
+    assert.ok(passes < maxPasses,
+      `body MutationObserver kept scheduling itself after ${maxPasses} deliveries`);
+    for (const observer of observers) {
+      if (!observer.records.length) continue;
+      const records = observer.records.splice(0);
+      observer.callback(records, observer);
+    }
+    passes += 1;
+  }
+  return passes;
+}
+
+const local = new Map();
+const sandbox = {
+  MutationObserver: FakeMutationObserver,
+  CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+  localStorage: {
+    getItem(key) { return local.has(key) ? local.get(key) : null; },
+    setItem(key, value) { local.set(key, String(value)); },
+    removeItem(key) { local.delete(key); },
+  },
+  document: {
+    readyState: 'complete',
+    body,
+    head,
+    createElement: (tag) => makeNode(tag),
+    querySelector(selector) {
+      if (selector === '.aop-composer') return composer;
+      if (selector === '.aop-composer textarea') return textarea;
+      return null;
+    },
+  },
+  fetch: async () => new Response('{}'),
+  Response,
+  addEventListener() {},
+  dispatchEvent() { return true; },
+};
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(source, sandbox);
+
+const deliveries = drainMutationObservers();
+assert.ok(sandbox.AOPFastChat, 'fast-chat controller should initialize');
+assert.ok(deliveries <= 2, `composer insertion should settle quickly, got ${deliveries} observer deliveries`);
+assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar should be inserted above the composer');
+assert.equal(composer.previousSibling.children[0].textContent, 'حالت: خودکار');
+assert.equal(textarea.getAttribute('placeholder'), 'درخواست کاری را وارد کنید…');
+assert.match(index, /ai-fast-chat\.js\?v=2/, 'the fixed observer script must be cache-busted');
+
+console.log('PASS — opening Chat settles the mode-bar MutationObserver without a self-triggered loop');
