@@ -13,6 +13,7 @@ class _Upstream(BaseHTTPRequestHandler):
     last_auth = None
     last_path = None
     last_body = None
+    calls = 0
 
     def log_message(self, *args):
         pass
@@ -33,12 +34,25 @@ class _Upstream(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
+        _Upstream.calls += 1
         _Upstream.last_path = self.path
         _Upstream.last_auth = self.headers.get("Authorization")
         _Upstream.last_body = body
         behavior = _Upstream.behavior
         if behavior == "error429":
             self._send(429, {"error": "rate limited"})
+        elif behavior == "error401":
+            self._send(401, {"error": {"message": "invalid api key"}})
+        elif behavior == "gemini403":
+            # بالادست فقط مدلِ اول را غیرمجاز می‌بیند (دسترسی حساب)؛ بقیه سالم‌اند.
+            try:
+                wanted = json.loads(body).get("model") or ""
+            except (ValueError, UnicodeDecodeError):
+                wanted = ""
+            if wanted == "gemini-3-8-flash":
+                self._send(403, {"error": {"message": "model not allowed for this key"}})
+            else:
+                self._send(200, {"echo": json.loads(body), "path": self.path})
         elif behavior == "error500":
             self._send(500, {"error": "upstream exploded"})
         elif behavior == "sleep":
@@ -74,6 +88,7 @@ class AiProxyTests(TestCase):
         from apps.accounts.models import User
         _Upstream.behavior = "echo"
         _Upstream.last_auth = None
+        _Upstream.calls = 0
         self.user = User.objects.create_user(username="aiuser", password="S3cure-pass!")
         self.client = APIClient()
         self.client.force_authenticate(self.user)
@@ -135,6 +150,34 @@ class AiProxyTests(TestCase):
             )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(_Upstream.last_auth, "Bearer user-personal-key-123")
+
+    def test_client_key_walks_model_chain_on_403(self):
+        """کلید کاربر + 403 مدل اول → مدل بعدی زنجیره بدون از دست رفتن چت."""
+        _Upstream.behavior = "gemini403"
+        with self._settings():
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {"model": "gemini-3-8-flash", "messages": []},
+                format="json",
+                HTTP_AUTHORIZATION="Bearer user-personal-key-123",
+            )
+        self.assertEqual(resp.status_code, 200)
+        sent = json.loads(_Upstream.last_body)
+        self.assertNotEqual(sent.get("model"), "gemini-3-8-flash")
+        self.assertGreaterEqual(_Upstream.calls, 2)
+
+    def test_client_key_401_stops_immediately(self):
+        """401 یعنی خودِ کلید مشکل دارد — نباید زنجیرهٔ مدل مصرف شود."""
+        _Upstream.behavior = "error401"
+        with self._settings():
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {"model": "gemini-3-8-flash", "messages": []},
+                format="json",
+                HTTP_AUTHORIZATION="Bearer user-personal-key-123",
+            )
+        self.assertEqual(resp.status_code, 401)
+        self.assertEqual(_Upstream.calls, 1)
 
     def test_models_endpoint(self):
         with self._settings():

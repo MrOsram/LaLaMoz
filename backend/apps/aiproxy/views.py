@@ -135,12 +135,18 @@ def _attempt_plan(payload, keys, client_key):
 
     منطق: اگر کلید ۱ سهمیه‌اش تمام شده، *همان مدل* باید با کلید ۲ امتحان شود؛ مدل عوض
     کردن زودتر فقط کیفیت را پایین می‌آورد.
+
+    استثنا (کلید خود کاربر): failsafeِ کلیدی معنا ندارد، ولی *زنجیرهٔ مدل* باید طی
+    شود — چون مدل را رابط کاربری انتخاب کرده (پیش‌فرض gemini-3-8-flash)، نه خودش، و
+    403 بالادست برای یک مدلِ غیرمجاز نباید کل چت را با پیام گمراه‌کنندهٔ «کلید نامعتبر»
+    بکشد. بودجه پیش‌فرض: ۴ مدل (قابل تنظیم با AI_MAX_ATTEMPTS).
     """
-    if client_key:
-        return [(client_key, None)]      # کلید خود کاربر: هیچ failsafe سروری دخالت نمی‌کند
     models = _model_candidates(payload) if payload else []
     if not models:
         models = [None]                  # مدل خواستهٔ کلاینت دست‌نخورده می‌ماند
+    if client_key:
+        cap = int(getattr(settings, "AI_MAX_ATTEMPTS", 0) or 4)
+        return [(client_key, m) for m in models[: max(cap, 1)]]
     ordered = pool.order(keys)
     models = _cap_chain(models, len(ordered))
     plan = [(key, model) for model in models for key in ordered]
@@ -326,7 +332,11 @@ def _proxy(request, path: str, method: str):
             last_response = (status, error_body, upstream.headers.get("content-type", "application/json"))
             tried.append({"key": label, "model": model, "status": status})
             if client_key:
-                break                                   # کلید کاربر: پاسخ خطای خودش را ببیند
+                # کلید کاربر: فقط خطاهای «مدل» (400/403/404/422) به مدل بعدیِ زنجیره
+                # می‌روند؛ 401/402/429/5xx یعنی خودِ کلید یا سرویس → همان پاسخ مستقیم.
+                if status in (400, 403, 404, 422):
+                    continue
+                break
             if is_key_failure(status):
                 pool.penalize(key, status, cooldown=settings.AI_KEY_COOLDOWN,
                               cap=settings.AI_KEY_COOLDOWN_MAX)

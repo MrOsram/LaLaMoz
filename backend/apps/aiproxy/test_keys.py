@@ -251,8 +251,17 @@ class AttemptBudgetTests(TestCase):
             plan = self.plan({"model": "gpt-6-luna"}, keys, "")
         self.assertEqual(len(plan), 4)
 
-    def test_client_key_never_uses_server_failover(self):
+    def test_client_key_never_uses_server_keys_but_walks_model_chain(self):
+        """کلید کاربر: هرگز کلید سرور وارد برنامه نمی‌شود، ولی زنجیرهٔ مدل طی می‌شود.
+
+        قرارداد قبلی [(کلید, None)] بود و 403 بالادست برای یک مدلِ غیرمجاز را به
+        شکلِ گمراه‌کنندهٔ «کلید نامعتبر» به کاربر برمی‌گرداند.
+        """
         keys = [f"key-{i:04d}" for i in range(9)]
         with self._kw(keys):
             plan = self.plan({"model": "gpt-6-luna"}, keys, "user-own-key-9999")
-        self.assertEqual(plan, [("user-own-key-9999", None)])
+        self.assertTrue(plan)
+        self.assertEqual({k for k, _ in plan}, {"user-own-key-9999"})
+        self.assertEqual(plan[0], ("user-own-key-9999", "gpt-6-luna"))
+        self.assertLessEqual(len(plan), 4, "client chain default cap is 4 attempts")
+        self.assertEqual(len({m for _, m in plan}), len(plan), "models must not repeat")

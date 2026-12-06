@@ -214,13 +214,57 @@
     });
   }
 
+  /* SECURITY-NOTE(srcdoc): content is the same-origin fetched game document; never user input; torn down on close.
+     ── پخش زندهٔ قلمرو: سند بازی داخل srcdoc قاب می‌شود.
+     سرور روی همهٔ پاسخ‌ها X-Frame-Options: DENY می‌گذارد، پس src معمولی در
+     production سفید می‌ماند. srcdoc پاسخ HTTP ندارد (XFO معنا ندارد) و با
+     <base هم‌مبدأ> تمام دارایی‌ها درست واکشی می‌شوند. فقط تا وقتی منو باز است
+     زنده است: بستن پنل → srcdoc پاک می‌شود (اجرای بازی کاملاً متوقف). */
+  var liveHtml = null;
+  function mountLive() {
+    var fr = el.querySelector('.aop-qa-live-frame');
+    var st = el.querySelector('.aop-qa-live-stage');
+    if (!fr || fr.getAttribute('srcdoc') || fr.getAttribute('src')) return;
+    if (st) {
+      st.classList.remove('is-blocked');
+      var n = st.querySelector('.aop-qa-live-note');
+      if (n) n.remove();
+    }
+    var boot = function (html) {
+      if (el.contains(fr) && !fr.getAttribute('srcdoc') && !fr.getAttribute('src')) fr.srcdoc = html;
+    };
+    if (liveHtml) { boot(liveHtml); return; }
+    fetch(fr.getAttribute('data-src'), { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function (html) {
+        if (!/<head[\s>]/i.test(html)) throw new Error('markup');
+        html = html.replace(/<head([\s>])/i,
+          '<head$1<base href="/game/"><meta name="aop-embed" content="1">');
+        /* مسیرهای نسبی ./ را مطلق کن تا preload-scanner مرورگر هم (پیش از دیدن
+           <base>) دنبال ریشهٔ اشتباه نرود — درخواستِ سرگردانِ 404 حذف می‌شود. */
+        html = html.replace(/(["'])\.\//g, '$1/game/');
+        liveHtml = html;
+        boot(html);
+      })
+      .catch(function () {
+        /* واکشی شکست (آفلاین/شبکه) → مسیر کلاسیک src؛ اگر XFO مسدود کرد
+           همان یادداشت + دکمهٔ پنجرهٔ جدا راهِ فرار است. */
+        if (!fr.getAttribute('src') && !fr.getAttribute('srcdoc')) {
+          fr.setAttribute('src', fr.getAttribute('data-src'));
+        }
+      });
+  }
+  function unmountLive() {
+    var fr = el.querySelector('.aop-qa-live-frame');
+    if (!fr) return;
+    fr.removeAttribute('srcdoc');
+    fr.removeAttribute('src');
+  }
+
   function open() {
     if (!el) build();
-    /* بار اولِ باز شدن، پخش زنده روشن می‌شود (تا بسته بودنِ پنل بارِ سرور/رم ندهد) */
-    var liveFrame = el.querySelector('.aop-qa-live-frame');
-    if (liveFrame && !liveFrame.getAttribute('src')) {
-      liveFrame.setAttribute('src', liveFrame.getAttribute('data-src'));
-    }
+    /* پخش زنده فقط همین‌قدر که منو باز است زنده می‌ماند */
+    mountLive();
     lastFocus = doc.activeElement;
     el.classList.add('is-open');
     doc.documentElement.classList.add('aop-qa-open');
@@ -240,6 +284,7 @@
 
   function close(silent) {
     if (!el) return;
+    unmountLive(); /* توقف کامل اجرای بازی به‌محضٔ بستن منو */
     el.classList.remove('is-open');
     doc.documentElement.classList.remove('aop-qa-open');
     if (onKey) { doc.removeEventListener('keydown', onKey, true); onKey = null; }

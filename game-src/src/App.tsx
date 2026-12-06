@@ -61,9 +61,16 @@ const FEATURES = [
   { icon: Maximize2, label: 'تمام‌صفحه افقی واقعی' },
 ] as const;
 
-// حالت embed: پخش زنده داخل QUICK ACCESS لالاموز (iframe هم‌مبدأ) — بدون صفحهٔ آغازین
-const isEmbedRoute = () =>
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
+// حالت embed: پخش زنده داخل QUICK ACCESS لالاموز (iframe هم‌مبدأ) — بدون صفحهٔ آغازین.
+// در حالت srcdoc، location.search در دسترس نیست؛ پرچم از <meta name="aop-embed">
+// که مادر هنگام واکشی سند تزریق می‌کند خوانده می‌شود (همان origin، بدون CSP-شکن).
+const isEmbedRoute = () => {
+  if (typeof window === 'undefined') return false;
+  if (new URLSearchParams(window.location.search).get('embed') === '1') return true;
+  try {
+    return !!document.querySelector('meta[name="aop-embed"][content="1"]');
+  } catch { return false; }
+};
 
 export function App() {
   const [inGame, setInGame] = useState(() => isEmbedRoute() || isCrusaderRoute());

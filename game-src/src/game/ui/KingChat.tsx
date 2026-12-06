@@ -219,8 +219,10 @@ export const KingChat: React.FC<Props> = ({
       setInfoTab(null);
       // در حالت embed (پخش زنده داخل QUICK ACCESS لالاموز) فوکوس را نمی‌دزدیم تا
       // کیبوردِ پنلِ مادر (Escape برای بستن) کار کند.
-      const embed = typeof window !== 'undefined' &&
-        new URLSearchParams(window.location.search).get('embed') === '1';
+      const embed = typeof window !== 'undefined' && (
+        new URLSearchParams(window.location.search).get('embed') === '1' ||
+        (() => { try { return !!document.querySelector('meta[name="aop-embed"][content="1"]'); } catch { return false; } })()
+      );
       if (isFinePointerDesktop() && !embed) {
         const t = window.setTimeout(() => inputRef.current?.focus(), 160);
         return () => window.clearTimeout(t);

@@ -152,6 +152,22 @@ function csrfToken(): string {
   return m ? decodeURIComponent(m[1]) : '';
 }
 
+let csrfCached = '';
+/** توکن CSRF: از کوکی، وگرنه یک‌بار از endpoint رسمی می‌گیریم.
+ *  بدون آن، POST به پروکسی هم‌مبدأ 403 «csrf_failed» می‌دهد و گفتگوی زنده
+ *  بی‌دلیل به حالت آفلاین می‌افتد. */
+async function ensureCsrfToken(): Promise<string> {
+  let t = csrfToken();
+  if (t) { csrfCached = t; return t; }
+  if (csrfCached) return csrfCached;
+  try {
+    const res = await fetch('/api/v1/auth/csrf/', { credentials: 'same-origin' });
+    const data = await res.json();
+    csrfCached = (data && typeof data.csrf === 'string' && data.csrf) || '';
+  } catch { /* آفلاین → بعداً دوباره */ }
+  return csrfCached || csrfToken();
+}
+
 /**
  * Material-change fingerprint of the kingdom. Two ticks whose state differs only
  * cosmetically hash identically, so the King Brain never burns API tokens to
@@ -1234,7 +1250,7 @@ export class KingBrain {
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
         const personalKey = this.config.apiKey.trim();
-        const csrf = csrfToken();
+        const csrf = await ensureCsrfToken();
         const res = await fetch(this.config.endpoint || DEFAULT_COARENA_URL, {
           method: 'POST',
           headers: {
