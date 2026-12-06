@@ -221,12 +221,22 @@ if [[ $ok -ne 1 ]]; then
   exit 1
 fi
 
+# ── اثبات نشست زنده از همین اجرا (root + سرویس تازه) ──
+# قدم «Assert live session lifetime» در workflow همین خطوط را از update.log می‌خوانَد؛
+# curl کاربر دیپلوی (aopdeploy) بهتازگی خالی برمی‌گرداند و نباید دروازهٔ سبز/قرمز شود.
+HEALTH=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null || true)
+SD=$(printf '%s' "$HEALTH" | grep -o '"session_days": *[0-9]*' | grep -o '[0-9]*$' | tail -1 || true)
+echo "session_days=${SD:-0}"
+printf 'health_json=%s\n' "$(printf '%s' "$HEALTH" | tr -d '\n')"
+
 # ── نشست بی‌پایان: .env + تمدید نشست‌های موجود + ری‌استارت ──
 # سیاست محصول فرم ورود ندارد؛ اگر عمر نشست ۱۴ روز بماند، تنها راه ورود بسته می‌شود.
 # این مرحله عمداً نان‌فیتال است: شکستش نباید دیپلوی سالم را «ناموفق» اعلام کند.
 # ── تأیید نسخهٔ زنده: Nginx باید همان کامیتی را سرو کند که تازه منتشر شد ──
 # بدون این، «دیپلوی سبز» می‌تواند یعنی سایت قدیمی سرو می‌شود (کش/ریشهٔ اشتباه).
-WANT=$(cat "$REL/assets/data/release.json" 2>/dev/null | tr -dc 'a-f0-9' || true)
+# فقط خودِ هش ۴۰کاراکتری: tr -dc 'a-f0-9' حرف «e»ِ کلید "version" را هم نگه می‌داشت
+# و WANT همیشه «e+sha» می‌شد → هر دیپلوی ۱۰ ثانیه بی‌جهت منتظر می‌ماند و ⚠️ کاذب می‌داد.
+WANT=$(grep -o '[a-f0-9]\{40\}' "$REL/assets/data/release.json" 2>/dev/null | head -1 || true)
 if [[ -n "$WANT" ]]; then
   GOT=""
   for i in $(seq 1 10); do
