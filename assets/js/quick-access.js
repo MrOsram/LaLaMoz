@@ -128,14 +128,6 @@
         '</header>' +
 
         '<section class="aop-qa-live" aria-label="پخش زنده قلمرو">' +
-          '<div class="aop-qa-banner">' +
-            '<span class="aop-qa-lock" aria-hidden="true">' + svg('expand', 22) + '</span>' +
-            '<div class="aop-qa-banner-copy">' +
-              '<b>پخش زنده قلمرو</b>' +
-              '<small>لالاموز کروسیدر — شهروندان در حال ساختن</small>' +
-            '</div>' +
-            '<span class="aop-qa-pill aop-qa-pill-live">زنده</span>' +
-          '</div>' +
           '<div class="aop-qa-live-stage">' +
             '<iframe class="aop-qa-live-frame" data-src="./game/index.html?embed=1" ' +
               'title="پخش زنده لالاموز کروسیدر" loading="lazy" allow="fullscreen"></iframe>' +
@@ -174,11 +166,45 @@
 
     doc.body.appendChild(el);
 
+    /* X-Frame-Options: DENY on the server blocks the frame (opaque origin →
+       access throws) and the stage would stay white. Detect that and switch
+       the «تمام صفحه» button to the same-origin popup the guard allows. */
+    var liveFrame = el.querySelector('.aop-qa-live-frame');
+    if (liveFrame) {
+      liveFrame.addEventListener('load', function () {
+        var d = null;
+        try { d = liveFrame.contentDocument; } catch (err) { markBlocked(); return; }
+        if (!d) { markBlocked(); return; }
+        var waited = 0;
+        (function look() {
+          if (d.getElementById('root')) return;
+          waited += 250;
+          if (waited >= 3000) markBlocked();
+          else setTimeout(look, 250);
+        })();
+      });
+    }
+    function markBlocked() {
+      var st = el.querySelector('.aop-qa-live-stage');
+      if (!st || st.classList.contains('is-blocked')) return;
+      st.classList.add('is-blocked');
+      var note = doc.createElement('div');
+      note.className = 'aop-qa-live-note';
+      note.textContent = 'پخش زنده در این صفحه مسدود است — بازی زنده را در پنجرهٔ خودش ببین.';
+      st.appendChild(note);
+    }
+
     el.addEventListener('click', function (e) {
       if (e.target === el) { close(); return; }
       /* تمام‌صفحهٔ بازی: iframe پخش زنده تمام‌صفحه می‌شود (هم‌مبدأ، بدون پنجرهٔ جدید) */
       if (e.target.closest('[data-live-fs]')) {
         var fr = el.querySelector('.aop-qa-live-frame');
+        var stg = fr && fr.closest ? fr.closest('.aop-qa-live-stage') : null;
+        if (stg && stg.classList.contains('is-blocked')) {
+          /* frame blocked by X-Frame-Options → same-origin popup (gesture ok) */
+          try { root.open('./game/index.html?embed=1', '_blank'); } catch (_) {}
+          return;
+        }
         if (fr && fr.requestFullscreen) { try { fr.requestFullscreen(); } catch (_) {} }
         return;
       }

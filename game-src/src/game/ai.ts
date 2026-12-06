@@ -1,3 +1,4 @@
+import { readPlatformScore } from './platform';
 import { BUILDINGS, PERSONALITIES, RATIONS, RES_INFO, TAX_LEVELS, UNITS } from './data';
 import type { Res } from './data';
 import { Sim } from './sim';
@@ -1190,6 +1191,8 @@ export interface KingdomSnapshot {
   hasCathedral: boolean;
   territory: number;
   queuedCount: number;
+  /** Platform-activity pulse 0–100 — the co-regent's real life (platform.ts). */
+  platformPulse?: number;
 }
 
 export function getKingdomSnapshot(sim: Sim): KingdomSnapshot {
@@ -1256,6 +1259,7 @@ export function getKingdomSnapshot(sim: Sim): KingdomSnapshot {
     hasCathedral: (bCounts.cathedral || 0) > 0,
     territory: t.territory,
     queuedCount: a.decreeQueue.length,
+    platformPulse: readPlatformScore()?.score,
   };
 }
 

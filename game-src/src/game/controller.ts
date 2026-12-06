@@ -18,6 +18,7 @@ import {
   unpack,
 } from './save';
 import type { Settings, TodMode } from './save';
+import { applyPlatformPulse } from './platform';
 import { Sim } from './sim';
 
 export interface InspectedUnit {
@@ -289,6 +290,11 @@ export class Controller {
       }
     });
     this.clearInspect(false);
+    // Civilization rule: the platform user's real life feeds the realm
+    // (daily morale pulse; zero network — see platform.ts). Surface it as a
+    // toast so the link between the player's life and the citizens is visible.
+    const pulseMsg = applyPlatformPulse(sim);
+    if (pulseMsg) this.notify(pulseMsg, 'ok');
   }
 
   /** Start a brand-new single centered living kingdom. */
