@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -44,6 +45,7 @@ from .serializers import (
     DisputeSerializer,
     IncludeTaskSerializer,
     PaymentIntentSerializer,
+    PaymentVerifySerializer,
 )
 
 
@@ -84,6 +86,20 @@ def _invoice_payload(invoice: DailyInvoice) -> dict:
     }
 
 
+def _payment_payload(payment: Payment) -> dict:
+    return {
+        "id": payment.pk,
+        "invoice_id": payment.invoice_id,
+        "amount": payment.amount,
+        "amount_rial": payment.amount_rial,
+        "state": payment.state,
+        "gateway": payment.gateway,
+        "gateway_ref": payment.gateway_ref,
+        "verified_at": payment.verified_at.isoformat() if payment.verified_at else None,
+        "created_at": payment.created_at.isoformat(),
+    }
+
+
 def _current_state_data(user) -> dict:
     state = AppState.objects.filter(user=user).first()
     return (state.data if state else {}) or {}
@@ -101,19 +117,38 @@ def intro(request):
 def status_view(request):
     commitment = Commitment.objects.filter(user=request.user, status="active").first()
     invoices = DailyInvoice.objects.filter(user=request.user).order_by("-date")[:14]
+    quests = {
+        str(q.get("id")): q
+        for q in (_current_state_data(request.user).get("quests") or [])
+        if isinstance(q, dict) and q.get("id")
+    }
+    tasks = []
+    if commitment:
+        for t in commitment.tasks.filter(included=True):
+            quest = quests.get(t.quest_client_id)
+            live = "removed" if quest is None else str(quest.get("status") or "todo")
+            tasks.append({
+                "quest_client_id": t.quest_client_id,
+                "title": t.title_snapshot,
+                "due_date": t.due_date.isoformat() if t.due_date else None,
+                "status": live,
+                "per_task_amount": t.per_task_amount,
+            })
+    done = sum(1 for t in tasks if t["status"] == "done")
+    payments = Payment.objects.filter(user=request.user).order_by("-id")[:20]
     return Response({
         "commitment": None if not commitment else {
             "id": commitment.pk,
             "status": commitment.status,
             "accepted_at": commitment.accepted_at.isoformat(),
             "rule_version": commitment.rule.version,
-            "tasks": [
-                {"quest_client_id": t.quest_client_id, "title": t.title_snapshot,
-                 "due_date": t.due_date.isoformat() if t.due_date else None}
-                for t in commitment.tasks.filter(included=True)
-            ],
+            "stopped_at": commitment.stopped_at.isoformat() if commitment.stopped_at else None,
+            "tasks": tasks,
+            "counts": {"committed": len(tasks), "done": done,
+                       "remaining": len(tasks) - done},
         },
         "invoices": [_invoice_payload(invoice) for invoice in invoices],
+        "payments": [_payment_payload(p) for p in payments],
         "rules": _intro_payload(services.active_rule()),
     })
 
@@ -194,6 +229,28 @@ def include_task(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 @throttle_classes([CommitmentWriteThrottle])
+def exclude_task(request):
+    """حذف یک فعالیت از تعهدِ آینده. سوابق مالی قبی (صورتحساب/ردیف) دست‌نخورده می‌ماند."""
+    serializer = IncludeTaskSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    commitment = Commitment.objects.filter(user=request.user, status="active").first()
+    if not commitment:
+        return Response({"detail": "تعهد فعالی ندارید.", "code": "no_commitment"},
+                        status=status.HTTP_409_CONFLICT)
+    task = get_object_or_404(CommitmentTask, commitment=commitment,
+                             quest_client_id=serializer.validated_data["quest_client_id"])
+    if task.included:
+        task.included = False
+        task.excluded_reason = "user_removed"
+        task.save(update_fields=["included", "excluded_reason"])
+        services.audit(request.user, "task_excluded", "commitment_task", task.pk,
+                       {"quest_client_id": task.quest_client_id}, request)
+    return Response({"quest_client_id": task.quest_client_id, "included": False})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([CommitmentWriteThrottle])
 def issue_invoice(request):
     """صدور/بازیابی صورتحساب امروز — idempotent؛ مبلغ فقط سمت سرور."""
     commitment = Commitment.objects.filter(user=request.user, status="active").first()
@@ -249,6 +306,42 @@ def payment_intent(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 @throttle_classes([CommitmentWriteThrottle])
+def payment_verify(request):
+    """تأیید سمت سرورِ وضعیت پرداخت — بازگشت مرورگر به‌تنهایی هرگز پرداخت موفق نمی‌سازد.
+
+    بدون درگاه واقعی فقط وقتی `COMMITMENT_SANDBOX_PAY` (کانفیگ سرور) روشن باشد
+    تسویهٔ آزمایشی مجاز است؛ وگرنه پاسخ صادقانهٔ `gateway_not_configured`.
+    تکرار درخواست روی پرداختِ قبلاً paid بی‌اثر و idempotent است.
+    """
+    serializer = PaymentVerifySerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    payment = get_object_or_404(Payment, pk=serializer.validated_data["payment_id"],
+                                user=request.user)
+    if payment.state == "paid":
+        return Response(_payment_payload(payment))
+    if payment.state in ("failed", "refunded"):
+        return Response({"detail": "این پرداخت نهایی شده است.", "code": "payment_final"},
+                        status=status.HTTP_409_CONFLICT)
+    if not getattr(settings, "COMMITMENT_SANDBOX_PAY", False):
+        return Response({"detail": "درگاه پرداخت هنوز متصل نیست؛ پرداخت واقعی غیرفعال است.",
+                         "code": "gateway_not_configured"},
+                        status=status.HTTP_409_CONFLICT)
+    with transaction.atomic():
+        locked = Payment.objects.select_for_update().get(pk=payment.pk)
+        if locked.state != "paid":
+            locked.state = "paid"
+            locked.gateway = locked.gateway or "sandbox"
+            locked.gateway_ref = locked.gateway_ref or f"sandbox-{locked.pk}"
+            locked.verified_at = timezone.now()
+            locked.save(update_fields=["state", "gateway", "gateway_ref", "verified_at"])
+            services.audit(locked.user, "payment_paid", "payment", locked.pk,
+                           {"amount": locked.amount, "gateway": locked.gateway}, request)
+        return Response(_payment_payload(locked))
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([CommitmentWriteThrottle])
 def dispute_create(request):
     serializer = DisputeSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -267,6 +360,20 @@ def dispute_create(request):
                    {"invoice": invoice.pk, "amount": amount}, request)
     return Response({"dispute_id": dispute.pk, "amount": dispute.amount, "state": dispute.state,
                      "payable": services.payable_amount(invoice)}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def dispute_list(request):
+    rows = Dispute.objects.filter(user=request.user).order_by("-id")[:50]
+    return Response({"results": [
+        {"id": d.pk, "invoice_id": d.invoice_id, "amount": d.amount,
+         "reason": d.reason, "state": d.state,
+         "created_at": d.created_at.isoformat(),
+         "resolved_at": d.resolved_at.isoformat() if d.resolved_at else None,
+         "resolution_note": d.resolution_note}
+        for d in rows
+    ]})
 
 
 @api_view(["POST"])

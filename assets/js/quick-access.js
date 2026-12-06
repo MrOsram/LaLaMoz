@@ -24,6 +24,13 @@
   /* ── ناوبری: اول API عمومی، بعد hash (همان قرارداد app.js) ── */
   function goto(id) {
     close(true);
+    if (id === 'commitment') {
+      /* تعهد روزانه یک مدال است، نه مسیر؛ بدون AOPNavigate باز می‌شود. */
+      try {
+        if (root.AOPCommitment && typeof root.AOPCommitment.open === 'function') { root.AOPCommitment.open(); return; }
+      } catch (_) {}
+      return;
+    }
     try {
       if (root.AOPNavigate && typeof root.AOPNavigate === 'function') { root.AOPNavigate(id); return; }
     } catch (_) {}
@@ -52,7 +59,8 @@
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
     spark: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
     sync: '<path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9"/><path d="M21 3v6h-6"/>',
-    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>'
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+    pledge: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'
   };
   function svg(name, size) {
     var s = size || 20;
@@ -69,7 +77,8 @@
     { id: 'workout', label: 'ورزش', en: 'TRAINING' },
     { id: 'skills', label: 'مهارت‌ها', en: 'SKILLS' },
     { id: 'mind', label: 'نقشهٔ ذهن', en: 'MIND' },
-    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' }
+    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' },
+    { id: 'commitment', label: 'تعهد روزانه', en: 'COMMIT' }
   ];
   var MINIS = [
     { id: 'dungeons', label: 'پروژه‌ها' },
@@ -80,7 +89,8 @@
   var ICON_OF = {
     home: 'home', quests: 'quests', goals: 'goals', health: 'health', workout: 'workout',
     skills: 'skills', mind: 'mind', ai: 'ai', dungeons: 'dungeons', inventory: 'inventory',
-    stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player'
+    stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player',
+    commitment: 'pledge'
   };
 
   var el = null, lastFocus = null, onKey = null;

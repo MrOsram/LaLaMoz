@@ -315,3 +315,183 @@
     transition: none;
   }
 }
+
+
+/* ── داشبورد، تب‌ها، فرم‌ها و اعلان (افزودنی — هیچ قاعدهٔ قبلی بازنویسی نمی‌شود) ── */
+
+.aop-commit-tabs {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aop-commit-tab {
+  flex: 1 1 auto;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute, #8aa0bf);
+  background: transparent;
+  border: 1px solid var(--line, #50648a);
+  border-radius: var(--r-sm, 6px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .16s ease, border-color .16s ease, background-color .16s ease;
+}
+
+.aop-commit-tab.is-on {
+  color: var(--ink, #e6f1ff);
+  border-color: rgba(var(--accent-rgb, 59, 232, 255), .65);
+  background: rgba(var(--accent-rgb, 59, 232, 255), .1);
+}
+
+.aop-commit-tab:focus-visible,
+.aop-commit-mini:focus-visible,
+.aop-commit-input:focus-visible {
+  outline: 2px solid var(--accent, #3be8ff);
+  outline-offset: 2px;
+}
+
+.aop-commit-chip {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #50648a);
+  color: var(--mute, #8aa0bf);
+  white-space: nowrap;
+}
+
+.aop-commit-chip--ok { border-color: rgba(59, 232, 255, .5); color: #7ee7ff; }
+.aop-commit-chip--warn { border-color: rgba(242, 179, 61, .55); color: #ffd98a; }
+.aop-commit-chip--bad { border-color: rgba(255, 77, 109, .55); color: #ffb3c1; }
+
+.aop-commit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.aop-commit-meta b { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+
+.aop-commit-task-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.aop-commit-mini {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid var(--line, #50648a);
+  background: transparent;
+  color: var(--mute, #8aa0bf);
+  border-radius: var(--r-sm, 6px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.aop-commit-mini:hover { border-color: rgba(255, 77, 109, .55); color: #ffb3c1; }
+.aop-commit-mini--go:hover { border-color: rgba(var(--accent-rgb, 59, 232, 255), .6); color: var(--ink, #e6f1ff); }
+.aop-commit-mini:disabled { opacity: .55; cursor: not-allowed; }
+
+.aop-commit-inline {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
+.aop-commit-sub {
+  margin: 16px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink, #e6f1ff);
+}
+
+.aop-commit-picker {
+  margin-top: 10px;
+  border: 1px dashed var(--line, #50648a);
+  border-radius: var(--r-sm, 6px);
+  padding: 10px;
+}
+
+.aop-commit-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.aop-commit-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink, #e6f1ff);
+  margin-top: 4px;
+}
+
+.aop-commit-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ink, #e6f1ff);
+  background: rgba(5, 7, 14, .7);
+  border: 1px solid var(--line, #50648a);
+  border-radius: var(--r-sm, 6px);
+}
+
+textarea.aop-commit-input { min-height: 72px; line-height: 1.8; resize: vertical; }
+
+.aop-commit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 96;
+  width: min(92vw, 420px);
+  padding: 12px 14px;
+  background: var(--panel, #0a0f1b);
+  color: var(--ink, #e6f1ff);
+  border: 1px solid rgba(var(--accent-rgb, 59, 232, 255), .5);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .9);
+  animation: aop-commit-sheet-in .24s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.aop-commit-toast-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.aop-commit-toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.aop-commit-toast-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 340px) {
+  .aop-commit-tab { font-size: 12px; padding: 8px 6px; min-width: 56px; }
+  .aop-commit-mini { padding: 6px 8px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aop-commit-toast { animation: none; transition: none; }
+}

@@ -292,3 +292,98 @@ class LifecycleTests(CommitmentBase):
         invoice = services.issue_daily_invoice(commitment, [], day=tomorrow)
         self.assertEqual(invoice.amount, 0)
         self.assertEqual(DailyInvoice.objects.filter(pk=first["id"]).count(), 1)  # سابقه پاک نشد
+
+
+class MissionExtensionTests(CommitmentBase):
+    """پسافزون مأموریت: حذف فعالیت، تأیید سروری پرداخت، لیست اعتراض، وضعیت زنده."""
+
+    def test_exclude_task_keeps_past_invoices_and_drops_future(self):
+        quests = [self.quest("q1", due=iso_past()), self.quest("q2", due=iso_past())]
+        self.accept_and_include(quests)
+        invoice_id = self.issue().json()["id"]
+        self.client.post(reverse("commit-decide-invoice", args=[invoice_id]),
+                         {"decision": "accepted"}, format="json")
+        before_items = DailyInvoice.objects.get(pk=invoice_id).items.count()
+        response = self.client.post(reverse("commit-exclude-task"),
+                                    {"quest_client_id": "q1"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["included"])
+        # صورتحساب قبی و ردیف‌هایش دست‌نخورده می‌ماند (حذف فعالیت ≠ حذف بدهی)
+        invoice = DailyInvoice.objects.get(pk=invoice_id)
+        self.assertEqual(invoice.items.count(), before_items)
+        self.assertEqual(services.payable_amount(invoice), invoice.amount)
+        # روز بعد فقط q2 مشمول محاسبه است
+        tomorrow = timezone.localdate() + dt.timedelta(days=1)
+        new_invoice = services.issue_daily_invoice(
+            Commitment.objects.get(user=self.user, status="active"), quests, day=tomorrow)
+        self.assertEqual(new_invoice.missed_count, 1)
+
+    def test_payment_verify_sandbox_is_idempotent_and_scoped(self):
+        quests = [self.quest("q1", due=iso_past())]
+        self.accept_and_include(quests)
+        invoice_id = self.issue().json()["id"]
+        self.client.post(reverse("commit-decide-invoice", args=[invoice_id]),
+                         {"decision": "accepted"}, format="json")
+        intent = self.client.post(reverse("commit-payment-intent"),
+                                  {"invoice_id": invoice_id, "idempotency_key": "vk-1"},
+                                  format="json").json()
+        first = self.client.post(reverse("commit-payment-verify"),
+                                 {"payment_id": intent["payment_id"]}, format="json")
+        self.assertEqual(first.status_code, 200, first.content)
+        self.assertEqual(first.json()["state"], "paid")
+        second = self.client.post(reverse("commit-payment-verify"),
+                                  {"payment_id": intent["payment_id"]}, format="json")
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.json()["state"], "paid")
+        stranger = APIClient()
+        stranger.force_authenticate(self.other)
+        foreign = stranger.post(reverse("commit-payment-verify"),
+                                {"payment_id": intent["payment_id"]}, format="json")
+        self.assertEqual(foreign.status_code, 404)
+
+    def test_payment_verify_without_sandbox_refuses_honestly(self):
+        from django.test import override_settings
+
+        quests = [self.quest("q1", due=iso_past())]
+        self.accept_and_include(quests)
+        invoice_id = self.issue().json()["id"]
+        self.client.post(reverse("commit-decide-invoice", args=[invoice_id]),
+                         {"decision": "accepted"}, format="json")
+        intent = self.client.post(reverse("commit-payment-intent"),
+                                  {"invoice_id": invoice_id, "idempotency_key": "vk-2"},
+                                  format="json").json()
+        with override_settings(COMMITMENT_SANDBOX_PAY=False):
+            response = self.client.post(reverse("commit-payment-verify"),
+                                        {"payment_id": intent["payment_id"]}, format="json")
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "gateway_not_configured")
+        payment = Payment.objects.get(pk=intent["payment_id"])
+        self.assertNotEqual(payment.state, "paid")
+
+    def test_dispute_list_is_scoped_to_user(self):
+        quests = [self.quest("q1", due=iso_past())]
+        self.accept_and_include(quests)
+        invoice_id = self.issue().json()["id"]
+        self.client.post(reverse("commit-decide-invoice", args=[invoice_id]),
+                         {"decision": "accepted"}, format="json")
+        self.client.post(reverse("commit-dispute"),
+                         {"invoice_id": invoice_id, "amount": 10000, "reason": "انجام شده"},
+                         format="json")
+        mine = self.client.get(reverse("commit-dispute-list")).json()["results"]
+        self.assertEqual(len(mine), 1)
+        stranger = APIClient()
+        stranger.force_authenticate(self.other)
+        theirs = stranger.get(reverse("commit-dispute-list")).json()["results"]
+        self.assertEqual(theirs, [])
+
+    def test_status_reports_live_task_statuses_and_payments(self):
+        quests = [self.quest("q1", due=iso_past(), status="done"),
+                  self.quest("q2", due=iso_past())]
+        self.accept_and_include(quests)
+        payload = self.client.get(reverse("commit-status")).json()
+        statuses = {t["quest_client_id"]: t["status"]
+                    for t in payload["commitment"]["tasks"]}
+        self.assertEqual(statuses, {"q1": "done", "q2": "todo"})
+        self.assertEqual(payload["commitment"]["counts"],
+                         {"committed": 2, "done": 1, "remaining": 1})
+        self.assertEqual(payload["payments"], [])
