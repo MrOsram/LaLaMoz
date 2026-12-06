@@ -3829,6 +3829,65 @@ header.sticky .aop-topbar .aop-voice-header-trigger .aop-voice-header-label{orde
 .aop-training-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px;margin:12px auto 0;max-width:520px}
 .aop-training-actions>.btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;min-width:0;min-height:44px;text-align:center;white-space:normal;line-height:1.7;padding:8px 14px}
 
+/* ==========================================================================
+   9) هدر — فقط wordmark «LaLaMoz»؛ لوگو فقط برای PWA (۲۰۲۶-۱۲-۰۶)
+   ========================================================================== */
+
+/* لوگوی تصویری فقط آیکون PWA است (favicon/manifest/apple-touch). در هیچ سطحی
+   از رابط — هدر، دسترسی سریع، صفحهٔ ورود/لودینگ — نشان داده نمی‌شود. */
+header.sticky .aop-topbar .aop-brand .aop-logo-mark {
+  display: none;
+}
+
+/* wordmark «LaLaMoz»: چاپَک Chakra Petch، نویسه‌ها با قاعدهٔ خودِ اسم (camel)،
+   اندازهٔ متناسب با ردیف هدر (۱۸px)، فاصلهٔ حروف جمع‌وجور و رنگ دومرحله‌ای
+   فیروزه‌ای→طلایی (رنگ‌های برند) با درخشش ملایم. */
+header.sticky .aop-topbar .aop-brand .aop-brand-name {
+  font-family: var(--font-tech, "Chakra Petch", sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .03em;
+  text-transform: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  color: var(--color-cyan, #3be8ff);
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30));
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    background: linear-gradient(95deg, #3be8ff 0%, #6fd8ff 38%, #f2b33d 82%, #ffd98a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* فاصلهٔ حروف بعد از آخرین نویسه می‌ماند؛ حاشیهٔ منفی هم‌اندازه (قاعدهٔ
+   .aop-stat .tech) تا فاصله‌های هدر از لبهٔ جوهر سنجیده شوند، نه از جعبه. */
+header.sticky .aop-topbar .aop-brand .aop-brand-name {
+  margin-inline-end: -.03em;
+}
+
+@media(max-width:639px) {
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    font-size: 15px;
+    letter-spacing: .02em;
+    margin-inline-end: -.02em;
+  }
+}
+@media(max-width:340px) {
+  header.sticky .aop-topbar .aop-brand .aop-brand-name {
+    font-size: 13px;
+    letter-spacing: .015em;
+    margin-inline-end: -.015em;
+  }
+}
+
 /* ── UI/UX audit (P1/P2): header space at ≤360px, legacy summary target, tech-label contrast ── */
 @media (max-width: 360px) {
   header.sticky .aop-topbar .aop-voice-header-trigger .aop-voice-header-label,

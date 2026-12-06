@@ -1,7 +1,7 @@
 """سهمیه‌های سمت سرور برای پروکسی AI — همهٔ کنترل‌ها اینجا اعمال می‌شوند.
 
 سه لایهٔ مستقل (هیچ‌کدام به فرانت‌اند وابسته نیست):
-  ۱. per-IP:   دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۷) و روز ثابت
+  ۱. per-IP:   دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۲۰) و روز ثابت
                (`AI_RATE_LIMIT_PER_DAY`، پیش‌فرض ۱۰۰) — شناسه از X-Real-IP که
                nginx بازنویسی‌اش می‌کند (XFFِ کلاینت نادیده گرفته می‌شود).
   ۲. سراسری:   `AI_GLOBAL_MINUTE_LIMIT`/`AI_GLOBAL_DAILY_LIMIT` — فقط روی
@@ -140,7 +140,7 @@ def check_ip(request) -> JsonResponse | None:
     """سقف‌های per-IP (دقیقه لغزان + روز ثابت)."""
     _maybe_cleanup()
     ip = client_ip(request)
-    resp = _minute_check(f"min:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 7)), ip)
+    resp = _minute_check(f"min:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 20)), ip)
     if resp:
         return resp
     return _day_check(f"day:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)), ip)
