@@ -280,7 +280,7 @@ jobs:
           # update.sh خودش تا ۶۰ ثانیه صبر می‌کند — اینجا هم چند بار مجدد می‌زنیم.
           LIVE=""
           for i in 1 2 3 4 5; do
-            LIVE=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null | tr ',' '\n' \
+            LIVE=$(curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ 2>/dev/null | tr ',' '\n' \
               | sed -n 's/.*"session_days": *\([0-9]*\).*/\1/p' | tail -1)
             [ -n "$LIVE" ] && break
             sleep 2
@@ -289,7 +289,7 @@ jobs:
           # وضعیت AI فقط از سرویس زنده خوانده می‌شود (کلید هرگز چاپ نمی‌شود)
           AIJSON=""
           for i in 1 2 3 4 5; do
-            AIJSON=$(curl -fsS http://127.0.0.1/api/v1/health/ 2>/dev/null) && [ -n "$AIJSON" ] && break
+            AIJSON=$(curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ 2>/dev/null) && [ -n "$AIJSON" ] && break
             sleep 2
           done
           # اثبات ریشه‌ای از همین اجرا: update.sh (root) سلامت سرویس را دیده و
@@ -299,7 +299,7 @@ jobs:
           # اگر لاگ هنوز خط را ندارد (update.sh قدیمی)، curl زنده با چند بار تلاش جایگزین می‌شود
           [ -n "$AIJSON" ] || AIJSON="$LOGHEALTH"
           # عیب‌یابی در صورت شکست: کد HTTP واقعی curl کاربر دیپلوی (بدون هیچ مقدار محرمانه)
-          CURLDIAG=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1/api/v1/health/ 2>&1 | tr '\n' ' ' | cut -c1-120)
+          CURLDIAG=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ 2>&1 | tr '\n' ' ' | cut -c1-120)
           # چرا AI روشن/خاموش است؟ خطوط تشخیصی از لاگ سرور (بدون مقدار کلید)
           AIDIAG=$(grep -a 'writer=\|set: AI_\|اسرار AI\|env با تنظیمات' /opt/aop/shared/update.log 2>/dev/null | tail -3 | tr '\n' ';')
           # همهٔ اعداد با grep -o از JSON بیرون کشیده می‌شوند؛ sed با آرایهٔ items
@@ -317,8 +317,10 @@ jobs:
           if ! printf '%s' "$OUT" | grep -q 'env-file:.*SESSION_COOKIE_AGE=315360000'; then
             echo "::warning title=session-lifetime::خط SESSION_COOKIE_AGE در آخرین لاگ دیپلوی دیده نشد (مقدار زنده ${LOGDAYS:-$LIVE} روز است)"
           fi
-          # دروازه: اثبات ریشه‌ای همین دیپلوی؛ فقط وقتی لاگ خط ندارد curl زنده مبنا می‌شود.
-          GATE="${LOGDAYS:-$LIVE}"
+          # دروازه: اثبات ریشه‌ای همین دیپلوی (صفر = هنوز با پروب قدیمیِ پورت۸۰ ثبت
+          # شده و قابل‌اعتماد نیست)؛ وگرنه curl زنده با پروب مستقیمِ gunicorn.
+          GATE="$LIVE"
+          if [ -n "$LOGDAYS" ] && [ "$LOGDAYS" != "0" ]; then GATE="$LOGDAYS"; fi
           if [ "${GATE:-0}" -lt 3650 ]; then
             echo "::error title=session-lifetime::live_days=${GATE:-?} — نشست کوتاه‌تر از ۱۰ سال"
             echo "::error::رفع: SESSION_COOKIE_AGE=315360000 در /opt/aop/shared/.env و ری‌استارت aop-gunicorn"
