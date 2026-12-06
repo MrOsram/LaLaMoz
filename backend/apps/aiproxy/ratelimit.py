@@ -37,6 +37,13 @@ QUOTA_CODES = {"rate_limited", "daily_limit", "quota_exceeded", "duplicate_reque
 _STALE_DAYS = 2
 
 
+def _ip_tag(ip: str) -> str:
+    """در لاگ فقط هش کوتاه IP (بدون دادهٔ خام/شخصی)."""
+    if not ip:
+        return "-"
+    return hashlib.sha256(("aip:" + ip).encode("utf8")).hexdigest()[:12]
+
+
 def _deny(code: str, detail: str, retry_after: int, *, ip: str = "") -> JsonResponse:
     retry_after = max(1, int(retry_after))
     resp = JsonResponse(
@@ -44,7 +51,9 @@ def _deny(code: str, detail: str, retry_after: int, *, ip: str = "") -> JsonResp
     )
     resp["Retry-After"] = str(retry_after)
     resp["Cache-Control"] = "no-store"
-    logger.warning("AI quota denied: code=%s ip=%s retry_after=%ss", code, ip or "-", retry_after)
+    logger.warning(
+        "AI quota denied: code=%s ip_hash=%s retry_after=%ss", code, _ip_tag(ip), retry_after
+    )
     return resp
 
 
