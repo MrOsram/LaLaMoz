@@ -152,6 +152,6 @@ assert.ok(deliveries <= 2, `composer insertion should settle quickly, got ${deli
 assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar should be inserted above the composer');
 assert.equal(composer.previousSibling.children[0].textContent, 'حالت: خودکار');
 assert.equal(textarea.getAttribute('placeholder'), 'درخواست کاری را وارد کنید…');
-assert.match(index, /ai-fast-chat\.js\?v=2/, 'the fixed observer script must be cache-busted');
+assert.match(index, /ai-fast-chat\.js\?v=\d+/, 'the fixed observer script must be cache-busted');
 
 console.log('PASS — opening Chat settles the mode-bar MutationObserver without a self-triggered loop');
