@@ -556,10 +556,14 @@
     btn.setAttribute('aria-label', 'حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار');
     function paint() {
       var m = getMode();
-      btn.textContent = 'حالت: ' + MODE_LABELS[m];
-      btn.setAttribute('data-mode', m);
+      var label = 'حالت: ' + MODE_LABELS[m];
+      /* This button lives under the body observer: rewriting identical text would
+         emit childList again and recursively schedule ensure() forever. */
+      if (btn.textContent !== label) btn.textContent = label;
+      if (btn.getAttribute('data-mode') !== m) btn.setAttribute('data-mode', m);
       var ta = document.querySelector('.aop-composer textarea');
-      if (ta) ta.setAttribute('placeholder', m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…');
+      var placeholder = m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…';
+      if (ta && ta.getAttribute('placeholder') !== placeholder) ta.setAttribute('placeholder', placeholder);
     }
     btn.addEventListener('click', function () {
       var order = ['auto', 'chat', 'tool'];
