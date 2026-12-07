@@ -263,19 +263,28 @@ fi
 step "── سرویس گفتار آرمان (ARMAN speech) ──"
 if [[ -f "$REL/backend/arman_speech/install_vps.sh" ]]; then
   FREE_MB=$(free -m 2>/dev/null | awk '/^Mem:/{print $7}')
+  FREE_DISK_MB=$(df -BM --output=avail "$BASE/shared" 2>/dev/null | tail -1 | tr -dc '0-9')
   if [[ "${FREE_MB:-0}" -lt 1200 ]]; then
     echo "⚠️ حافظه آزاد (${FREE_MB:-?}MB) کمتر از 1200MB — نصب سرویس گفتار رد شد؛ سایت سالم است"
+  elif [[ "${FREE_DISK_MB:-0}" -lt 1500 ]]; then
+    echo "⚠️ فضای دیسک آزاد (${FREE_DISK_MB:-?}MB) کمتر از 1500MB — نصب سرویس گفتار رد شد؛ سایت سالم است"
   else
-    ARMAN_VENV="$BASE/shared/arman-venv"
-    if [[ ! -x "$ARMAN_VENV/bin/python" ]]; then
-      if python3 -m venv "$ARMAN_VENV"; then echo "arman_venv=created"; else echo "⚠️ ساخت venv آرمان ناموفق — رد شد"; fi
-    fi
-    if [[ -x "$ARMAN_VENV/bin/pip" ]]; then
-      if "$ARMAN_VENV/bin/pip" install -q -r "$REL/backend/arman_speech/requirements.txt"; then
-        echo "arman_deps=ok"
+    # وابستگی‌ها در یک پوشهٔ target جدا (با pip اصلیِ اثبات‌شده) نصب می‌شوند؛
+    # سرویس با python3 سیستم + PYTHONPATH همان پوشه بالا می‌آید (unit در repo).
+    ARMAN_PKGS="$BASE/shared/arman-pkgs"
+    if [[ -x "$BASE/venv/bin/pip" ]]; then
+      if "$BASE/venv/bin/pip" install -q --upgrade --target "$ARMAN_PKGS" -r "$REL/backend/arman_speech/requirements.txt"; then
+        echo "arman_deps=ok target=$ARMAN_PKGS"
+        if PYTHONPATH="$ARMAN_PKGS" python3 -c "import faster_whisper, piper, espeakng_loader" 2>/dev/null; then
+          echo "arman_import=ok"
+        else
+          echo "⚠️ import پس از نصب شکست خورد — گزارش صادقانه در /info"
+        fi
       else
-        echo "⚠️ نصب وابستگی‌های گفتار ناموفق — رد شد (سایت بی‌تأثیر)"
+        echo "⚠️ نصب وابستگی‌های گفتار ناموفق (pip rc=$?) — رد شد (سایت بی‌تأثیر)"
       fi
+    else
+      echo "⚠️ pip اصلی ($BASE/venv/bin/pip) پیدا نشد — نصب گفتار رد شد"
     fi
     # مدل STT + صدای piper فارسی (فقط در صورت نبود؛ شبکه VPS باز است)
     if ! bash "$REL/backend/arman_speech/install_vps.sh"; then
