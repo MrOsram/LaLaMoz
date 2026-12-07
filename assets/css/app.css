@@ -2007,14 +2007,27 @@ header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
 @media(min-width:640px){
   header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:8px}
 }
+/* نام پلتفرم در «سرِ» هدر می‌ایستد (راست در RTL): اولین چیزی که چشم می‌بیند
+   هویت است، نه انتهای خالی نوار. کنترل‌ها بلافاصله بعد از آن می‌نشینند و
+   خوش‌آمد گویی (فقط دسکتاپ، flex-1) تا انتهای نوار امتداد می‌یابد. */
 header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
-  order:3;
-  margin-inline-start:auto;
+  order:-1;
+  margin-inline-start:0;
   display:flex;
   align-items:center;
   gap:8px;
   flex:0 0 auto;
   min-width:0;
+}
+/* ترتیب بصری: نام (-1) · کنترل‌ها (0) · خوش‌آمد (1). margin-inline-start:0
+   روی کنترل‌ها، کلاس ms-auto تیلویند را خنثی می‌کند تا ≡ در موبایل کنارِ نام
+   بماند (سمت راست = شروع RTL) و به لبهٔ چپ پرت نشود. */
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
+  order:0;
+  margin-inline-start:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
+  order:1;
 }
 /* آیکن ≡ دقیقاً در لبهٔ راست و با فاصلهٔ استاندارد از دکمهٔ گفت‌وگو */
 header.sticky .aop-topbar .aop-header-controls>.aop-menu-trigger{
@@ -2123,7 +2136,8 @@ header.sticky .aop-topbar .aop-brand img{
 /* زیر ۳۶۰px فقط یک ردیف جا می‌شود. به‌جای شکستن ردیف (که هدر را دوطبقه و
    شلخته می‌کند) همان کاری را می‌کنیم که پروژه از قبل برای RANK و سکه کرده:
    کم‌اهمیت‌ترها فضا می‌دهند و بلندترین برچسب ثابت می‌ماند.
-   ترتیب اولویت از چپ: ≡ · فرمان صوتی · گفت‌وگو · سکه · RANK · لوگو */
+   ترتیب اولویت از چپ: سکه · RANK · گفت‌وگو · فرمان صوتی · ≡؛ نام پلتفرم
+   در سرِ راست می‌ایستد و هرگز پنهان یا جابه‌جا نمی‌شود */
 @media(max-width:359px){
   header.sticky .aop-topbar.aop-topbar-v2{padding-inline:6px;gap:4px;column-gap:4px}
   header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:4px}
@@ -3855,7 +3869,7 @@ header.sticky .aop-topbar .aop-brand .aop-brand-name {
   overflow: visible;
   text-overflow: clip;
   color: var(--color-cyan, #3be8ff);
-  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30));
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .30)) brightness(.82);
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   header.sticky .aop-topbar .aop-brand .aop-brand-name {
@@ -3895,3 +3909,46 @@ details.frame.p-4 > summary.cursor-pointer { min-height: 44px; display: flex; al
 aside nav button.group { flex-wrap: wrap; row-gap: 2px; }
 aside nav button.group > span.tech { flex: 0 0 100%; }
 .tech.text-mute\/60 { color: rgba(138, 160, 191, .8); }
+
+/* --- 9.5 هدر: برند کمی داخل‌تر، کنترل‌های اصلی چسبیده به سمت راست --- */
+header.sticky .aop-topbar.aop-topbar-v2{
+  direction:ltr;
+  justify-content:space-between;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-brand{
+  order:0;
+  direction:ltr;
+  margin:0 0 0 12px;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-greet{
+  order:1;
+  direction:rtl;
+  flex:1 1 auto;
+  min-width:0;
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{
+  display:flex;
+  order:2;
+  direction:ltr;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  justify-content:flex-end;
+  margin-inline-start:auto;
+  gap:6px;
+}
+@media(min-width:640px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:8px}
+}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat{order:0}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-voice-header-trigger{order:1}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-ai-header-trigger{order:2}
+header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{order:3}
+@media(max-width:639px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-stat{display:none!important}
+}
+@media(max-width:420px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:5px}
+}
+@media(max-width:359px){
+  header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:4px}
+}

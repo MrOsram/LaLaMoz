@@ -151,23 +151,26 @@ try {
     if (intro.heights.some((h) => h < 44)) problems.push("هدف لمسی کوچک‌تر از 44px");
   }
 
-  // ۲) رد تعهد → هیچ بدهی
+  // ۲) رد تعهد → هیچ بدهی (دلتا-محور: کاربر ممکن است از اجرای قبلی صورتحساب پذیرفتهٔ امروز داشته باشد)
+  const beforeDecline = await page.evaluate(() =>
+    fetch("/api/v1/commitments/status/", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d) => (d.invoices || []).filter((row) => row.decision === "accepted").length));
   await page.evaluate(() => [...document.querySelectorAll(".aop-commit-btn")].find((b) => b.textContent.includes("رد می‌کنم")).click());
   await new Promise((resolve) => setTimeout(resolve, 900));
-  const declined = await page.evaluate(async () => {
+  const declined = await page.evaluate(async (beforeAccepted) => {
     const status = await fetch("/api/v1/commitments/status/", { credentials: "same-origin" }).then((r) => r.json());
+    const acceptedNow = (status.invoices || []).filter((row) => row.decision === "accepted").length;
     return {
       text: document.querySelector(".aop-commit-status")?.textContent || "",
       commitment: status.commitment,
-      // صورتحساب‌های پذیرفته‌نشدهٔ روز جاری از اجرای قبلی، «بدهی» نیستند؛ فقط پذیرفته‌شده بدهی است
-      acceptedInvoices: (status.invoices || []).filter((row) => row.decision === "accepted").length,
-      todayPending: (status.invoices || []).filter((row) => row.date === new Date().toISOString().slice(0, 10) && row.decision === "pending").length,
-      newInvoicesToday: (status.invoices || []).filter((row) => row.date === new Date().toISOString().slice(0, 10)).length,
+      acceptedDelta: acceptedNow - beforeAccepted,
+      todayPending: !!((status.commitment && status.commitment.invoices || []).find((row) => row.decision === "pending")),
     };
-  });
+  }, beforeDecline);
   facts.declined = declined;
   if (declined.commitment) problems.push("رد تعهد نباید تعهد فعال بسازد");
-  if (declined.acceptedInvoices !== 0) problems.push("رد تعهد نباید بدهی پذیرفته‌شده بسازد");
+  if (declined.acceptedDelta > 0) problems.push("رد تعهد نباید بدهی پذیرفته‌شده بسازد");
 
   // ۳) پذیرش + تأیید نهایی
   const accepted = await page.evaluate(async () => {
@@ -229,11 +232,130 @@ try {
   facts.responsive = { narrow, wide };
   if (narrow.overflowX > 0) problems.push(`اسکرول افقی در 320px: ${narrow.overflowX}px`);
   if (wide.width > 700 || !wide.centered) problems.push("در دسکتاپ مدال مرکزی/متعادل نیست");
+
+  // ۶) تأیید دومرحله‌ای پذیرش جریمه + پرداخت آزمایشی فقط با تأیید سرور
+  const moneyFlow = await page.evaluate(async () => {
+    const out = {};
+    const btn = (txt) => [...document.querySelectorAll(".aop-commit-btn")].find((b) => b.textContent.includes(txt));
+    const getStatus = () => fetch("/api/v1/commitments/status/", { credentials: "same-origin" }).then((r) => r.json());
+    /* تاریخ سرور (منطقهٔ تهران) با UTC مرورگر نمی‌خورد → صورتحساب را با id از state پیدا می‌کنیم. */
+    const invOf = (s) => (s.invoices || []).find((i) => window.AOPCommitment.state.invoice && i.id === window.AOPCommitment.state.invoice.id);
+    const acceptBtn = btn("می‌پذیرم");
+    if (!acceptBtn) return { error: "دکمه پذیرش جریمه نیست" };
+    acceptBtn.click();
+    await new Promise((r) => setTimeout(r, 350));
+    if (!btn("تأیید پذیرش جریمه") || !btn("بازگشت")) return { error: "مرحله تأیید پذیرش ساخته نشد" };
+    btn("بازگشت").click();
+    await new Promise((r) => setTimeout(r, 350));
+    let status = await getStatus();
+    const pendingInv = invOf(status);
+    out.pendingAfterBack = !!pendingInv && pendingInv.decision === "pending";
+    btn("می‌پذیرم").click();
+    await new Promise((r) => setTimeout(r, 350));
+    btn("تأیید پذیرش جریمه").click();
+    await new Promise((r) => setTimeout(r, 1100));
+    status = await getStatus();
+    const inv = invOf(status);
+    out.decision = inv && inv.decision;
+    const payBtn = btn("پرداخت ");
+    if (!payBtn) { out.pay = "missing"; return out; }
+    out.payLabel = payBtn.textContent.trim();
+    payBtn.click();
+    await new Promise((r) => setTimeout(r, 1500));
+    status = await getStatus();
+    out.paid = (status.payments || []).some((p) => p.state === "paid");
+    return out;
+  });
+  facts.moneyFlow = moneyFlow;
+  if (moneyFlow.error) problems.push("جریان پذیرش/پرداخت: " + moneyFlow.error);
+  else {
+    if (!moneyFlow.pendingAfterBack) problems.push("بازگشت از مرحله تأیید نباید جریمه را ثبت کند");
+    if (moneyFlow.decision !== "accepted") problems.push("پس از تأیید نهایی جریمه پذیرفته نشد");
+    if (!moneyFlow.paid) problems.push("پرداخت آزمایشی با تأیید سرور ثبت نشد");
+  }
+
+  // ۷) داشبورد/تب‌ها/حذف/اعتراض/توقف + فرمان صوتی + کاشی دسترسی سریع
+  const dashboard = await page.evaluate(async () => {
+    const out = {};
+    const btn = (txt) => [...document.querySelectorAll(".aop-commit-btn")].find((b) => b.textContent.includes(txt));
+    const tab = (txt) => [...document.querySelectorAll(".aop-commit-tab")].find((b) => b.textContent.includes(txt));
+    const getStatus = () => fetch("/api/v1/commitments/status/", { credentials: "same-origin" }).then((r) => r.json());
+    window.AOPCommitment.close();
+    window.AOPCommitment.open();
+    await new Promise((r) => setTimeout(r, 1400));
+    if (!document.querySelector(".aop-commit-panel")) return { error: "داشبورد برای تعهد فعال باز نشد" };
+    out.title = document.querySelector(".aop-commit-title").textContent;
+    out.tabs = [...document.querySelectorAll(".aop-commit-tab")].map((b) => b.textContent.trim());
+    tab("فعالیت‌ها").click();
+    await new Promise((r) => setTimeout(r, 450));
+    out.taskCount = document.querySelectorAll(".aop-commit-task").length;
+    const before = await getStatus();
+    const beforeN = (before.commitment && before.commitment.tasks.length) || 0;
+    const exBtn = [...document.querySelectorAll(".aop-commit-mini")].find((b) => b.textContent.trim() === "حذف");
+    if (exBtn) {
+      exBtn.click();
+      await new Promise((r) => setTimeout(r, 1100));
+      const after = await getStatus();
+      out.excluded = ((after.commitment && after.commitment.tasks.length) || 0) === beforeN - 1;
+    }
+    tab("اعتراض‌ها").click();
+    await new Promise((r) => setTimeout(r, 1200));
+    const reason = document.querySelector("#aop-commit-dispute-reason");
+    if (reason) {
+      reason.value = "این فعالیت را انجام داده‌ام";
+      btn("ثبت اعتراض").click();
+      await new Promise((r) => setTimeout(r, 1200));
+      out.disputeListed = !!document.querySelector(".aop-commit-chip--warn, .aop-commit-chip--ok");
+    } else out.disputeForm = "missing";
+    tab("تنظیمات").click();
+    await new Promise((r) => setTimeout(r, 450));
+    const stopBtn = btn("توقف تعهد");
+    out.stopVisible = !!stopBtn;
+    if (stopBtn) {
+      stopBtn.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      out.stopped = document.querySelector(".aop-commit-status")?.dataset.state === "success";
+      const st = await getStatus();
+      out.noCommitment = !st.commitment;
+    }
+    window.AOPCommitment.close();
+    window.dispatchEvent(new CustomEvent("aop:commitment-open"));
+    await new Promise((r) => setTimeout(r, 1400));
+    out.voiceOpened = !!document.querySelector(".aop-commit-panel");
+    window.AOPCommitment.close();
+    window.AOPQuickAccess.open();
+    await new Promise((r) => setTimeout(r, 400));
+    const tile = document.querySelector('.aop-qa [data-go="commitment"]');
+    out.qaTile = !!tile;
+    if (tile) {
+      tile.click();
+      await new Promise((r) => setTimeout(r, 1400));
+      out.qaOpened = !!document.querySelector(".aop-commit-panel");
+      window.AOPCommitment.close();
+    }
+    window.AOPQuickAccess.close();
+    return out;
+  });
+  facts.dashboard = dashboard;
+  if (dashboard.error) problems.push(dashboard.error);
+  else {
+    if (!dashboard.title || !dashboard.title.includes("داشبورد")) problems.push("داشبورد تعهد باز نشد");
+    if (!dashboard.tabs || dashboard.tabs.length !== 5) problems.push("تب‌های داشبورد کامل نیست");
+    if (!dashboard.excluded) problems.push("حذف فعالیت از تعهد اعمال نشد");
+    if (dashboard.disputeForm === "missing") problems.push("فرم اعتراض نیست");
+    else if (!dashboard.disputeListed) problems.push("اعتراض ثبت/نمایش داده نشد");
+    if (!dashboard.stopVisible) problems.push("دکمه توقف تعهد نیست");
+    if (!dashboard.stopped || !dashboard.noCommitment) problems.push("توقف تعهد اعمال نشد");
+    if (!dashboard.voiceOpened) problems.push("رویداد فرمان صوتی پنجره تعهد را باز نکرد");
+    if (!dashboard.qaTile) problems.push("کاشی «تعهد روزانه» در دسترسی سریع نیست");
+    else if (!dashboard.qaOpened) problems.push("کاشی دسترسی سریع پنجره تعهد را باز نکرد");
+  }
+
   if (pageErrors.length) problems.push("خطای صفحه: " + pageErrors[0]);
 
   await page.screenshot({ path: "/tmp/reports/commit-ui-final.png" }).catch(() => {});
   if (problems.length) result("FAIL", problems.join(" | "), facts);
-  result("PASS", "مدال معرفی/رد بی‌بدهی/پذیرش/صورتحساب سرور/واکنش‌گرایی 320-1280", facts);
+  result("PASS", "معرفی/رد بی‌بدهی/پذیرش دومرحله‌ای/پرداخت سروری/داشبورد/حذف/اعتراض/توقف/صوت/کاشی QA/واکنش‌گرایی 320-1280", facts);
 } catch (error) {
   result("FAIL", String(error.message).slice(0, 300));
 } finally {

@@ -22,6 +22,10 @@ class PaymentIntentSerializer(serializers.Serializer):
     idempotency_key = serializers.CharField(max_length=80)
 
 
+class PaymentVerifySerializer(serializers.Serializer):
+    payment_id = serializers.IntegerField(min_value=1)
+
+
 class DisputeSerializer(serializers.Serializer):
     invoice_id = serializers.IntegerField(min_value=1)
     amount = serializers.IntegerField(min_value=0)

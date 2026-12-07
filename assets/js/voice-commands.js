@@ -36,6 +36,8 @@ export const actions={
 export const subroutes={'اینده نگری':{route:'magicbox',view:'region'},'آینده نگری':{route:'magicbox',view:'region'},'جعبه جادویی و آینده نگری':{route:'magicbox',view:'region'},'فیوچرسایت':{route:'magicbox',view:'region'}};
 export function parseVoiceCommand(text) {
   let phrase=cleanVoiceRequest(text);
+  // عبارت فعال‌سازی آزمایشی «تعهد روزانه» (allow-list دقیق — مأموریت: فرمان صوتی)
+  if(['موز قرمز را بردم','موز قرمز بردم','من موز قرمز را بردم'].includes(phrase))return {type:'commitment-open'};
   // Only explicit create phrases are accepted. Captured title is a draft, not a save.
   const prefix='(?:(?:برو(?: به)?|رفتن به|ببرم به) (?:بخش |صفحه )?(?:ماموریت(?: ها)?|مامورت)(?: و)? )?';
   const request='(?:(?:برام|برای من) )?(?:(?:یک|یه) )?ماموریت(?: جدید)?';

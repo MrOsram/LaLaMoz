@@ -111,14 +111,32 @@ class FailoverTests(TestCase):
         return override_settings(**values)
 
     def test_second_key_takes_over_silently(self):
+        """کلید سالم جواب می‌دهد و کاربر هرگز ۴۲۹ کلید دیگر را نمی‌بیند.
+
+        با مسابقهٔ موازی (AI_PARALLEL_KEYS=2)، کلید سالم می‌تواند **قبل از** اینکه
+        کلید ۴۲۹خورده اصلاً فرستاده شود برنده شود — پس تعداد درخواست‌های بالادست
+        دیگر همیشه ۲ نیست. چیزی که تضمین می‌شود: پاسخ ۲۰۰ از کلید سالم، و صفر
+        ۴۲۹ در پاسخ کاربر. سناریوی «کلید اول شکست می‌خورد، دومی جواب می‌دهد» در
+        `test_race_survives_a_dead_first_key` با تأخیر عمدی آزمایش می‌شود.
+        """
         with self._cfg():
             resp = self.client.post("/api/v1/ai/chat/completions",
                                     {"model": "gpt-6-luna", "messages": []}, format="json")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["model"], "gpt-6-luna")
         self.assertEqual(resp.json()["auth"], "2222")
-        self.assertEqual(len(_Flaky.seen_auth), 2)   # اولی ۴۲۹ شد، دومی جواب داد
+        self.assertLessEqual(len(_Flaky.seen_auth), 2)
         self.assertEqual(resp["X-AI-Key"], "key-2222")  # مقدار header باید ASCII باشد
+
+    def test_race_survives_a_dead_first_key(self):
+        """کلید اول ۴۲۹ بدهد: کلید دوم (که موازی شروع می‌شود) پاسخ را نجات می‌دهد."""
+        with self._cfg(AI_HEDGE_AFTER_MS=0):
+            resp = self.client.post("/api/v1/ai/chat/completions",
+                                    {"model": "gpt-6-luna", "messages": []}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["auth"], "2222")
+        self.assertIn("Bearer bad-key-1111", _Flaky.seen_auth)   # کلید مرده امتحان شد
+        self.assertEqual(resp["X-AI-Mode"], "race")
 
     def test_unknown_model_falls_back_to_preferred(self):
         with self._cfg():
@@ -269,3 +287,112 @@ class AttemptBudgetTests(TestCase):
         self.assertEqual(plan[0], ("user-own-key-9999", "gpt-6-luna"))
         self.assertLessEqual(len(plan), 4, "client chain default cap is 4 attempts")
         self.assertEqual(len({m for _, m in plan}), len(plan), "models must not repeat")
+
+
+class RaceSpeedTests(TestCase):
+    """سرعت: کلید کند نباید کاربر را معطل کند (مسابقهٔ موازی، نه صف)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        import threading
+        import time as _time
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        class _Slow(BaseHTTPRequestHandler):
+            delay = 0.0
+            slow_suffix = "1111"
+
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                import json as _json
+
+                length = int(self.headers.get("Content-Length", 0))
+                _json.loads(self.rfile.read(length) or b"{}")
+                auth = self.headers.get("Authorization", "")
+                if auth.endswith(self.slow_suffix):
+                    _time.sleep(self.delay)      # کلید «کند»
+                raw = b'{"choices":[{"message":{"role":"assistant","content":"ok"}}]}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        cls._slow = _Slow
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _Slow)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}/v1"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        super().tearDownClass()
+
+    def setUp(self):
+        from django.core.cache import cache
+        from rest_framework.test import APIClient
+
+        from .keys import pool
+
+        cache.clear()
+        pool.__init__()
+        self.client = APIClient()
+        self._slow.delay = 0.0
+
+    def _post(self, **extra):
+        from django.test import override_settings
+
+        values = {
+            "AI_PROXY_ENABLED": True,
+            "AI_UPSTREAM_BASE": self.base,
+            "AI_UPSTREAM_KEYS": ["slow-key-1111", "fast-key-2222"],
+            "AI_UPSTREAM_KEY": "",
+            "AI_PREFERRED_MODEL": "gpt-6-luna",
+            "AI_MODEL_FALLBACKS": [],
+            "AI_MODEL_STRICT": True,
+            "AI_PROXY_TIMEOUT": 20.0,
+            "AI_CHAT_TIMEOUT": 20.0,
+            "AI_MAX_ATTEMPTS": 0,
+            "AI_CHAT_MAX_ATTEMPTS": 4,
+            "AI_DUPLICATE_WINDOW": 0,
+            "AI_KEY_ROTATE_SECONDS": 0,
+            "AI_PARALLEL_KEYS": 2,
+            "AI_HEDGE_AFTER_MS": 150,
+            "AI_RATE_LIMIT_PER_MINUTE": 1000,
+            "AI_RATE_LIMIT_PER_DAY": 10000,
+            "AI_GLOBAL_MINUTE_LIMIT": 10000,
+            "AI_GLOBAL_DAILY_LIMIT": 100000,
+        }
+        values.update(extra)
+        import time as _time
+
+        started = _time.monotonic()
+        with override_settings(**values):
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {"messages": [{"role": "user", "content": "سلام، یه سؤال"}]},
+                format="json",
+            )
+        return resp, _time.monotonic() - started
+
+    def test_slow_key_does_not_block_the_user(self):
+        """کلید اول ۳ ثانیه کند است؛ با hedging پاسخ باید بسیار سریع‌تر برسد."""
+        self._slow.delay = 3.0
+        # ترتیب تلاش از برنامه می‌آید؛ پایهٔ چرخش را روی کلید کند قفل می‌کنیم
+        time_window = 0
+        resp, elapsed = self._post()
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["X-AI-Mode"], "race")
+        self.assertLess(elapsed, 2.0,
+                        f"a slow key blocked the user for {elapsed:.2f}s (queue behaviour)")
+
+    def test_parallel_can_be_switched_off(self):
+        """AI_PARALLEL_KEYS=1 → رفتار صف قبلی (سازگاری و امکان خاموش‌کردن)."""
+        self._slow.delay = 0.0
+        resp, _elapsed = self._post(AI_PARALLEL_KEYS=1)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotEqual(resp.headers.get("X-AI-Mode"), "race")

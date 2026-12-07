@@ -112,7 +112,10 @@ class FastChatTests(TestCase):
                 format="json",
             )
         self.assertEqual(resp.status_code, 503)  # همهٔ کلیدها مرده‌اند
-        self.assertLessEqual(_Upstream.calls, 4)
+        # مسابقهٔ موازی، همان بودجهٔ `_attempt_plan` را مصرف می‌کند (کلید گرم × مدل)،
+        # و برای تأیید «همهٔ کلیدها» یک دور کامل استخر را امتحان می‌کند:
+        # سقف = max(بودجهٔ چت, تعداد کلیدها) و هرگز به اندازهٔ کل زنجیرهٔ مدل‌ها نیست.
+        self.assertLessEqual(_Upstream.calls, max(4, len(keys)))
         attempts = resp.headers.get("X-AI-Attempts")
         if attempts is not None:
             self.assertLessEqual(int(attempts), 4)
