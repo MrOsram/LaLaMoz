@@ -143,6 +143,10 @@
     tools.appendChild(clear);
     panel.appendChild(tools);
 
+    var foot = el('div', 'arman-foot',
+      'این پنل از چت اصلی و فرمان صوتی هم فعال می‌شود؛ کاشی جداگانه ندارد.');
+    panel.appendChild(foot);
+
     root.appendChild(scrim);
     root.appendChild(panel);
     document.body.appendChild(root);
@@ -187,6 +191,7 @@
 
   function setBusy(b) {
     AOP.busy = b;
+    if (!AOP.sendBtn) return; /* پنل هنوز ساخته نشده (مثلاً از مسیر صوتی) */
     AOP.sendBtn.disabled = b;
     AOP.micBtn.disabled = b;
     AOP.input.disabled = b;
@@ -274,6 +279,28 @@
     AOP.input.value = '';
     addBubble('user', text);
     sendText(text);
+  }
+
+  /* درخواست عمومی برای پل‌های بیرونی (فرمان صوتی): بدون باز کردن پنل. */
+  function askAssistant(text, done) {
+    setBusy(true);
+    setState('thinking');
+    apiPost('/message/', { text: text, session_id: AOP.session }, AOP.idemKey)
+      .then(function (data) {
+        AOP.idemKey = newIdem();
+        if (data.session_id) {
+          AOP.session = data.session_id;
+          try { localStorage.setItem('aop_arman_session', AOP.session); } catch (e) { /* noop */ }
+        }
+        if (data.ui_action === 'commitment-open') {
+          try { window.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} })); } catch (e) { /* noop */ }
+        }
+        if (data.pending && data.pending.token && AOP.root) open();
+        setState('ready');
+        done(null, data);
+      })
+      .catch(function (err) { setState('ready'); done(err || new Error('net')); })
+      .then(function () { setBusy(false); });
   }
 
   function sendText(text) {
@@ -575,6 +602,7 @@
 
   window.AOPArman = {
     open: function () { open(); },
+    ask: function (text, done) { askAssistant(String(text || '').trim(), done || function () {}); },
     close: function () { close(); },
     isOpen: isOpen,
     speak: function (messageId, bubble) { speak(messageId, bubble); },

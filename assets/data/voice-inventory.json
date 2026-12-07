@@ -401,6 +401,12 @@
       ]
     },
     {
+      "text": "آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "آرمان — دستیار هوشمند لالاموز",
       "sources": [
         "assets/js/arman.js"
@@ -697,6 +703,12 @@
       "text": "اتصال از",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "اتصال به آرمان برقرار نشد؛ دوباره بگویید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -1529,6 +1541,12 @@
       "text": "این وزن کمتر از محدودهٔ سالم (BMI ۱۸٫۵) است. پیشنهاد می‌کنیم هدف ملایم‌تری انتخاب کنی.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "این پنل از چت اصلی و فرمان صوتی هم فعال می‌شود؛ کاشی جداگانه ندارد.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -4242,6 +4260,12 @@
       ]
     },
     {
+      "text": "در حال پرسش از آرمان…",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "در حال پیدا کردن بخش…",
       "sources": [
         "assets/js/site-tour.js"
@@ -4425,8 +4449,7 @@
     {
       "text": "دستیار آرمان",
       "sources": [
-        "assets/js/arman.js",
-        "assets/js/quick-access.js"
+        "assets/js/arman.js"
       ]
     },
     {
@@ -6216,12 +6239,6 @@
       "text": "فرمان به هسته",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "فرمان شناخته نشد؛ نام دکمه یا بخش را واضح‌تر بگویید.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {

@@ -567,6 +567,54 @@
     });
   }
 
+  /* ── پل «آرمان» (ARMAN): پیام چت هسته از /api/v1/arman/message/ می‌گذرد.
+     مغز + ابزار واقعی + حافظه + میانبرها سمت سرور انجام می‌شود؛ پاسخ به همان
+     شکل chat.completions برمی‌گردد تا UI چت دست‌نخورده بماند.
+     شکست در هر مرحله (شبکه/404/429/503/بدنهٔ نامعتبر) → null → مسیر قدیمی
+     بدون تغییر؛ چت هرگز از کار نمی‌افتد (P0). ── */
+  function armanMessage(text) {
+    if (typeof root.fetch !== 'function' || !text) return Promise.resolve(null);
+    try {
+      var csrf = '';
+      try {
+        var m = typeof document !== 'undefined' && document.cookie
+          ? String(document.cookie).match(/(?:^|;\s*)csrftoken=([^;]+)/) : null;
+        if (m) csrf = m[1];
+      } catch (_) {}
+      var session = '';
+      try { session = root.localStorage.getItem('aop_arman_session') || ''; } catch (_) {}
+      var idem = 'fc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      var opts = {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf, 'Idempotency-Key': idem },
+        body: JSON.stringify({ text: String(text).slice(0, 4000), session_id: session }),
+      };
+      if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+        try { opts.signal = AbortSignal.timeout(10000); } catch (_) {}
+      }
+      return root.fetch('/api/v1/arman/message/', opts).then(function (r) {
+        if (!r || !r.ok) return null;
+        return r.json().then(function (data) {
+          if (!data || typeof data.reply !== 'string' || !data.reply.trim()) return null;
+          try {
+            if (data.session_id) root.localStorage.setItem('aop_arman_session', data.session_id);
+            if (data.ui_action === 'commitment-open') {
+              root.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} }));
+            }
+            if (data.pending && data.pending.token &&
+                root.AOPArman && typeof root.AOPArman.open === 'function') {
+              root.AOPArman.open(); /* کارت تأیید عملیات در پنل آرمان */
+            }
+          } catch (_) {}
+          var armanResp = syntheticResponse(data.reply);
+          try { armanResp.headers.set('X-AI-Source', 'arman'); } catch (_) {}
+          return armanResp;
+        });
+      }).catch(function () { return null; });
+    } catch (_) { return Promise.resolve(null); }
+  }
+
   /* ── رهگیری fetch: فقط POST به chat/completions را لمس می‌کند ── */
   function installFetch() {
     if (typeof root.fetch !== 'function') return;
@@ -586,6 +634,15 @@
               if (decision.mode) setMode(decision.mode);
               return Promise.resolve(syntheticResponse(decision.reply));
             }
+            /* ── پل آرمان: اول تلاش برای آرمان؛ شکست → مسیر قدیمیِ دقیقاً همین‌جا ── */
+            var armanResp = armanMessage(lastUserText(payload));
+            if (armanResp) {
+              return armanResp.then(function (maybe) {
+                if (maybe) return maybe;
+                return runLegacyCore();
+              });
+            }
+            function runLegacyCore() {
             var next = transformPayload(payload, decision.kind);
             var opts = {};
             for (var k in init) opts[k] = init[k];
@@ -626,6 +683,7 @@
             /* مسیر عادی: پاسخ را می‌بینیم و اگر خطای «کلید روی سرور نیست»
              * بود و سلامت سرور تأیید کرد که مغز دارد، پیام صادقانه می‌دهیم. */
             return withNoKeyPatch(origFetch, input, opts);
+            }
           }
         }
       } catch (_) { /* در صورت خطا، رفتار اصلی حفظ می‌شود */ }

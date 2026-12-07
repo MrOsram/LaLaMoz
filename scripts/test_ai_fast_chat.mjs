@@ -8,6 +8,9 @@ import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8');
 
+/* درخواست‌های واقعی مغز قدیمی (بدون احتساب تلاش پل آرمان) */
+const net = (calls) => calls.filter((c) => !String(c.url).includes('/api/v1/arman/'));
+
 function makeEnv({ sse = null, fetchImpl = null } = {}) {
   const store = new Map();
   const calls = [];
@@ -28,6 +31,8 @@ function makeEnv({ sse = null, fetchImpl = null } = {}) {
     performance: { now: () => 100 },
     fetch: fetchImpl ? async (url, init) => { calls.push({ url: String(url), init }); return fetchImpl(String(url), init, calls); } : async (url, init) => {
       calls.push({ url: String(url), init });
+      /* پل آرمان: در حالت پیش‌فرض آرمان در دسترس نیست → مسیر قدیمی باید ادامه یابد */
+      if (String(url).includes('/api/v1/arman/')) return new Response(JSON.stringify({ error: 'brain_unavailable' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
       const body = streamFactory();
       if (body) return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
       return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'پاسخ مدل' } }] }), {
@@ -141,8 +146,8 @@ for (const t of [
       ],
     }),
   });
-  assert.equal(env.calls.length, 1);
-  const sent = JSON.parse(env.calls[0].init.body);
+  assert.equal(net(env.calls).length, 1, 'legacy chat must be reached when arman is unavailable');
+  const sent = JSON.parse(net(env.calls)[0].init.body);
   assert.equal(sent.tools, undefined, 'chat path must drop tools');
   assert.ok(sent.max_tokens <= 2000 && sent.max_tokens >= 256, `chat max_tokens out of range, got ${sent.max_tokens}`);
   assert.ok(!sent.messages[0].content.includes('SNAPSHOT'), 'chat path must use the short prompt');
@@ -164,8 +169,8 @@ for (const t of [
       ],
     }),
   });
-  assert.equal(env.calls.length, 1);
-  const sent = JSON.parse(env.calls[0].init.body);
+  assert.equal(net(env.calls).length, 1, 'legacy chat must be reached when arman is unavailable');
+  const sent = JSON.parse(net(env.calls)[0].init.body);
   assert.equal(sent.tools.length, 1, 'tool path must keep tools');
   assert.ok(!sent.messages[0].content.includes('"shop"'), 'snapshot must drop shop');
   assert.ok(sent.messages[0].content.includes('بدون فراخوانی ابزار'), 'tool path must allow pure chat replies');
@@ -270,7 +275,7 @@ for (const t of [
       ],
     }),
   });
-  const sent = JSON.parse(env.calls[0].init.body);
+  const sent = JSON.parse(net(env.calls)[0].init.body);
   assert.equal(sent.stream, true, 'chat request must ask for SSE');
   assert.equal(sent.tools, undefined, 'chat stream must still drop tools');
   const data = await res.json();
@@ -311,7 +316,7 @@ for (const t of [
       ],
     }),
   });
-  assert.equal(JSON.parse(env.calls[0].init.body).stream, undefined, 'tool path must never request SSE');
+  assert.equal(JSON.parse(net(env.calls)[0].init.body).stream, undefined, 'tool path must never request SSE');
 }
 
 
@@ -341,7 +346,7 @@ for (const t of [
     }),
   });
   assert.ok(res, 'aborted stream must still resolve into a usable response');
-  assert.ok(env.calls.length <= 1, 'cancelled request must not be re-sent');
+  assert.ok(net(env.calls).length <= 1, 'cancelled request must not be re-sent');
 }
 
 // ── پیش‌نمایش، پس از پایان جریان، پاک می‌شود (بدون باقی‌ماندن «LIVE») ──
@@ -363,6 +368,83 @@ for (const t of [
   });
   const alive = env.dom.created.filter((el) => el.className.indexOf('aop-stream-preview') >= 0 && !el.removed);
   assert.equal(alive.length, 0, 'no live preview may survive the end of a stream');
+}
+
+// ── پل آرمان: موفق → بدون مراجعه به مغز قدیمی ──
+{
+  const env = makeEnv({
+    fetchImpl: async (url) => {
+      if (String(url).includes('/api/v1/arman/message/')) {
+        return new Response(JSON.stringify({ reply: 'پاسخ آرمان', session_id: 's-arman', ui_action: null, pending: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'قدیمی' } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'امروز چه کارهایی دارم؟' }] }),
+  });
+  const data = JSON.parse(await res.text());
+  assert.equal(data.choices[0].message.content, 'پاسخ آرمان', 'core chat must go through ARMAN when available');
+  assert.equal(net(env.calls).length, 0, 'legacy brain must NOT be called when ARMAN answers');
+  assert.equal(env.sandbox.localStorage.getItem('aop_arman_session'), 's-arman', 'arman session id must be persisted');
+}
+
+// ── پل آرمان: ui_action=commitment-open → رویداد باز شدن تعهد ──
+{
+  let opened = null;
+  const env = makeEnv({
+    fetchImpl: async (url) => {
+      if (String(url).includes('/api/v1/arman/message/')) {
+        return new Response(JSON.stringify({ reply: 'ثبت شد', session_id: 's2', ui_action: 'commitment-open', pending: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  env.sandbox.dispatchEvent = (ev) => { if (ev && ev.type === 'aop:commitment-open') opened = true; return true; };
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'موز قرمز را بردم' }] }),
+  });
+  assert.equal(opened, true, 'commitment-open ui_action must dispatch the commitment event');
+}
+
+// ── پل آرمان: pending → پنل آرمان برای تأیید باز می‌شود ──
+{
+  let panelOpened = false;
+  const env = makeEnv({
+    fetchImpl: async (url) => {
+      if (String(url).includes('/api/v1/arman/message/')) {
+        return new Response(JSON.stringify({ reply: 'تأیید لازم است', session_id: 's3', ui_action: null, pending: { token: 'tk-12345678', summary: 'x', expires_at: null } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  env.sandbox.AOPArman = { open: () => { panelOpened = true; }, close: () => {}, isOpen: () => true };
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'بده ثبت کن' }] }),
+  });
+  assert.equal(panelOpened, true, 'pending confirmation must open the ARMAN panel');
+}
+
+// ── پل آرمان: پاسخ نامعتبر → بازگشت بی‌صدا به مسیر قدیمی ──
+{
+  const env = makeEnv({
+    fetchImpl: async (url) => {
+      if (String(url).includes('/api/v1/arman/message/')) {
+        return new Response(JSON.stringify({ junk: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'قدیمی' } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    },
+  });
+  const res = await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({ messages: [{ role: 'system', content: 'تو «هستهٔ» هستی.' }, { role: 'user', content: 'امروز چه کارهایی دارم؟' }] }),
+  });
+  const data = JSON.parse(await res.text());
+  assert.equal(data.choices[0].message.content, 'قدیمی', 'invalid arman body must fall back to the legacy brain');
+  assert.equal(net(env.calls).length, 1, 'legacy call must happen after invalid arman body');
 }
 
 // ── هیچ درخواست شبکه‌ای در زمان نصب fetch (پاسخ آنی باید صفر درخواست باشد) ──

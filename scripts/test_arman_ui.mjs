@@ -66,18 +66,18 @@ try {
   await page.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'skip-entry', { waitUntil: 'networkidle2', timeout: 60000 });
   await page.waitForFunction(() => !!(window.AOPArman && window.AOPCommitment), { timeout: 15000 });
 
-  // ── 1) کاشی دسترسی سریع ──
+  // ── 1) بدون کاشی جداگانه (دستور کاربر): ورود از Chat/صدا/کد ──
   await page.evaluate(() => window.AOPQuickAccess.open());
   await page.waitForSelector('.aop-qa:not([hidden])', { timeout: 5000 });
-  const tileText = await page.evaluate(() => {
+  const tileState = await page.evaluate(() => {
     const t = document.querySelector('.aop-qa [data-go="arman"]');
-    if (!t) return null;
-    t.click();
-    return t.textContent;
+    window.AOPQuickAccess.close();
+    return { hasTile: !!t };
   });
-  ok(!!tileText, 'کاشی «دستیار آرمان» در دسترسی سریع هست');
+  ok(!tileState.hasTile, 'کاشی جداگانهٔ آرمان در دسترسی سریع وجود ندارد (دستور کاربر)');
+  await page.evaluate(() => window.AOPArman.open());
   await page.waitForSelector('#aop-arman-root:not([hidden])', { timeout: 5000 });
-  ok(true, 'کلیک روی کاشی → پنل آرمان باز شد');
+  ok(true, 'پنل آرمان باز شد (از طریق API — ورودی‌های Chat/صدا)');
 
   // ── 2) ساختار پنل ──
   const struct = await page.evaluate(() => {
@@ -212,6 +212,36 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.getElementById('aop-arman-root').hidden === true, { timeout: 3000 });
   ok(true, 'Escape پنل را می‌بندد');
+
+  // ── پل فرمان صوتی → آرمان: عبارت ناشناخته به جای رد شدن، به آرمان می‌رود ──
+  await page.evaluate(() => {
+    window.__armanVoiceCalls = 0;
+    const realFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.includes('/api/v1/arman/message/')) {
+        window.__armanVoiceCalls++;
+        return Promise.resolve(new Response(JSON.stringify({
+          reply: 'پاسخ آرمان از مسیر صوتی',
+          session_id: 's-voice',
+          ui_action: null,
+          pending: null,
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return realFetch(input, init);
+    };
+    const form = document.querySelector('.vc-manual');
+    form.hidden = false;
+    document.getElementById('vc-manual-command').value = 'آسمان امروز چه رنگی است';
+    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await page.waitForFunction(() => {
+    const st = document.querySelector('.vc-status');
+    return st && st.textContent.includes('پاسخ آرمان از مسیر صوتی');
+  }, { timeout: 6000 });
+  const voiceCalls = await page.evaluate(() => window.__armanVoiceCalls);
+  ok(voiceCalls === 1, 'فرمان صوتی ناشناخته → POST /api/v1/arman/message/ (یک بار)');
+  ok(true, 'پاسخ آرمان در وضعیت صوتی نمایش داده شد');
 
   // ── اندازه‌ها (زیر 768px) ──
   await page.evaluate(() => window.AOPArman.open());

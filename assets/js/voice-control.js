@@ -91,6 +91,21 @@ function toast(message){
   toast.timer=setTimeout(()=>{el.classList.add('is-out');toast.timer=setTimeout(()=>{el.hidden=true;el.classList.remove('is-out')},260)},3200);
 }
 function feedback(message){setStatus(message);toast(message);const draft=document.querySelector('[data-voice-quest] .aop-voice-draft-feedback');if(draft)draft.textContent=message;}
+/* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
+   قرارداد test_voice_local: در این فایل هیچ fetch نیست؛ شبکه با AOPArman.ask
+   (arman.js) انجام می‌شود و همین‌جا فقط وضعیت/پاسخ نمایش داده می‌شود. ── */
+let armanBusy=false;
+function askArman(phrase){
+  if(armanBusy){feedback('آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.');return;}
+  if(!window.AOPArman||typeof window.AOPArman.ask!=='function'){feedback('اتصال به آرمان برقرار نشد؛ دوباره بگویید.');return;}
+  armanBusy=true;
+  feedback('در حال پرسش از آرمان…');
+  window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
+    armanBusy=false;
+    if(err||!data||typeof data.reply!=='string'||!data.reply){feedback('اتصال به آرمان برقرار نشد؛ دوباره بگویید.');return;}
+    feedback(data.reply);
+  });
+}
 function closeTarget(){targetState=null;$('.vc-target-layer').hidden=true;$('.vc-target-list').replaceChildren();}
 function targetDo(item,phrase,scope){
   if(!isAvailable(item.el,scope)||!candidates(phrase).some(c=>c.el===item.el)){closeTarget();feedback('گزینه دیگر در دسترس نیست؛ دوباره فرمان دهید.');return;}
@@ -391,7 +406,7 @@ function handleResult(event){
       if((key==='آموزش فرمان صوتی'||key==='آموزش کنترل صوتی')&&!visibleModal()){showTutorial();continue;}
       const preserveCommand=!!command;
       if(!preserveCommand){if(tryTargets(phrase))continue;}
-      if(!command){const alternative=!visibleModal()?safeSpeechAlternative(result):null;if(alternative){lastText.textContent=alternative.phrase;feedback(execute(alternative.command));continue;}feedback('فرمان شناخته نشد؛ نام دکمه یا بخش را واضح‌تر بگویید.');continue;}
+      if(!command){const alternative=!visibleModal()?safeSpeechAlternative(result):null;if(alternative){lastText.textContent=alternative.phrase;feedback(execute(alternative.command));continue;}askArman(phrase);continue;}
       const message=execute(command);if(command.type!=='stop')feedback(message);
     }
 }
