@@ -24,21 +24,36 @@ stt_ok() {
   [ "$sz" -ge 200000000 ]
 }
 
-verify_stt_sha() {
-  # sha256 ترجیحاً از خود بستهٔ npm (model.sha256 در p0)
+stt_loads() {
+  # معتبرترین آزمون: لود واقعی مدل (کوتاه، تک‌نخست)
+  local pkgs="${ARMAN_PKGS_DIR:-$SHARED/arman-pkgs}"
+  PYTHONPATH="$pkgs" python3 - "$STT_DIR" <<'PY' 2>/dev/null
+import sys
+from faster_whisper import WhisperModel
+WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=1)
+print("load-ok")
+PY
+}
+
+stt_trusted() {
+  # اگر sha از npm هست → باید بخورد؛ وگرنه فقط لود واقعی معتبر است
   local sha_file="$STT_DIR/.npm-sha256"
-  [ -f "$sha_file" ] || return 0  # بدون فایل sha → صرفاً وجود فایل‌ها را قبول می‌کنیم و یادداشت می‌کنیم
-  local want got
-  want=$(awk '{print $1}' "$sha_file" | head -1)
-  got=$(sha256sum "$STT_DIR/model.bin" | awk '{print $1}')
-  if [ "$want" = "$got" ]; then log "STT: sha256 تأیید شد"; return 0; fi
-  log "STT: sha256 نادرست است (want=$want got=$got) — پاک می‌شود"
-  rm -f "$STT_DIR/model.bin"
+  if [ -f "$sha_file" ]; then
+    local want got
+    want=$(awk '{print $1}' "$sha_file" | head -1)
+    got=$(sha256sum "$STT_DIR/model.bin" | awk '{print $1}')
+    if [ "$want" = "$got" ]; then log "STT: sha256 تأیید شد"; return 0; fi
+    log "STT: sha256 نادرست (want=$want got=$got) — پاک می‌شود"
+    rm -f "$STT_DIR/model.bin"
+    return 1
+  fi
+  if stt_loads; then log "STT: لود واقعی مدل تأیید شد"; return 0; fi
+  log "STT: مدل بدون sha و لود نشد — نامعتبر است"
   return 1
 }
 
 install_stt() {
-  if stt_ok && verify_stt_sha; then
+  if stt_ok && stt_trusted; then
     log "STT: از قبل موجود و معتبر است ($(du -sh "$STT_DIR" 2>/dev/null | cut -f1)) — رد می‌شوم"
     return 0
   fi
@@ -66,8 +81,8 @@ install_stt() {
     fi
     rm -f "$tgz"
   done
-  if stt_ok && verify_stt_sha; then
-    log "STT: نصب از npm + sha تأیید شد ($(du -sh "$STT_DIR" | cut -f1))"
+  if stt_ok && stt_trusted; then
+    log "STT: نصب از npm + اعتبارسنجی شد ($(du -sh "$STT_DIR" | cut -f1))"
     return 0
   fi
   log "STT: منبع A ناموفق — تلاش B — HuggingFace (با کنترل content-length)…"
@@ -87,7 +102,7 @@ install_stt() {
     log "STT: اندازه نادرست (got=$sz want=$cl) — رد می‌شود"
     return 1
   fi
-  if stt_ok; then log "STT: نصب از HF شد ($(du -sh "$STT_DIR" | cut -f1))"; return 0; fi
+  if stt_ok && stt_loads; then log "STT: نصب از HF + لود تأیید شد ($(du -sh "$STT_DIR" | cut -f1))"; return 0; fi
   log "STT: هیچ منبعی جواب نداد — متنی/espeak ادامه می‌دهد"
   return 1
 }
