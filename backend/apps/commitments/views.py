@@ -166,7 +166,7 @@ def accept(request):
         return Response({"detail": "متن رضایت‌نامه تغییر کرده است؛ صفحه را تازه کنید.",
                          "code": "consent_mismatch"}, status=status.HTTP_409_CONFLICT)
     if Commitment.objects.filter(user=request.user, status="active").exists():
-        return Response({"detail": "یک تعهد فعال دارید.", "code": "already_active"},
+        return Response({"detail": "یک تعهد فعال داری.", "code": "already_active"},
                         status=status.HTTP_409_CONFLICT)
     try:
         with transaction.atomic():
@@ -178,7 +178,7 @@ def accept(request):
             services.audit(request.user, "commitment_accepted", "commitment", commitment.pk,
                            {"rule_version": rule.version}, request)
     except IntegrityError:
-        return Response({"detail": "تعهد فعال تکراری.", "code": "already_active"},
+        return Response({"detail": "تعهد تکراری است.", "code": "already_active"},
                         status=status.HTTP_409_CONFLICT)
     return Response({"commitment_id": commitment.pk, "rule_version": rule.version,
                      "accepted_at": commitment.accepted_at.isoformat()}, status=status.HTTP_201_CREATED)
@@ -202,7 +202,7 @@ def include_task(request):
     serializer.is_valid(raise_exception=True)
     commitment = Commitment.objects.filter(user=request.user, status="active").first()
     if not commitment:
-        return Response({"detail": "تعهد فعالی ندارید.", "code": "no_commitment"},
+        return Response({"detail": "تعهد فعالی نداری.", "code": "no_commitment"},
                         status=status.HTTP_409_CONFLICT)
     quest_id = serializer.validated_data["quest_client_id"]
     quests = _current_state_data(request.user).get("quests") or []
@@ -235,7 +235,7 @@ def exclude_task(request):
     serializer.is_valid(raise_exception=True)
     commitment = Commitment.objects.filter(user=request.user, status="active").first()
     if not commitment:
-        return Response({"detail": "تعهد فعالی ندارید.", "code": "no_commitment"},
+        return Response({"detail": "تعهد فعالی نداری.", "code": "no_commitment"},
                         status=status.HTTP_409_CONFLICT)
     task = get_object_or_404(CommitmentTask, commitment=commitment,
                              quest_client_id=serializer.validated_data["quest_client_id"])
@@ -255,7 +255,7 @@ def issue_invoice(request):
     """صدور/بازیابی صورتحساب امروز — idempotent؛ مبلغ فقط سمت سرور."""
     commitment = Commitment.objects.filter(user=request.user, status="active").first()
     if not commitment:
-        return Response({"detail": "تعهد فعالی ندارید.", "code": "no_commitment"},
+        return Response({"detail": "تعهد فعالی نداری.", "code": "no_commitment"},
                         status=status.HTTP_409_CONFLICT)
     quests = _current_state_data(request.user).get("quests") or []
     invoice = services.issue_daily_invoice(commitment, quests, request=request)
@@ -296,7 +296,7 @@ def payment_intent(request):
         defaults={"invoice": invoice, "user": request.user, "amount": amount, "state": "created"},
     )
     if not created and payment.user_id != request.user.pk:
-        return Response({"detail": "کلید پرداخت نامعتبر.", "code": "bad_key"},
+        return Response({"detail": "کلید پرداخت نامعتبر", "code": "bad_key"},
                         status=status.HTTP_409_CONFLICT)
     return Response({"payment_id": payment.pk, "amount": payment.amount,
                      "amount_rial": payment.amount_rial, "state": payment.state,
@@ -320,7 +320,7 @@ def payment_verify(request):
     if payment.state == "paid":
         return Response(_payment_payload(payment))
     if payment.state in ("failed", "refunded"):
-        return Response({"detail": "این پرداخت نهایی شده است.", "code": "payment_final"},
+        return Response({"detail": "این پرداخت نهایی شده.", "code": "payment_final"},
                         status=status.HTTP_409_CONFLICT)
     if not getattr(settings, "COMMITMENT_SANDBOX_PAY", False):
         return Response({"detail": "درگاه پرداخت هنوز متصل نیست؛ پرداخت واقعی غیرفعال است.",

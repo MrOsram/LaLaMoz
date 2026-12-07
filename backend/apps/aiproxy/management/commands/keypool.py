@@ -89,7 +89,7 @@ class Command(BaseCommand):
 
         if options["rotate"]:
             self._snapshot()               # نوبت را یک خانه جلو می‌برد
-            self.stdout.write("نوبت یک خانه جلو رفت.")
+            self.stdout.write("نوبت یک گام جلو رفت.")
 
         if options["warm_all"]:
             for key in keys:

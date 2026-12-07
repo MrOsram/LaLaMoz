@@ -360,7 +360,7 @@ def _proxy(request, path: str, method: str):
             )
         if "json" not in (request.content_type or ""):
             return JsonResponse(
-                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+                {"detail": "ساختار JSON معتبر نیست.", "code": "bad_json"}, status=400
             )
         # پارس با DRF (کش‌شده): برخلاف request.body، بعد از خواندنِ stream توسط
         # بررسی CSRF هم سالم کار می‌کند (وگرنه در production هر POST ناشناس 500 می‌شد).
@@ -368,11 +368,11 @@ def _proxy(request, path: str, method: str):
             payload = request.data
         except ParseError:
             return JsonResponse(
-                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+                {"detail": "ساختار JSON معتبر نیست.", "code": "bad_json"}, status=400
             )
         if not isinstance(payload, dict):
             return JsonResponse(
-                {"detail": "بدنهٔ درخواست JSON معتبر نیست.", "code": "bad_json"}, status=400
+                {"detail": "ساختار JSON معتبر نیست.", "code": "bad_json"}, status=400
             )
         body = json.dumps(payload, ensure_ascii=False).encode("utf8")
         if len(body) > settings.AI_PROXY_MAX_BODY:

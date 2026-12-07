@@ -175,9 +175,9 @@ def _handle_text(
     request_id = request_id or _request_id()
     text = (text or "").strip()
     if not text:
-        return _error(400, "متن پیام خالی است.", "empty_text")
+        return _error(400, "پیام خالی است.", "empty_text")
     if len(text) > int(getattr(settings, "ARMAN_MAX_TEXT", 2000) or 2000):
-        return _error(400, "پیام بیش از حد بلند است.", "text_too_long")
+        return _error(400, "پیام خیلی طولانیه.", "text_too_long")
 
     try:
         session = _ensure_session(user, session_id)
@@ -346,7 +346,7 @@ def message(request):
 def audio(request):
     upload = request.FILES.get("audio")
     if upload is None:
-        return _error(400, "فایل صوتی ارسال نشده است.", "audio_required")
+        return _error(400, "فایل صوتی ارسال نشده.", "audio_required")
     max_bytes = int(getattr(settings, "ARMAN_MAX_AUDIO_BYTES", 2_000_000) or 2_000_000)
     declared = int(request.META.get("CONTENT_LENGTH") or 0)
     if declared and declared > max_bytes + 64_000:
@@ -550,7 +550,7 @@ def speech_view(request):
     except speech.SpeechUnavailable:
         return _error(503, "سرویس تبدیل متن به گفتار در دسترس نیست.", "tts_unavailable")
     except speech.SpeechError:
-        return _error(502, "تولید صدا شکست خورد.", "tts_failed")
+        return _error(502, "ساخت صدا انجام نشد.", "tts_failed")
     resp = HttpResponse(wav, content_type="audio/wav")
     resp["Cache-Control"] = "private, no-store"
     return resp

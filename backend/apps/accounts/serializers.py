@@ -26,7 +26,7 @@ class RegisterSerializer(serializers.Serializer):
         from django.contrib.auth.validators import UnicodeUsernameValidator
         UnicodeUsernameValidator()(value)
         if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("این نام کاربری قبلاً گرفته شده است.")
+            raise serializers.ValidationError("نام کاربری قبلاً گرفته شده.")
         return value
 
     def validate_email(self, value):
@@ -77,9 +77,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
             uid = force_str(urlsafe_base64_decode(attrs["uid"]))
             user = User.objects.get(pk=uid, is_active=True)
         except (ValueError, TypeError, OverflowError, User.DoesNotExist):
-            raise serializers.ValidationError({"detail": "لینک بازیابی نامعتبر است."})
+            raise serializers.ValidationError({"detail": "لینک بازیابی معتبر نیست."})
         if not default_token_generator.check_token(user, attrs["token"]):
-            raise serializers.ValidationError({"detail": "لینک بازیابی نامعتبر یا منقضی شده است."})
+            raise serializers.ValidationError({"detail": "لینک بازیابی نامعتبر است یا منقضی شده."})
         password_validation.validate_password(attrs["new_password"], user)
         attrs["user"] = user
         return attrs

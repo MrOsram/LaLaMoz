@@ -35,7 +35,7 @@ INTRO_BODY = (
     "انتخاب کرده‌ای جدی‌تر پایبند کنی.\n\n"
     "به ازای هر فعالیت انجام‌نشده، ۱۰٬۰۰۰ تومان جریمه محاسبه می‌شود. در پایان روز، مبلغ جریمه "
     "به تو نمایش داده می‌شود و خودت درباره پذیرش یا رد آن تصمیم می‌گیری.\n\n"
-    "انتخاب با توست."
+    "انتخاب با توئه."
 )
 
 
@@ -157,10 +157,10 @@ def issue_daily_invoice(commitment: Commitment, quests: Iterable[dict],
 def decide_invoice(invoice: DailyInvoice, decision: str, request=None) -> DailyInvoice:
     """تصمیم کاربر: accepted | rejected — بار دوم ممنوع (409 در لایهٔ view)."""
     if decision not in ("accepted", "rejected"):
-        raise ValueError("تصمیم نامعتبر")
+        raise ValueError("نامعتبر")
     locked = DailyInvoice.objects.select_for_update().get(pk=invoice.pk)
     if locked.decision != "pending":
-        raise PermissionError("تصمیم این صورتحساب قبلاً ثبت شده است")
+        raise PermissionError("برای این صورتحساب قبلاً تصمیم گرفتی.")
     locked.decision = decision
     locked.decided_at = timezone.now()
     locked.save(update_fields=["decision", "decided_at"])

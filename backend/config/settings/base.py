@@ -139,9 +139,14 @@ REST_FRAMEWORK = {
 }
 
 CACHES = {
-    # بدون Redis: کش حافظهٔ محلی هر worker برای throttle. برای استقرار چندنودی
-    # در آینده می‌توان Redis اضافه کرد (فعلاً نیاز واقعی نیست).
-    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    # کش مشترک دیتابیسی بین تمام workerهای Gunicorn؛ LocMem باعث می‌شد هر worker
+    # شمارندهٔ throttle جداگانه داشته باشد و سقف درخواست عملاً قابل دور زدن شود.
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 300,
+        "OPTIONS": {"MAX_ENTRIES": 100000},
+    }
 }
 
 # ── ایمیل (بازیابی رمز) ──

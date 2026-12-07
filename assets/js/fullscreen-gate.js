@@ -201,7 +201,7 @@
           enterButton.disabled = false;
           if (isFullscreen()) hide();
           else {
-            errorText.textContent = 'مرورگر تمام‌صفحه را فعال نکرد؛ مشکلی نیست، ادامه بده.';
+            errorText.textContent = 'تمام‌صفحه فعال نشد؛ می‌تونی ادامه بدی.';
             rememberPassed();
             window.setTimeout(hide, 1600);
           }
@@ -209,14 +209,14 @@
           pending = false;
           enterButton.disabled = false;
           /* A refused request (no user gesture, policy) must not trap the user in a dead overlay. */
-          errorText.textContent = 'مرورگر درخواست را نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
+          errorText.textContent = 'مرورگر نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
           rememberPassed();
           window.setTimeout(hide, 1600);
         });
       } catch (error) {
         pending = false;
         enterButton.disabled = false;
-        errorText.textContent = 'مرورگر درخواست را نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
+        errorText.textContent = 'مرورگر نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
         rememberPassed();
         window.setTimeout(hide, 1600);
       }
@@ -267,14 +267,14 @@
     document.addEventListener('fullscreenerror', function () {
       pending = false;
       enterButton.disabled = false;
-      errorText.textContent = 'مرورگر درخواست را نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
+      errorText.textContent = 'مرورگر نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
       rememberPassed();
       window.setTimeout(hide, 1600);
     });
     document.addEventListener('webkitfullscreenerror', function () {
       pending = false;
       enterButton.disabled = false;
-      errorText.textContent = 'مرورگر درخواست را نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
+      errorText.textContent = 'مرورگر نپذیرفت؛ بدون تمام‌صفحه ادامه بده.';
       rememberPassed();
       window.setTimeout(hide, 1600);
     });
