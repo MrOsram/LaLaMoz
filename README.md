@@ -63,7 +63,7 @@ python3 -m http.server 8000
 
 ## استقرار استاتیک (اختیاری) / Static deploy
 
-استقرار اصلی روی VPS است. این مخزن **خصوصی** است و به‌صورت پیش‌فرض چیزی روی GitHub Pages
+استقرار اصلی روی VPS است. این مخزن **عمومی** است و به‌صورت پیش‌فرض چیزی روی GitHub Pages
 منتشر نمی‌شود: workflow `.github/workflows/deploy-pages.yml` فقط تست‌های فرانت‌اند را
 اجرا می‌کند و job دیپلوی `skipped` است. اگر خواستید نسخهٔ استاتیک (بدون بک‌اند) هم منتشر شود:
 `Settings → Variables → Actions → DEPLOY_PAGES=true` و `Pages → Source: GitHub Actions`.
@@ -71,7 +71,7 @@ python3 -m http.server 8000
 
 ## استقرار روی VPS با دامنه / Deploy to a VPS with a domain
 
-مخزن عمداً **عمومی نمی‌شود**؛ نصب برای سرور خودتان طراحی شده است.
+مخزن **عمومی** است؛ نصب روی VPS برای میزبانی اختصاصی طراحی شده است.
 
 ```bash
 # روی سرور (Ubuntu 24.04): نصب کامل روی IP با HTTP
