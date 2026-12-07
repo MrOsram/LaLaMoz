@@ -9,4 +9,6 @@
 - Updated UI-copy assertions in affected tests.
 
 ## Validation
-The pull request's UI/UX workflow and PostgreSQL backend CI are the validation gates. The repair workflow also runs CSP, voice-inventory, JavaScript syntax, shell syntax, and whitespace checks before committing these changes.
+The pull request's UI/UX workflow and PostgreSQL backend CI are the validation gates and must pass on the final branch HEAD before merge. The repair workflow also runs CSP, voice-inventory, JavaScript syntax, shell syntax, and whitespace checks before committing these changes.
+
+Final branch revision prepared for validation: 010e17d5cb3e943ae86d2435708a3350d6d8fd17.
