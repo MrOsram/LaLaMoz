@@ -17,14 +17,20 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
+# گروه هم‌زمانی عمداً در سطح workflow نیست: قبلاً `group: pages` همهٔ
+# اجراهای این workflow (هر push روی main و هر PR از هر برنچ) را در یک صف
+# می‌گذاشت و `cancel-in-progress: true` باعث می‌شد اجرای PR با اجرای branch
+# دیگر لغو شود. نتیجه: «Static checks» روی main بی‌دلیل cancelled و CI سبزِ
+# ریپو بدون پوشش UI/UX. حالا تست‌ها گروه مخصوص خودشان را دارند و لغو نمی‌شوند؛
+# فقط خودِ دیپلوی Pages (که باید تک‌نفره باشد) گروه `pages` را نگه می‌دارد.
 
 jobs:
   test:
     name: UI/UX, layout and logic tests
     runs-on: ubuntu-latest
+    concurrency:
+      group: static-checks-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -207,6 +213,9 @@ jobs:
     name: Deploy static site to GitHub Pages
     needs: test
     if: vars.DEPLOY_PAGES == 'true'
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
