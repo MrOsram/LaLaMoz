@@ -109,9 +109,18 @@ try {
     const realFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.includes('/api/v1/auth/csrf/')) {
+        return Promise.resolve(new Response(JSON.stringify({ csrf: 'test-csrf-token' }), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        }));
+      }
       if (url.includes('/api/v1/arman/')) {
         const method = (init && init.method) || 'GET';
-        window.__armanCalls.push({ url, method, body: init && init.body ? String(init.body) : '' });
+        const requestHeaders = new Headers((init && init.headers) || {});
+        window.__armanCalls.push({
+          url, method, body: init && init.body ? String(init.body) : '',
+          csrf: requestHeaders.get('X-CSRFToken') || '',
+        });
         if (url.includes('/status')) {
           return Promise.resolve(new Response(JSON.stringify({
             available: true,
@@ -172,6 +181,9 @@ try {
     return b.includes('سلام آرمان') && b.includes('دریافت شد.');
   }, { timeout: 5000 });
   ok(true, 'ارسال متن → حباب کاربر + پاسخ خدمه');
+  const firstMessage = await page.evaluate(() =>
+    window.__armanCalls.find((c) => c.url.includes('/message') && c.method === 'POST'));
+  ok(firstMessage && firstMessage.csrf === 'test-csrf-token', 'توکن CSRF پیش از درخواست آرمان گرفته و ارسال شد');
 
   // ── 4) P4 واقعی: متن → ui_action → باز شدن تعهد روزانه ──
   await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'موز قرمز را بردم');
@@ -216,6 +228,8 @@ try {
   // ── پل فرمان صوتی → آرمان: عبارت ناشناخته به جای رد شدن، به آرمان می‌رود ──
   await page.evaluate(() => {
     window.__armanVoiceCalls = 0;
+    const readyBridge = window.AOPArman;
+    window.AOPArman = null; // شبیه‌سازی اجرای زودتر voice-control نسبت به arman.js
     const realFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -234,6 +248,10 @@ try {
     form.hidden = false;
     document.getElementById('vc-manual-command').value = 'آسمان امروز چه رنگی است';
     form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    window.setTimeout(() => {
+      window.AOPArman = readyBridge;
+      window.dispatchEvent(new Event('aop:arman-ready'));
+    }, 180);
   });
   await page.waitForFunction(() => {
     const st = document.querySelector('.vc-status');
