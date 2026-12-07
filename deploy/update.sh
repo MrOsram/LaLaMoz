@@ -111,6 +111,13 @@ if [[ ! -f "$REL/deploy/update.sh" ]]; then
 fi
 [[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
 
+# خودبه‌روزرسانی updater: نسخهٔ در حال اجرا ممکن است یک ریلیز عقب باشد؛
+# کپی تازهٔ همین ریلیز را روی مسیر رسمی نصب می‌کنیم تا اجرای بعدی حتماً تازه باشد.
+CANON_NOW=$(readlink -f /opt/aop/current/deploy/update.sh 2>/dev/null || true)
+if [[ -n "$CANON_NOW" ]] && ! cmp -s "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null; then
+  install -m 755 -o root -g root "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null     && echo "updater refreshed: $CANON_NOW" || true
+fi
+
 step "── بکاپ پیش از دیپلوی ──"
 if [[ "$SKIP_BACKUP" == "1" ]]; then
   echo "بکاپ در این اجرا از بیرون گرفته شده است (--skip-backup)"
