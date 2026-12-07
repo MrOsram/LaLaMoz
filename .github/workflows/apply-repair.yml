@@ -1,0 +1,74 @@
+name: Apply reviewed repair package
+
+on:
+  push:
+    branches:
+      - repair/lalamoz-text-audit-2026-12-07
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Apply reviewed text and audit changes
+        run: python .github/scripts/apply_repair.py
+
+      - name: Refresh CSP and voice inventory
+        run: |
+          python scripts/audit_security.py --write-csp
+          python scripts/update_voice_inventory.py
+          python scripts/audit_security.py
+          python scripts/update_voice_inventory.py --check
+
+      - name: Syntax and focused regression checks
+        run: |
+          set -euo pipefail
+          bash -n deploy/install.sh deploy/update.sh
+          node --check assets/js/app.js
+          node --check assets/js/ai-fast-chat.js
+          node --check assets/js/ai-tool-guard.js
+          node --check assets/js/aop-workout.js
+          node --check assets/js/api-client.js
+          node --check assets/js/arman.js
+          node --check assets/js/browser-guidance.js
+          node --check assets/js/commitment-daily.js
+          node --check assets/js/entry-restore.js
+          node --check assets/js/fullscreen-gate.js
+          node --check assets/js/install-prompt.js
+          node --check game/assets/CrusaderGame-BGbZywua.js
+          node --check game/assets/index-nwcvPJdm.js
+          node scripts/test_ai_json_repair.js
+          git diff --check
+
+      - name: Commit the complete repair to this branch
+        run: |
+          set -euo pipefail
+          rm -rf .github/repair-map .github/scripts/apply_repair.py
+          rm -f .github/workflows/apply-repair.yml .github/workflows/export-repair.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No repair changes were generated."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix: apply reviewed UI copy and audit repairs"
+          git push origin HEAD:repair/lalamoz-text-audit-2026-12-07
