@@ -3999,3 +3999,125 @@ header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{o
 @media(max-width:359px){
   header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls{gap:4px}
 }
+
+
+/* ============================================================
+   AOP auth gate — ورود/ساخت حساب (دروازهٔ ورودِ آرمان)
+   چرا: آرمان پشت IsAuthenticated است و محصول هیچ UI ورودی نداشت.
+   قواعد: بدون glow، تایپوگرافی/فضا، موبایل-اول، ≥44px، WCAG 2.2 AA،
+   prefers-reduced-motion، بدون overflow:hidden برای پنهان‌کردن نقص.
+   ============================================================ */
+.aop-auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog, 2147483000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  background: rgba(5, 7, 14, 0.92);
+  overscroll-behavior: contain;
+}
+.aop-auth-gate[hidden] { display: none; }
+.aop-auth-card {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: clamp(22px, 6vw, 32px);
+  text-align: right;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.aop-auth-close {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #aebed5;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.aop-auth-close:hover { color: #e6f1ff; }
+.aop-auth-title {
+  margin: 0 0 16px;
+  color: #e6f1ff;
+  font-size: clamp(19px, 5vw, 23px);
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+}
+.aop-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.aop-auth-tab {
+  min-height: 46px;
+  border: 1px solid rgba(var(--line-deep-rgb, 148, 163, 184), 0.7);
+  background: rgba(148, 163, 184, 0.08);
+  color: #aebed5;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.aop-auth-tab[aria-selected="true"] {
+  border-color: rgba(59, 232, 255, 0.65);
+  color: #eafcff;
+  background: rgba(59, 232, 255, 0.12);
+}
+.aop-auth-form { display: grid; gap: 14px; }
+.aop-auth-field { display: grid; gap: 6px; }
+.aop-auth-field label { color: #aebed5; font-size: 14px; font-weight: 600; }
+.aop-auth-field input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid rgba(var(--line-deep-rgb, 148, 163, 184), 0.7);
+  background: rgba(10, 15, 27, 0.85);
+  color: #e6f1ff;
+  font: inherit;
+  font-size: 16px; /* ≥16px جلوی zoom خودکار iOS */
+}
+.aop-auth-field input:focus-visible {
+  outline: 2px solid #3be8ff;
+  outline-offset: 2px;
+}
+.aop-auth-err {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.aop-auth-err[hidden] { display: none; }
+.aop-auth-submit {
+  min-height: 50px;
+  padding: 12px 22px;
+  border: 1px solid rgba(59, 232, 255, 0.65);
+  background: linear-gradient(180deg, rgba(59, 232, 255, 0.28), rgba(59, 232, 255, 0.1));
+  color: #eafcff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background 0.18s ease;
+}
+.aop-auth-submit:hover { background: linear-gradient(180deg, rgba(59, 232, 255, 0.38), rgba(59, 232, 255, 0.16)); }
+.aop-auth-submit:disabled { opacity: 0.55; cursor: progress; }
+.aop-auth-note {
+  margin: 14px 0 0;
+  color: #8fa2bd;
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
+}
+.aop-auth-gate :focus-visible { outline: 2px solid #3be8ff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .aop-auth-tab, .aop-auth-submit { transition: none; }
+}
