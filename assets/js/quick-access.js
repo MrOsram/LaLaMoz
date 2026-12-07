@@ -77,7 +77,8 @@
     { id: 'workout', label: 'ورزش', en: 'TRAINING' },
     { id: 'skills', label: 'مهارت‌ها', en: 'SKILLS' },
     { id: 'mind', label: 'نقشهٔ ذهن', en: 'MIND' },
-    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' }
+    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' },
+    { id: 'commitment', label: 'تعهد روزانه', en: 'COMMIT' }
   ];
   var MINIS = [
     { id: 'dungeons', label: 'پروژه‌ها' },

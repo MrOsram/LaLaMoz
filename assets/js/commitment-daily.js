@@ -234,6 +234,60 @@
     if (pending) showToast(pending);
   }
 
+  /* ------------------------------------------------------- اعلان روزانه (Toast) */
+
+  /* اعلان غیرمستقیم و غیرتهدیدآمیز؛ یک بار برای هر صورتحساب، فقط برای دارندگان تعهد فعال. */
+  function showToast(invoice) {
+    try {
+      if (sessionStorage.getItem("aop.commit.seen." + invoice.id)) return;
+      sessionStorage.setItem("aop.commit.seen." + invoice.id, "1");
+    } catch (_) {}
+    var host = document.getElementById("aop-commit-toast-root");
+    if (!host) {
+      host = el("div", { id: "aop-commit-toast-root" });
+      document.body.appendChild(host);
+    }
+    host.replaceChildren();
+    var toast = el("div", { class: "aop-commit-toast", role: "status" }, [
+      el("p", { class: "aop-commit-toast-text",
+        text: "گزارش تعهد روزانه آماده است — " + money(invoice.amount || 0) + ". تصمیم با شماست." }),
+      el("div", { class: "aop-commit-toast-actions" }, [
+        el("button", { class: "aop-commit-btn aop-commit-btn--primary aop-commit-toast-btn", type: "button",
+          text: "مشاهده گزارش",
+          onclick: function () { host.replaceChildren(); open({ invoiceId: invoice.id }); } }),
+        el("button", { class: "aop-commit-btn aop-commit-btn--quiet aop-commit-toast-btn", type: "button",
+          text: "بستن", onclick: function () { host.replaceChildren(); } }),
+      ]),
+    ]);
+    host.appendChild(toast);
+    setTimeout(function () { if (host.contains(toast)) host.replaceChildren(); }, 9000);
+  }
+
+  /* جایگزین cron سمت سرور (که روی VPS محدودیت دارد): سرور idempotent است؛
+     کلاینت فقط یک‌بار در روز درخواست می‌زند و در صورت وجود گزارشِ تصمیم‌نشده اعلان می‌دهد. */
+  function maybeIssueToday() {
+    if (issueTried) return;
+    issueTried = true;
+    var day = todayISO();
+    try { if (sessionStorage.getItem("aop.commit.issued." + day)) { notifyPending(); return; } } catch (_) {}
+    api("/invoices/issue/", { method: "POST", body: {} })
+      .then(function (invoice) {
+        try { sessionStorage.setItem("aop.commit.issued." + day, "1"); } catch (_) {}
+        if (invoice && invoice.decision === "pending") showToast(invoice);
+        return refreshStatus();
+      })
+      .then(function () { if (state.open && state.step === "home") render(); })
+      .catch(function () { /* بدون تعهد فعال یا خطا — بی‌صدا؛ هیچ فشاری به کاربر */ });
+  }
+
+  function notifyPending() {
+    var rows = (state.status && state.status.invoices) || [];
+    var pending = rows.filter(function (row) {
+      return row.date === todayISO() && row.decision === "pending";
+    })[0];
+    if (pending) showToast(pending);
+  }
+
   /* ---------------------------------------------------------------- content */
 
   function statusBlock() {
