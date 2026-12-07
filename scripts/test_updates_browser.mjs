@@ -77,6 +77,7 @@ try{
   release='b'.repeat(40);fixtureVersion=release;
   await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60001;window.dispatchEvent(new Event('online'));});
   await page.waitForSelector('.aop-update-notice');
+  if(await page.$('.aop-update-go,.aop-update-close'))throw new Error('Update notice must not offer manual or dismiss controls');
   if(new URL(page.url()).searchParams.has('_aop_release'))throw new Error('Reloaded during editing');
   await page.$eval('textarea',el=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.blur();});
   await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
