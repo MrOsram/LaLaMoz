@@ -541,8 +541,12 @@
 
     // Always try the device voice first (it handles en everywhere and fa on hosts with a Persian/Arabic voice
     // or a default voice that approximates it); only fall through to the cloud TTS if device playback fails.
-    canUseDevice() {
-      return HAS_SPEECH;
+    canUseDevice(lang) {
+      if (!HAS_SPEECH) return false;
+      if (lang !== 'fa') return true;
+      /* بدون صدای فارسی، موتور دستگاه «بی‌صدا تمام» می‌شود و پخش ابری هرگز نوبت نمی‌گیرد */
+      const list = this.voices || [];
+      return !list.length || !!this.voiceFor('fa');
     }
 
     /* Hard mute: no speech and no cloud fallback, but the caller's onStart still runs
@@ -644,10 +648,14 @@
         utter.onstart = () => {
           clearTimeout(guard);
           this.kick(item);
-          guard = setTimeout(() => {
-            try { synth.cancel(); } catch (e) { /* ignore */ }
-            finish(false);
-          }, 6000 + (text.length * 300) / this.rate);
+          const armRun = () => {
+            guard = setTimeout(() => {
+              if (this.paused && !settled) { armRun(); return; } /* مکث کاربر ≠ خرابی */
+              try { synth.cancel(); } catch (e) { /* ignore */ }
+              finish(false);
+            }, 6000 + (text.length * 300) / this.rate);
+          };
+          armRun();
         };
         utter.onend = () => finish(true);
         /* خطای قبل از شروع = شکست سریع → برای retry علامت می‌خورد */
@@ -663,11 +671,12 @@
           },
         };
         /* نگهبان پیش از شروع: اگر موتور هنوز pending/speaking است، تمدید می‌کنیم نه لغو */
+        let extended = 0;
         const armPreStart = () => {
           guard = setTimeout(() => {
             let busy = false;
             try { busy = !!synth.speaking || !!synth.pending; } catch (e) { busy = false; }
-            if (busy && !settled) { armPreStart(); return; }
+            if (busy && !settled && extended < 2) { extended += 1; armPreStart(); return; }
             this._fastFail = true;
             try { synth.cancel(); } catch (e) { /* ignore */ }
             finish(false);

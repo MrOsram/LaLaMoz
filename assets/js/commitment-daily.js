@@ -92,8 +92,39 @@
     return node;
   }
 
+  /* «امروز» باید با سرور (Asia/Tehran) هم‌روز باشد؛ toISOString تاریخ UTC می‌دهد و
+     بین ۰۰:۰۰ تا ۰۳:۳۰ بامداد تهران یک روز عقب می‌ماند. */
   function todayISO() {
-    return new Date().toISOString().slice(0, 10);
+    try {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(new Date());
+    } catch (_) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  /* نمایش تاریخ شمسی (فقط نمایش؛ مقدار ذخیره‌شده/ارسالی همان ISO می‌ماند). */
+  function faDate(value) {
+    var raw = String(value || "");
+    if (!raw) return "—";
+    var dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
+    var date = dateOnly ? new Date(raw + "T12:00:00Z") : new Date(raw);
+    if (isNaN(date.getTime())) return fa(raw.slice(0, 10));
+    try {
+      return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        year: "numeric", month: "long", day: "numeric",
+        timeZone: dateOnly ? "UTC" : "Asia/Tehran",
+      }).format(date);
+    } catch (_) {
+      return fa(raw.slice(0, 10));
+    }
+  }
+
+  /* مبلغ‌های متن رضایت فقط از سرور می‌آیند؛ تا رسیدن پاسخ، عدد حدسی نشان نمی‌دهیم. */
+  function ruleMoney(key) {
+    var value = state.intro && state.intro[key];
+    return value === undefined || value === null ? "—" : money(value);
   }
 
   function commitment() {
@@ -256,11 +287,11 @@
     var intro = state.intro || {};
     var math = el("div", { class: "aop-commit-math" }, [
       el("div", { class: "aop-commit-stat" }, [
-        el("b", { text: money(intro.per_task_amount || 10000) }),
+        el("b", { text: ruleMoney("per_task_amount") }),
         el("span", { text: "به ازای هر فعالیت انجام‌نشده" }),
       ]),
       el("div", { class: "aop-commit-stat" }, [
-        el("b", { text: money(intro.daily_cap || 50000) }),
+        el("b", { text: ruleMoney("daily_cap") }),
         el("span", { text: "سقف جریمهٔ هر روز" }),
       ]),
     ]);
@@ -270,6 +301,7 @@
       el("div", { class: "aop-commit-actions" }, [
         el("button", {
           class: "aop-commit-btn aop-commit-btn--primary", type: "button", text: "جریمه رو قبول می‌کنم",
+          disabled: (state.loading || !state.intro) ? "disabled" : null,
           onclick: function () { state.step = "confirm"; render(); },
         }),
         el("button", {
@@ -287,8 +319,8 @@
     return el("div", {}, [
       el("p", { class: "aop-commit-body", text: "برای فعال‌شدن تعهد، یک بار دیگر تأیید کن. از این لحظه فعالیت‌هایی که خودت انتخاب می‌کنی و مهلتشان بگذرد، مشمول جریمهٔ روزانه می‌شوند." }),
       el("ul", { class: "aop-commit-list" }, [
-        el("li", { class: "aop-commit-row" }, [el("span", { text: "مبلغ هر فعالیت انجام‌نشده" }), el("span", { class: "aop-commit-amount", text: money((state.intro || {}).per_task_amount || 10000) })]),
-        el("li", { class: "aop-commit-row" }, [el("span", { text: "سقف روزانه" }), el("span", { class: "aop-commit-amount", text: money((state.intro || {}).daily_cap || 50000) })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "مبلغ هر فعالیت انجام‌نشده" }), el("span", { class: "aop-commit-amount", text: ruleMoney("per_task_amount") })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "سقف روزانه" }), el("span", { class: "aop-commit-amount", text: ruleMoney("daily_cap") })]),
         el("li", { class: "aop-commit-row" }, [el("span", { text: "پرداخت" }), el("i", { text: "فقط با اقدام مستقیم خودت — بدون برداشت خودکار" })]),
       ]),
       el("div", { class: "aop-commit-actions" }, [
@@ -403,6 +435,7 @@
   function switchTab(id) {
     state.tab = id;
     state.error = "";
+    state.message = "";
     if (id === "disputes" && !state.disputes) {
       state.loading = true;
       render();
@@ -490,7 +523,7 @@
     var rows = (c.tasks || []).map(function (task) {
       var meta = el("span", { class: "aop-commit-meta" }, [
         el("b", { text: task.title || task.quest_client_id }),
-        task.due_date ? el("i", { text: "مهلت: " + fa(task.due_date) }) : el("i", { text: "مهلت نامشخص — معاف" }),
+        task.due_date ? el("i", { text: "مهلت: " + faDate(task.due_date) }) : el("i", { text: "مهلت نامشخص — معاف" }),
         statusLabel(task.status),
       ]);
       var canRemove = task.status !== "done" && task.status !== "canceled";
@@ -523,7 +556,7 @@
                 return el("li", { class: "aop-commit-row" }, [
                   el("span", { class: "aop-commit-meta" }, [
                     el("b", { text: q.title || q.id }),
-                    q.due ? el("i", { text: "مهلت: " + fa(String(q.due).slice(0, 10)) }) : null,
+                    q.due ? el("i", { text: "مهلت: " + faDate(String(q.due).slice(0, 10)) }) : null,
                     el("i", { text: "جریمهٔ احتمالی: " + money(amount) }),
                   ]),
                   el("button", { class: "aop-commit-btn aop-commit-mini aop-commit-mini--go", type: "button",
@@ -545,7 +578,7 @@
       ]),
       picker,
       el("p", { class: "aop-commit-hint",
-        text: "حذف یک فعالیت فقط تعهدِ آینده را متوقف می‌کند؛ جریمه‌های قبی پذیرفته‌شده دست‌نخورده می‌مانند." }),
+        text: "حذف یک فعالیت فقط تعهدِ آینده را متوقف می‌کند؛ جریمه‌های قبلیِ پذیرفته‌شده دست‌نخورده می‌مانند." }),
       statusBlock(),
     ]);
   }
@@ -555,10 +588,14 @@
     var invoices = st.invoices || [];
     var payments = st.payments || [];
     var rows = invoices.map(function (inv) {
+      var openInvoice = function () { state.invoice = inv; state.step = "invoice"; render(); };
       return el("li", { class: "aop-commit-row", tabindex: "0", role: "button",
-        onclick: function () { state.invoice = inv; state.step = "invoice"; render(); } }, [
+        onclick: openInvoice,
+        onkeydown: function (event) {
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openInvoice(); }
+        } }, [
         el("span", { class: "aop-commit-meta" }, [
-          el("b", { text: fa(inv.date) }),
+          el("b", { text: faDate(inv.date) }),
           decisionChip(inv.decision),
         ]),
         el("span", { class: "aop-commit-amount", text: money(inv.amount) }),
@@ -624,7 +661,7 @@
       var select = el("select", { class: "aop-commit-input", id: "aop-commit-dispute-invoice" },
         accepted.map(function (inv) {
           return el("option", { value: String(inv.id),
-            text: fa(inv.date) + " — " + money(inv.amount) + " (قابل پرداخت: " + money(inv.payable) + ")" });
+            text: faDate(inv.date) + " — " + money(inv.amount) + " (قابل پرداخت: " + money(inv.payable) + ")" });
         }));
       var amountInput = el("input", { class: "aop-commit-input", type: "number", min: "0", step: "1000",
         id: "aop-commit-dispute-amount" });
@@ -665,7 +702,7 @@
       el("ul", { class: "aop-commit-list" }, [
         el("li", { class: "aop-commit-row" }, [el("span", { text: "وضعیت" }), el("span", { class: "aop-commit-amount", text: "فعال" })]),
         el("li", { class: "aop-commit-row" }, [el("span", { text: "نسخهٔ قوانین (قفل‌شده)" }), el("span", { class: "aop-commit-amount", text: fa(c.rule_version) })]),
-        el("li", { class: "aop-commit-row" }, [el("span", { text: "زمان پذیرش" }), el("span", { class: "aop-commit-amount", text: fa(String(c.accepted_at).slice(0, 10)) })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "زمان پذیرش" }), el("span", { class: "aop-commit-amount", text: faDate(c.accepted_at) })]),
         el("li", { class: "aop-commit-row" }, [el("span", { text: "سقف روزانه" }), el("span", { class: "aop-commit-amount", text: money((state.intro || {}).daily_cap || 50000) })]),
       ]),
       el("div", { class: "aop-commit-actions" }, [
@@ -715,7 +752,11 @@
   }
 
   function accept() {
-    if (!state.intro) return;
+    if (!state.intro) {
+      state.error = "متن تعهد هنوز از سرور نرسیده؛ چند لحظه بعد دوباره تلاش کن.";
+      render();
+      return;
+    }
     state.loading = true;
     state.error = "";
     render();
@@ -726,7 +767,8 @@
       .then(function () {
         state.loading = false;
         state.message = "تعهد فعال شد. هر روز فقط یک صورتحساب برایت صادر می‌شود.";
-        state.step = "done";
+        state.step = "home";
+        state.tab = "home";
         return refreshStatus();
       })
       .then(function () { render(); })
@@ -946,8 +988,10 @@
     var hadFocusInPanel = !!host.querySelector(".aop-commit-panel") &&
       host.querySelector(".aop-commit-panel").contains(document.activeElement);
     host.replaceChildren(scrim);
-    if (!hadFocusInPanel) {
-      var focusTarget = panel.querySelector(".aop-commit-btn--primary, .aop-commit-close");
+    /* عنصرِ فوکوس‌دار با replaceChildren از DOM حذف می‌شود و فوکوس روی body می‌افتد؛
+       در این حالت حبس فوکوس غیرفعال می‌شد. پس اگر فوکوس داخل پنل جدید نیست، برمی‌گردانیمش. */
+    if (!hadFocusInPanel || !panel.contains(document.activeElement)) {
+      var focusTarget = panel.querySelector(".aop-commit-btn--primary:not([disabled]), .aop-commit-close");
       if (focusTarget) { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }
     }
   }

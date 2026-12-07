@@ -296,21 +296,44 @@
 
   /* درخواست عمومی برای پل‌های بیرونی (فرمان صوتی): بدون باز کردن پنل. */
   function askAssistant(text, done) {
+    var retried = false, fin = false;
+    function finish(err, data) {
+      if (fin) return;
+      fin = true;
+      setState('ready');
+      setBusy(false);
+      try { done(err, data); } catch (e) { /* noop */ }
+    }
+    function ensureCsrf() {
+      if (csrfToken()) return Promise.resolve();
+      return fetch('/api/v1/auth/csrf/', { credentials: 'same-origin' }).catch(function () {});
+    }
+    function attempt() {
+      return ensureCsrf()
+        .then(function () { return apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey); })
+        .then(function (data) {
+          AOP.idemKey = newIdem();
+          if (data.session_id) saveSession(data.session_id);
+          if (data.ui_action === 'commitment-open') {
+            try { window.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} })); } catch (e) { /* noop */ }
+          }
+          if (data.pending && data.pending.token && AOP.root) open();
+          finish(null, data);
+        })
+        .catch(function (err) {
+          err = err || new Error('net');
+          if (!retried && (err.status === 404 || (err.status === 403 && err.code !== 'not_authenticated'))) {
+            retried = true;
+            if (err.status === 404) saveSession('');
+            else document.cookie = 'csrftoken=; Max-Age=0; path=/';
+            return attempt();
+          }
+          finish(err);
+        });
+    }
     setBusy(true);
     setState('thinking');
-    apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
-      .then(function (data) {
-        AOP.idemKey = newIdem();
-        if (data.session_id) saveSession(data.session_id);
-        if (data.ui_action === 'commitment-open') {
-          try { window.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} })); } catch (e) { /* noop */ }
-        }
-        if (data.pending && data.pending.token && AOP.root) open();
-        setState('ready');
-        done(null, data);
-      })
-      .catch(function (err) { setState('ready'); done(err || new Error('net')); })
-      .then(function () { setBusy(false); });
+    attempt();
   }
 
   function sendText(text) {

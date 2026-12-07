@@ -70,6 +70,7 @@
   // که فقط «شد» را می‌گفت و تا بستن کامل تب پابرجا می‌ماند. حالا: ۴۵ ثانیه فاصله
   // بین تلاش‌ها، حداکثر ۳ تلاش خودکار، و بعد پیام خطای قابل‌اقدام؛ دکمهٔ همان
   // پیام با force سد را دور می‌زند پس هیچ‌وقت بن‌بست («صفحه را کامل ببند») نیست.
+  var warnedAt=0;
   var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3;
   function readAttempt(){
     var raw=null;
@@ -105,9 +106,10 @@
     if(!force&&document.hidden)return;
     // کلیک صریح کاربر = اجازهٔ به‌روزرسانی، حتی اگر ویرایشگر باز باشد. اما اگر متنی
     // واقعاً ذخیره نشده باشد، باز هم اول هشدار می‌دهیم تا داده از دست نرود.
-    if(force&&unsaved()){
-      // متن دقیقاً بگوید چه چیزی مانع است، نه یک پیام مبهم.
-      show('متنی ذخیره‌نشده داری. اول ذخیره کن، بعد به‌روزرسانی را بزن.');
+    if(force&&unsaved()&&Date.now()-warnedAt>10000){
+      // هشدار فقط یک بار؛ بار دوم دکمه حتماً کار می‌کند (بن‌بست ندارد).
+      warnedAt=Date.now();
+      show('متنی ذخیره‌نشده داری. اگر مهم نیست، دوباره «به‌روزرسانی» را بزن.');
       return;
     }
     if(!force&&unsafe()){show();return;}
@@ -124,6 +126,7 @@
     navigating=true;
     var url=new URL(location.href);url.searchParams.set('_aop_release',pending);
     location.replace(url.href); // Cache-bust HTML; its versioned assets follow the new release.
+    setTimeout(function(){navigating=false;},8000); // ناوبری ناموفق دکمه را برای همیشه قفل نکند.
   }
   function readRecord(){
     try{
