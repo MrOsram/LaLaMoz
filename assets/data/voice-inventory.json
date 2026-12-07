@@ -128,159 +128,47 @@
   "grammarSource": "assets/js/voice-vocabulary.js",
   "terms": [
     {
-      "text": "(?:(?:برام|برای من) )?(?:(?:یک|یه) )?ماموریت(?: جدید)?",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "(?:(?:برو(?: به)?|رفتن به|ببرم به) (?:بخش |صفحه )?(?:ماموریت(?: ها)?|مامورت)(?: و)? )?",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "(?:با (?:عنوان|نام|اسم)|به نام|به اسم) (.+)$",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "(?:با (?:عنوان|نام|اسم)|به نام|به اسم) (.+?)",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "(?:ثبت کن|ایجاد کن|بساز|درست کن|اضافه کن|باز کن)",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "(آزمایشی)",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "(خالی)",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "(ساعت لحظه‌ای)",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "(قابل پرداخت:",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "(پروکسی) پاسخ می‌دهد و این دستگاه به آن متصل نشده است — بنابراین به‌جای",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": ")؛ مبلغ مورد اختلاف از قابل‌پرداخت جدا شد.",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "+ خانه",
+      "text": "— به‌زودی",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "+ ستون تازه",
+      "text": "— خانهٔ مقصد را انتخاب کن.",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "+۱",
+      "text": "— متن سلول",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "،",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/ai-fast-chat.js",
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "٫",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "٬",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
       "text": ". تصمیم با شماست.",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "ACTIVITY · ثبت فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "BMI تو زیر ۱۸٫۵ه؛ کاهش وزن ایمن نیست.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "Enter برای ثبت؛ Shift+Enter برای خط جدید.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "LaLaMoz رو مثل یه برنامه باز کن؛ برای نصب، درخواست مرورگر رو تأیید کن.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
-      "text": "LaLaMoz؛ همراه هوشمند مدیریت زندگی، از هدف‌ها و مهارت‌ها تا سلامت و برنامه‌های روزانه.",
-      "sources": [
-        "index.html"
-      ]
-    },
-    {
-      "text": "NUTRITION · ثبت خوراک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "SECTIONS · بخش‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "Safari یا Chrome",
-      "sources": [
-        "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "XP تمرینی",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "XP روزانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "s استراحت",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -293,18 +181,6 @@
       "text": "«دستور ضرب محتوای شمارهٔ یک در محتوای شمارهٔ دو»",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "· حدود",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "· گفتار:",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -332,23 +208,321 @@
       ]
     },
     {
-      "text": "،",
+      "text": "(?:(?:برام|برای من) )?(?:(?:یک|یه) )?ماموریت(?: جدید)?",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "(?:(?:برو(?: به)?|رفتن به|ببرم به) (?:بخش |صفحه )?(?:ماموریت(?: ها)?|مامورت)(?: و)? )?",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "(?:با (?:عنوان|نام|اسم)|به نام|به اسم) (.+?)",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "(?:با (?:عنوان|نام|اسم)|به نام|به اسم) (.+)$",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "(?:ثبت کن|ایجاد کن|بساز|درست کن|اضافه کن|باز کن)",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "(آزمایشی)",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "(پروکسی) پاسخ می‌دهد و این دستگاه به آن متصل نشده است — بنابراین به‌جای",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "(خالی)",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "(ساعت لحظه‌ای)",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "(قابل پرداخت:",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": ")؛ مبلغ مورد اختلاف از قابل‌پرداخت جدا شد.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "+ خانه",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "+ ستون تازه",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٠",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۰",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "٠١٢٣٤٥٦٧٨٩",
       "sources": [
         "aop-entry.html",
-        "assets/js/ai-fast-chat.js",
+        "assets/js/aop-workout.js",
+        "assets/js/voice-dictation.js"
+      ]
+    },
+    {
+      "text": "۰۱۲۳۴۵۶۷۸۹",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/aop-workout.js",
+        "assets/js/commitment-daily.js",
+        "assets/js/numeral-fa.js",
+        "assets/js/site-tour.js",
+        "assets/js/voice-control.js",
+        "assets/js/voice-dictation.js"
+      ]
+    },
+    {
+      "text": "١",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۱",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۱ ساعت",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "۱) جعبه چیست؟",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "۱۰) محدودهٔ امنیت",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "۱۵ دقیقه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "٢",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۲",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۲ ساعت یا بیشتر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "۲) آینده‌نگری: ستون و سطر",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٣",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۳",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۳ تا ۱۲ ماه تمرین منظم",
+      "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "آب",
+      "text": "۳) نشانی خانه‌ها",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "آب (لیوان)",
+      "text": "۳۰ دقیقه",
       "sources": [
-        "assets/js/app.js"
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "٤",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۴",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۴) دو حالت نوشتن",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٥",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۵",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۵) فرمول و اتصال بین خانه‌ها",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٦",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۶",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۶) هم‌ترازی سطرها",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٧",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۷",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۷) ساعت لحظه‌ای",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٨",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۸",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۸) محاسبه و خطاها",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "٩",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۹",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "۹) هوش مصنوعی چه می‌کند؟",
+      "sources": [
+        "assets/js/magicbox-view.js"
       ]
     },
     {
@@ -358,34 +532,9 @@
       ]
     },
     {
-      "text": "آب روزانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "آب نوشیده‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "آب و وعده‌ها رو در طول روز ثبت کن؛ خواب و وزن رو هر روز. فعالیت رو فقط بعد از انجام وارد کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "آجیل",
       "sources": [
-        "aop-entry.html",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "آجیل مخلوط",
-      "sources": [
-        "assets/js/app.js"
+        "aop-entry.html"
       ]
     },
     {
@@ -419,12 +568,6 @@
       ]
     },
     {
-      "text": "آرمان؛ دستیار هوشمند لالاموز",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "آروم و بدون فشار",
       "sources": [
         "aop-entry.html"
@@ -437,13 +580,13 @@
       ]
     },
     {
-      "text": "آزمون موفق بود؛ فرمان شما شنیده شد. می‌توانید آموزش را تمام کنید.",
+      "text": "آزمون موفق بود؛ پایان آموزش را بزنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "آزمون موفق بود؛ پایان آموزش را بزنید.",
+      "text": "آزمون موفق بود؛ فرمان شما شنیده شد. می‌توانید آموزش را تمام کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -452,18 +595,6 @@
       "text": "آسان",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "آش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "آش رشته",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -486,18 +617,6 @@
       ]
     },
     {
-      "text": "آماده",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "آماده‌ام؛ بپرس یا ضبط کن",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "آماده‌ای؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -506,7 +625,6 @@
     {
       "text": "آمار",
       "sources": [
-        "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
@@ -515,12 +633,6 @@
       "text": "آمار و پیشرفت",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "آمار و گزارش عملکرد",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -542,12 +654,6 @@
       ]
     },
     {
-      "text": "آموزش مرحله‌ای",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "آموزش کامل",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -560,12 +666,6 @@
       ]
     },
     {
-      "text": "آنلاین",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "آنچه می‌خواهید در سلول‌ها بنویسیم، شرح دهید…",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -575,12 +675,6 @@
       "text": "آهسته و پیوسته",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "آهن",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -608,6 +702,12 @@
       ]
     },
     {
+      "text": "آینده‌نگری — برنامه‌ریزی کلی",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
       "text": "آینده‌نگری باز است.",
       "sources": [
         "assets/js/voice-control.js"
@@ -626,33 +726,9 @@
       ]
     },
     {
-      "text": "آینده‌نگری — برنامه‌ریزی کلی",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
       "text": "ا",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "ابتدا دکمهٔ شروع آزمون را بزنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "ابتدا شرح خوراک را بنویس",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ابتدا عنوان ماموریت را وارد کنید یا بگویید.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -663,6 +739,18 @@
     },
     {
       "text": "ابتدا پیش‌نویس ماموریت صوتی را باز کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "ابتدا دکمهٔ شروع آزمون را بزنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "ابتدا عنوان ماموریت را وارد کنید یا بگویید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -730,12 +818,6 @@
       ]
     },
     {
-      "text": "اتصال برقرار نشد؛ اینترنت رو بررسی کن.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "اتصال به آرمان برقرار نشد؛ دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -763,24 +845,6 @@
       "text": "اتصال سرویس تشخیص گفتار برقرار نشد؛ اینترنت و پشتیبانی مرورگر را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "اتصال مستقیم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اتصال یا پردازش پاسخ هوش مصنوعی انجام نشد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اتصال، حافظه و تاییدها",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -820,18 +884,6 @@
       ]
     },
     {
-      "text": "ارتباط با هسته برقرار نشد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ارتباط با هسته برقرار نشد؛ دوباره تلاش کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "ارتباط داخلی آرمان برقرار نشد؛ صفحه را تازه‌سازی کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -850,18 +902,6 @@
       ]
     },
     {
-      "text": "ارتقا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ارتقای",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "ارجاع حذف‌شده",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -876,27 +916,7 @@
     {
       "text": "ارسال",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "ارسال پیام",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "از",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "از این بخش‌ها برای پیشبرد برنامهٔ روزانه استفاده کن.",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -930,15 +950,15 @@
       ]
     },
     {
-      "text": "از مأموریت‌ها کار تازه بساز و موعدش را مشخص کن. فقط وقتی انجام شد، تکمیلش کن.",
+      "text": "از کجا شروع کنیم؟",
       "sources": [
         "assets/js/site-tour.js"
       ]
     },
     {
-      "text": "از نقشهٔ ذهنی",
+      "text": "از مأموریت‌ها کار تازه بساز و موعدش را مشخص کن. فقط وقتی انجام شد، تکمیلش کن.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/site-tour.js"
       ]
     },
     {
@@ -948,21 +968,9 @@
       ]
     },
     {
-      "text": "از کجا شروع کنیم؟",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
       "text": "ازدواج",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "استامبولی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -996,19 +1004,7 @@
       ]
     },
     {
-      "text": "اسم و مقدار غذا را در یک جمله وارد کن؛ سیستم ارزش غذایی را تخمین می‌زند.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "اسکرول بالا",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "اسکرول راست",
       "sources": [
         "assets/js/voice-commands.js"
       ]
@@ -1021,6 +1017,12 @@
     },
     {
       "text": "اسکرول چپ",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "اسکرول راست",
       "sources": [
         "assets/js/voice-commands.js"
       ]
@@ -1062,31 +1064,19 @@
       ]
     },
     {
-      "text": "اطلاعات هسته",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اعتبار تا",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "اعتراض ثبت شد (",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "اعتراضی ثبت نشده است.",
+      "text": "اعتراض‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "اعتراض‌ها",
+      "text": "اعتراضی ثبت نشده است.",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -1158,6 +1148,24 @@
       ]
     },
     {
+      "text": "اگر الان خارج شوی، پیشرفت این حرکت ذخیره نمی‌شود.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "اگر جایی «ساعت لحظه‌ای» بنویسی، همان خانه ساعت جاری را نشان می‌دهد و هر نیم دقیقه به‌روز می‌شود.",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "اگه مرورگرت پشتیبانی کنه، می‌تونی LaLaMoz رو به صفحهٔ اصلی اضافه کنی.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "الان وقت خوبیه برای ساخت عادت سالم",
       "sources": [
         "aop-entry.html"
@@ -1166,7 +1174,6 @@
     {
       "text": "امروز",
       "sources": [
-        "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -1178,12 +1185,6 @@
     },
     {
       "text": "امروز انجام شد",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "امروز هنوز انجام نشده",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -1201,6 +1202,12 @@
       ]
     },
     {
+      "text": "امروز هنوز انجام نشده",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "امروزم",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -1209,7 +1216,6 @@
     {
       "text": "انبار",
       "sources": [
-        "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
@@ -1225,12 +1231,6 @@
       "text": "انبار، چت و جعبه",
       "sources": [
         "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "انتخاب روز برنامه",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -1252,21 +1252,15 @@
       ]
     },
     {
-      "text": "انتخاب نمودارها",
+      "text": "انتخاب گزینه در این مرورگر ممکن نیست.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
       "text": "انتخاب و فعال‌سازی",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "انتخاب گزینه در این مرورگر ممکن نیست.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -1288,15 +1282,8 @@
       ]
     },
     {
-      "text": "انجام شد ✓",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "انجام‌شده",
       "sources": [
-        "assets/js/app.js",
         "assets/js/commitment-daily.js"
       ]
     },
@@ -1326,38 +1313,6 @@
       ]
     },
     {
-      "text": "اهداف",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/quick-access.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "اهداف ثبت‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اهداف ماهانه",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "اهداف و نقشه",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "اهدافم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
       "text": "اوج انرژی در شب",
       "sources": [
         "aop-entry.html"
@@ -1382,27 +1337,28 @@
       ]
     },
     {
-      "text": "اگر الان خارج شوی، پیشرفت این حرکت ذخیره نمی‌شود.",
+      "text": "اهداف",
       "sources": [
-        "assets/js/aop-workout.js"
+        "assets/js/quick-access.js",
+        "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "اگر تمرین داشتی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اگر جایی «ساعت لحظه‌ای» بنویسی، همان خانه ساعت جاری را نشان می‌دهد و هر نیم دقیقه به‌روز می‌شود.",
+      "text": "اهداف ماهانه",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "اگه مرورگرت پشتیبانی کنه، می‌تونی LaLaMoz رو به صفحهٔ اصلی اضافه کنی.",
+      "text": "اهداف و نقشه",
       "sources": [
-        "assets/js/install-prompt.js"
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "اهدافم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1412,15 +1368,15 @@
       ]
     },
     {
-      "text": "ایجاد ماموریت",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
       "text": "ایجاد کن",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ایجاد ماموریت",
+      "sources": [
+        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -1448,19 +1404,13 @@
       ]
     },
     {
-      "text": "این بخش بارگذاری نشد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "این برنامه رو شروع کنم؟",
+      "text": "این برنامه پیدا نشد.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "این برنامه پیدا نشد.",
+      "text": "این برنامه رو شروع کنم؟",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -1472,21 +1422,15 @@
       ]
     },
     {
-      "text": "این جریمه رو رد کردی؛ بدهی ثبت نشد.",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
       "text": "این جریمه رو پذیرفتی. مبلغ قابل پرداخت:",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "این حافظه فقط برای همین مرورگر یا حسابه و از بقیه جداست.",
+      "text": "این جریمه رو رد کردی؛ بدهی ثبت نشد.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -1514,12 +1458,6 @@
       ]
     },
     {
-      "text": "این فعالیت پیدا نشد؛ نوع، مدت و کالری رو دستی وارد کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -1535,6 +1473,18 @@
       "text": "این قسمت فعلاً در دسترس نیست؛ می‌توانی به مرحلهٔ بعد بروی.",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "این گزینه در فهرست فعال پیدا نشد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "این گزینه دیگر در دسترس نیست.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -1568,30 +1518,6 @@
       ]
     },
     {
-      "text": "این پنل از چت اصلی و فرمان صوتی هم باز می‌شه؛ کاشی جدا نداره.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "این کار قبلاً انجام شده یا لغو شده.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "این گزینه در فهرست فعال پیدا نشد.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "این گزینه دیگر در دسترس نیست.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1607,12 +1533,6 @@
       "text": "اینده نگری",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "با ارتقای مهارت‌های پایه، مهارت‌های جدید باز می‌شوند.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -1634,15 +1554,15 @@
       ]
     },
     {
-      "text": "با توجه به مهارت‌ها و اهدافم، مسیر یادگیری بعدی را پیشنهاد بده و اگر لازم است مهارتی را ارتقا بده.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "با جمع شارژ می‌شم",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "با چند پرسش کوتاه، برنامه‌ی مناسب را پیدا می‌کنیم.",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -1658,39 +1578,15 @@
       ]
     },
     {
-      "text": "با چند پرسش کوتاه، برنامه‌ی مناسب را پیدا می‌کنیم.",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "بادام",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "بارگذاری تمرین‌ها طول کشید. اینترنت رو بررسی کن و دوباره تلاش کن.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "باز",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "باز کردن",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "باز کردن جعبهٔ جادویی…",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -1712,37 +1608,6 @@
       ]
     },
     {
-      "text": "بازه خارج از شبکه است.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "بازه شامل سلول ناموجود است؛ ابتدا ابعاد شبکه را تنظیم کنید.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "بازه معتبر نیست؛ نمونه: A1:B3",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "بازهٔ فرمول نامعتبر است.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "بازو",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "بازکردن در Chrome",
       "sources": [
         "assets/js/browser-guidance.js"
@@ -1752,7 +1617,6 @@
       "text": "بازگشت",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js",
         "assets/js/commitment-daily.js",
         "assets/js/voice-vocabulary.js"
       ]
@@ -1782,12 +1646,6 @@
       ]
     },
     {
-      "text": "بازگشت به خانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "بازگشت به سلامت",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1797,6 +1655,36 @@
       "text": "بازگشت به مرحلهٔ قبل",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "بازو",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "بازه خارج از شبکه است.",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "بازه شامل سلول ناموجود است؛ ابتدا ابعاد شبکه را تنظیم کنید.",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "بازهٔ فرمول نامعتبر است.",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "بازه معتبر نیست؛ نمونه: A1:B3",
+      "sources": [
+        "assets/js/magicbox-engine.js"
       ]
     },
     {
@@ -1836,16 +1724,9 @@
       ]
     },
     {
-      "text": "بالا رفتن از پله",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "بالاتنه",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -1915,12 +1796,6 @@
       ]
     },
     {
-      "text": "بدون برنامه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "بدون تجهیزات",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1936,24 +1811,6 @@
       "text": "بدون وسیله یا با حداقل تجهیزات",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "برآورد خودکار و ثبت در سیستم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برآورد رو بررسی کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برآورد فعالیت",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -1987,33 +1844,9 @@
       ]
     },
     {
-      "text": "برای استفاده از آرمان، اول وارد حسابت شو.",
+      "text": "برای پرسش از آرمان ابتدا وارد حساب خود شوید.",
       "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "برای این هفته داده‌ای ثبت نشده است.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برای برآورد کالری، وزنی بین ۲۰ تا ۳۰۰ کیلوگرم وارد کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برای بستن، بیرون پنجره یا × را بزن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برای ثبت انتخاب کن",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -2023,15 +1856,15 @@
       ]
     },
     {
-      "text": "برای نصب و استفادهٔ بهتر، در",
+      "text": "برای کادر عددی، عدد را با رقم بگویید؛ دوباره دیکته را شروع کنید.",
       "sources": [
-        "assets/js/browser-guidance.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "برای هر جلسه چقدر وقت داری؟",
+      "text": "برای نصب و استفادهٔ بهتر، در",
       "sources": [
-        "assets/js/aop-workout.js"
+        "assets/js/browser-guidance.js"
       ]
     },
     {
@@ -2047,46 +1880,15 @@
       ]
     },
     {
-      "text": "برای پرسش از آرمان ابتدا وارد حساب خود شوید.",
+      "text": "برای هر جلسه چقدر وقت داری؟",
       "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "برای کادر عددی، عدد را با رقم بگویید؛ دوباره دیکته را شروع کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "بربری",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برخی فعالیت‌ها کالری ندارند؛ مقادیر تخمینی‌اند",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برداشت‌ها",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
       "text": "بررسی",
       "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "بررسی و تصمیم",
-      "sources": [
-        "assets/js/commitment-daily.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2096,15 +1898,21 @@
       ]
     },
     {
-      "text": "بررسی…",
+      "text": "بررسی و تصمیم",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "برش",
+      "text": "برگرد",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "برگشت",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2120,6 +1928,12 @@
       ]
     },
     {
+      "text": "برنامهٔ تمرین با وزن بدن",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "برنامه تمرین در خانه",
       "sources": [
         "assets/js/voice-vocabulary.js"
@@ -2129,18 +1943,6 @@
       "text": "برنامه ذخیره نشد. اتصال رو بررسی کن و دوباره بزن؛ جواب‌هات موندن.",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "برنامهٔ تمرین با وزن بدن",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "برنامهٔ تمرینی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2162,13 +1964,13 @@
       ]
     },
     {
-      "text": "برنامه‌ای با این فیلتر پیدا نشد.",
+      "text": "برنامه‌ای با این پروفایل پیدا نشد. می‌تونی از مرور برنامه‌ها انتخاب کنی.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "برنامه‌ای با این پروفایل پیدا نشد. می‌تونی از مرور برنامه‌ها انتخاب کنی.",
+      "text": "برنامه‌ای با این فیلتر پیدا نشد.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -2222,18 +2024,6 @@
       ]
     },
     {
-      "text": "برنج",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برنج سفید",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "برو آخر صفحه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -2276,6 +2066,18 @@
       ]
     },
     {
+      "text": "برو به پایین",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "برو به چپ",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
       "text": "برو به راست",
       "sources": [
         "assets/js/voice-commands.js"
@@ -2291,24 +2093,6 @@
       "text": "برو به ماموریت ها و فیلتر در انتظار",
       "sources": [
         "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "برو به پایین",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "برو به چپ",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "برو راست",
-      "sources": [
-        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -2330,27 +2114,15 @@
       ]
     },
     {
+      "text": "برو راست",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
       "text": "برون‌گرا",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "برگر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "برگرد",
-      "sources": [
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "برگشت",
-      "sources": [
-        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2369,8 +2141,6 @@
       "text": "بستن",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/arman.js",
         "assets/js/auth-ui.js",
         "assets/js/commitment-daily.js",
         "assets/js/dialog-accessibility.js",
@@ -2397,55 +2167,10 @@
       ]
     },
     {
-      "text": "بستن دسترسی سریع",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "بستن دستیار",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "بستن راهنما",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/app.js",
-        "assets/js/dialog-accessibility.js",
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "بستن فهرست",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "بستن فهرست فعالیت‌ها",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
       "text": "بستن پنل صوتی",
       "sources": [
         "assets/js/voice-commands.js",
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "بستن پیام بازگردانی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "بستن پیشنهاد نصب",
-      "sources": [
-        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -2455,9 +2180,29 @@
       ]
     },
     {
-      "text": "بستنی",
+      "text": "بستن پیشنهاد نصب",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "بستن دسترسی سریع",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "بستن راهنما",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/dialog-accessibility.js",
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "بستن فهرست فعالیت‌ها",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
@@ -2491,9 +2236,39 @@
       ]
     },
     {
+      "text": "بگو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بگو ببینم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "بگو چه کمکی از دستم برمیاد؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "بله، شروع کن",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "بودجه",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "بودجه‌بندی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -2557,39 +2332,8 @@
       ]
     },
     {
-      "text": "بودجه",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "بودجه‌بندی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "بگو",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "بگو ببینم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "بگو چه کمکی از دستم برمیاد؟",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
       "text": "بیست",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -2603,12 +2347,6 @@
       "text": "بیش از ۱ سال تمرین منظم",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "بیشتر",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2630,63 +2368,414 @@
       ]
     },
     {
-      "text": "تأیید اجرای عملیات",
+      "text": "پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد.",
       "sources": [
-        "assets/js/arman.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
-      "text": "تأیید انتخاب",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "تأیید برآورد و ثبت فعالیت در سلامت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تأیید عملیات",
+      "text": "پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "تأیید فرمان",
+      "text": "پاسخ AI تغییری پیشنهاد نکرده است.",
       "sources": [
-        "assets/js/voice-control.js"
+        "assets/js/magicbox-engine.js"
       ]
     },
     {
-      "text": "تأیید لازم است",
+      "text": "پاسخ AI قابل خواندن نبود؛ هیچ تغییری اعمال نشد.",
       "sources": [
-        "assets/js/arman.js"
+        "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "تأیید می‌کنم",
+      "text": "پاسخ AI کامل نیست؛ هیچ تغییری اعمال نشد. محدوده را کوچک‌تر کنید.",
       "sources": [
-        "assets/js/arman.js"
+        "assets/js/magicbox-engine.js"
       ]
     },
     {
-      "text": "تأیید نهایی تعهد",
+      "text": "پاسخ AI معتبر نیست؛ هیچ تغییری اعمال نشد.",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پاسخ‌های AI در چت خوانده شوند",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پاسخی دریافت نشد. دوباره امتحان کن.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پاک",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پاک کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پانزده",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پانزدهم",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پایان این بخش",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "پایان جلسه",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پایان دیکته",
+      "sources": [
+        "assets/js/voice-control.js",
+        "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "پایین",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "پایین‌تنه",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پخش زنده در این صفحه مسدود است — بازی زنده را در پنجرهٔ خودش ببین.",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پخش زنده قلمرو",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پخش زنده لالاموز کروسیدر",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پذیرفته‌شده",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "تأیید و ثبت فعالیت",
+      "text": "پر کردن با AI",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-view.js"
       ]
     },
     {
-      "text": "تأیید پذیرش جریمه",
+      "text": "پرداخت",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت #",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت آزمایشی",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌نشده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداخت‌های ثبت‌شده",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرداختی ثبت نشده است.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "پرسش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پروژه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پروژه ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پروژهٔ شخصی",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "پروژه‌ام",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پروژه‌ای و انعطاف‌پذیر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پروژه‌ها",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پروفایل",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "پروفایل بدن (از ورود AOP):",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پروفایل تمرینی ثبت نشده است.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پروفایل تمرینی:",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پروفایل زندگی (از ورود AOP):",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پروفایل:",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پس‌انداز",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پشتیبان و ادامهٔ راه",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "پنج",
+      "sources": [
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پنجرهٔ نصب باز نشد؛ از منوی مرورگر گزینهٔ نصب یا افزودن به صفحهٔ اصلی را انتخاب کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "پنجم",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پنل صوتی بسته شد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پیاده‌روی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پیاده‌روی سبک یا ۱–۲ روز ورزش در هفته",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پیام به مشاور",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیامت را دیدم. در حال حاضر مغز هوش مصنوعی این نصب فقط از مسیر سرور",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پیش از حرکت بعدی",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیشرفت",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پیشرفت جلسه",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیشرفت راهنما",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "پیشرفته",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیش‌نمایش روز اول",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیش‌نویس تغییر کرد؛ آن را بررسی کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پیش‌نویس لغو شد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پیش‌نویس ماموریت باز می‌شود؛ عنوان را بررسی و ثبت را تأیید کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پیشنهاد",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پیشنهاد بر اساس پروفایل",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیشنهاد هوش مصنوعی",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیشنهادم رو ببین. اگر قبول داری تأیید کن؛ اگر نه، برنامه‌های دیگه رو نشونت می‌دم.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیوند را انتخاب و کپی کن.",
+      "sources": [
+        "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "پیوند سایت برای کپی",
+      "sources": [
+        "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "پیوند کپی شد؛ در مرورگر بازش کن.",
+      "sources": [
+        "assets/js/browser-guidance.js"
       ]
     },
     {
@@ -2708,18 +2797,6 @@
       ]
     },
     {
-      "text": "تاریخچه این گفتگو پاک شد.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "تاریخچه بارگذاری نشد؛ از نو شروع کن.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "تاریخچه‌ی اخیر",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2729,18 +2806,6 @@
       "text": "تاریخچه‌ی تمرین",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تافتون",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تایید",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2770,33 +2835,39 @@
       ]
     },
     {
-      "text": "تبدیل صدا به متن…",
+      "text": "تأیید انتخاب",
       "sources": [
-        "assets/js/arman.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "تبدیل گره موجود نقشه ذهنی به هدف مرتبط؛ با شناسه واقعی گره از وضعیت نقشه.",
+      "text": "تأیید پذیرش جریمه",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "تبدیل گره ناموفق",
+      "text": "تأیید عملیات",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تأیید فرمان",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تأیید نهایی تعهد",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
       "text": "تبریک",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "تحرک (دقیقه)",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2818,40 +2889,15 @@
       ]
     },
     {
-      "text": "تحلیل با AI",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تحلیل متن و برآورد ارزش غذایی…",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "تحمل بیشتر و نفس‌های بهتر",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "تخم مرغ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تخمینی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "تخم‌مرغ",
       "sources": [
-        "aop-entry.html",
-        "assets/js/app.js"
+        "aop-entry.html"
       ]
     },
     {
@@ -2867,21 +2913,9 @@
       ]
     },
     {
-      "text": "ترجیحات",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "ترکیبی از هر دو",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "تست",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2897,13 +2931,13 @@
       ]
     },
     {
-      "text": "تشخیص گفتار در این مرورگر در دسترس نیست. فرمان را بنویسید یا مرورگر پشتیبانی‌شده را امتحان کنید.",
+      "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
       "sources": [
         "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
+      "text": "تشخیص گفتار در این مرورگر در دسترس نیست. فرمان را بنویسید یا مرورگر پشتیبانی‌شده را امتحان کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -2930,12 +2964,6 @@
       "text": "تعداد سطر و ستون باید عدد صحیح نامنفی باشد.",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "تعداد وعده‌ها",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -2975,12 +3003,6 @@
       ]
     },
     {
-      "text": "تغذیه، خواب و تحرک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "تغذیهٔ خوب، انرژی و سلامتی بیشتری می‌ده",
       "sources": [
         "aop-entry.html"
@@ -3011,17 +3033,45 @@
       ]
     },
     {
+      "text": "تکرار",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تکرار تمام",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تکراری",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تک‌روزه",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تکمیل و پیشنهاد برنامه",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "تلاش دوباره",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
       "text": "تمام بدن",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -3056,18 +3106,6 @@
       ]
     },
     {
-      "text": "تمرین امروز ▶",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تمرین با وزنه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "تمرین بعدی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3080,9 +3118,9 @@
       ]
     },
     {
-      "text": "تمرین ها",
+      "text": "تمرین کردم",
       "sources": [
-        "assets/js/voice-commands.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3092,9 +3130,9 @@
       ]
     },
     {
-      "text": "تمرین کردم",
+      "text": "تمرین ها",
       "sources": [
-        "assets/js/ai-fast-chat.js"
+        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -3124,42 +3162,35 @@
       ]
     },
     {
-      "text": "تنظیم مقدار",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "تنظیم کن",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
     },
     {
+      "text": "تنظیم مقدار",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "تنظیمات",
       "sources": [
-        "assets/js/app.js",
         "assets/js/commitment-daily.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "تنظیمات اتصال",
+      "text": "تنظیمات ← اتصال هوش مصنوعی، پروکسی سرور را انتخاب کن.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
       "text": "تنظیمات صدای راهنما",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تنظیمات ← اتصال هوش مصنوعی، پروکسی سرور را انتخاب کن.",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3187,12 +3218,6 @@
       ]
     },
     {
-      "text": "توضیح کوتاه فارسی درباره فرض مقدار",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "توقف تعهد برای آینده",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -3207,7 +3232,6 @@
     {
       "text": "توقف شنیدن",
       "sources": [
-        "assets/js/app.js",
         "assets/js/voice-commands.js",
         "assets/js/voice-vocabulary.js"
       ]
@@ -3220,71 +3244,15 @@
       ]
     },
     {
-      "text": "توقف ضبط",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "توقف پخش",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "توقف پخش صدا",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "تومان",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "تکرار",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تکرار تمام",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تکراری",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تکمیل طبقه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "تکمیل و پیشنهاد برنامه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تک‌روزه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "ثانیه",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -3300,46 +3268,10 @@
       ]
     },
     {
-      "text": "ثبت تعداد لیوان آب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت خواب و وزن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "ثبت خوراک",
       "sources": [
         "assets/js/voice-targets.js",
         "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "ثبت دستی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت دستی فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت دستی فعالیت بدنی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت روزانهٔ من",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3355,9 +3287,9 @@
       ]
     },
     {
-      "text": "ثبت لیوان آب",
+      "text": "ثبت کن",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3367,63 +3299,9 @@
       ]
     },
     {
-      "text": "ثبت مجدد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت مجدد همین مورد برای الان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت نشده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت هدف",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت هوشمند خوراک امروز",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت هوشمند فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ثبت کن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "ثبت یک لیوان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "جابه‌جایی:",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "جاروبرقی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3433,7 +3311,7 @@
       ]
     },
     {
-      "text": "جریمه رو قبول می‌کنم",
+      "text": "جریمهٔ احتمالی:",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -3445,7 +3323,7 @@
       ]
     },
     {
-      "text": "جریمهٔ احتمالی:",
+      "text": "جریمه رو قبول می‌کنم",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -3459,14 +3337,7 @@
     {
       "text": "جستجو",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "جستجو و دستورها",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -3494,6 +3365,14 @@
       ]
     },
     {
+      "text": "جعبهٔ جادویی",
+      "sources": [
+        "assets/js/magicbox-view.js",
+        "assets/js/quick-access.js",
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
       "text": "جعبه جادویی و آینده نگری",
       "sources": [
         "assets/js/voice-commands.js"
@@ -3503,20 +3382,6 @@
       "text": "جعبه ی جادویی",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "جعبهٔ جادویی",
-      "sources": [
-        "assets/js/magicbox-view.js",
-        "assets/js/quick-access.js",
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "جعبهٔ جادویی باز نشد؛ صفحه رو دوباره بارگذاری کن.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3562,33 +3427,9 @@
       ]
     },
     {
-      "text": "جمع امروز (تخمینی)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "جمع|مجموع",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "جوجه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "جوجه کباب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "جوجه کباب با برنج",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3598,9 +3439,143 @@
       ]
     },
     {
-      "text": "حافظهٔ اختصاصی تو",
+      "text": "چپ",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "چت",
+      "sources": [
+        "assets/js/voice-commands.js",
+        "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "چت؛ درخواست تا اجرا",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "چخبر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چطوری",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چطوری؟",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چند انتخابی؛ حداقل یک بخش",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "چند پرسش کوتاه و پیشنهاد برنامه همراه با دلیل",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "چند سؤال کوتاه می‌پرسم تا بهترین برنامه رو پیشنهاد بدم.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "چند گزینهٔ هم‌نام",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "چند گزینهٔ هم‌نام وجود دارد؛ انتخاب را دستی انجام دهید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "چه تجهیزاتی در دسترس داری؟",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "چه چیزی می‌خواهید بسازید؟",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "چه خبر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چه کار کنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چهار",
+      "sources": [
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "چهارده",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "چهاردهم",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "چهارم",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "چی کار کنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چیست",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چیه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3628,6 +3603,18 @@
       ]
     },
     {
+      "text": "حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حالت چت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "حالت حرف",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -3647,18 +3634,6 @@
     },
     {
       "text": "حالت عادی",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "حالت چت",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -3697,14 +3672,7 @@
       "text": "حذف",
       "sources": [
         "assets/js/ai-fast-chat.js",
-        "assets/js/app.js",
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "حذف از فهرست امروز (قابل بازگردانی)",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3717,12 +3685,6 @@
       "text": "حذف فعالیت، فقط تعهدهای آینده رو متوقف می‌کنه؛ جریمه‌های قبلیِ پذیرفته‌شده باقی می‌مونن.",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "حذف همهٔ وعده‌های امروز (قابل بازگردانی)",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3752,14 +3714,7 @@
     {
       "text": "حرکت",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "حرکت #",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -3772,12 +3727,6 @@
       "text": "حرکت بعدی",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "حرکت دیگر · نمایش همه",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -3811,21 +3760,16 @@
       ]
     },
     {
-      "text": "خالی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خاموش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خاموش کردن میکروفون",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "خانواده",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/magicbox-view.js"
       ]
     },
     {
@@ -3838,21 +3782,15 @@
       ]
     },
     {
-      "text": "خانه تازه",
-      "sources": [
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "خانه و برنامهٔ امروز",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
       "text": "خانه پر شده است؛ برای افزودن، اول خانه‌ای را حذف کن.",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "خانه تازه",
+      "sources": [
+        "assets/js/voice-vocabulary.js"
       ]
     },
     {
@@ -3865,6 +3803,12 @@
       "text": "خانهٔ قفل‌شده:",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "خانه و برنامهٔ امروز",
+      "sources": [
+        "assets/js/site-tour.js"
       ]
     },
     {
@@ -3888,13 +3832,6 @@
     {
       "text": "خانه‌های ستون",
       "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "خانواده",
-      "sources": [
-        "aop-entry.html",
         "assets/js/magicbox-view.js"
       ]
     },
@@ -3923,12 +3860,6 @@
       ]
     },
     {
-      "text": "خرما",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خروج از جلسه؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3947,21 +3878,9 @@
       ]
     },
     {
-      "text": "خطا رخ داد؛ جزئیات رو ببین.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "خطای اتصال به سرور",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "خطای داخلی سرور؛ گزارش ثبت شد.",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -3977,57 +3896,15 @@
       ]
     },
     {
-      "text": "خطای هسته:",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خلاصهٔ جریمهٔ امروز",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "خواب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خواب (ساعت)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خواب ثبت شد؛ وزن را بررسی کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خواب و وزن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خواب و وزن ثبت شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خوابیدم",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "خواندن اطلاعات بخش",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4057,14 +3934,7 @@
     {
       "text": "خوراک",
       "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خوراک لوبیا",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4077,18 +3947,6 @@
       "text": "خورده",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "خورش قورمه سبزی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خورش قیمه",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4122,24 +3980,6 @@
       ]
     },
     {
-      "text": "خیلی نرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "دارم فکر می‌کنم…",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "دارم گوش می‌دم…",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "داستان",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4164,28 +4004,9 @@
       ]
     },
     {
-      "text": "دانلود CSV",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "دانلود پشتیبان",
       "sources": [
-        "assets/js/app.js",
         "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "دانلود پشتیبان داده‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در production باید از پروکسی بک‌اند (Django) استفاده شود.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4198,18 +4019,6 @@
       "text": "در انتظار",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "در انتظار تایید تو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در انتظار طبقه قبل",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4257,8 +4066,6 @@
     {
       "text": "در حال انجام…",
       "sources": [
-        "assets/js/app.js",
-        "assets/js/arman.js",
         "assets/js/magicbox-view.js"
       ]
     },
@@ -4293,15 +4100,15 @@
       ]
     },
     {
-      "text": "در حال برآورد ارزش غذایی…",
+      "text": "در حال پرسش از آرمان…",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "در حال تحلیل…",
+      "text": "در حال پیدا کردن بخش…",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/site-tour.js"
       ]
     },
     {
@@ -4323,30 +4130,6 @@
       ]
     },
     {
-      "text": "در حال نوشتن؛ متن را بگویید یا «پایان دیکته» بگویید.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در حال پرسش از آرمان…",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "در حال پیدا کردن بخش…",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "در دسترس نیست",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "درخواست ثبت ماموریت تأیید شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -4365,24 +4148,6 @@
       ]
     },
     {
-      "text": "درخواست معتبر نیست.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "درخواست کاری را وارد کنید…",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "درخواستت رو بنویس…",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4392,12 +4157,6 @@
       "text": "درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "درخواست‌ها زیاده؛ کمی بعد دوباره تلاش کن.",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -4443,15 +4202,9 @@
       ]
     },
     {
-      "text": "دسترسی میکروفون داده نشد؛ از تنظیمات مرورگر اجازه بده.",
+      "text": "دستگاه باشگاه",
       "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "دستور",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -4467,12 +4220,6 @@
       ]
     },
     {
-      "text": "دستور جمع A1 با B2",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
       "text": "دستور جمع ستون ۲ شمارهٔ ۳ با محتوای یک",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -4480,6 +4227,12 @@
     },
     {
       "text": "دستور جمع محتوای یک تا محتوای پنج",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دستور جمع A1 با B2",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
@@ -4515,21 +4268,9 @@
       ]
     },
     {
-      "text": "دستگاه باشگاه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "دستی:",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "دستیار آرمان",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -4539,28 +4280,27 @@
       ]
     },
     {
-      "text": "دستیار فعلاً در دسترس نیست؛ کمی بعد امتحان کن.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "دستیار یا گفتار فعلاً در دسترس نیست؛ با مدیر تماس بگیر.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "دفتر تراکنش خالی بود.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "دقیقه",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "دکمهٔ «+ ستون تازه» در انتهای ستون‌ها.",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دکمهٔ «حذف ستون» در پایین ستون؛ برای اطمینان دو بار بزن.",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دلم گرفته",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -4571,12 +4311,6 @@
     },
     {
       "text": "دلم میخواد حرف",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "دلم گرفته",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -4606,37 +4340,10 @@
       ]
     },
     {
-      "text": "ده",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "دهم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
       "text": "دو",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "دو قاشق غذاخوری بستنی خوردم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "دو و نیم",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4664,39 +4371,22 @@
       ]
     },
     {
-      "text": "دوغ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "دوم",
       "sources": [
         "assets/js/magicbox-engine.js"
       ]
     },
     {
-      "text": "دوچرخه‌سواری",
+      "text": "ده",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "دویدن",
+      "text": "دهم",
       "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "دکمهٔ «+ ستون تازه» در انتهای ستون‌ها.",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "دکمهٔ «حذف ستون» در پایین ستون؛ برای اطمینان دو بار بزن.",
-      "sources": [
-        "assets/js/magicbox-view.js"
+        "assets/js/magicbox-engine.js"
       ]
     },
     {
@@ -4785,27 +4475,15 @@
       ]
     },
     {
-      "text": "ذخیره نشد؛ حافظهٔ مرورگر پره یا حالت خصوصی فعاله. ممکنه تغییرات اخیر از دست برن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رادار صفت‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "راست",
       "sources": [
         "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "راهنمای استفاده",
+      "text": "راه‌اندازی تشخیص گفتار ممکن نشد؛ دوباره تلاش کنید.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4839,27 +4517,9 @@
       ]
     },
     {
-      "text": "راه‌اندازی تشخیص گفتار ممکن نشد؛ دوباره تلاش کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "ربع",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "رتبه",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "رد",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4875,15 +4535,15 @@
       ]
     },
     {
-      "text": "رد شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "رد شد؛ بدهی ثبت نشد.",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "رد کردن استراحت",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -4899,63 +4559,15 @@
       ]
     },
     {
-      "text": "رد پیشنهاد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رد کردن استراحت",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "رد‌شده",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "رفتن به برنامهٔ تمرینی همین صفحه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "رفتن به تمرین",
       "sources": [
         "assets/js/aop-workout-integration.js"
-      ]
-    },
-    {
-      "text": "رفتن به تنظیمات",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رفتن به سلامت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رفتن به ماموریت‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رفتن به هدف‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "رفتن به هستهٔ AI",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4968,12 +4580,6 @@
       "text": "روتین",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "روز",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5001,45 +4607,9 @@
       ]
     },
     {
-      "text": "روز پیاپی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روز پیش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روزه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "روش نصب",
       "sources": [
         "assets/js/install-prompt.js"
-      ]
-    },
-    {
-      "text": "روشن / در حال فعال‌سازی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روند هفت روز گذشته",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5061,27 +4631,9 @@
       ]
     },
     {
-      "text": "زرشک پلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "زرشک پلو با مرغ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "زمان بندی",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "زمان تأیید تموم شد؛ دوباره درخواست بده.",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -5121,18 +4673,6 @@
       ]
     },
     {
-      "text": "زنجیرهٔ امروز هنوز شروع نشده؛ یک ماموریت کوچک یا ثبت آب و خواب کافیه.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "زنجیرهٔ فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "زیاد کردن",
       "sources": [
         "aop-entry.html"
@@ -5169,18 +4709,6 @@
       ]
     },
     {
-      "text": "سؤال",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "سؤال کاربر:",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "ساخت حساب",
       "sources": [
         "assets/js/auth-ui.js"
@@ -5196,12 +4724,6 @@
       "text": "ساخت ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "ساختار پاسخ هوش مصنوعی معتبر نبود؛ دوباره تلاش کن.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5223,12 +4745,6 @@
       ]
     },
     {
-      "text": "ساعت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "سال",
       "sources": [
         "aop-entry.html"
@@ -5241,45 +4757,21 @@
       ]
     },
     {
-      "text": "سالاد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سالاد شیرازی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سالاد فصل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سالمون",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "سانتی‌متر)",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "ساندویچ فلافل",
+      "text": "سؤال",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
-      "text": "سبک کار",
+      "text": "سؤال کاربر:",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -5293,12 +4785,6 @@
       "sources": [
         "assets/js/magicbox-engine.js",
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "ستون A",
-      "sources": [
-        "assets/js/magicbox-engine.js"
       ]
     },
     {
@@ -5320,13 +4806,19 @@
       ]
     },
     {
+      "text": "ستون حذف پیدا نشد.",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
       "text": "ستون حذف معتبر نیست.",
       "sources": [
         "assets/js/magicbox-engine.js"
       ]
     },
     {
-      "text": "ستون حذف پیدا نشد.",
+      "text": "ستون A",
       "sources": [
         "assets/js/magicbox-engine.js"
       ]
@@ -5335,18 +4827,6 @@
       "text": "سخت",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "سختی ماموریت‌های انجام‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سدیم",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5386,12 +4866,6 @@
       ]
     },
     {
-      "text": "سرویس گفتار پاسخ نداد؛ متن/صدا ناقصه.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "سری تمرین",
       "sources": [
         "assets/js/aop-workout.js"
@@ -5419,18 +4893,6 @@
       "text": "سطح تجربه‌ی تمرینی‌ات چقدره؟",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "سطح فعلی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سطح نهایی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5464,6 +4926,12 @@
       ]
     },
     {
+      "text": "سکه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سلام",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -5478,12 +4946,6 @@
       ]
     },
     {
-      "text": "سلامت امروز و سه روز اخیرت رو بررسی کن؛ اگه خسته‌ای یا کم خوابیدی، استراحت پیشنهاد بده.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "سلامت بلندمدت",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -5493,12 +4955,6 @@
       "text": "سلامت روزانه",
       "sources": [
         "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "سلامت و خوراک",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5532,26 +4988,6 @@
       ]
     },
     {
-      "text": "سنگک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سه",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "سه و نیم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "سوابق پرداخت",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -5570,64 +5006,16 @@
       ]
     },
     {
-      "text": "سوپ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سوپ جو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سوپ مرغ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "سویا",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "سکه",
+      "text": "سه",
       "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سیب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سیب زمینی سرخ کرده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سیب زمینی سرخ‌کرده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سیب‌زمینی سرخ‌کرده",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -5645,32 +5033,13 @@
     {
       "text": "سینه",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "سینه مرغ",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
       "text": "سیو",
       "sources": [
         "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "شاخص‌هایی رو که می‌خوای ببینی انتخاب کن؛ فقط داده‌های ثبت‌شده نمایش داده می‌شن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شام",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5688,8 +5057,7 @@
     {
       "text": "شانه",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -5717,12 +5085,6 @@
       ]
     },
     {
-      "text": "شبیه‌سازی شروع جلسه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "شب‌محور",
       "sources": [
         "aop-entry.html"
@@ -5735,21 +5097,9 @@
       ]
     },
     {
-      "text": "شرح خوراک",
+      "text": "شبیه‌سازی شروع جلسه",
       "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شرح فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شرح فعالیت و مدت آن را بنویس.",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -5768,12 +5118,6 @@
       "text": "شروع جلسه",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "شروع جلسهٔ امروز",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5796,6 +5140,12 @@
       ]
     },
     {
+      "text": "شروع کسب‌وکار",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "شروع می‌کنیم",
       "sources": [
         "assets/js/aop-workout.js"
@@ -5805,18 +5155,6 @@
       "text": "شروع و مأموریت‌ها",
       "sources": [
         "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "شروع کسب‌وکار",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "شروع گفتگوی تازه",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -5834,7 +5172,6 @@
     {
       "text": "شش",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
       ]
@@ -5843,12 +5180,6 @@
       "text": "ششم",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "شصت",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5864,27 +5195,21 @@
       ]
     },
     {
-      "text": "شغل / نقش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "شغل ثابت و درآمد منظم",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "شمارهٔ گزینه معتبر نیست.",
+      "text": "شکم",
       "sources": [
-        "assets/js/voice-control.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "شنا",
+      "text": "شمارهٔ گزینه معتبر نیست.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -5918,31 +5243,6 @@
       ]
     },
     {
-      "text": "شکلات",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شکم",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "شیش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "شیمی",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -5952,12 +5252,6 @@
       "text": "صبح بخیر",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "صبحانه",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5991,24 +5285,6 @@
       ]
     },
     {
-      "text": "صدای ضبط‌شده خیلی بلند بود؛ آروم‌تر صحبت کن.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "صدایی تشخیص داده نشد؛ دوباره بگو.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "صدایی ضبط نشد.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "صدور گزارش امروز",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -6029,7 +5305,6 @@
     {
       "text": "صفحه",
       "sources": [
-        "assets/js/app.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -6041,6 +5316,12 @@
     },
     {
       "text": "صفحه بالا",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "صفحه پایین",
       "sources": [
         "assets/js/voice-commands.js"
       ]
@@ -6100,37 +5381,7 @@
       ]
     },
     {
-      "text": "صفحه پایین",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "صفحه یا ماموریت رو جستجو کن یا عنوان ماموریت تازه رو بنویس…",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "صفحه‌های برنامه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "صوتی",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "صورتحساب #",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "صورتحساب مورد اعتراض",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
@@ -6142,33 +5393,21 @@
       ]
     },
     {
+      "text": "صورتحساب مورد اعتراض",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "صورتحساب‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "ضبط پیام صوتی",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "طبقه ثبت شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "طراحی و هنر",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "طراحی…",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6208,18 +5447,6 @@
       ]
     },
     {
-      "text": "عدس پلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "عدسی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "عشق",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -6238,21 +5465,9 @@
       ]
     },
     {
-      "text": "عصرانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "عضله بسازم",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "علاقه‌ها، کارهای دشوار یا زمان در دسترس (اختیاری)",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6268,24 +5483,6 @@
       ]
     },
     {
-      "text": "عملیات در انتظار تایید تو است.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "عملیات مالی نیازمند تایید دستی است.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "عنوان و یک مرحله برای ماموریت ویژه لازمه.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "عنوان پیش‌نویس تغییر کرد؛ آن را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -6295,12 +5492,6 @@
       "text": "غذا",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "غذا و مقدار مصرف",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6316,21 +5507,9 @@
       ]
     },
     {
-      "text": "غیرفعال",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "فارسی",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "فایل صوتی خیلی بزرگ است (سقف",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -6340,28 +5519,9 @@
       ]
     },
     {
-      "text": "فرمان به هسته",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "فرمان صوتی",
       "sources": [
-        "assets/js/app.js",
         "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "فرمان صوتی خاموش است — برای روشن کردن بزن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "فرمان صوتی روشن است — برای خاموش کردن بزن",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6404,7 +5564,6 @@
       "text": "فعال",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js",
         "assets/js/commitment-daily.js"
       ]
     },
@@ -6415,9 +5574,9 @@
       ]
     },
     {
-      "text": "فعالیت",
+      "text": "فعال‌سازی میکروفون به HTTPS یا localhost نیاز دارد.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -6445,6 +5604,18 @@
       ]
     },
     {
+      "text": "فعالیت کم",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "فعالیت گروهی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "فعالیت متعهدشده",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -6463,33 +5634,9 @@
       ]
     },
     {
-      "text": "فعالیت کم",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "فعالیت گروهی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "فعالیت‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "فعالیت‌های ثبت‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "فعال‌سازی میکروفون به HTTPS یا localhost نیاز دارد.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -6529,12 +5676,6 @@
       ]
     },
     {
-      "text": "فلافل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "فلسفه",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -6544,18 +5685,6 @@
       "text": "فناوری و برنامه‌نویسی",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "فهرست بخش‌های -",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "فهرست راهنما",
-      "sources": [
-        "assets/js/site-tour.js"
       ]
     },
     {
@@ -6571,9 +5700,9 @@
       ]
     },
     {
-      "text": "فیبر",
+      "text": "فهرست راهنما",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/site-tour.js"
       ]
     },
     {
@@ -6643,18 +5772,6 @@
       ]
     },
     {
-      "text": "قاشق",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قاشق غذاخوری",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "قبل از افزودن، جریمهٔ احتمالی هر فعالیت رو می‌بینی. فعالیت‌های قبلی خودکار مشمول نمی‌شن.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -6691,30 +5808,6 @@
       ]
     },
     {
-      "text": "قرمه سبزی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قرمه سبزی با برنج",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قزل آلا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قزل‌آلا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "قصه",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -6739,51 +5832,339 @@
       ]
     },
     {
-      "text": "قند",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قهوه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قواعد امنیتی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قورمه سبزی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قورمه سبزی با برنج",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "قوی‌تر شدن برای کارهای سنگین",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "قیمه",
+      "text": "ک",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js",
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "قیمه با برنج",
+      "text": "کادر «",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "کارت",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "کارت STATS؛ عملکرد کلی",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "کارت‌ها",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "کارمند",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کالری",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "کالری (تخمینی)",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کامل کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "کاندیدها:",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کاهش تدریجی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کاهش وزن",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کپی پیوند",
+      "sources": [
+        "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "کتاب",
+      "sources": [
+        "assets/js/ai-fast-chat.js",
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "کتوژنیک",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کجا تمرین می‌کنی؟",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کدوم بخش بدن رو تمرین بدیم؟",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کسب‌وکار شخصی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کسب‌وکار و مدیریت",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کش مقاومتی",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کل بدن",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کم کربوهیدرات",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کم کردن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کم کردن چربی بدن و سبک‌تر شدن",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کم کردن ساعت خواب",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کم کردن لیوان آب",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کم‌تحرک",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کمتر از ۳ ماه تمرین منظم",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "کمترین|کمینه|مینیمم",
+      "sources": [
+        "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "کمک کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "کمکم کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "کنترل صوتی",
+      "sources": [
+        "assets/js/voice-control.js",
+        "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "کنترل هزینه و بدهی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کیلوگرم)",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "گپ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گذرواژه",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "گذرواژه باید دست‌کم ۸ نویسه باشد.",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "گرم کردن",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "گره",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گزارش",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گزارش امروز",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "گزارش تعهد روزانه آماده است —",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "گزارش روزانه فقط پیشنهاده. تا وقتی خودت تأیید نکنی، بدهی ثبت نمی‌شه؛ بستن پنجره هم تصمیمی نیست.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "گزینهٔ «",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "گزینه دیگر در دسترس نیست؛ دوباره فرمان دهید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "گزینهٔ موردنظر را انتخاب کنید یا بگویید «گزینه یک»، «گزینه دو» و مانند آن.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "گزینه‌های هم‌نام زیاد است؛ ابتدا به بخش موردنظر بروید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "گفت و گو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گفتگو",
+      "sources": [
+        "assets/js/ai-fast-chat.js",
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "گفت‌وگو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گلوتن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "گوش دادن را متوقف کن",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "گوش دادن رو متوقف کن",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "گیاه‌خواری",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -6805,27 +6186,9 @@
       ]
     },
     {
-      "text": "لغو",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "لغو ثبت ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "لغو شد؛ هیچ اجرایی نداشت.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "لغو عملیات",
-      "sources": [
-        "assets/js/arman.js"
       ]
     },
     {
@@ -6836,39 +6199,9 @@
       ]
     },
     {
-      "text": "لغو ممکن نبود.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "لغوشده — معاف",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "لواش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "لوبیا پلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "لوبیا گرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "لیوان",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6878,33 +6211,15 @@
       ]
     },
     {
-      "text": "لیوان‌های روز",
+      "text": "ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "مأموریت‌ها",
+      "text": "ماژول تمرین بارگذاری نشد. اتصال را بررسی کن و صفحه را دوباره بارگذاری کن.",
       "sources": [
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "مأموریت‌های قابل انجام",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "ماده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ماست",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout-integration.js"
       ]
     },
     {
@@ -6923,7 +6238,6 @@
       "text": "ماموریت",
       "sources": [
         "assets/js/ai-fast-chat.js",
-        "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -6931,12 +6245,6 @@
       "text": "ماموریت جدید",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "ماموریت ساخته شد.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -6989,12 +6297,6 @@
       ]
     },
     {
-      "text": "ماموریت ویژه ثبت شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "ماموریتم",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -7003,64 +6305,26 @@
     {
       "text": "ماموریت‌ها",
       "sources": [
-        "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-vocabulary.js"
       ]
     },
     {
-      "text": "ماموریت‌های تکمیل‌شده",
+      "text": "مأموریت‌ها",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-vocabulary.js"
       ]
     },
     {
-      "text": "ماموریت‌های ویژه",
+      "text": "مأموریت‌های قابل انجام",
       "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ماهی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "ماژول تمرین بارگذاری نشد. اتصال را بررسی کن و صفحه را دوباره بارگذاری کن.",
-      "sources": [
-        "assets/js/aop-workout-integration.js"
-      ]
-    },
-    {
-      "text": "ماژول تمرین در حال بارگذاری است…",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ماکارونی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ماکارونی با گوشت چرخ‌کرده",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/site-tour.js"
       ]
     },
     {
       "text": "مبتدی",
       "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7082,13 +6346,13 @@
       ]
     },
     {
-      "text": "متأسف",
+      "text": "متاسف",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
     },
     {
-      "text": "متاسف",
+      "text": "متأسف",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -7112,16 +6376,9 @@
       ]
     },
     {
-      "text": "متن پیام",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "متوسط",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -7138,51 +6395,9 @@
       ]
     },
     {
-      "text": "مثلاً فیزیک و پایتون رو دوست دارم؛ ریاضی برام سخته…",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مثلاً پیاده‌روی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مثلاً: «برای امروز سه ماموریت بساز» یا «گزارش روزانه‌ام رو ذخیره کن». ابزارها اجرا می‌شن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "مثلاً: درد کمر، زانو یا شانه… (اختیاری)",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "مثلاً: دو قاشق غذاخوری بستنی خوردم | یک بشقاب چلوکباب با ماست و سالاد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مجموع مقادیر ثبت‌شده؛ تخمینی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مجموع وعده‌ها:",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مجموع کالری دریافتی",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -7204,30 +6419,6 @@
       ]
     },
     {
-      "text": "مدت (دقیقه)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مدت فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مدت فعالیت رو بنویس؛ مثلاً ۳۰ دقیقه پیاده‌روی.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مدل درخواستی در Coarena پیدا نشد؛ شناسه و دسترسی حسابت رو بررسی کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "مدیترانه‌ای",
       "sources": [
         "aop-entry.html"
@@ -7240,15 +6431,9 @@
       ]
     },
     {
-      "text": "مدیریت و رشد زندگی، با کمک هوش مصنوعی",
+      "text": "مرحلهٔ ۱ از ۱",
       "sources": [
-        "index.html"
-      ]
-    },
-    {
-      "text": "مدیریت و ساخت دستی ماموریت‌های مرحله‌ای (پروژه‌های قبلی)",
-      "sources": [
-        "assets/js/app.js"
+        "aop-entry.html"
       ]
     },
     {
@@ -7264,12 +6449,6 @@
       ]
     },
     {
-      "text": "مرحلهٔ ۱ از ۱",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "مرد",
       "sources": [
         "aop-entry.html"
@@ -7282,33 +6461,9 @@
       ]
     },
     {
-      "text": "مرغ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مرغ پخته",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مرغ گریل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "مرور برنامه‌ها",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "مرورگر از کپی پشتیبانی نمی‌کند.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -7318,15 +6473,21 @@
       ]
     },
     {
-      "text": "مرورگرت از ضبط صدا پشتیبانی نمی‌کنه؛ پیام رو بنویس.",
+      "text": "مشاوره با AI",
       "sources": [
-        "assets/js/arman.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "مرکز کنترل",
+      "text": "مشاوره‌ی تمرینی",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "مشاوره‌ی AI",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7342,43 +6503,19 @@
       ]
     },
     {
-      "text": "مشاهدهٔ جزئیات ریزمغذی‌ها، ویتامین‌ها و املاح معدنی (RDA)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مشاوره با AI",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "مشاوره‌ی AI",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "مشاوره‌ی تمرینی",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
       "text": "مشمول می‌کنم",
       "sources": [
         "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "مطالعه و نویسندگی",
+      "text": "مطالعهٔ روزانه",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "مطالعهٔ روزانه",
+      "text": "مطالعه و نویسندگی",
       "sources": [
         "aop-entry.html"
       ]
@@ -7402,27 +6539,15 @@
       ]
     },
     {
-      "text": "مغز:",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "مقدار",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "مقدار مصرف‌شده",
+      "text": "مکث",
       "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "مقداری",
-      "sources": [
-        "assets/js/app.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7456,12 +6581,6 @@
       ]
     },
     {
-      "text": "منتظر تأییدت…",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
       "text": "منتظر تصمیم شما",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -7486,9 +6605,21 @@
       ]
     },
     {
-      "text": "منیزیم",
+      "text": "موز قرمز بردم",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "موز قرمز را بردم",
+      "sources": [
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "موسیقی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -7514,7 +6645,6 @@
     {
       "text": "مهارت‌ها",
       "sources": [
-        "assets/js/app.js",
         "assets/js/quick-access.js"
       ]
     },
@@ -7528,36 +6658,6 @@
       "text": "مهلت:",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "موز",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "موز قرمز بردم",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "موز قرمز را بردم",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "موسیقی",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "مکث",
-      "sources": [
-        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7579,21 +6679,21 @@
       ]
     },
     {
-      "text": "میان‌وعده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "میخوام حرف",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
     },
     {
-      "text": "میله بارفیکس",
+      "text": "می‌خوام مسیرم رو عوض کنم",
       "sources": [
-        "assets/js/aop-workout.js"
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "می‌خوای از اول شروع کنی؟ داده‌های فعلی پاک نمی‌شن؛ هر وقت بخوای برمی‌گردی.",
+      "sources": [
+        "assets/js/entry-restore.js"
       ]
     },
     {
@@ -7645,21 +6745,9 @@
       ]
     },
     {
-      "text": "میکروفون:",
+      "text": "میله بارفیکس",
       "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "می‌خوام مسیرم رو عوض کنم",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "می‌خوای از اول شروع کنی؟ داده‌های فعلی پاک نمی‌شن؛ هر وقت بخوای برمی‌گردی.",
-      "sources": [
-        "assets/js/entry-restore.js"
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7672,18 +6760,6 @@
       "text": "نام ستون",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "نام غذا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نام نمایشی (اختیاری)",
-      "sources": [
-        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -7705,10 +6781,15 @@
       ]
     },
     {
+      "text": "نام نمایشی (اختیاری)",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "نامشخص",
       "sources": [
-        "aop-entry.html",
-        "assets/js/arman.js"
+        "aop-entry.html"
       ]
     },
     {
@@ -7724,81 +6805,15 @@
       ]
     },
     {
-      "text": "نان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نان بربری",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نان تافتون",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نان تست",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نان سنگک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نان لواش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ناهار",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "نتیجه زودتر؛ با نظم بیشتر",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "نتیجه‌ای پیدا نشد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "نحوه‌ی اجرا",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "نرخ تکمیل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نرمی گوشه‌ها",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -7844,18 +6859,6 @@
       ]
     },
     {
-      "text": "نصف",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نظافت منزل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "نظر تو",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -7874,22 +6877,16 @@
       ]
     },
     {
-      "text": "نقشه ذهنی",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
       "text": "نقشهٔ ذهن",
       "sources": [
         "assets/js/quick-access.js"
       ]
     },
     {
-      "text": "نقشهٔ ذهنی",
+      "text": "نقشه ذهنی",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/ai-fast-chat.js",
+        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -7899,10 +6896,27 @@
       ]
     },
     {
+      "text": "نکات",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "نکات (انگلیسی)",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "نگران",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "نماد اعتماد الکترونیکی",
       "sources": [
-        "aop-entry.html",
-        "index.html"
+        "aop-entry.html"
       ]
     },
     {
@@ -7918,71 +6932,9 @@
       ]
     },
     {
-      "text": "نمایش کمتر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمودار آب در ۷ روز اخیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمودار خواب در ۷ روز اخیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمودار دقایق تحرک در ۷ روز اخیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمودار رادار صفت‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "نمودار مفهومی روند وزن",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "نمودار کالری در ۷ روز اخیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمودارها بعد از اولین فعالیت پر می‌شوند",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نمونه‌های آماده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نه",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "نهم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
       ]
     },
     {
@@ -8016,45 +6968,159 @@
       ]
     },
     {
-      "text": "نوع فعالیت",
+      "text": "نه",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-engine.js",
+        "assets/js/voice-control.js"
       ]
     },
     {
-      "text": "نوع و مدت فعالیت رو بنویس؛ قبل از ثبت، برآورد رو بررسی کن.",
+      "text": "نهم",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-engine.js"
       ]
     },
     {
-      "text": "نوع و مدت فعالیت رو وارد کن؛ کالری هم باید عدد معتبر باشه.",
+      "text": "و",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "نکات",
+      "text": "ورزش",
       "sources": [
-        "assets/js/aop-workout.js"
+        "assets/js/quick-access.js",
+        "assets/js/voice-commands.js"
       ]
     },
     {
-      "text": "نکات (انگلیسی)",
+      "text": "ورزش با وزن بدن",
       "sources": [
-        "assets/js/aop-workout.js"
+        "assets/js/aop-workout.js",
+        "assets/js/site-tour.js",
+        "assets/js/voice-commands.js",
+        "assets/js/voice-vocabulary.js"
       ]
     },
     {
-      "text": "نگران",
+      "text": "ورزش سنگین یا کار بدنی هر روز",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ورزش کردم",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
     },
     {
-      "text": "نیم",
+      "text": "ورزش منظم ۳ تا ۵ روز در هفته",
       "sources": [
-        "assets/js/app.js"
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ورود",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ورود ناموفق؛ دوباره تلاش کنید.",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "وزن (",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "وزن (کیلوگرم)",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "وزن هدف (کیلوگرم)",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "وزنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "وزنم رو سالم نگه دارم",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "وصل کردن به",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "وضعیت",
+      "sources": [
+        "assets/js/ai-fast-chat.js",
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "وضعیتم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "وظیفه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "وگان",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئو بارگذاری نشد؛ مستقیم وارد برنامه می‌شی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئو تموم شد.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئو در حال پخش است.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
+      "sources": [
+        "assets/js/quest-reward.js"
+      ]
+    },
+    {
+      "text": "ویدئوی پایانی آنبوردینگ",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -8085,7 +7151,6 @@
       "text": "هدف",
       "sources": [
         "assets/js/ai-fast-chat.js",
-        "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -8093,24 +7158,6 @@
       "text": "هدف اصلی‌ت چیه؟",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "هدف را مشخص کن و پیشرفت را پیگیری کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هدف روزانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هدف موجود",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -8150,12 +7197,6 @@
       ]
     },
     {
-      "text": "هدف‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "هر بخش ۳ تا ۴ مرحله دارد. بخش دلخواهت را انتخاب کن؛ هیچ اطلاعاتی تغییر نمی‌کند.",
       "sources": [
         "assets/js/site-tour.js"
@@ -8174,18 +7215,6 @@
       ]
     },
     {
-      "text": "هر طبقه: ۳۰ XP و ۱۲ سکه؛ جایزهٔ آخر با سختی ماموریت تعیین می‌شه.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هر فعالیت رو جداگانه و با مدت خودش ثبت کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "هسته هوش مصنوعی",
       "sources": [
         "assets/js/voice-commands.js"
@@ -8198,27 +7227,8 @@
       ]
     },
     {
-      "text": "هستهٔ AI پاسخ داد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هستهٔ هوش مصنوعی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هستهٔ هوش مصنوعی LaLaMoz",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "هشت",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
       ]
@@ -8238,7 +7248,6 @@
     {
       "text": "هفت",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
       ]
@@ -8247,12 +7256,6 @@
       "text": "هفتم",
       "sources": [
         "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "هفتهٔ جاری — شنبه تا جمعه",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -8274,12 +7277,6 @@
       ]
     },
     {
-      "text": "همبرگر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "همه سختی ها",
       "sources": [
         "assets/js/voice-commands.js"
@@ -8289,12 +7286,6 @@
       "text": "همه ماموریت ها",
       "sources": [
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "همهٔ بخش‌ها",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -8322,21 +7313,15 @@
       ]
     },
     {
-      "text": "هنوز برنامهٔ تمرینی نداری",
+      "text": "هنگام دریافت پاسخ، شبکه ویرایش شد؛ برای حفظ تغییرات شما پاسخ اعمال نشد.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-view.js"
       ]
     },
     {
       "text": "هنوز جلسه‌ای ثبت نشده است.",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "هنوز داده‌ای برای تحلیل نیست",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -8349,36 +7334,6 @@
       "text": "هنوز فعالیتی مشمول تعهد نکردی؛ فقط با تأیید خودت اضافه می‌شه.",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "هنوز ماموریت ویژه‌ای نداری",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هنوز ماموریتی تکمیل نشده.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هنوز نموداری انتخاب نشده؛ از بخش انتخاب نمودارها شروع کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هنوز گفتگویی نداریم. مثلاً بپرس «امروز چه کارهایی دارم؟» یا با میکروفون بگو «موز قرمز را بردم».",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "هنگام دریافت پاسخ، شبکه ویرایش شد؛ برای حفظ تغییرات شما پاسخ اعمال نشد.",
-      "sources": [
-        "assets/js/magicbox-view.js"
       ]
     },
     {
@@ -8400,12 +7355,6 @@
       ]
     },
     {
-      "text": "هوش مصنوعی وصل نیست؛ کلید سرویس رو از تنظیمات وارد کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "هیچ فعالیت انجام‌نشده‌ای ثبت نشد.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -8418,1731 +7367,11 @@
       ]
     },
     {
-      "text": "و",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "واحد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ورزش",
-      "sources": [
-        "assets/js/quick-access.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "ورزش با وزن بدن",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/site-tour.js",
-        "assets/js/voice-commands.js",
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "ورزش سنگین یا کار بدنی هر روز",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ورزش منظم ۳ تا ۵ روز در هفته",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ورزش کردم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "ورود",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
-      "text": "ورود ناموفق؛ دوباره تلاش کنید.",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
-      "text": "وزن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وزن (",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "وزن (کیلوگرم)",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "وزن برای برآورد (کیلوگرم)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وزن ثبت شد؛ خواب را ثبت کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وزن هدف (کیلوگرم)",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "وزنت رو وارد کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وزنم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "وزنم رو سالم نگه دارم",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "وصل کردن به",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "وضعیت",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "وضعیت اتصال",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وضعیتم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "وظیفه",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "وعده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وعده ثبت نشد؛ دوباره تلاش کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "وگان",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ویتامین C",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ویتامین D",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "ویدئو بارگذاری نشد؛ مستقیم وارد برنامه می‌شی.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ویدئو تموم شد.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ویدئو در حال پخش است.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
-      "sources": [
-        "assets/js/quest-reward.js"
-      ]
-    },
-    {
-      "text": "ویدئوی پایانی آنبوردینگ",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "٠",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٠١٢٣٤٥٦٧٨٩",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/voice-dictation.js"
-      ]
-    },
-    {
-      "text": "١",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٢",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٣",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٤",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٥",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٦",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٧",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٨",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٩",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "٫",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "٬",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پاداش‌ها فقط یک‌بار و توسط سیستم صادر می‌شوند.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاستا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاسخ AI تغییری پیشنهاد نکرده است.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پاسخ AI قابل خواندن نبود؛ هیچ تغییری اعمال نشد.",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "پاسخ AI معتبر نیست؛ هیچ تغییری اعمال نشد.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پاسخ AI کامل نیست؛ هیچ تغییری اعمال نشد. محدوده را کوچک‌تر کنید.",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پاسخ هوش مصنوعی ناقص بود یا خوانده نشد؛ دوباره تلاش کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاسخ هوش‌مصنوعی ناقص رسید و خوانده نشد؛ دوباره تلاش کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاسخ کپی شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد.",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پاسخی دریافت نشد. دوباره امتحان کن.",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پاسخ‌های AI در چت خوانده شوند",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پانزده",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پانزدهم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پاک",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پاک کردن تاریخچه",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پاک کردن تاریخچه ممکن نشد.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پاک کردن تاریخچه گفتگو",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پاک کردن متن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاک کن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پاک‌سازی همه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پاک‌سازی گفتگو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پایان این بخش",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "پایان جلسه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پایان دیکته",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/voice-control.js",
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "پایین",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "پایین‌تنه",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پتاسیم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پخش زنده در این صفحه مسدود است — بازی زنده را در پنجرهٔ خودش ببین.",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "پخش زنده قلمرو",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "پخش زنده لالاموز کروسیدر",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "پخش صدا ممکن نشد (سرویس TTS در دسترس نیست).",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پخش پاسخ…",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پذیرش و ثبت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پذیرفته‌شده",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پر کردن با AI",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "پرداخت",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداخت #",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداخت آزمایشی",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداختی ثبت نشده است.",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداخت‌شده",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداخت‌نشده",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پرداخت‌های ثبت‌شده",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "پردازش خودکار زبان طبیعی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پردازش صوتی دیگه‌ای در جریانه؛ کمی صبر کن.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پرسش",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پروتئین",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پروفایل",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "پروفایل بدن (از ورود AOP):",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پروفایل تمرینی ثبت نشده است.",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پروفایل تمرینی:",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پروفایل زندگی (از ورود AOP):",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پروفایل:",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پروژه",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پروژه ام",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پروژهٔ شخصی",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "پروژه‌ام",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پروژه‌ای و انعطاف‌پذیر",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پروژه‌ها",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "پروکسی سرور فعال",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پسته",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پس‌انداز",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پشتیبان دانلود شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پشتیبان و ادامهٔ راه",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "پلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پنج",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پنجاه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پنجرهٔ نصب باز نشد؛ از منوی مرورگر گزینهٔ نصب یا افزودن به صفحهٔ اصلی را انتخاب کن.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
-      "text": "پنجم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "پنل صوتی بسته شد.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پنیر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیاده‌روی",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیاده‌روی سبک یا ۱–۲ روز ورزش در هفته",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پیام به مشاور",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیام خود را بنویسید…",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پیام خیلی طولانیه.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "پیامت را دیدم. در حال حاضر مغز هوش مصنوعی این نصب فقط از مسیر سرور",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پیتزا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیدا نشد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیش از حرکت بعدی",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیشرفت",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پیشرفت آب روزانه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیشرفت جلسه",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیشرفت راهنما",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "پیشرفت کالری امروز",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیشرفته",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیشنهاد",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "پیشنهاد آمادهٔ بررسی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "پیشنهاد بر اساس پروفایل",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیشنهاد هوش مصنوعی",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیشنهادم رو ببین. اگر قبول داری تأیید کن؛ اگر نه، برنامه‌های دیگه رو نشونت می‌دم.",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیش‌نمایش روز اول",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "پیش‌نویس تغییر کرد؛ آن را بررسی کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پیش‌نویس لغو شد.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پیش‌نویس ماموریت باز می‌شود؛ عنوان را بررسی و ثبت را تأیید کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "پیوند را انتخاب و کپی کن.",
-      "sources": [
-        "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "پیوند سایت برای کپی",
-      "sources": [
-        "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "پیوند کپی شد؛ در مرورگر بازش کن.",
-      "sources": [
-        "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "چاپ گزارش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چاپ گزارش آمار",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چای",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چت",
-      "sources": [
-        "assets/js/voice-commands.js",
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "چت؛ درخواست تا اجرا",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "چخبر",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چربی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چطوری",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چطوری؟",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چلو جوجه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چلو کباب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چلوکباب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چلوکباب با برنج",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چند انتخابی؛ حداقل یک بخش",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "چند سؤال کوتاه می‌پرسم تا بهترین برنامه رو پیشنهاد بدم.",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "چند پرسش کوتاه و پیشنهاد برنامه همراه با دلیل",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "چند گزینهٔ هم‌نام",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "چند گزینهٔ هم‌نام وجود دارد؛ انتخاب را دستی انجام دهید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "چه تجهیزاتی در دسترس داری؟",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "چه خبر",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چه چیزی می‌خواهید بسازید؟",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "چه کار کنم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چهار",
-      "sources": [
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "چهارده",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "چهاردهم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "چهارم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "چهل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چپ",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "چی کار کنم",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چیزی برای پاک کردن نبود.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "چیزی برای پاک کردن نیست.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "چیست",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "چیه",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "ک",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "کادر «",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "کارت",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "کارت STATS؛ عملکرد کلی",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "کارت‌ها",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "کارمند",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کارهای اجرایی را ثبت و پس از انجام تکمیل کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کارهای حساس، مثل کسر سکه، فقط با تأیید خودت انجام می‌شن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری (اختیاری)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری (تخمینی)",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کالری تخمینی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری دریافتی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری سوزانده‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری فعالیت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری فعالیت روز انتخاب‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کالری فعالیتی ثبت نشده است",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کامل کن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "کاندیدها:",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کاهش تدریجی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کاهش وزن",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کباب کوبیده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کباب کوبیده با برنج",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کتاب",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "کتوژنیک",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کجا تمرین می‌کنی؟",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کدوم بخش بدن رو تمرین بدیم؟",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کربوهیدرات",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کسب‌وکار شخصی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کسب‌وکار و مدیریت",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کش مقاومتی",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کف دست",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کل بدن",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کلسیم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کلید API ثبت نشده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کلید API در هیچ فایل HTML/JS ذخیره نمی‌شود.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کلید API واردشده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کم کربوهیدرات",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کم کردن",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کم کردن ساعت خواب",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کم کردن لیوان آب",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کم کردن چربی بدن و سبک‌تر شدن",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کم کردن یک لیوان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کمتر",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کمتر از ۳ ماه تمرین منظم",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "کمترین|کمینه|مینیمم",
-      "sources": [
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "کمک کن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "کمکم کن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "کمی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کمی نرم (پیش‌فرض)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کم‌تحرک",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کنترل با فرمان صوتی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کنترل صوتی",
-      "sources": [
-        "assets/js/voice-control.js",
-        "assets/js/voice-vocabulary.js"
-      ]
-    },
-    {
-      "text": "کنترل هزینه و بدهی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "کوبیده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کپی متن پاسخ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کپی ناموفق بود.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کپی ناموفق بود؛ دستی انتخاب کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کپی پاسخ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کپی پیوند",
-      "sources": [
-        "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "کیلو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کیلوبایت).",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "کیلوکالری",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کیلوگرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کیلوگرم)",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "گذرواژه",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
-      "text": "گذرواژه باید دست‌کم ۸ نویسه باشد.",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
-      "text": "گردو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گرم کردن",
-      "sources": [
-        "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "گره",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "گره پیدا نشد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گرهٔ مقصد را انتخاب کنید.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گره‌ها متصل شدند.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گزارش",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "گزارش CSV دانلود شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گزارش امروز",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "گزارش تعهد روزانه آماده است —",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "گزارش روزانه فقط پیشنهاده. تا وقتی خودت تأیید نکنی، بدهی ثبت نمی‌شه؛ بستن پنجره هم تصمیمی نیست.",
-      "sources": [
-        "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "گزینه دیگر در دسترس نیست؛ دوباره فرمان دهید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "گزینهٔ «",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "گزینهٔ موردنظر را انتخاب کنید یا بگویید «گزینه یک»، «گزینه دو» و مانند آن.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "گزینه‌های هم‌نام زیاد است؛ ابتدا به بخش موردنظر بروید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "گفت و گو",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "گفتن شرح خوراک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گفتگو",
-      "sources": [
-        "assets/js/ai-fast-chat.js",
-        "assets/js/arman.js",
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "گفتگو با هستهٔ هوش مصنوعی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گفتگو پاک شد.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گفتگو پیدا نشد؛ گفتگوی تازه شروع شد",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "گفتگوی تازه",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "گفتگوی تازه شروع شد.",
-      "sources": [
-        "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "گفت‌وگو",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "گلوتن",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "گوش دادن را متوقف کن",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "گوش دادن رو متوقف کن",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "گوشهٔ کارت‌ها، دکمه‌ها و کادرهای ورودی رو تغییر می‌ده و روی همین مرورگر ذخیره می‌شه.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گوشه‌های تیز",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "گپ",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "گیاه‌خواری",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "ی",
       "sources": [
         "assets/js/ai-fast-chat.js",
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "یا میان‌وعده مصرف‌شده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یا همین بالا یک ماموریت بنویس؛ هستهٔ هوشمند به هدف و برنامه‌ات وصلش می‌کنه.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -10161,12 +7390,6 @@
       "text": "یادداشت",
       "sources": [
         "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "یادداشت‌ها",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -10206,77 +7429,10 @@
       ]
     },
     {
-      "text": "یه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یوگا",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "یک",
       "sources": [
-        "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "یک بشقاب چلوکباب با ماست و سالاد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک ساندویچ فلافل",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک لیوان شیر و دو تا خرما",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک ماموریت را کامل کن یا آب و خواب امروز را ثبت کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک مشت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک و نیم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک پیشنهاد با هوش مصنوعی بساز یا به صورت دستی ماموریت مرحله‌ای اضافه کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک چهارم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک کاسه ماست و یک عدد موز",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -10286,420 +7442,27 @@
       ]
     },
     {
-      "text": "یکی از برنامه‌های تمرین در خانه رو انتخاب کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۰",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۰۱۲۳۴۵۶۷۸۹",
-      "sources": [
-        "aop-entry.html",
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/commitment-daily.js",
-        "assets/js/numeral-fa.js",
-        "assets/js/site-tour.js",
-        "assets/js/voice-control.js",
-        "assets/js/voice-dictation.js"
-      ]
-    },
-    {
-      "text": "۱",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۱ برش / اسلایس",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ بشقاب",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ بشقاب سالاد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ تکه (۱۰۰ گرم)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ تکه (۲۰ گرم)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ حبه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ ساعت",
+      "text": "BMI تو زیر ۱۸٫۵ه؛ کاهش وزن ایمن نیست.",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "۱ سیخ",
+      "text": "LaLaMoz رو مثل یه برنامه باز کن؛ برای نصب، درخواست مرورگر رو تأیید کن.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/install-prompt.js"
       ]
     },
     {
-      "text": "۱ عدد",
+      "text": "Safari یا Chrome",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/browser-guidance.js"
       ]
     },
     {
-      "text": "۱ عدد ساندویچ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ عدد متوسط",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ فنجان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ لیوان",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ مشت (۳۰ گرم)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ وعده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ وعده معمول",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ پرس",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ پیاله / کاسه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ کاسه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ کاسه / اسکوپ",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ کاسه خورش",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱ کاسه کوچک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱) جعبه چیست؟",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۱۰) محدودهٔ امنیت",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۱۰۰ گرم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۱۵ دقیقه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "۲",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۲ ساعت یا بیشتر",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "۲ عدد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۲) آینده‌نگری: ستون و سطر",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۳",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۳ تا ۱۲ ماه تمرین منظم",
+      "text": "XP تمرینی",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "۳ کف دست نان سنگک با پنیر و گردو",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۳) نشانی خانه‌ها",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۳۰",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۳۰ دقیقه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "۳۰ دقیقه جاروبرقی کشیدم",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۳۰ گرم (۱ قوطی کبریت)",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "۴",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۴) دو حالت نوشتن",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۵",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۵) فرمول و اتصال بین خانه‌ها",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۶",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۶) هم‌ترازی سطرها",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۷",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۷) ساعت لحظه‌ای",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۸",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۸) محاسبه و خطاها",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "۹",
-      "sources": [
-        "assets/js/aop-workout.js",
-        "assets/js/app.js",
-        "assets/js/magicbox-engine.js"
-      ]
-    },
-    {
-      "text": "۹) هوش مصنوعی چه می‌کند؟",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "— به‌زودی",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "— خانهٔ مقصد را انتخاب کن.",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "— متن سلول",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "↑↓ حرکت • Enter اجرا • Esc بستن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "↩ بازگردانی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✓ انجام شد",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✦ برآورد هوشمند و ثبت",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✦ ثبت خوراک",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✦ طراحی ماموریت با AI",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✦ مسیر یادگیری با AI",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "✦ نام غذا و مقدار را در یک جمله بنویس؛ بدون جستجو و بدون انتخاب از فهرست.",
-      "sources": [
-        "assets/js/app.js"
       ]
     }
   ]
