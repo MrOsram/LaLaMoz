@@ -111,6 +111,13 @@ if [[ ! -f "$REL/deploy/update.sh" ]]; then
 fi
 [[ -f "$REL/deploy/update.sh" ]] || { echo "خطا: ساختار ریلیز معتبر نیست (deploy/update.sh نیست)"; exit 1; }
 
+# خودبه‌روزرسانی updater: نسخهٔ در حال اجرا ممکن است یک ریلیز عقب باشد؛
+# کپی تازهٔ همین ریلیز را روی مسیر رسمی نصب می‌کنیم تا اجرای بعدی حتماً تازه باشد.
+CANON_NOW=$(readlink -f /opt/aop/current/deploy/update.sh 2>/dev/null || true)
+if [[ -n "$CANON_NOW" ]] && ! cmp -s "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null; then
+  install -m 755 -o root -g root "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null     && echo "updater refreshed: $CANON_NOW" || true
+fi
+
 step "── بکاپ پیش از دیپلوی ──"
 if [[ "$SKIP_BACKUP" == "1" ]]; then
   echo "بکاپ در این اجرا از بیرون گرفته شده است (--skip-backup)"
@@ -332,9 +339,11 @@ set -e
 echo "✅ دیپلوی موفق: $REL  (health ok, current -> $REL)"
 
 # ── تشخیص مسیر آرمان (فقط‌خواندنی؛ برای رفع گزارش کاربر «اتصال به آرمان برقرار نشد») ──
-# هیچ دستوری شکست را به دیپلوی تبدیل نمی‌کند؛ خروجی فقط در update.log می‌ماند.
+# خروجی: فایل arman-diag.log + مستقیم به annotation اکشن (stdout همین اجرا).
+# امنیت: set +x قبل از هر چیز تا xtrace هرگز مقدار env را چاپ نکند.
 set +e
-{
+set +x
+DIAG=$( {
   echo "=== arman_diag $(date -u +%FT%TZ) ==="
   echo "-- nginx arman requests (tail15) --"
   grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | tail -15
@@ -358,5 +367,9 @@ except Exception as e:
     echo "env_or_python_unavailable"
   fi
   echo "=== end arman_diag ==="
-} >> /opt/aop/shared/update.log 2>&1
+} 2>&1 )
+printf '%s\n' "$DIAG" >> /opt/aop/shared/arman-diag.log 2>/dev/null
+FLAT=$(printf '%s' "$DIAG" | tr '\n' '|' | tr -s '|' | cut -c1-1500)
+FLAT=${FLAT//%/%25}
+echo "::notice title=arman-diag::$FLAT"
 set -e

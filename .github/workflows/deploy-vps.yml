@@ -212,13 +212,13 @@ jobs:
           # گذر اول: نسخهٔ روی دیسک ممکن است قدیمی باشد. اجرای آن بی‌خطر است و در مسیر
           # خودش، backup.sh را از دل آرشیو تازه اجرا می‌کند که نسخهٔ سالم اسکریپت‌ها را
           # روی مسیر رسمی نصب می‌کند (self-heal). خطای این گذر مهم نیست.
-          if ! has_flag --skip-backup; then
+          if ! has_flag 'arman-diag.log'; then
             echo "── pass 1: bootstrap with the updater currently on disk ──"
             sudo -n bash "$UPD" "$TARBALL" 2>&1 | tail -25 || true
           fi
 
           # گذر نهایی: از این پس باید نسخهٔ سالم روی مسیر باشد.
-          if ! has_flag --skip-backup; then
+          if ! has_flag 'arman-diag.log'; then
             echo "✖ نسخهٔ update.sh روی سرور هنوز قدیمی است؛ جزئیات pass 1 بالا"
             exit 3
           fi
