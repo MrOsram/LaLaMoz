@@ -82,6 +82,8 @@ jobs:
           echo "diag_rc=$RC"
           echo "$FLAT"
           echo "::notice title=diag-armans::rc=$RC | $FLAT"
+          DIAG=$(awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -50 | tr '\n' '|' | tr -s '|' | cut -c1-1700)
+          echo "::notice title=diag-armans-log::$DIAG"
           exit 0
 
       - name: Probe public endpoint from runner
