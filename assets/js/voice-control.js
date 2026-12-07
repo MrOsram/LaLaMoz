@@ -102,7 +102,14 @@ function askArman(phrase){
   feedback('در حال پرسش از آرمان…');
   window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
     armanBusy=false;
-    if(err||!data||typeof data.reply!=='string'||!data.reply){feedback(armanErrText(err));return;}
+    if(err||!data||typeof data.reply!=='string'||!data.reply){
+      feedback(armanErrText(err));
+      /* 401/403 = بدون ورود: دروازهٔ حساب را باز کن و بعد از ورود همان پرسش را دوباره بفرست. */
+      if(err&&(err.status===401||err.code==='not_authenticated')&&window.AOPAuthUI){
+        window.AOPAuthUI.open(function(){ askArman(phrase); });
+      }
+      return;
+    }
     feedback(data.reply);
   });
 }

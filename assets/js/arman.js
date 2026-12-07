@@ -341,7 +341,13 @@
     setState('thinking');
     apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
-      .catch(function (err) { handleApiError(err); })
+      .catch(function (err) {
+        handleApiError(err);
+        /* 401 بدون ورود: دروازهٔ حساب را باز کن؛ بعد از ورود همان متن دوباره ارسال شود. */
+        if (err && err.status === 401 && window.AOPAuthUI) {
+          window.AOPAuthUI.open(function () { sendText(text); });
+        }
+      })
       .then(function () { setBusy(false); });
   }
 

@@ -1634,6 +1634,12 @@
       ]
     },
     {
+      "text": "با ورود، گفتگوها و برنامهٔ شخصی‌ات به حسابت متصل می‌شود.",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "با چند پرسش کوتاه، برنامه‌ی مناسب را پیدا می‌کنیم.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2323,6 +2329,7 @@
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/arman.js",
+        "assets/js/auth-ui.js",
         "assets/js/commitment-daily.js",
         "assets/js/dialog-accessibility.js",
         "assets/js/platform-updates.js",
@@ -3714,6 +3721,12 @@
       ]
     },
     {
+      "text": "حساب کاربری",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "حفظ وزن",
       "sources": [
         "aop-entry.html"
@@ -4360,6 +4373,12 @@
       "text": "درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.",
+      "sources": [
+        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -5134,6 +5153,18 @@
       "text": "سؤال کاربر:",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "ساخت حساب",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ساخت حساب و ورود",
+      "sources": [
+        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -6719,6 +6750,12 @@
       ]
     },
     {
+      "text": "لطفاً صبر کنید…",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "لغو",
       "sources": [
         "assets/js/arman.js"
@@ -7595,9 +7632,27 @@
       ]
     },
     {
+      "text": "نام نمایشی (اختیاری)",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "نام کاربر:",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "نام کاربری",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "نام کاربری و گذرواژه را کامل وارد کنید.",
+      "sources": [
+        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -8359,6 +8414,18 @@
       "text": "ورزش کردم",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ورود",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ورود ناموفق؛ دوباره تلاش کنید.",
+      "sources": [
+        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -9794,6 +9861,18 @@
       "text": "کیلوگرم)",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "گذرواژه",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "گذرواژه باید دست‌کم ۸ نویسه باشد.",
+      "sources": [
+        "assets/js/auth-ui.js"
       ]
     },
     {
