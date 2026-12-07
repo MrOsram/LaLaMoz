@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 class SpeechUnavailable(Exception):
-    """سرویس گفتار در دسترس نیست."""
+    """سرویس صدا در دسترس نیست."""
 
 
 class SpeechBusy(Exception):
@@ -27,7 +27,7 @@ class SpeechBusy(Exception):
 
 
 class SpeechError(Exception):
-    """خطای داخلی سرویس گفتار."""
+    """سرویس گفتار خطا داد."""
 
 
 def _base_url() -> str:

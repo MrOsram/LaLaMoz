@@ -186,7 +186,7 @@ test('۱۲ · فقط نام نمایشی اختیاری در مسیر تکمیل
   assert.match(entry, /data-screen="name"/);
   assert.match(entry, /id="fName" type="text" autocomplete="given-name" maxlength="40"/);
   assert.match(entry, /نام نمایشی <span>\(اختیاری\)<\/span>/);
-  assert.match(entry, /شمارهٔ موبایل و ساخت حساب لازم نیست/);
+  assert.match(entry, /بدون شماره موبایل و ساخت حساب/);
 });
 test('۱۲ · مسیر جدید فیلد موبایل، اعتبارسنجی تلفن یا مرحلهٔ phone ندارد', () => {
   assert.doesNotMatch(entry, /data-screen="phone"/);
@@ -218,7 +218,7 @@ test('۱۳ · entry-restore با ?fresh=1 و تأیید ریدایرکت نمی�
 test('۱۴ · پاسخ‌ها در کلید onboarding باقی می‌مانند تا ورود موفق', () => {
   assert.match(entry, /const KEY = "aop_onboarding_v1"/);
   assert.match(entry, /localStorage\.setItem\(KEY, JSON\.stringify\(S\)\)/);
-  assert.match(entry, /if \(!syncToApp\(result\)\)[\s\S]*?ذخیرهٔ برنامه انجام نشد[\s\S]*?پاسخ‌ها حفظ شده‌اند/);
+  assert.match(entry, /if \(!syncToApp\(result\)\)[\s\S]*?برنامه ذخیره نشد[\s\S]*?جواب‌هات موندن/);
 });
 test('۱۴ · پس از sync موفق، state اصلی ثبت و کلید موقت پاک می‌شود', () => {
   assert.match(entry, /localStorage\.setItem\(STATE_KEY, JSON\.stringify\(cur\)\)/);

@@ -84,7 +84,7 @@
   const DAY_OPTIONS = [3, 4, 5, 6].map((n) => ({ id: n, label: `${faNum(n)} روز در هفته` }));
   const PART_OPTIONS = PART_KEYS.map((k) => ({ id: k, label: PART_FA[k] }));
   const LOCATION_OPTIONS = [
-    { id: 'home', label: 'خانه', desc: 'بدون تجهیزات یا با حداقل تجهیزات' },
+    { id: 'home', label: 'خانه', desc: 'بدون وسیله یا با حداقل تجهیزات' },
     { id: 'gym', label: 'باشگاه', desc: 'دسترسی به دستگاه‌ها و وزنه' },
     { id: 'both', label: 'هر دو', desc: 'بسته به شرایط همان روز' },
   ];
@@ -103,13 +103,13 @@
   const QUESTION_STEPS = [
     { key: 'goal', title: 'هدف اصلی‌ت چیه؟', type: 'single', options: GOAL_OPTIONS },
     { key: 'level', title: 'سطح تجربه‌ی تمرینی‌ات چقدره؟', type: 'single', options: LEVEL_OPTIONS },
-    { key: 'daysPerWeek', title: 'هفته‌ای چند روز می‌تونی تمرین کنی؟', type: 'single', options: DAY_OPTIONS },
-    { key: 'focusAreas', title: 'روی کدوم بخش‌های بدن تمرکز کنیم؟', hint: 'چند انتخابی؛ حداقل یک بخش', type: 'multi', options: PART_OPTIONS },
+    { key: 'daysPerWeek', title: 'هفته‌ای چند روز وقت تمرین داری؟', type: 'single', options: DAY_OPTIONS },
+    { key: 'focusAreas', title: 'کدوم بخش بدن رو تمرین بدیم؟', hint: 'چند انتخابی؛ حداقل یک بخش', type: 'multi', options: PART_OPTIONS },
   ];
   const EXTRA_STEPS = [
     { key: 'location', title: 'کجا تمرین می‌کنی؟', type: 'single', options: LOCATION_OPTIONS },
     { key: 'equipment', title: 'چه تجهیزاتی در دسترس داری؟', type: 'multi', options: EQUIPMENT_OPTIONS, optional: true },
-    { key: 'minutes', title: 'هر جلسه حدود چند دقیقه وقت داری؟', type: 'single', options: MINUTE_OPTIONS },
+    { key: 'minutes', title: 'برای هر جلسه چقدر وقت داری؟', type: 'single', options: MINUTE_OPTIONS },
     { key: 'limitations', title: 'محدودیت یا آسیبی داری؟', type: 'text', optional: true },
   ];
 
@@ -2821,8 +2821,8 @@
       const timedOut = data.errorCode === 'DATA_TIMEOUT';
       return h(Notice, {
         text: timedOut
-          ? 'بارگذاری داده‌های تمرین از حد مجاز گذشت. اتصال اینترنت را بررسی کن و دوباره تلاش کن.'
-          : 'داده‌های تمرین بارگذاری نشد. اتصال اینترنت را بررسی کن و دوباره تلاش کن.',
+          ? 'بارگذاری تمرین‌ها طول کشید. اینترنت رو بررسی کن و دوباره تلاش کن.'
+          : 'تمرین‌ها بارگذاری نشدن. اینترنت رو بررسی کن و دوباره تلاش کن.',
         onRetry: retry,
         onBack: () => go(''),
       });

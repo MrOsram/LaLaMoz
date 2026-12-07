@@ -96,7 +96,7 @@ def login_view(request):
 @permission_classes([IsAuthenticated])
 def logout_view(request):
     logout(request)
-    return Response({"detail": "خروج انجام شد."})
+    return Response({"detail": "خارج شدی."})
 
 
 @api_view(["GET", "PATCH"])
@@ -117,13 +117,13 @@ def password_change(request):
     user = request.user
     if not user.check_password(ser.validated_data["current_password"]):
         return Response(
-            {"detail": "رمز فعلی نادرست است.", "code": "bad_current_password"},
+            {"detail": "رمز فعلیت درست نیست.", "code": "bad_current_password"},
             status=status.HTTP_400_BAD_REQUEST,
         )
     user.set_password(ser.validated_data["new_password"])
     user.save(update_fields=["password"])
     update_session_auth_hash(request, user)  # نشست فعلی حفظ می‌شود
-    return Response({"detail": "رمز عبور تغییر کرد."})
+    return Response({"detail": "رمز عوض شد."})
 
 
 @api_view(["POST"])
@@ -143,7 +143,7 @@ def password_reset(request):
             "username": user.username, "link": link, "hours": 2,
         })
         try:
-            send_mail("بازیابی رمز عبور", body, settings.DEFAULT_FROM_EMAIL, [user.email])
+            send_mail("بازیابی رمز", body, settings.DEFAULT_FROM_EMAIL, [user.email])
         except Exception:  # noqa: BLE001
             logger.exception("password reset email failed")
     # پاسخ یکسان — بدون افشای وجود ایمیل

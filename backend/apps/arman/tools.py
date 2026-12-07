@@ -37,12 +37,12 @@ class ToolError(Exception):
 
 def _text(value, *, min_len: int, max_len: int, label: str) -> str:
     if not isinstance(value, str):
-        raise ToolError(f"{label} باید متن باشد.", "bad_argument")
+        raise ToolError(f"{label} باید متن باشه.", "bad_argument")
     value = value.strip()
     if len(value) < min_len:
-        raise ToolError(f"{label} کوتاه است.", "bad_argument")
+        raise ToolError(f"{label} کوتاهه.", "bad_argument")
     if len(value) > max_len:
-        raise ToolError(f"{label} بلندتر از حد مجاز است.", "bad_argument")
+        raise ToolError(f"{label} از حد مجاز طولانی‌تره.", "bad_argument")
     return value
 
 
@@ -54,7 +54,7 @@ def _opt_text(value, *, max_len: int, label: str) -> str:
 
 def _client_id(value) -> str:
     if not isinstance(value, str) or not CLIENT_ID_RE.match(value.strip()):
-        raise ToolError("شناسهٔ مورد نظر معتبر نیست.", "bad_argument")
+        raise ToolError("شناسه معتبر نیست.", "bad_argument")
     return value.strip()
 
 
@@ -62,7 +62,7 @@ def _opt_choice(value, choices, default, label: str):
     if value in (None, ""):
         return default
     if value not in choices:
-        raise ToolError(f"{label} نامعتبر است.", "bad_argument")
+        raise ToolError(f"{label} معتبر نیست.", "bad_argument")
     return value
 
 
@@ -120,11 +120,11 @@ def _quests_update(user, args):
     client_id = args["client_id"]
     patch = {k: args[k] for k in ("title", "note", "difficulty", "due", "status") if k in args and args[k] not in (None, "")}
     if not patch:
-        raise ToolError("چیزی برای ویرایش مشخص نشده است.", "bad_argument")
+        raise ToolError("چیزی برای تغییر انتخاب نشده.", "bad_argument")
     try:
         quest, revision = services.update_quest(user, client_id, patch)
     except services.ClientNotFound as exc:
-        raise ToolError("مأموریت موردنظر پیدا نشد.", "not_found", 404) from exc
+        raise ToolError("ماموریت پیدا نشد.", "not_found", 404) from exc
     except DjValidationError as exc:
         raise ToolError(_dj_message(exc), "update_failed") from exc
     return {"updated": quest, "revision": revision}
@@ -134,7 +134,7 @@ def _quests_delete(user, args):
     try:
         revision = services.delete_quest(user, args["client_id"])
     except services.ClientNotFound as exc:
-        raise ToolError("مأموریت موردنظر پیدا نشد.", "not_found", 404) from exc
+        raise ToolError("ماموریت پیدا نشد.", "not_found", 404) from exc
     return {"deleted": True, "client_id": args["client_id"], "revision": revision}
 
 
@@ -162,11 +162,11 @@ def _goals_update(user, args):
     client_id = args["client_id"]
     patch = {k: args[k] for k in ("title", "why", "horizon", "priority", "status") if k in args and args[k] not in (None, "")}
     if not patch:
-        raise ToolError("چیزی برای ویرایش مشخص نشده است.", "bad_argument")
+        raise ToolError("چیزی برای تغییر انتخاب نشده.", "bad_argument")
     try:
         goal, revision = services.update_goal(user, client_id, patch)
     except services.ClientNotFound as exc:
-        raise ToolError("هدف موردنظر پیدا نشد.", "not_found", 404) from exc
+        raise ToolError("هدف پیدا نشد.", "not_found", 404) from exc
     except DjValidationError as exc:
         raise ToolError(_dj_message(exc), "update_failed") from exc
     return {"updated": goal, "revision": revision}
@@ -176,7 +176,7 @@ def _goals_delete(user, args):
     try:
         revision = services.delete_goal(user, args["client_id"])
     except services.ClientNotFound as exc:
-        raise ToolError("هدف موردنظر پیدا نشد.", "not_found", 404) from exc
+        raise ToolError("هدف پیدا نشد.", "not_found", 404) from exc
     return {"deleted": True, "client_id": args["client_id"], "revision": revision}
 
 
@@ -239,9 +239,9 @@ def _commitments_status(user, args):
 def _dj_message(exc: DjValidationError) -> str:
     try:
         messages = exc.messages
-        return messages[0] if messages else "عملیات نامعتبر بود."
+        return messages[0] if messages else "عملیات نامعتبر است."
     except Exception:
-        return "عملیات نامعتبر بود."
+        return "عملیات نامعتبر است."
 
 
 def _time_now(user, args):
@@ -292,7 +292,7 @@ def _commit_invoice_decide(user, args):
 
     inv = DailyInvoice.objects.filter(user=user, pk=args["invoice_id"]).first()
     if inv is None:
-        raise ToolError("صورتحساب موردنظر پیدا نشد.", "not_found", 404)
+        raise ToolError("صورتحساب پیدا نشد.", "not_found", 404)
     try:
         inv = cservices.decide_invoice(inv, args["decision"])
     except PermissionError as exc:
@@ -307,7 +307,7 @@ def _commit_stop(user, args):
 
     commitment = Commitment.objects.filter(user=user, status="active").order_by("-id").first()
     if commitment is None:
-        raise ToolError("تعهد فعالی برای توقف پیدا نشد.", "not_found", 404)
+        raise ToolError("تعهد فعالی برای توقف نیست.", "not_found", 404)
     cservices.stop_commitment(commitment)
     return {"stopped": True, "commitment_id": commitment.pk}
 
@@ -320,7 +320,7 @@ def _v_invoice_decide(args):
         raise ToolError("شناسهٔ صورتحساب نامعتبر است.", "bad_argument") from exc
     args["decision"] = _opt_choice(args.get("decision"), {"accepted", "rejected"}, None, "تصمیم")
     if not args["decision"]:
-        raise ToolError("تصمیم باید پذیرفتن یا رد کردن باشد.", "bad_argument")
+        raise ToolError("تصمیم باید پذیرفتن یا رد کردن باشه.", "bad_argument")
     return args
 
 
@@ -382,7 +382,7 @@ def _v_goal_create(args):
         except (TypeError, ValueError) as exc:
             raise ToolError("اولویت باید عدد ۱ تا ۵ باشد.", "bad_argument") from exc
         if not 1 <= p <= 5:
-            raise ToolError("اولویت باید بین ۱ تا ۵ باشد.", "bad_argument")
+            raise ToolError("اولویت باید بین ۱ تا ۵ باشه.", "bad_argument")
         args["priority"] = p
     return args
 
@@ -402,7 +402,7 @@ def _v_goal_update(args):
         except (TypeError, ValueError) as exc:
             raise ToolError("اولویت باید عدد ۱ تا ۵ باشد.", "bad_argument") from exc
         if not 1 <= p <= 5:
-            raise ToolError("اولویت باید بین ۱ تا ۵ باشد.", "bad_argument")
+            raise ToolError("اولویت باید بین ۱ تا ۵ باشه.", "bad_argument")
         args["priority"] = p
     return args
 

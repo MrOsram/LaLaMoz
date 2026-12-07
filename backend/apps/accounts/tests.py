@@ -2,6 +2,8 @@
 import re
 
 from django.core import mail
+from django.core.cache import caches
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -213,3 +215,19 @@ class ThrottleTests(TestCase):
                 self.assertEqual(resp.status_code, 400)
             resp = client.post("/api/v1/auth/login/", {"username": "x", "password": "y"}, format="json")
             self.assertEqual(resp.status_code, 429)
+
+
+class SharedDatabaseCacheTests(TestCase):
+    def test_database_cache_is_shared_across_cache_instances(self):
+        backend = {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "test_shared_cache",
+            "TIMEOUT": 60,
+        }
+        with override_settings(CACHES={"default": backend, "second": backend.copy()}):
+            call_command("createcachetable", "test_shared_cache", database="default", verbosity=0)
+            writer = caches["default"]
+            writer.set("shared-throttle-probe", "visible", timeout=30)
+            reader = caches["second"]
+            self.assertEqual(reader.get("shared-throttle-probe"), "visible")
+            writer.delete("shared-throttle-probe")

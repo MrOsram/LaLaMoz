@@ -151,7 +151,7 @@ assert.ok(sandbox.AOPFastChat, 'fast-chat controller should initialize');
 assert.ok(deliveries <= 2, `composer insertion should settle quickly, got ${deliveries} observer deliveries`);
 assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar should be inserted above the composer');
 assert.equal(composer.previousSibling.children[0].textContent, 'حالت: خودکار');
-assert.equal(textarea.getAttribute('placeholder'), 'درخواست کاری را وارد کنید…');
+assert.equal(textarea.getAttribute('placeholder'), 'درخواستت رو بنویس…');
 assert.match(index, /ai-fast-chat\.js\?v=(\d+)/, 'ai-fast-chat must be cache-busted');
 // نسخه نباید به عدد ثابت قفل شود؛ اصل مهم «بالاتر از نسخهٔ باگ‌دار ۱» است
 {
