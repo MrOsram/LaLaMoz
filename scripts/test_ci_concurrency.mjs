@@ -38,9 +38,9 @@ assert.ok(deployGroup, 'the pages deploy group is gone');
 assert.equal((text.match(/group:\s*pages/g) || []).length, 1,
   'group: pages may appear exactly once (the deploy job)');
 
-/* 5) تست‌ها همچنان فقط روی pull_request و main مجاز باشند (بدون تغییر دامنهٔ انتشار) */
-assert.match(text, /on:\s*\n\s*push:\s*\n\s*branches:\s*\[main\]/,
-  'the workflow must keep running on main pushes');
+/* 5) تست‌ها روی main و شاخه‌های تعمیر/توسعهٔ arena و نیز همهٔ PRها اجرا شوند. */
+assert.match(text, /on:\s*\n\s*push:\s*\n\s*branches:\s*\[\s*main,\s*"arena\/\*\*"\s*\]/,
+  'the workflow must run on main and arena branch pushes');
 assert.match(text, /pull_request:/, 'the workflow must keep running on pull requests');
 
 console.log('PASS — CI concurrency: test runs are never cancelled by sibling branches');
