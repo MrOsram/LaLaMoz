@@ -1,0 +1,76 @@
+# تشخیص زندهٔ مسیر آرمان — فقط دستی (workflow_dispatch)، فقط‌خواندنی.
+# خروجی: وضعیت auth/مغز/Coarena/لاگ‌های اخیر — هیچ کلید/نشست/متن خصوصی چاپ نمی‌شود.
+name: Diagnose ARMAN (read-only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+    steps:
+      - name: Probe VPS (ssh, read-only)
+        run: |
+          set -uo pipefail
+          OUT=$(ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes -o ConnectTimeout=15 \
+               "$VPS_USER@$VPS_HOST" 'bash -s' 2>&1 <<'REMOTE' || echo SSH_FAIL
+          set -u
+          echo "==1 endpoint unauth (local gunicorn) =="
+          curl -s -o /dev/null -w '%{http_code}\n' --max-time 8 -X POST \
+            -H 'Content-Type: application/json' -H 'X-Forwarded-Proto: https' \
+            -d '{"text":"x"}' http://127.0.0.1:8001/api/v1/arman/message/ || echo curl_fail
+          echo "==2 coarena reachable from VPS =="
+          curl -s -o /dev/null -w '%{http_code}\n' --max-time 8 https://coarena.ai/api/v1/models || echo curl_fail
+          echo "==3 brain config (values never printed) =="
+          cd /opt/aop/current/backend 2>/dev/null || cd /opt/aop/current || exit 1
+          set -a; . /opt/aop/shared/.env 2>/dev/null; set +a
+          PY=/opt/aop/venv/bin/python
+          [ -x "$PY" ] || PY=python3
+          "$PY" manage.py shell -c "
+          from django.conf import settings
+          from apps.arman import brain
+          print('ARMAN_ENABLED=', getattr(settings,'ARMAN_ENABLED',None))
+          print('AI_PROXY_ENABLED=', getattr(settings,'AI_PROXY_ENABLED',None))
+          print('keys_count=', len(brain._keys()))
+          print('brain_available=', brain.available())
+          " 2>&1 | grep -E 'ARMAN_ENABLED|AI_PROXY_ENABLED|keys_count|brain_available|Error|error' | head -10
+          echo "==4 one real brain call (tiny) =="
+          "$PY" manage.py shell -c "
+          from apps.arman import brain
+          try:
+              out = brain.complete('فقط کلمه سلام را برگردان.', [{'role':'user','content':'سلام'}], temperature=0)
+              print('brain_call=OK len=', len(out))
+          except Exception as e:
+              print('brain_call=FAIL', type(e).__name__, str(e)[:120])
+          " 2>&1 | grep -E 'brain_call|Error' | head -4
+          echo "==5 recent arman lines in logs (codes only) =="
+          journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null \
+            | grep -aiE 'arman|brain' | tail -12 | cut -c1-220 || true
+          echo "==6 recent django request statuses for arman paths =="
+          journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null \
+            | grep -a '/api/v1/arman/' | tail -12 | cut -c1-220 || true
+          echo "==7 arman tables (counts only) =="
+          "$PY" manage.py shell -c "
+          from apps.arman.models import ArmanMessage, ArmanAudit, ArmanSession
+          print('messages=', ArmanMessage.objects.count(), 'audits=', ArmanAudit.objects.count(), 'sessions=', ArmanSession.objects.count())
+          from django.utils import timezone
+          m = ArmanMessage.objects.order_by('-id').first()
+          print('last_message_at=', m.created_at if m else None)
+          " 2>&1 | grep -E 'messages=|last_message_at|Error' | head -4
+          REMOTE
+          echo "$OUT"
+          echo "::notice title=diag-armans::$(printf '%s' "$OUT" | tr -d '\r' | tr '\n' '|' | cut -c1-1800)"
+
+      - name: Probe public endpoint from runner
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"x"}' https://lalamoz.ir/api/v1/arman/message/ || echo 000)
+          echo "public_post_status=$code (403=csrf/auth gate normal, 401=auth, 5xx=server)"
+          echo "::notice title=diag-armans::public POST /api/v1/arman/message/ → $code"
