@@ -108,8 +108,10 @@
     var q = questCount();
     var tileHtml = TILES.map(function (t) {
       var badge = (t.id === 'quests' && q.open) ? '<i class="aop-qa-badge" aria-hidden="true">' + (q.open > 9 ? '۹+' : String(q.open).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; })) + '</i>' : '';
+      /* آرمان از مسیر Chat/صدا باز می‌شود؛ در فهرست ≡ برای هستهٔ AI آیکون نگذار. */
+      var glyph = t.id === 'ai' ? '' : svg(ICON_OF[t.id], 22);
       return '<button type="button" class="aop-qa-tile" data-go="' + t.id + '" aria-label="' + t.label + '">' +
-        '<span class="aop-qa-glyph">' + svg(ICON_OF[t.id], 22) + '</span>' + badge +
+        '<span class="aop-qa-glyph"' + (glyph ? '' : ' aria-hidden="true"') + '>' + glyph + '</span>' + badge +
         '<span class="aop-qa-t">' + t.label + '</span>' +
         '<span class="aop-qa-en">' + t.en + '</span></button>';
     }).join('');
