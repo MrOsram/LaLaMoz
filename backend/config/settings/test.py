@@ -20,7 +20,7 @@ REST_FRAMEWORK = {  # noqa: F405
     "DEFAULT_THROTTLE_CLASSES": [],
     "DEFAULT_THROTTLE_RATES": {
         scope: "100000/min"
-        for scope in ("anon", "user", "login", "register", "password_reset", "state_write", "ai")
+        for scope in ("anon", "user", "login", "register", "password_reset", "state_write", "ai", "arman", "arman_audio", "arman_speech")
     },
 }
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

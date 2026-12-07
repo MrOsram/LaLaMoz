@@ -1,7 +1,7 @@
 /* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
-     - 9 tiles (4×2+1 — شامل «تعهد روزانه» از مأموریت تعهد روزانه) + 2 cards + 4 minis, every control has an accessible name & svg glyph
+     - 10 tiles (4×2+2 — شامل «تعهد روزانه» و «دستیار آرمان») + 2 cards + 4 minis, every control has an accessible name & svg glyph
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
      - Escape closes and releases the scroll lock
@@ -51,7 +51,7 @@ try{
    assert.equal(geometry.overflow,false);
    assert.equal(geometry.scrollLocked,true);
    assert.equal(geometry.sheetFits,true);
-   assert.deepEqual(geometry.counts,{tiles:9,cards:2,minis:4});
+   assert.deepEqual(geometry.counts,{tiles:10,cards:2,minis:4});
    assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
    for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}

@@ -290,6 +290,12 @@
       ]
     },
     {
+      "text": "· گفتار:",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "» اجرا شد. برخی قابلیت‌های مرورگر به لمس مستقیم نیاز دارند.",
       "sources": [
         "assets/js/voice-control.js"
@@ -389,6 +395,12 @@
       ]
     },
     {
+      "text": "آرمان — دستیار هوشمند لالاموز",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "آزمایش فرمان",
       "sources": [
         "assets/js/voice-control.js"
@@ -435,6 +447,12 @@
       "text": "آفرین!",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "آماده‌ام — بپرسید یا ضبط کنید",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -497,6 +515,12 @@
       "text": "آموزش کنترل صوتی",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "آنلاین",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -760,6 +784,12 @@
       ]
     },
     {
+      "text": "ارتباط برقرار نشد؛ اینترنت را بررسی کنید.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "ارتباط سرویس گفتار برقرار نماند؛ دوباره فعال کنید یا مجوز مرورگر را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -793,7 +823,14 @@
       "text": "ارسال",
       "sources": [
         "assets/js/aop-workout.js",
-        "assets/js/app.js"
+        "assets/js/app.js",
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "ارسال پیام",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -986,6 +1023,12 @@
       "text": "اطلاعات هسته",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اعتبار تا",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -1194,6 +1237,12 @@
       "text": "انجام بده",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "انجام شد ✓",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -1414,6 +1463,12 @@
       "text": "این زیربخش در دسترس نبود؛ دوباره تلاش کنید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "این عملیات قبلاً انجام یا لغو شده است.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -2219,6 +2274,7 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js",
+        "assets/js/arman.js",
         "assets/js/commitment-daily.js",
         "assets/js/dialog-accessibility.js",
         "assets/js/platform-updates.js",
@@ -2248,6 +2304,12 @@
       "text": "بستن دسترسی سریع",
       "sources": [
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "بستن دستیار",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -2471,6 +2533,12 @@
       ]
     },
     {
+      "text": "تأیید اجرای عملیات",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "تأیید انتخاب",
       "sources": [
         "assets/js/voice-control.js"
@@ -2492,6 +2560,18 @@
       "text": "تأیید فرمان",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تأیید لازم است",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "تأیید می‌کنم",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -2528,6 +2608,18 @@
       "text": "تاریخچه",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تاریخچه این گفتگو پاک شد.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "تاریخچه بارگذاری نشد؛ می‌توانید از نو شروع کنید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -3004,6 +3096,24 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "توقف ضبط",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "توقف پخش",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "توقف پخش صدا",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -3716,9 +3826,21 @@
       ]
     },
     {
+      "text": "خطای داخلی سرور؛ گزارش ثبت شد.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "خطای سرور (",
       "sources": [
         "assets/js/api-client.js"
+      ]
+    },
+    {
+      "text": "خطایی رخ داد — جزئیات را ببینید",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -3994,6 +4116,12 @@
       ]
     },
     {
+      "text": "در حال انجام کار…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "در حال انجام…",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -4048,6 +4176,12 @@
       ]
     },
     {
+      "text": "در حال تبدیل صدا به متن…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "در حال تحلیل…",
       "sources": [
         "assets/js/app.js"
@@ -4078,15 +4212,39 @@
       ]
     },
     {
+      "text": "در حال فکر کردن…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "در حال نوشتن؛ متن را بگویید یا «پایان دیکته» بگویید.",
       "sources": [
         "assets/js/app.js"
       ]
     },
     {
+      "text": "در حال پخش پاسخ…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "در حال پیدا کردن بخش…",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "در حال گوش دادن…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "در دسترس نیست",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -4108,6 +4266,12 @@
       ]
     },
     {
+      "text": "درخواست نامعتبر است (",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "درخواست کاری را وارد کنید…",
       "sources": [
         "assets/js/ai-fast-chat.js",
@@ -4118,6 +4282,12 @@
       "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -4148,6 +4318,12 @@
       "text": "دسترسی به دستگاه‌ها و وزنه",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "دسترسی به میکروفون داده نشد؛ از تنظیمات مرورگر اجازه دهید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -4235,9 +4411,28 @@
       ]
     },
     {
+      "text": "دستیار آرمان",
+      "sources": [
+        "assets/js/arman.js",
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "دستیار آینده‌نگری",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دستیار در دسترس نیست؛ پیام متنی ثبت می‌شود.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "دستیار یا گفتار موقتاً در دسترس نیست — جزئیات را از مدیر بخواهید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -4465,6 +4660,12 @@
       "text": "دیکته متوقف شد؛ کادر در دسترس نیست.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "دیگر قابل لغو نبود.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -5058,6 +5259,12 @@
       ]
     },
     {
+      "text": "سرویس گفتار پاسخ نداد (متن/صدا ناقص).",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "سری تمرین",
       "sources": [
         "assets/js/aop-workout.js"
@@ -5486,6 +5693,12 @@
       ]
     },
     {
+      "text": "شروع گفتگوی تازه",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "شریک زندگی",
       "sources": [
         "aop-entry.html"
@@ -5651,6 +5864,24 @@
       ]
     },
     {
+      "text": "صدای ضبط‌شده خیلی بلند است؛ کوتاه‌تر صحبت کنید.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "صدایی دریافت نشد؛ دوباره صحبت کنید.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "صدایی ضبط نشد.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "صدور گزارش امروز",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -5760,6 +5991,12 @@
       ]
     },
     {
+      "text": "صوتی",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "صورتحساب #",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -5781,6 +6018,12 @@
       "text": "صورتحساب‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "ضبط پیام صوتی",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -5940,9 +6183,21 @@
       ]
     },
     {
+      "text": "غیرفعال",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "فارسی",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "فایل صوتی خیلی بزرگ است (سقف",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -6279,6 +6534,12 @@
       ]
     },
     {
+      "text": "قبلاً انجام شده بود.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "قبلی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -6411,9 +6672,27 @@
       ]
     },
     {
+      "text": "لغو",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "لغو ثبت ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "لغو شد؛ هیچ اجرایی نداشت.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "لغو عملیات",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -6682,6 +6961,12 @@
       ]
     },
     {
+      "text": "متن پیام",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "متنی ذخیره‌نشده داری. اول ذخیره کن، بعد به‌روزرسانی را بزن.",
       "sources": [
         "assets/js/platform-updates.js"
@@ -6888,6 +7173,12 @@
       ]
     },
     {
+      "text": "مرورگر شما ضبط صدا را پشتیبانی نمی‌کند؛ متنی بنویسید.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "مرکز کنترل -",
       "sources": [
         "assets/js/app.js"
@@ -6960,6 +7251,12 @@
       ]
     },
     {
+      "text": "مغز:",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "مقدار",
       "sources": [
         "aop-entry.html"
@@ -7014,6 +7311,12 @@
       ]
     },
     {
+      "text": "منتظر تأیید شما…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "منتظر تصمیم شما",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -7062,6 +7365,12 @@
       "sources": [
         "assets/js/app.js",
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "مهلت تأیید تمام شد؛ دوباره درخواست دهید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -7235,7 +7544,8 @@
     {
       "text": "نامشخص",
       "sources": [
-        "aop-entry.html"
+        "aop-entry.html",
+        "assets/js/arman.js"
       ]
     },
     {
@@ -7356,6 +7666,12 @@
       "text": "نشانی نامعتبر یا خارج از محدوده در پاسخ AI.",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "نشست پیدا نشد؛ گفتگوی تازه بسازید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -8274,6 +8590,24 @@
       ]
     },
     {
+      "text": "پاک کردن تاریخچه",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "پاک کردن تاریخچه ممکن نشد.",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "پاک کردن تاریخچه گفتگو",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "پاک کردن متن",
       "sources": [
         "assets/js/app.js"
@@ -8352,6 +8686,12 @@
       "text": "پخش زنده لالاموز کروسیدر",
       "sources": [
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "پخش صدا ممکن نشد (سرویس TTS در دسترس نیست).",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -8602,6 +8942,18 @@
       "text": "پیام به مشاور",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیام خود را بنویسید…",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "پیام خیلی طولانی است.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -8943,6 +9295,12 @@
       "text": "چیزی برای پاک کردن نبود.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "چیزی برای پاک کردن نیست.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -9331,6 +9689,12 @@
       ]
     },
     {
+      "text": "کیلوبایت).",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
       "text": "کیلوکالری",
       "sources": [
         "assets/js/app.js"
@@ -9460,6 +9824,7 @@
       "text": "گفتگو",
       "sources": [
         "assets/js/ai-fast-chat.js",
+        "assets/js/arman.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -9473,6 +9838,18 @@
       "text": "گفتگو پاک شد.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "گفتگوی تازه",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "گفتگوی تازه شروع شد.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {
@@ -9658,6 +10035,12 @@
       "text": "یک و نیم",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یک پردازش صوتی دیگر در جریان است؛ لحظه‌ای صبر کنید.",
+      "sources": [
+        "assets/js/arman.js"
       ]
     },
     {

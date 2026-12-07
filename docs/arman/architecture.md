@@ -1,0 +1,20 @@
+# معماری
+
+```
+مرورگر (arman.js) ──REST/CSRF──▶ Django  apps.arman  (session/message/audio/confirm/cancel/history/status/speech)
+                                     │
+                     ┌───────────────┼──────────────────────────┐
+                     ▼               ▼                          ▼
+              Coarena API      ابزارهای واقعی             سرویس گفتار محلی
+           (مغز، فقط شبکه)   (quests/goals/health/       (backend/arman_speech،
+                              mind/commitments/…          فقط 127.0.0.1:8765)
+                              از طریق سرویس‌های موجود)      STT: faster-whisper-small CT2/CPU
+                                                          TTS: piper(fa) → espeak-ng(fa)
+```
+
+**تصمیم‌های کلیدی**
+- بدون LLM روی VPS؛ مغز فقط Coarena (`AI_UPSTREAM_BASE`، کلید فقط env/سرور).
+- گفتار در پروسه جدا (systemd `aop-arman-speech`) — gunicorn را سنگین نمی‌کند.
+- سقف منابع سرویس صوت (`MemoryMax=1200M`, `CPUQuota=150%`, `Nice=10`) تا سایت اصلی هرگز آسیب نبیند.
+- خروجی مدل هرگز مستقیم اجرا نمی‌شود: فقط از `services.py` با اعتبارسنجی سمت سرور.
+- مسیرهای API همه با `/` انتهایی (catch-all فرانت‌اند جلوتر می‌زند).

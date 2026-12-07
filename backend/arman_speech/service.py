@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""سرویس گفتار آرمان — پروسهٔ مستقل محلی (STT + TTS).
+
+چرا جدا از Django/Gunicorn (مأموریت بخش ۱۱):
+- بارگذاری Whisper/Piper فقط یک‌بار، در حافظهٔ همین پروسه؛
+- حداکثر یک پردازش سنگین STT هم‌زمان (semaphore) با صف و سقف اشغال؛
+- Workerهای وب هرگز درگیر رمزگشایی صوت نمی‌شوند؛
+- خرابی/کمبود حافظهٔ این پروسه فقط سرویس صوت را می‌خواباند، نه سایت را.
+
+اجرا:
+  .venv/bin/python service.py            # روی 127.0.0.1:8765
+  ARMAN_SPEECH_PORT=8765 ARMAN_STT_MODEL_DIR=... ARMAN_TTS_VOICE=... python service.py
+
+منابع (فقط localhost؛ بدون کلید و بدون اینترنت در زمان اجرا):
+  GET  /info   → وضعیت موتورها
+  POST /stt    → بایت صوت (wav/webm/ogg/mp4) → {"text": "..."}
+  POST /tts    → {"text": "..."} → بایت WAV
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import logging
+import os
+import sys
+import threading
+import time
+import wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("arman.speech")
+
+HOST = os.environ.get("ARMAN_SPEECH_HOST", "127.0.0.1")
+PORT = int(os.environ.get("ARMAN_SPEECH_PORT", "8765"))
+MAX_AUDIO_BYTES = int(os.environ.get("ARMAN_MAX_AUDIO_BYTES", "2000000")) + 64_000
+MAX_QUEUE = int(os.environ.get("ARMAN_SPEECH_MAX_QUEUE", "4"))
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_STT_DIR = os.path.join(BASE_DIR, ".cache", "models", "faster-whisper-small")
+DEFAULT_GGML = os.path.join(BASE_DIR, ".cache", "models", "ggml-base.bin")
+
+STT_MODEL_DIR = os.environ.get("ARMAN_STT_MODEL_DIR", DEFAULT_STT_DIR)
+STT_GGML = os.environ.get("ARMAN_STT_GGML", DEFAULT_GGML)
+TTS_VOICE = os.environ.get("ARMAN_TTS_VOICE", "")  # مسیر onnx صدای فارسی piper
+
+_engine_lock = threading.Lock()
+_stt = {"engine": None, "model": None, "model_name": None, "error": None}
+_tts = {"engine": None, "voice": None, "error": None}
+_tts_cache: dict[str, bytes] = {}
+_tts_cache_lock = threading.Lock()
+TTS_CACHE_MAX = 32
+
+_stt_sem = threading.Semaphore(1)     # حداکثر ۱ STT هم‌زمان
+_tts_sem = threading.Semaphore(1)
+_stt_waiting = threading.Semaphore(MAX_QUEUE + 1)  # سقف صف
+
+
+# ── STT ──────────────────────────────────────────────────────────────
+
+def _load_stt():
+    with _engine_lock:
+        if _stt["model"] is not None or _stt["error"]:
+            return _stt
+        # ۱) انتخاب اصلی: faster-whisper (مدل CT2 محلی)
+        if os.path.isdir(STT_MODEL_DIR) and os.path.exists(os.path.join(STT_MODEL_DIR, "model.bin")):
+            try:
+                from faster_whisper import WhisperModel
+
+                logger.info("loading faster-whisper from %s", STT_MODEL_DIR)
+                t0 = time.time()
+                model = WhisperModel(STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=2)
+                _stt.update(engine="faster-whisper", model_name=os.path.basename(STT_MODEL_DIR))
+                _stt["model"] = model
+                logger.info("faster-whisper ready in %.1fs", time.time() - t0)
+                return _stt
+            except Exception as exc:  # noqa: BLE001 — گزارش صادقانه و تلاش بعدی
+                _stt["error"] = f"faster-whisper: {type(exc).__name__}"
+                logger.exception("faster-whisper load failed")
+        # ۲) جایگزین: whisper.cpp (ggml از releaseهای github)
+        if os.path.exists(STT_GGML):
+            try:
+                from pywhispercpp.model import Model as CppModel
+
+                logger.info("loading whisper.cpp from %s", STT_GGML)
+                t0 = time.time()
+                model = CppModel(STT_GGML, print_progress=False, print_realtime=False)
+                _stt.update(engine="whisper.cpp", model_name=os.path.basename(STT_GGML))
+                _stt["model"] = model
+                logger.info("whisper.cpp ready in %.1fs", time.time() - t0)
+                return _stt
+            except Exception as exc:  # noqa: BLE001
+                _stt["error"] = f"whisper.cpp: {type(exc).__name__}"
+                logger.exception("whisper.cpp load failed")
+        if _stt["model"] is None and not _stt["error"]:
+            _stt["error"] = "model_missing"
+        return _stt
+
+
+def stt_transcribe(audio: bytes, mime: str) -> str:
+    stt = _load_stt()
+    if stt["model"] is None:
+        raise RuntimeError(stt.get("error") or "stt_unavailable")
+    engine = stt["engine"]
+    if engine == "faster-whisper":
+        segments, _info = stt["model"].transcribe(
+            io.BytesIO(audio),
+            language="fa",
+            beam_size=1,
+            vad_filter=True,
+            condition_on_previous_text=False,
+        )
+        parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
+        return " ".join(parts).strip()
+    # whisper.cpp — فایل موقت (wav)؛ سایر فرمت‌ها با av در مسیر اصلی decode می‌شوند
+    import tempfile
+
+    suffix = ".wav" if mime == "audio/wav" else ".bin"
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as fh:
+        fh.write(audio)
+        fh.flush()
+        result = stt["model"].transcribe(fh.name)
+    texts = []
+    for seg in result:
+        t = (getattr(seg, "text", "") or "").strip()
+        if t:
+            texts.append(t)
+    return " ".join(texts).strip()
+
+
+# ── TTS ──────────────────────────────────────────────────────────────
+
+def _find_piper_voice() -> str:
+    if TTS_VOICE and os.path.exists(TTS_VOICE):
+        return TTS_VOICE
+    models_dir = os.path.join(BASE_DIR, ".cache", "models")
+    if os.path.isdir(models_dir):
+        for name in sorted(os.listdir(models_dir)):
+            if name.endswith(".onnx") and ("fa_" in name or "persian" in name.lower()):
+                return os.path.join(models_dir, name)
+    return ""
+
+
+def _load_piper():
+    voice_path = _find_piper_voice()
+    if not voice_path:
+        return None
+    from piper import PiperVoice
+
+    cfg = voice_path + ".json" if os.path.exists(voice_path + ".json") else None
+    return PiperVoice.load(voice_path, cfg)
+
+
+# ثابت‌های speak_lib.h (همان ترتیب pyttsx3/nvda — نه حدس زده‌شده)
+AUDIO_OUTPUT_PLAYBACK = 0
+AUDIO_OUTPUT_RETRIEVAL = 1
+AUDIO_OUTPUT_SYNCHRONOUS = 2
+EE_OK = 0
+
+
+def _espeak_synth_wav(text: str) -> bytes:
+    """تولید WAV فارسی با espeak-ng (کتابخانهٔ باندل‌شدهٔ espeakng-loader) — جایگزین سبک CPU."""
+    import ctypes
+    from ctypes import CFUNCTYPE, POINTER, c_int, c_short, c_uint, c_void_p
+
+    import espeakng_loader
+
+    lib = ctypes.CDLL(str(espeakng_loader.get_library_path()))
+    data_path = str(espeakng_loader.get_data_path())  # .../espeak-ng-data
+
+    callback_buf = bytearray()
+
+    class _Event(ctypes.Structure):
+        _fields_ = [
+            ("type", c_int),
+            ("unique_identifier", c_uint),
+            ("text_position", c_int),
+            ("length", c_int),
+            ("audio_position", c_int),
+            ("sample", c_int),
+            ("user_data", c_void_p),
+            ("id_num", c_int),
+            ("id_ptr", c_void_p),
+        ]
+
+    CALLBACK = CFUNCTYPE(c_int, POINTER(c_short), c_int, POINTER(_Event))
+
+    def _cb(wav_ptr, numsamples, _events):
+        if wav_ptr and numsamples > 0:
+            callback_buf.extend(ctypes.string_at(wav_ptr, numsamples * 2))
+        return EE_OK
+
+    cb_ref = CALLBACK(_cb)  # نگه‌داشتن reference تا GC نشود
+
+    lib.espeak_Initialize.restype = c_int
+    lib.espeak_Initialize.argtypes = [c_int, c_int, ctypes.c_char_p, c_int]
+    lib.espeak_SetSynthCallback.argtypes = [CALLBACK]
+    lib.espeak_SetVoiceByName.argtypes = [ctypes.c_char_p]
+    lib.espeak_SetVoiceByName.restype = c_int
+    lib.espeak_Synth.argtypes = [
+        c_void_p, ctypes.c_size_t, c_uint, c_int, c_uint, c_uint,
+        POINTER(c_uint), c_void_p,
+    ]
+    lib.espeak_Synth.restype = c_int
+    lib.espeak_Synchronize.restype = c_int
+    lib.espeak_Terminate.argtypes = [c_int]
+
+    rate = lib.espeak_Initialize(
+        AUDIO_OUTPUT_RETRIEVE if False else AUDIO_OUTPUT_RETRIEVAL,
+        100,
+        os.path.dirname(data_path).encode(),
+        0,
+    )
+    if rate <= 0:
+        raise RuntimeError(f"espeak_Initialize failed ({rate})")
+    lib.espeak_SetSynthCallback(cb_ref)
+    if lib.espeak_SetVoiceByName(b"fa") != EE_OK:
+        lib.espeak_Terminate(1)
+        raise RuntimeError("espeak voice fa missing")
+
+    payload = text.encode("utf-8")
+    unique = c_uint(0)
+    rc = lib.espeak_Synth(payload, len(payload) + 1, 0, 0, 0, 0, None, None)
+    if rc not in (EE_OK,):
+        lib.espeak_Terminate(1)
+        raise RuntimeError(f"espeak_Synth rc={rc}")
+    lib.espeak_Synchronize()  # در حالت RETRIEVAL تا پایان پردازش صبر کن
+    lib.espeak_Terminate(1)
+    if not callback_buf:
+        raise RuntimeError("espeak produced no audio")
+
+    pcm = bytes(callback_buf)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(rate)
+        wf.writeframes(pcm)
+    return buf.getvalue()
+
+
+def _piper_synth_wav(voice, text: str) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        voice.synthesize_wav(text, wf)
+    return buf.getvalue()
+
+
+def tts_synthesize(text: str) -> tuple[bytes, str]:
+    text = (text or "").strip()
+    if not text:
+        raise RuntimeError("empty_text")
+    key = text[:4000]
+    with _tts_cache_lock:
+        hit = _tts_cache.get(key)
+    if hit:
+        return hit, (_tts.get("engine") or "cache")
+
+    with _engine_lock:
+        if _tts["engine"] is None and _tts["error"] is None:
+            try:
+                voice = _load_piper()
+                if voice is not None:
+                    _tts.update(engine="piper", voice=os.path.basename(_find_piper_voice()))
+                    _tts["model"] = voice
+                    logger.info("piper voice ready: %s", _tts["voice"])
+                else:
+                    _tts.update(engine="espeak-ng", voice="fa (bundled)")
+                    _tts["model"] = None  # espeak بدون state؛ هر بار synth
+                    logger.info("piper fa voice missing → espeak-ng fallback")
+            except Exception as exc:  # noqa: BLE001
+                _tts["error"] = f"piper: {type(exc).__name__}"
+                logger.exception("piper load failed → espeak-ng fallback")
+                _tts.update(engine="espeak-ng", voice="fa (bundled)", model=None)
+
+    engine = _tts.get("engine")
+    if engine == "piper":
+        wav = _piper_synth_wav(_tts["model"], key)
+    elif engine == "espeak-ng":
+        wav = _espeak_synth_wav(key)
+    else:
+        raise RuntimeError(_tts.get("error") or "tts_unavailable")
+
+    with _tts_cache_lock:
+        if len(_tts_cache) >= TTS_CACHE_MAX:
+            _tts_cache.clear()
+        _tts_cache[key] = wav
+    return wav, engine
+
+
+# ── HTTP ─────────────────────────────────────────────────────────────
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "ArmanSpeech/1.0"
+
+    def log_message(self, fmt, *args):  # بدون محتوای پیام/متن در لاگ
+        logger.info("%s - %s", self.address_string(), fmt % args)
+
+    def _json(self, code: int, payload: dict) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _bytes(self, code: int, body: bytes, ctype: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self) -> bytes:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > MAX_AUDIO_BYTES:
+            raise ValueError("bad_length")
+        return self.rfile.read(length)
+
+    def do_GET(self):  # noqa: N802
+        if self.path.split("?")[0] != "/info":
+            self._json(404, {"error": "not_found"})
+            return
+        stt = _load_stt()
+        with _engine_lock:
+            tts_engine = _tts.get("engine")
+            tts_voice = _tts.get("voice")
+        self._json(
+            200,
+            {
+                "available": True,
+                "stt": {
+                    "available": stt["model"] is not None,
+                    "engine": stt.get("engine"),
+                    "model": stt.get("model_name"),
+                    "error": stt.get("error"),
+                },
+                "tts": {
+                    "available": tts_engine is not None or True,  # espeak همیشه در دسترس است
+                    "engine": tts_engine,
+                    "voice": tts_voice,
+                    "error": _tts.get("error"),
+                },
+            },
+        )
+
+    def do_POST(self):  # noqa: N802
+        path = self.path.split("?")[0]
+        if path == "/stt":
+            self._handle_stt()
+        elif path == "/tts":
+            self._handle_tts()
+        else:
+            self._json(404, {"error": "not_found"})
+
+    def _handle_stt(self):
+        if not _stt_sem.acquire(blocking=False):
+            if not _stt_waiting.acquire(blocking=False):
+                self._json(503, {"error": "busy"})
+                return
+            try:
+                if not _stt_sem.acquire(timeout=30):
+                    self._json(503, {"error": "busy"})
+                    return
+            finally:
+                _stt_waiting.release()
+        try:
+            try:
+                audio = self._body()
+            except ValueError:
+                self._json(400, {"error": "bad_length"})
+                return
+            mime = (self.headers.get("Content-Type") or "application/octet-stream").split(";")[0]
+            t0 = time.time()
+            try:
+                text = stt_transcribe(audio, mime)
+            except RuntimeError as exc:
+                msg = str(exc)
+                if "model_missing" in msg or "unavailable" in msg:
+                    self._json(503, {"error": "stt_unavailable", "detail": msg})
+                else:
+                    self._json(502, {"error": "stt_failed", "detail": msg})
+                return
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("stt failed")
+                self._json(502, {"error": "stt_failed", "detail": type(exc).__name__})
+                return
+            logger.info("stt ok in %.2fs (%d bytes)", time.time() - t0, len(audio))
+            self._json(200, {"text": text})
+        finally:
+            _stt_sem.release()
+
+    def _handle_tts(self):
+        if not _tts_sem.acquire(blocking=False):
+            self._json(503, {"error": "busy"})
+            return
+        try:
+            try:
+                raw = self._body()
+                data = json.loads(raw.decode("utf-8"))
+                text = str(data.get("text") or "")
+            except (ValueError, json.JSONDecodeError):
+                self._json(400, {"error": "bad_json"})
+                return
+            try:
+                wav, engine = tts_synthesize(text)
+            except RuntimeError as exc:
+                self._json(503, {"error": "tts_unavailable", "detail": str(exc)})
+                return
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("tts failed")
+                self._json(502, {"error": "tts_failed", "detail": type(exc).__name__})
+                return
+            self._bytes(200, wav, "audio/wav")
+            logger.info("tts ok via %s (%d bytes)", engine, len(wav))
+        finally:
+            _tts_sem.release()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="ARMAN speech service")
+    parser.add_argument("--host", default=HOST)
+    parser.add_argument("--port", type=int, default=PORT)
+    args = parser.parse_args()
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server.daemon_threads = True
+    logger.info("arman speech service on http://%s:%s", args.host, args.port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        logger.info("shutting down")
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

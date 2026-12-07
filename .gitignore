@@ -41,3 +41,7 @@ visual-shots/
 .tmp-shots/
 .tmp-game/
 .tmp-logo/
+
+# ARMAN speech service — محلی/مجدد (هرگز وارد git نمی‌شود)
+backend/arman_speech/.venv/
+backend/arman_speech/.cache/

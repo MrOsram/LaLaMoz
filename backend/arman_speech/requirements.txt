@@ -1,0 +1,12 @@
+# وابستگی‌های سرویس گفتار آرمان (venv جدا از requirements اصلی پروژه).
+# نصب:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# مدل STT (در sandbox از npm بازسازی شد؛ روی VPS از HuggingFace قابل دانلود است):
+#   faster-whisper: Systran/faster-whisper-small  (یا base با منابع کافی)
+# صدای TTS فارسی (Piper):
+#   rhasspy/piper-voices → fa/fa_IR/gyro/medium یا MahtaFetrat/Mana-Persian-Piper
+faster-whisper==1.2.1
+piper-tts==1.9.0
+espeakng-loader==1.0.2
+# جایگزین STT (اختیاری، مدل ggml از releaseهای ggml-org/whisper.cpp):
+# pywhispercpp==1.5.1
