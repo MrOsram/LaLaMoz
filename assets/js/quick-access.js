@@ -85,7 +85,6 @@
     { id: 'skills', label: 'مهارت‌ها', en: 'SKILLS' },
     { id: 'mind', label: 'نقشهٔ ذهن', en: 'MIND' },
     { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' },
-    { id: 'commitment', label: 'تعهد روزانه', en: 'COMMIT' },
     { id: 'arman', label: 'دستیار آرمان', en: 'ARMAN' }
   ];
   var MINIS = [
@@ -141,8 +140,9 @@
         '<header class="aop-qa-head">' +
           '<img class="aop-qa-logo" src="./assets/images/icon-192.png?v=16" alt="" width="30" height="30">' +
           '<div class="aop-qa-title-wrap">' +
-            '<span class="aop-qa-eyebrow">QUICK ACCESS</span>' +
+            /* هر دو سمت راست: لاتین ریز بالا، فارسی پررنگ زیرش — هر دو راست‌چین */
             '<h2 class="aop-qa-title">دسترسی سریع</h2>' +
+            '<span class="aop-qa-eyebrow" aria-hidden="true">QUICK ACCESS</span>' +
           '</div>' +
           '<button type="button" class="aop-qa-close" aria-label="بستن دسترسی سریع">' + svg('close', 18) + '</button>' +
         '</header>' +
@@ -169,10 +169,10 @@
             '<span class="aop-qa-card-t">جعبهٔ جادویی</span>' +
             '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
           '</button>' +
-          '<button type="button" class="aop-qa-card" data-go="player" aria-label="کارنامهٔ من">' +
+          '<button type="button" class="aop-qa-card" data-go="commitment" aria-label="تعهد روزانه">' +
             '<span class="aop-qa-card-veil" aria-hidden="true"></span>' +
-            '<span class="aop-qa-card-t">کارنامهٔ من</span>' +
-            '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
+            '<span class="aop-qa-card-t">تعهد روزانه</span>' +
+            '<span class="aop-qa-card-s">قرار امروز، بدون جریمهٔ خودکار</span>' +
           '</button>' +
         '</section>' +
 

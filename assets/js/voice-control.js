@@ -426,26 +426,37 @@ function closePromptAndRestoreFocus(){
   finishPrompt();
   if(wasOpen)restoreFocus();
 }
-function offerPrompt(){
-  if(promptDone||document.hidden||document.readyState!=='complete'||!document.querySelector('#aop-main main'))return;
-  if(readConsent()){promptDone=true;return;}
-  if(document.documentElement.classList.contains('aop-fullscreen-required')||document.documentElement.classList.contains('aop-start-choice-active')||visibleModal())return;
-  promptDone=true;if(promptObserver){promptObserver.disconnect();promptObserver=null;}consent.hidden=false;
-}
-function schedulePrompt(){if(promptDone||promptTimer)return;promptTimer=setTimeout(()=>{promptTimer=null;offerPrompt();},1200);}
-function watchPrompt(){if(promptDone||promptObserver)return;promptObserver=new MutationObserver(schedulePrompt);promptObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-modal','inert']});schedulePrompt();}
-watchPrompt();window.addEventListener('load',schedulePrompt,{once:true});document.addEventListener('visibilitychange',schedulePrompt);
-window.addEventListener('pageshow',event=>{if(event.persisted){promptDone=false;watchPrompt();}});
+/* هیچ شمارنده/ناظری برای بازکردن خودکار رضایت‌نامه وجود ندارد (بند ۲ گزارش QA). */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPrompt();});
 $('.vc-consent-dismiss').addEventListener('click',()=>{writeConsent('dismissed');closePromptAndRestoreFocus();});
 $('.vc-consent-accept').addEventListener('click',()=>{writeConsent('accepted');finishPrompt();panel.hidden=false;start();const s=$('.vc-start');if(s&&typeof s.focus==='function'){try{s.focus({preventScroll:true});}catch(_){}}});
 /* دکمهٔ «فرمان صوتی» در هدر یک کلید دوحالته است: یک بار زدن = روشن، دفعهٔ بعد = خاموش.
    کاربرها اینجا هیچ مودالی نباید ببینند — نه رضایت‌نامهٔ قبلی، نه پنل کنترل.
    (پنل و رضایت‌نامه فقط از مسیرهای صریح قبلی مثل دکمه‌های منو باز می‌شوند.) */
+/* رضایت‌نامهٔ میکروفون فقط با **لمس خودِ دکمهٔ صدا** پرسیده می‌شود.
+   قبلاً watchPrompt() آن را ۱٫۲ ثانیه پس از بارگذاری خودکار باز می‌کرد، یعنی
+   درست همان چند ثانیهٔ اول ورود که گیت تمام‌صفحه/شروع و راهنما هم سر می‌رسند —
+   کاربر پشت سر هم دو پنجره می‌دید و دومی را نمی‌فهمید. اکنون هیچ پنجره‌ای
+   خودبه‌خود باز نمی‌شود: پیش از هر گوش‌دادن، یا رضایت قبلی هست یا کاربر
+   دقیقاً همین لحظه دکمه را زده است. */
+function needsConsent(){return readConsent()!=='accepted';}
+function askConsentForTap(){
+  promptDone=true;
+  if(promptObserver){promptObserver.disconnect();promptObserver=null;}
+  consent.hidden=false;
+  const accept=$('.vc-consent-accept');
+  if(accept&&typeof accept.focus==='function'){try{accept.focus({preventScroll:true});}catch(_){}}
+}
 window.addEventListener('aop:voice-open',()=>{
   if(active){stop('میکروفون خاموش شد.');return;}
-  finishPrompt();        // رضایت پیشین را ببند
-  consent.hidden=true;   // و دیگر نشانش نده
-  start();               // مستقیم روشن کن
+  finishPrompt();               // رضایت پیشین را ببند
+  if(needsConsent()){           // اولین بار: فقط حالا و فقط به‌خاطر این لمس بپرس
+    consent.hidden=true;
+    askConsentForTap();
+    return;
+  }
+  consent.hidden=true;
+  start();                      // رضایت دارد → مستقیم روشن کن
 });
 $('.vc-close').addEventListener('click',()=>{panel.hidden=true;restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());

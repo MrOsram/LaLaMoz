@@ -45,11 +45,19 @@ test("همیشه راه خروج هست: دکمهٔ دوم روی خود درو�
 });
 
 test("هر دو صفحهٔ ورودی دروازه را با نسخهٔ جدید بار می‌کنند", () => {
+  /* نسخهٔ دقیق مهم نیست؛ این مهم است که هر دو صفحه *همان* نسخهٔ جاریِ
+     فایل روی دیسک را بار کنند (اگر یکی عقب بماند، CDN نسخهٔ کهنه را می‌دهد)
+     و اینکه هیچ‌کدام cache-buster نداشته باشد. هماهنگ با هر bump بعدی. */
+  const versions = [];
   for (const page of ["../index.html", "../aop-entry.html"]) {
     const html = readFileSync(new URL(page, import.meta.url), "utf8");
-    assert.match(html, /fullscreen-gate\.js\?v=24/, `${page}: نسخهٔ بانپ‌شده`);
+    const gate = html.match(/fullscreen-gate\.js\?v=(\d+)/);
+    assert.ok(gate, `${page}: دروازه بدون cache-buster بار می‌شود`);
+    assert.ok(Number(gate[1]) >= 24, `${page}: نسخهٔ دروازه عقب افتاده (v=${gate[1]})`);
+    versions.push(gate[1]);
     assert.match(html, /start-choice\.css\?v=16/, `${page}: css بانپ‌شده`);
   }
+  assert.equal(new Set(versions).size, 1, `دو صفحه نسخهٔ متفاوت دروازه را بار می‌کنند: ${versions}`);
 });
 
 /* ---------- رفتاری: خودِ دروازه در jsdom ---------- */

@@ -1,31 +1,55 @@
-"""استخر کلیدهای بالادست AI — «همه از هم حمایت می‌کنند».
+"""استخر کلیدهای بالادست AI — «همه از هم حمایت می‌کنند» و **بی‌وقفه جابه‌جا می‌شوند**.
 
 چرا: چند کلید داریم (Coarena). اگر یکی سهمیه‌اش تمام شود (429/402)، باطل شود (401/403)
 یا بالادست خطای ۵xx بدهد، باید *بی‌صدا* کلید بعدی امتحان شود؛ کاربر نباید چیزی ببیند.
 
 قواعد:
-  - چرخش نوبتی (round-robin) تا بار پخش شود.
-  - کلید خطادار برای مدتی «سرد» می‌شود (cooldown نمایی تا سقف) و از چرخه بیرون می‌رود.
+  - چرخش نوبتی قطعی (round-robin) با شمارندهٔ **مشترک بین workerها**؛
+    نه «تصادفی» و نه «همیشه از اول» — همهٔ ۹ کلید به‌یک‌اندازه بار می‌گیرند.
+  - کلید خطادار برای مدتی «سرد» می‌شود (cooldown نمایی تا سقف) و از چرخه بیرون می‌رود؛
+    این وضعیت هم **مشترک** است، پس worker دیگری همان کلید را دوباره نمی‌سوزاند.
   - کلید سالم با اولین پاسخ موفق دوباره گرم می‌شود (fails صفر).
-  - هیچ‌جا کلید کامل لاگ/برگردانده نمی‌شود؛ فقط «index» و ۴ کاراکتر آخر.
-  - وضعیت در حافظهٔ پروسه است (هر worker جداگانه) — سبک، بدون وابستگی و بدون دیتابیس.
+  - هیچ‌جا کلید کامل لاگ/برگردانده/ذخیره نمی‌شود؛ فقط «index»، ۴ کاراکتر آخر و
+    هشِ کوتاه برای شناسایی جایگاه در دیتابیس.
+  - وضعیت در دیتابیس نگه داشته می‌شود (بدون وابستگی جدید: Redis لازم نیست) و اگر
+    دیتابیس در دسترس نبود، به همان وضعیت حافظهٔ پروسه برمی‌گردد — پروکسی هرگز
+    به‌خاطر تلمتری نمی‌خوابد.
 """
 from __future__ import annotations
 
+import hashlib
+import logging
 import threading
 import time
+
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 # وضعیت‌هایی که یعنی «این کلید الان به کار نمی‌آید» (نباید به کاربر نشان داده شوند)
 KEY_FAILURE_STATUSES = {401, 402, 403, 429}
 SERVER_ERROR_MIN = 500
 
 
+def key_slot(key: str) -> str:
+    """شناسهٔ پایدار و بی‌خطر برای یک کلید: ۴ کاراکتر آخر + ۱۲ کاراکتر هش.
+
+    نه برگشت‌پذیر است و نه چیزی از میانهٔ کلید را لو می‌دهد؛ برای «همان کلید
+    است یا نه؟» کافی است. طول کلید هم عمداً در هش می‌آید تا دو کلید با آخر
+    یکسان قاطی نشوند.
+    """
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    return f"{key[-4:]}:{digest}"
+
+
 class KeyPool:
-    def __init__(self) -> None:
+    def __init__(self, *, shared: "DbSharedState | None" = None) -> None:
         self._lock = threading.Lock()
         self._fails: dict[str, int] = {}
         self._until: dict[str, float] = {}
         self._cursor = 0
+        # وضعیت مشترک بین workerها (دیتابیس). برای تست می‌توان با shared=... خاموش کرد.
+        self.shared = shared if shared is not None else DbSharedState()
 
     # ── وضعیت ──
     def _cooldown(self, fails: int, cooldown: int, cap: int) -> int:
@@ -33,43 +57,114 @@ class KeyPool:
         return min(cap, cooldown * (2 ** max(0, fails - 1)))
 
     def penalize(self, key: str, status: int, *, cooldown: int, cap: int) -> None:
+        now = time.time()
         with self._lock:
             fails = self._fails.get(key, 0) + 1
             self._fails[key] = fails
-            self._until[key] = time.time() + self._cooldown(fails, cooldown, cap)
+            self._until[key] = now + self._cooldown(fails, cooldown, cap)
+            until = self._until[key]
+        # وضعیت مشترک: workerهای دیگر همان کلید را دوباره نسوزانند
+        self.shared.penalize(key, fails=fails, until=until, status=status)
 
     def reward(self, key: str) -> None:
         with self._lock:
             self._fails.pop(key, None)
             self._until.pop(key, None)
+        self.shared.reward(key)
 
-    def available(self, keys: list[str]) -> list[str]:
+    def available(self, keys: list[str], *, sync: bool = True) -> list[str]:
+        """کلیدهای گرم. پیش‌فرض هم‌ترازی با وضعیت مشترک دارد تا worker دیگر
+        کلیدِ سردشده در این پروسه را «گرم» نبیند."""
+        if sync:
+            self.sync(keys)
         now = time.time()
         with self._lock:
             warm = [k for k in keys if self._until.get(k, 0) <= now]
         return warm
 
+    def sync(self, keys: list[str]) -> None:
+        """وضعیت حافظه را با وضعیت مشترک (دیتابیس) هم‌تراز می‌کند.
+
+        هرگز روی وضعیت «تازه‌تر» حافظه نمی‌نویسد: اگر دیتابیس کلیدی را گرم می‌داند
+        ولی این پروسه همین حالا آن را سرد کرده، حالت سردتر می‌ماند (محافظه‌کارانه).
+        """
+        shared = self.shared.load(keys)
+        if shared is None:
+            return
+        now = time.time()
+        with self._lock:
+            for key, (fails, until) in shared.items():
+                local_until = self._until.get(key, 0)
+                if until > local_until and until > now:
+                    self._until[key] = until
+                    self._fails[key] = max(self._fails.get(key, 0), fails)
+                elif until <= now and local_until <= now:
+                    # دیتابیس می‌گوید گرم است؛ حافظهٔ محلی هم چیزی برای گفتن ندارد
+                    self._until.pop(key, None)
+                    self._fails.pop(key, None)
+            # کلیدهایی که دیتابیس اصلاً نمی‌شناسد و در حافظه هم سرد نیستند: دست‌نخورده
+
+    def _window_slot(self, size: int) -> int | None:
+        """خانهٔ چرخش بر اساس **زمان** (هر `AI_KEY_ROTATE_SECONDS` ثانیه یک پله).
+
+        صاحب محصول خواست کلیدها «هر ۳۰ ثانیه جای‌شان را عوض کنند». این تابع همان
+        را پیاده می‌کند: از epoch، پنجره‌ها را می‌شماریم و هر پنجره یک خانه جلو
+        می‌رویم. مزیت مهم: همهٔ workerها **بدون هماهنگی** به یک خانه می‌رسند، و
+        کلیدِ فعالِ هر بازه در کل استخر یکی است (نه یک کلید به‌ازای هر درخواست).
+        مقدار صفر یعنی «این حالت خاموش است» → همان round-robin قبلی.
+        """
+        seconds = float(getattr(settings, "AI_KEY_ROTATE_SECONDS", 0) or 0)
+        if seconds <= 0 or size <= 0:
+            return None
+        window = int(time.time() // seconds)
+        return window % size
+
     def order(self, keys: list[str]) -> list[str]:
-        """کلیدهای گرم به ترتیب نوبتی؛ اگر همه سرد بودند، اولی‌ها (به‌عنوان آخرین تلاش)."""
+        """ترتیب تلاش کلیدها.
+
+        ۱) اگر `AI_KEY_ROTATE_SECONDS` > ۰ باشد: چرخش زمانی (پیش‌فرض ۳۰s) — در هر
+           بازه یک کلید «اول صف» است و بقیه به همان ترتیب بعد از آن می‌آیند.
+        ۲) وگرنه round-robin درخواستی با شمارندهٔ مشترک (سازگاری با نسخهٔ قبل).
+        کلیدهای سرد (سهمیه‌تمام/خطادار) در هر دو حالت آخر صف می‌روند.
+        """
         keys = [k for k in keys if k]
         if not keys:
             return []
         warm = self.available(keys)
         if not warm:
             warm = keys[:]
-        with self._lock:
-            start = self._cursor % len(warm)
-            self._cursor = (self._cursor + 1) % max(1, len(warm))
+        window = self._window_slot(len(warm))
+        cursor = self.shared.next_cursor(len(warm))
+        if window is not None and cursor is not None:
+            # هر ۳۰ ثانیه «پایهٔ» چرخش یک خانه جلو می‌رود و در همان پنجره،
+            # درخواست‌ها نوبتی از همان پایه پخش می‌شوند. این‌طور هم خواستهٔ
+            # «جابه‌جایی هر ۳۰ ثانیه» برآورده می‌شود، هم ترافیک زیاد روی یک کلید
+            # متمرکز نمی‌شود (که سهمیهٔ همان کلید را می‌سوزاند).
+            start = (window + cursor) % len(warm)
+        elif cursor is not None:
+            start = cursor
+        elif window is not None:
+            start = window
+        else:
+            with self._lock:
+                start = self._cursor % len(warm)
+                self._cursor = (self._cursor + 1) % max(1, len(warm))
         return warm[start:] + warm[:start]
 
     def snapshot(self, keys: list[str]) -> dict:
         """برای /health — بدون افشای مقدار."""
         now = time.time()
+        keys = [k for k in keys if k]
+        shared = self.shared.load(keys) or {}
         items = []
-        for i, key in enumerate([k for k in keys if k]):
+        for i, key in enumerate(keys):
             with self._lock:
                 fails = self._fails.get(key, 0)
-                left = max(0, int(self._until.get(key, 0) - now))
+                until = self._until.get(key, 0)
+            sf, su = shared.get(key, (0, 0.0))
+            fails = max(fails, sf)
+            until = max(until, su) if su > now else until
+            left = max(0, int(until - now))
             items.append({
                 "index": i,
                 "last4": key[-4:],
@@ -84,6 +179,85 @@ class KeyPool:
         # parsers لاگ (sed) با true/false گیج می‌شوند.
         ready = sum(1 for x in items if x["ready"] is True)
         return {"total": len(items), "ready": ready, "items": items}
+
+
+class DbSharedState:
+    """وضعیت استخر در دیتابیس: فقط بهترین‌تلاش (best-effort) و بدون شکستن مسیر AI.
+
+    هر متد یا نتیجه می‌دهد یا None برمی‌گرداند؛ هیچ استثنایی بیرون نمی‌رود.
+    """
+
+    def __init__(self, *, enabled: bool = True) -> None:
+        self.enabled = enabled
+
+    # ── خواندن ──
+    def load(self, keys: list[str]) -> dict[str, tuple[int, float]] | None:
+        """{key: (fails, cooldown_until)} برای کلیدهای داده‌شده."""
+        if not self.enabled or not keys:
+            return {} if self.enabled else None
+        try:
+            from .models import AiKeyState
+
+            slots = {key_slot(k): k for k in keys}
+            rows = AiKeyState.objects.filter(slot__in=list(slots)).values_list(
+                "slot", "fails", "cooldown_until"
+            )
+            out: dict[str, tuple[int, float]] = {}
+            for slot, fails, until in rows:
+                key = slots.get(slot)
+                if key:
+                    out[key] = (int(fails), float(until))
+            return out
+        except Exception:  # noqa: BLE001 — تلمتری هرگز مسیر AI را نمی‌بندد
+            logger.warning("AI key pool: shared state read failed", exc_info=True)
+            return None
+
+    # ── نوشتن ──
+    def penalize(self, key: str, *, fails: int, until: float, status: int) -> None:
+        if not self.enabled:
+            return
+        try:
+            from .models import AiKeyState
+
+            AiKeyState.objects.update_or_create(
+                slot=key_slot(key),
+                defaults={"fails": fails, "cooldown_until": until, "last_status": status},
+            )
+        except Exception:  # noqa: BLE001
+            logger.warning("AI key pool: shared state write failed", exc_info=True)
+
+    def reward(self, key: str) -> None:
+        if not self.enabled:
+            return
+        try:
+            from .models import AiKeyState
+
+            AiKeyState.objects.filter(slot=key_slot(key)).delete()
+        except Exception:  # noqa: BLE001
+            logger.warning("AI key pool: shared state reset failed", exc_info=True)
+
+    def next_cursor(self, modulo: int) -> int | None:
+        """شمارندهٔ نوبتی مشترک: هر بار یکی جلو می‌رود (اتمیک در دیتابیس)."""
+        if not self.enabled or modulo <= 0:
+            return None
+        try:
+            from django.db import transaction
+            from django.db.models import F
+
+            from .models import AiPoolCursor
+
+            with transaction.atomic():
+                AiPoolCursor.objects.get_or_create(slot=1, defaults={"value": 0})
+                AiPoolCursor.objects.filter(slot=1).update(value=F("value") + 1)
+                value = (
+                    AiPoolCursor.objects.filter(slot=1).values_list("value", flat=True).first()
+                )
+            # مقدار را بعد از افزایش خواندیم؛ منهای یک تا اولین درخواست از ایندکس ۰
+            # شروع شود (وگرنه هر استقرار تازه با کلید دوم آغاز می‌شد).
+            return (int(value or 1) - 1) % modulo
+        except Exception:  # noqa: BLE001
+            logger.warning("AI key pool: shared cursor failed", exc_info=True)
+            return None
 
 
 pool = KeyPool()

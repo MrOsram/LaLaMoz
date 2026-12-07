@@ -52,6 +52,15 @@ MEDIA_HOSTS = [
     ("https://translate.google.com", "cloud-TTS audio element (media-src)"),
     ("https://translate.googleapis.com", "cloud-TTS audio element (media-src)"),
 ]
+# استثنای رسمی نماد اعتماد الکترونیکی (اینماد): لوگوی داینامیک از سامانه رسمی بارگذاری
+# می‌شود و کپی محلی/استاتیک طبق ضوابط اینماد مجاز نیست.
+ENAMAD_ID = "9122725"
+ENAMAD_CODE = "8wjrZyWsAKl0rZljve22zjTzRH7z0RkY"
+TRUSTED_ENAMAD_LINK = f"https://trustseal.enamad.ir/?id={ENAMAD_ID}&Code={ENAMAD_CODE}"
+TRUSTED_ENAMAD_IMG = f"https://trustseal.enamad.ir/logo.aspx?id={ENAMAD_ID}&Code={ENAMAD_CODE}"
+IMG_HOSTS = [
+    ("https://trustseal.enamad.ir", "official eNamad dynamic trust-seal logo (img-src)"),
+]
 
 # Requests the shipped code actually makes. The CSP must cover each one; a wrong
 # path (for example a source without a trailing slash, which CSP matches exactly
@@ -72,6 +81,8 @@ EXPECTED_REQUESTS = [
      "onboarding video"),
     ("img-src", SELF_ORIGIN + "/Arman-Of-Polaris-/assets/images/icon-192.png?v=15",
      "dashboard icons"),
+    ("img-src", TRUSTED_ENAMAD_IMG,
+     "eNamad official trust-seal logo"),
 ]
 
 DIRECTIVES = [
@@ -83,7 +94,7 @@ DIRECTIVES = [
     ("form-action", ["'self'"]),
     ("script-src", ["'self'"]),  # hashes appended at render time
     ("style-src", ["'self'", "'unsafe-inline'"]),
-    ("img-src", ["'self'", "data:", "blob:"]),
+    ("img-src", ["'self'", "data:", "blob:"] + [h for h, _ in IMG_HOSTS]),
     ("font-src", ["'self'"]),
     ("media-src", ["'self'", "blob:"] + [h for h, _ in MEDIA_HOSTS]),
     ("connect-src", ["'self'"] + [h for h, _ in CONNECT_HOSTS]),
@@ -329,7 +340,8 @@ def check_page(path: Path) -> None:
         else:
             ok(f"{name}: guard is the first, blocking script ({src})")
 
-    # 3. No external or absolute script/style/font/image references.
+    # 3. No external or absolute script/style/font/image references
+    #    (narrow exact-URL exception for the official dynamic eNamad seal <img>).
     for m in re.finditer(r"<(script|link|img|source|video|audio)\b([^>]*)>", html, re.I):
         tag, attrs = m.group(1).lower(), m.group(2)
         url = attr(attrs, "src") if tag != "link" else attr(attrs, "href")
@@ -337,9 +349,12 @@ def check_page(path: Path) -> None:
             continue
         if tag == "link" and re.search(r"rel\s*=\s*[\"']?canonical", attrs, re.I):
             continue  # متادیتای SEO است، دانلود نمی‌شود؛ می‌تواند مطلق باشد
+        if tag == "img" and url.strip() == TRUSTED_ENAMAD_IMG:
+            notes.append(f"{name}: official dynamic eNamad <img> allowed ({TRUSTED_ENAMAD_IMG})")
+            continue
         if re.match(r"^(?:[a-z][a-z0-9+.-]*:|//)", url.strip(), re.I):
             fail(f"{name}: <{tag}> references an absolute URL: {url}")
-    ok(f"{name}: every asset reference is relative")
+    ok(f"{name}: every asset reference is relative (except pinned eNamad dynamic seal)")
 
     # 4. No framing / embedding / meta-refresh / base / inline handlers.
     if re.search(r"<(iframe|object|embed|applet|portal)\b", html, re.I):
@@ -355,13 +370,23 @@ def check_page(path: Path) -> None:
         fail(f"{name}: an element carries a tracking ping attribute")
     ok(f"{name}: no embedded content, redirects, base tags or inline handlers")
 
-    # 5. Every target=_blank anchor is noopener noreferrer.
+    # 5. Every target=_blank anchor is noopener noreferrer
+    #    (narrow exact-URL exception for the verbatim official eNamad anchor:
+    #    it uses referrerpolicy='origin' without noreferrer so trustseal.enamad.ir
+    #    receives the registered origin; security-guard adds rel='noopener' at runtime).
     for m in re.finditer(r"<a\b([^>]*)>", html, re.I):
         attrs = m.group(1)
         target = (attr(attrs, "target") or "").lower()
         if target == "_blank":
-            rel = (attr(attrs, "rel") or "").lower()
-            if "noopener" not in rel or "noreferrer" not in rel:
+            href = (attr(attrs, "href") or "").strip()
+            ref_pol = (attr(attrs, "referrerpolicy") or "").strip().lower()
+            rel_tokens = set((attr(attrs, "rel") or "").lower().split())
+            if href == TRUSTED_ENAMAD_LINK and ref_pol == "origin":
+                if "noreferrer" in rel_tokens:
+                    fail(f"{name}: eNamad anchor must not set rel=noreferrer (overrides referrerpolicy=origin)")
+                notes.append(f"{name}: official verbatim eNamad anchor allowed (security-guard applies rel=noopener)")
+                continue
+            if "noopener" not in rel_tokens or "noreferrer" not in rel_tokens:
                 fail(f"{name}: target=_blank anchor without noopener noreferrer")
     ok(f"{name}: new-tab links are hardened")
 
@@ -424,7 +449,7 @@ def check_script_files() -> None:
 
 def check_external_hosts() -> None:
     allowed_request_hosts = {
-        urlsplit(src).hostname for src, _ in CONNECT_HOSTS + MEDIA_HOSTS
+        urlsplit(src).hostname for src, _ in CONNECT_HOSTS + MEDIA_HOSTS + IMG_HOSTS
     }
     seen: dict[str, set[str]] = {}
     targets = list((ROOT / "assets").rglob("*.js")) + list((ROOT / "assets").rglob("*.css"))

@@ -58,6 +58,7 @@ Vendored libraries were reviewed as untrusted code:
 | --- | --- | --- | --- |
 | `https://coarena.ai/api/v1` | `app.js` (`AIBase`) | existing AI gateway for chat/consult features | **yes** — allowed by CSP `connect-src` (path-scoped) |
 | `https://translate.google.com`, `https://translate.googleapis.com` | `aop-workout.js` (`speakCloud`) | existing cloud-TTS *fallback* when device speech fails | **yes** — allowed by CSP `media-src` + `connect-src` |
+| `https://trustseal.enamad.ir` | `index.html`, `aop-entry.html`, `security-guard.js` | official eNamad (اینماد) dynamic trust-seal logo (`id=9122725`) and pinned verification link (direct user anchor click only; `rel="noopener"` without `noreferrer` so `referrerpolicy="origin"` delivers `Referer` to `trustseal.enamad.ir`) | **yes** — allowed by CSP `img-src` (`logo.aspx`); `window.open` / `<form>` / other URLs stay blocked |
 | `github.com`, `react.dev`, `tailwindcss.com`, `www.w3.org` | comments, warning strings, namespaces | documentation only | no |
 
 No other origin appears in any shipped file. Anything else is refused by CSP and by the guard.

@@ -98,12 +98,23 @@
        prompt) locked the app behind the gate for the rest of the session. The answer
        is remembered per tab session, so a fresh visit still sees the gate once. */
     var PASS_KEY = 'aop.fullscreen.passed.v1';
+    /* «ادامه بدون تمام‌صفحه» باید چند روز به‌خاطر بماند، نه فقط تا بستن تب:
+       کاربری که روی گوشی‌اش تمام‌صفحه را دوست ندارد نباید هر بار اولِ روز
+       دوباره همان سؤال را ببیند (تصمیم محصول بند ۲). کلید تازه در localStorage
+       است و کلید قدیمی sessionStorage برای سازگاری حفظ شده است. */
+    var PASS_UNTIL_KEY = 'aop.fullscreen.skipUntil.v1';
+    var PASS_DAYS = 7;
     function hasPassed() {
+      try {
+        var until = Number(localStorage.getItem(PASS_UNTIL_KEY) || 0);
+        if (until && Date.now() < until) return true;
+      } catch (error) {}
       try { return sessionStorage.getItem(PASS_KEY) === '1'; } catch (error) { return acceptedFallback; }
     }
     function rememberPassed() {
       acceptedFallback = true;
       try { sessionStorage.setItem(PASS_KEY, '1'); } catch (error) {}
+      try { localStorage.setItem(PASS_UNTIL_KEY, String(Date.now() + PASS_DAYS * 864e5)); } catch (error) {}
     }
     if (hasPassed()) acceptedFallback = true;
     var voiceControlActive = false;

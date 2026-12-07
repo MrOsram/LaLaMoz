@@ -1,7 +1,8 @@
 /* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
-     - 10 tiles (4×2+2 — شامل «تعهد روزانه» و «دستیار آرمان») + 2 cards + 4 minis, every control has an accessible name & svg glyph
+     - 9 tiles (4×2+1 — «دستیار آرمان») + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
+     - «تعهد روزانه» دیگر کاشی نیست؛ کارتِ جای «کارنامهٔ من» است و باید مدال را باز کند
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
      - Escape closes and releases the scroll lock
@@ -22,6 +23,8 @@ try{
  browser=await puppeteer.launch({headless:'shell',executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
  const page=await browser.newPage();
  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+ await page.setRequestInterception(true);
+ page.on('request',req=>req.url().startsWith('https://trustseal.enamad.ir/')?req.abort():req.continue());
  await page.evaluateOnNewDocument(()=>{localStorage.setItem('aop.site-tour.v1','seen');localStorage.setItem('aop.voice.consent.v1','dismissed');localStorage.setItem('aop.state.v1',JSON.stringify({v:1,profile:{name:'آزمایش'},settings:{onboarded:true,modules:{}},economy:{xp:0,coins:0,renown:0},inventory:[],achievements:[],quests:[],health:{}}));});
  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?skip-entry=1`,{waitUntil:'networkidle0'});
  await page.waitForSelector('.aop-menu-trigger');
@@ -41,6 +44,9 @@ try{
     overflow:document.documentElement.scrollWidth>innerWidth,
     scrollLocked:getComputedStyle(document.documentElement).overflow==='hidden',
     counts:{tiles:tiles.length,cards:cards.length,minis:minis.length},
+    commitCard:{exists:!!qa.querySelector('.aop-qa-card[data-go="commitment"]'),
+      label:(qa.querySelector('.aop-qa-card[data-go="commitment"] .aop-qa-card-t')||{}).textContent||''},
+    neverCommittedTile:!!qa.querySelector('.aop-qa-tile[data-go="commitment"]'),
     focusOnFirst:document.activeElement===tiles[0],
     controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
     tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
@@ -51,7 +57,11 @@ try{
    assert.equal(geometry.overflow,false);
    assert.equal(geometry.scrollLocked,true);
    assert.equal(geometry.sheetFits,true);
-   assert.deepEqual(geometry.counts,{tiles:10,cards:2,minis:4});
+   assert.deepEqual(geometry.counts,{tiles:9,cards:2,minis:4});
+   // کارت تعهد جای «کارنامهٔ من» است، نه یک کاشی جدا
+   assert.equal(geometry.commitCard.label,'تعهد روزانه','the commitment card must replace «کارنامهٔ من»');
+   assert.equal(geometry.commitCard.exists,true,'commitment card is missing');
+   assert.equal(geometry.neverCommittedTile,false,'«تعهد روزانه» must not be a tile');
    assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
    for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}

@@ -89,6 +89,9 @@ class AiProxyTests(TestCase):
         _Upstream.behavior = "echo"
         _Upstream.last_auth = None
         _Upstream.calls = 0
+        from django.core.cache import cache
+
+        cache.clear()      # نشان تکرار/سهمیهٔ کش locmem بین تست‌ها نشت نکند
         self.user = User.objects.create_user(username="aiuser", password="S3cure-pass!")
         self.client = APIClient()
         self.client.force_authenticate(self.user)

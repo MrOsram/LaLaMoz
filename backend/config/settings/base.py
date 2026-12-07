@@ -206,8 +206,11 @@ ARMAN_TTS_TIMEOUT = env.int("ARMAN_TTS_TIMEOUT", default=30)
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]
 AI_MODEL_STRICT = env.bool("AI_MODEL_STRICT", default=False)  # True = مدل کلاینت را عوض نکن
 # سوخت‌گیری استخر
-AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=30)        # پایه، ثانیه
-AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=600)
+# cooldown کلید خطادار: پایه ۶۰ ثانیه و سقف ۳۰ دقیقه. قبلاً ۳۰s/۶۰۰s بود؛ با سهمیهٔ
+# روزانهٔ بالادست، ۱۰ دقیقه خیلی زود تمام می‌شد و کلیدِ تمام‌شده دوباره امتحان می‌شد.
+# حالا بعد از چند خطا کلید عملاً برای نیم‌ساعت کنار می‌رود و بقیهٔ استخر کار می‌کنند.
+AI_KEY_COOLDOWN = env.int("AI_KEY_COOLDOWN", default=60)        # پایه، ثانیه
+AI_KEY_COOLDOWN_MAX = env.int("AI_KEY_COOLDOWN_MAX", default=1800)
 AI_MAX_ATTEMPTS = env.int("AI_MAX_ATTEMPTS", default=0)         # ۰ = خودکار
 # سقف مدل‌های امتحان‌شده در یک درخواست. ۰ = همهٔ زنجیره (اولویت ۱ + ۳۲ مدل اولویت ۲).
 # با ۹ کلید، بدترین حالت ۹×۳۳ تلاش است؛ برای پاسخ سریع‌تر مثلاً 3 بگذارید.
@@ -217,7 +220,20 @@ AI_MAX_MODEL_TRIES = env.int("AI_MAX_MODEL_TRIES", default=0)
 AI_PROXY_TIMEOUT = env.float("AI_PROXY_TIMEOUT", default=60.0)
 # گفت‌وگوی آزاد (بدون tools): مهلت کوتاه‌تر + تلاش کمتر تا پاسخ در چند ثانیه برسد.
 # سقف تلاش چت = یک دور کامل کلیدها با حداقل این مقدار (fallback مدل).
-AI_CHAT_TIMEOUT = env.float("AI_CHAT_TIMEOUT", default=30.0)
+# ۳۰s → ۱۸s: بالادست سالم در چند ثانیه جواب می‌دهد؛ مهلت طولانی‌تر فقط یعنی
+# کاربر پشت یک کلید کند گیر می‌کند. مسیر ابزار (تولید بلند) مهلت کامل را دارد.
+AI_CHAT_TIMEOUT = env.float("AI_CHAT_TIMEOUT", default=18.0)
+# ── سرعت: مسابقهٔ موازی کلیدها + چرخش زمانی ──
+# تعداد درخواست هم‌زمان به کلیدهای مختلف برای یک پیام چت (۱ = خاموش، صف قدیمی).
+# ۲ یعنی اگر کلید اول کند/۴۲۹ بود، کلید دوم موازی شروع می‌شود و هرکدام اول
+# جواب داد همان به کاربر می‌رسد. بیش از ۲ فقط مصرف سهمیه را بالا می‌برد.
+AI_PARALLEL_KEYS = env.int("AI_PARALLEL_KEYS", default=2)
+# چقدر صبر کنیم کلید اول جواب بدهد و بعد کلید دوم را موازی شروع کنیم (میلی‌ثانیه)
+AI_HEDGE_AFTER_MS = env.int("AI_HEDGE_AFTER_MS", default=700)
+# چرخش زمانی کلیدها: هر N ثانیه کلید فعال استخر یک خانه جلو می‌رود (۰ = خاموش).
+# با ۹ کلید و ۳۰ ثانیه، هر کلید در ۴.۵ دقیقه یک‌بار صدرنشین می‌شود و بار
+# کاربرانِ هم‌زمان بین کلیدها پخش می‌شود؛ همهٔ workerها بدون هماهنگی هم‌نظرند.
+AI_KEY_ROTATE_SECONDS = env.int("AI_KEY_ROTATE_SECONDS", default=30)
 AI_CHAT_MAX_ATTEMPTS = env.int("AI_CHAT_MAX_ATTEMPTS", default=4)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 # ── سهمیه‌های سمت سرور (هیچ‌کدام در فرانت‌اند پیاده نمی‌شوند) ──
