@@ -365,6 +365,27 @@ jobs:
           INV_VARIABLE_AI_PROXY_ENABLED: ${{ vars.AI_PROXY_ENABLED }}
         run: python3 deploy/ci/secret_inventory.py || true
 
+      # شواهد زندهٔ سرویس گفتار «آرمان» (نان‌فیتال): /info را از داخل VPS می‌خوانیم و
+      # در annotation یادداشت می‌کنیم — لاگ‌های این ریپو قابل دانلود نیستند و annotation
+      # از API قابل خواندن است. شکست probe هرگز deploy را قرمز نمی‌کند.
+      - name: ARMAN speech probe (non-blocking evidence)
+        if: success()
+        continue-on-error: true
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -uo pipefail
+          OUT=$(ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes -o ConnectTimeout=15 \
+               "$VPS_USER@$VPS_HOST" 'curl -fsS --max-time 5 http://127.0.0.1:8765/info 2>/dev/null || echo NOT_UP' 2>/dev/null || echo SSH_FAIL)
+          echo "arman_speech_info=$OUT"
+          if [ "$OUT" = "NOT_UP" ] || [ "$OUT" = "SSH_FAIL" ]; then
+            echo "::notice title=ARMAN speech::$OUT — سایت سالم است؛ گفتار در دسترس نیست (update.log را ببینید)"
+          else
+            echo "::notice title=ARMAN speech::$OUT"
+          fi
+
       - name: Summary
         run: |
           {
