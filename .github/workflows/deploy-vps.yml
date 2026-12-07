@@ -388,6 +388,7 @@ jobs:
                   -d '{"text":"سلام آرمان"}' -o /tmp/arman-tts.wav -w '%{size_download}' \
                   http://127.0.0.1:8765/tts 2>/dev/null || echo 0)
             echo "tts_bytes=$TSB"
+            echo "info2=$(curl -fsS --max-time 5 http://127.0.0.1:8765/info 2>/dev/null || echo NA)"
             if [ "${TSB:-0}" -gt 1000 ] 2>/dev/null; then
               STT=$(curl -sS --max-time 60 -X POST --data-binary @/tmp/arman-tts.wav \
                     -H 'Content-Type: audio/wav' http://127.0.0.1:8765/stt 2>/dev/null || echo '{"error":"stt_failed"}')
