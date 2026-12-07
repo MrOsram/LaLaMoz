@@ -201,7 +201,7 @@ def _handle_text(
         return Response(shortcut)
 
     if not brain.available():
-        return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
+        return _error(503, "الان آرمان در دسترس نیست؛ کمی بعد دوباره امتحان کن.", "brain_unavailable")
 
     _store(
         user,
@@ -217,7 +217,26 @@ def _handle_text(
     try:
         raw_text = brain.complete(context.system_prompt(), messages)
     except brain.BrainUnavailable:
-        return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
+        # پیام کاربر قبلاً ذخیره شده است؛ پاسخ خطا را هم در تاریخچه نگه دار،
+        # اما برایش idem_key نگذار تا تلاش دوباره با همان درخواست مسدود نشود.
+        failure_reply = "الان نتونستم به آرمان وصل بشم؛ کمی بعد دوباره امتحان کن."
+        _store(
+            user,
+            session,
+            "assistant",
+            failure_reply,
+            is_error=True,
+            meta={"error_code": "brain_unavailable", "request_id": request_id},
+        )
+        _touch(session)
+        execution.audit(
+            user,
+            "error",
+            session=session,
+            detail={"code": "brain_unavailable"},
+            request_id=request_id,
+        )
+        return _error(503, failure_reply, "brain_unavailable")
     try:
         parsed = context.validate_model_output(brain.extract_json(raw_text))
     except (ValueError, KeyError, TypeError) as exc:

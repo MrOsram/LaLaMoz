@@ -16,14 +16,14 @@
   var MAX_REC_MS = 60000;       // سقف ضبط
   var MAX_REC_BYTES = 1500000;  // نزدیک سقف سرور (2MB) — قبل از ارسال کنترل می‌شود
   var STATES = {
-    ready: 'آماده‌ام؛ بپرس یا ضبط کن',
+    ready: 'آماده‌ام؛ بپرس یا پیام بده',
     listening: 'دارم گوش می‌دم…',
     transcribing: 'تبدیل صدا به متن…',
-    thinking: 'دارم فکر می‌کنم…',
+    thinking: 'دارم جواب می‌دم…',
     executing: 'در حال انجام…',
     confirming: 'منتظر تأییدت…',
     speaking: 'پخش پاسخ…',
-    error: 'خطا رخ داد؛ جزئیات رو ببین.',
+    error: 'یه مشکلی پیش اومد؛ دوباره بزن.',
   };
 
   var AOP = {
@@ -79,7 +79,7 @@
     /* هدر */
     var head = el('header', 'arman-head');
     var titleWrap = el('div', 'arman-head-titles');
-    titleWrap.appendChild(el('h2', 'arman-title', 'آرمان؛ دستیار هوشمند لالاموز'));
+    titleWrap.appendChild(el('h2', 'arman-title', 'آرمان | دستیار LaLaMoz'));
     var chip = el('span', 'arman-chip', '…');
     chip.setAttribute('id', 'aop-arman-chip');
     chip.setAttribute('aria-live', 'polite');
@@ -105,7 +105,7 @@
     var list = el('div', 'arman-list');
     list.setAttribute('id', 'aop-arman-list');
     list.setAttribute('role', 'log');
-    list.setAttribute('aria-label', 'گفتگو');
+    list.setAttribute('aria-label', 'گفت‌وگو');
     list.setAttribute('aria-live', 'polite');
     panel.appendChild(list);
 
@@ -123,7 +123,7 @@
     input.type = 'text';
     input.className = 'arman-input';
     input.setAttribute('id', 'aop-arman-input');
-    input.setAttribute('placeholder', 'پیام خود را بنویسید…');
+    input.setAttribute('placeholder', 'پیامت رو بنویس…');
     input.setAttribute('aria-label', 'متن پیام');
     input.maxLength = MAX_TEXT;
     inputRow.appendChild(input);
@@ -156,7 +156,7 @@
     panel.appendChild(tools);
 
     var foot = el('div', 'arman-foot',
-      'این پنل از چت اصلی و فرمان صوتی هم باز می‌شه؛ کاشی جدا نداره.');
+      'از چت اصلی یا فرمان صوتی هم می‌تونی آرمان رو صدا بزنی.');
     panel.appendChild(foot);
 
     root.appendChild(scrim);
@@ -436,10 +436,10 @@
       case 409: msg = (err.data && err.data.detail) || 'این کار قبلاً انجام شده یا لغو شده.'; break;
       case 422: msg = 'صدایی تشخیص داده نشد؛ دوباره بگو.'; break;
       case 413: msg = 'فایل صوتی خیلی بزرگ است (سقف ' + Math.round(MAX_REC_BYTES / 1000) + ' کیلوبایت).'; break;
-      case 429: msg = 'درخواست‌ها زیاده؛ کمی بعد دوباره تلاش کن.'; break;
-      case 500: msg = 'خطای داخلی سرور؛ گزارش ثبت شد.'; break;
-      case 502: msg = 'سرویس گفتار پاسخ نداد؛ متن/صدا ناقصه.'; break;
-      case 503: msg = 'دستیار یا گفتار فعلاً در دسترس نیست؛ با مدیر تماس بگیر.'; break;
+      case 429: msg = 'درخواست زیاده؛ کمی بعد دوباره امتحان کن.'; break;
+      case 500: msg = 'سرور به مشکل خورد؛ دوباره امتحان کن.'; break;
+      case 502: msg = 'سرویس پاسخ نداد؛ دوباره امتحان کن.'; break;
+      case 503: msg = 'آرمان فعلاً در دسترس نیست؛ کمی بعد دوباره امتحان کن.'; break;
       default: msg = 'اتصال برقرار نشد؛ اینترنت رو بررسی کن.';
     }
     if (code === 'speech_busy') msg = 'پردازش صوتی دیگه‌ای در جریانه؛ کمی صبر کن.';
@@ -609,7 +609,7 @@
       chip.setAttribute('data-ok', ok ? '1' : '0');
       chip.title = 'مغز: ' + (data.brain && data.brain.available ? 'آماده' : 'در دسترس نیست') +
         ' · گفتار: ' + (data.speech && data.speech.stt && data.speech.stt.available ? 'آماده' : 'در دسترس نیست');
-      if (!ok) addBubble('system', 'دستیار فعلاً در دسترس نیست؛ کمی بعد امتحان کن.');
+      if (!ok) addBubble('system', 'آرمان فعلاً وصل نیست؛ کمی بعد دوباره سر بزن.');
     }).catch(function () {
       AOP.statusChip.textContent = 'نامشخص';
       AOP.statusChip.setAttribute('data-ok', '0');
