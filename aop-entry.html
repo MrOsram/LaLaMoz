@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-jYRd+lOMHxHBCiPUW4vxYvZFci2kmf0yk6fOQSm7evQ=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-jYRd+lOMHxHBCiPUW4vxYvZFci2kmf0yk6fOQSm7evQ=' 'sha256-PZ+aFPqRVHOtuLxGy21XHG41TRa3Ex1EjK3RKYhF9xw=' 'sha256-uaEgeCHIza70h2mpahwOE3Wz+lu8ntbI45gE8BS+ols=' 'sha256-N4sD2kZj5xfLuBtiKuVSzHikuWTJn++Bp1wx6Ni1Qn4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -724,8 +724,13 @@
   #app[data-fit="2"] .screen:has(.body-confirm:not([hidden])) .w-hero,
   #app[data-fit="2"] .screen:has(.body-confirm:not([hidden])) .h-hero,
   #app[data-fit="3"] .screen:has(.body-confirm:not([hidden])) .w-hero,
-  #app[data-fit="3"] .screen:has(.body-confirm:not([hidden])) .h-hero,
-  .screen:has(.body-confirm:not([hidden])) .ruler{display:none}
+  #app[data-fit="3"] .screen:has(.body-confirm:not([hidden])) .h-hero{display:none}
+  /* خط‌کش هرگز هنگام تأیید ناپدید نمی‌شود: کاربر باید بتواند بعد از دیدن پیام
+     هم مقدار را با کشیدن یا دکمه‌های ± اصلاح کند. فقط روی ارتفاع‌های واقعاً
+     کوتاه (زیر ۵۳۰px) جایش را به پیام تأیید می‌دهد. */
+  @media(max-height:530px){
+    .screen:has(.body-confirm:not([hidden])) .ruler{display:none}
+  }
   #app[data-fit="3"] .opt-s{display:none}
   @media(max-height:520px){#masthead{height:64px}.cta-area{padding-top:14px}.btn{min-height:44px}}
 </style>
@@ -1349,8 +1354,15 @@ function paintProgress(name) {
   const label = `مرحلهٔ ${fa(pos < 0 ? 1 : now)} از ${fa(total)}`;
   progress.setAttribute("aria-valuetext", label);
   const counter = $("#stepCount");
-  /* نمایش بصری «۳ / ۸»: کوتاه و عرض‌ثابت تا چیدمان تکان نخورد؛ متن کامل برای صفحه‌خوان در aria */
-  if (counter) counter.textContent = `${fa(pos < 0 ? 1 : now)} / ${fa(total)}`;
+  /* شمارندهٔ مرحله باید «۴ از ۸» بخواند، نه «۸ / ۴».
+     در RTL یک رشتهٔ «عدد / عدد» با bidi جابه‌جا می‌شود؛ همهٔ ارقام فارسی‌اند و
+     اسلش خنثی است، پس ترتیب بصری برعکس دیده می‌شد. «از» یک واژهٔ جهت‌دار است و
+     ترتیب را قطعی می‌کند؛ هر دو عدد هم در <bdi> جدا شده‌اند تا هیچ‌گاه جابه‌جا نشوند.
+     (aria-valuetext همان «مرحلهٔ ۴ از ۸» را می‌دهد، پس صفحه‌خوان هم درست می‌خواند.) */
+  if (counter) {
+    const step = pos < 0 ? 1 : now;
+    counter.textContent = `${fa(step)} از ${fa(total)}`;
+  }
 }
 const NOBAR = ["welcome", "done"];
 const SKIPPABLE = { activity: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
@@ -1644,8 +1656,40 @@ function paintHeight(v) {
 }
 const rulerH = makeRuler($("#rulerH"), { min: 120, max: 250, step: 1, px: 14, value: S.height || 170, ariaLabel: "قد (سانتی‌متر)", onChange: paintHeight });
 paintHeight(S.height || 170);
-$("#hMinus").addEventListener("click", () => rulerH.set(rulerH.get() - 1));
-$("#hPlus").addEventListener("click", () => rulerH.set(rulerH.get() + 1));
+/* تکرار با نگه‌داشتن ±: یک لمس = یک پله (مثل قبل)، نگه‌داشتن بعد از ۴۰۰ms
+   شروع می‌کند و هر ۸۰ms هل می‌دهد؛ طی ۹۰۰ms به ۴۵ms شتاب می‌گیرد تا از ۱۲۰ تا ۲۵۰
+   فقط با یک فشار کشیده شود. pointercancel/up/leave هر سه متوقف می‌کنند و
+   لمس ساده هیچ رفتار اضافه‌ای ندارد. */
+function holdRepeat(button, step) {
+  if (!button) return;
+  let delayTimer = 0, repeatTimer = 0, startedAt = 0;
+  function stop() {
+    window.clearTimeout(delayTimer); window.clearInterval(repeatTimer);
+    delayTimer = 0; repeatTimer = 0;
+  }
+  function begin() {
+    stop();
+    delayTimer = window.setTimeout(() => {
+      startedAt = Date.now();
+      repeatTimer = window.setInterval(() => {
+        step();
+        const elapsed = Date.now() - startedAt;
+        if (elapsed > 900) {
+          window.clearInterval(repeatTimer);
+          repeatTimer = window.setInterval(step, 45);
+        }
+      }, 80);
+    }, 400);
+  }
+  button.addEventListener("pointerdown", (e) => { if (e.button === 0) begin(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => button.addEventListener(t, stop));
+  button.addEventListener("blur", stop);
+  button.addEventListener("contextmenu", stop);
+  /* کلیک کیبورد (Enter/Space) هم یک پله می‌دهد و تکراری نمی‌شود */
+  button.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
+}
+holdRepeat($("#hMinus"), () => rulerH.set(rulerH.get() - 1));
+holdRepeat($("#hPlus"), () => rulerH.set(rulerH.get() + 1));
 editable($("#hVal"), { get: () => rulerH.get(), set: (v) => rulerH.set(v) });
 enterHooks.height = () => { rulerH.reflow(); };
 $("#nextHeight").addEventListener("click", () => go("weight"));
@@ -1661,8 +1705,8 @@ function paintWeight(v) {
 const initialWeight = S.weight ?? defaultWeightForGender();
 const rulerW = makeRuler($("#rulerW"), { min: 30, max: 250, step: 0.1, px: 22, value: initialWeight, ariaLabel: "وزن (کیلوگرم)", onChange: (v) => { weightUserEdited = true; S.weightEdited = true; paintWeight(v); } });
 paintWeight(initialWeight);
-$("#wMinus").addEventListener("click", () => rulerW.set(rulerW.get() - 0.1));
-$("#wPlus").addEventListener("click", () => rulerW.set(rulerW.get() + 0.1));
+holdRepeat($("#wMinus"), () => rulerW.set(rulerW.get() - 0.1));
+holdRepeat($("#wPlus"), () => rulerW.set(rulerW.get() + 0.1));
 editable($("#wVal"), { get: () => rulerW.get(), set: (v) => rulerW.set(v) });
 enterHooks.weight = () => { rulerW.reflow(); };
 /* ---------- تأیید صریح سن/قد/وزن (بند ۱۱ گزارش QA) ----------
@@ -2002,8 +2046,8 @@ enterHooks.target = () => {
   else rulerT.setRange(b.min, b.max, def);
   paintTarget(def); rulerT.reflow();
 };
-$("#tMinus").addEventListener("click", () => rulerT && rulerT.set(rulerT.get() - 0.1));
-$("#tPlus").addEventListener("click", () => rulerT && rulerT.set(rulerT.get() + 0.1));
+holdRepeat($("#tMinus"), () => rulerT && rulerT.set(rulerT.get() - 0.1));
+holdRepeat($("#tPlus"), () => rulerT && rulerT.set(rulerT.get() + 0.1));
 editable($("#tVal"), { get: () => (rulerT ? rulerT.get() : 0), set: (v) => rulerT && rulerT.set(v) });
 $("#nextTarget").addEventListener("click", () => beginOptionalSetup());
 
