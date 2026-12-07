@@ -176,12 +176,6 @@ jobs:
           # تعداد فقط؛ هیچ مقدار کلیدی در لاگ چاپ نمی‌شود.
           KEY_COUNT=$(awk -F= '/^AI_UPSTREAM_KEYS=/{n=split($2,a,","); for(i=1;i<=n;i++) if(a[i]!="") c++} END{print c+0}' /tmp/ai.env)
           echo "::notice title=ai::GitHub secret key pool: $KEY_COUNT key(s); VPS legacy key sources will be cleared."
-          [ -n "${AI_RATE_LIMIT_PER_MINUTE:-}" ] && printf 'AI_RATE_LIMIT_PER_MINUTE=%s\n' "${AI_RATE_LIMIT_PER_MINUTE//[^0-9]/}"
-          [ -n "${AI_RATE_LIMIT_PER_DAY:-}" ] && printf 'AI_RATE_LIMIT_PER_DAY=%s\n' "${AI_RATE_LIMIT_PER_DAY//[^0-9]/}"
-          [ -n "${AI_GLOBAL_MINUTE_LIMIT:-}" ] && printf 'AI_GLOBAL_MINUTE_LIMIT=%s\n' "${AI_GLOBAL_MINUTE_LIMIT//[^0-9]/}"
-          [ -n "${AI_GLOBAL_DAILY_LIMIT:-}" ] && printf 'AI_GLOBAL_DAILY_LIMIT=%s\n' "${AI_GLOBAL_DAILY_LIMIT//[^0-9]/}"
-          [ -n "${AI_DUPLICATE_WINDOW:-}" ] && printf 'AI_DUPLICATE_WINDOW=%s\n' "${AI_DUPLICATE_WINDOW//[^0-9]/}"
-          } > /tmp/ai.env
           if [ ! -s /tmp/ai.env ]; then
             echo "::notice title=ai::هیچ مقدار AI برای نوشتن نبود (سرور دست‌نخورده)"
             exit 0
