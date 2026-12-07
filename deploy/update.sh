@@ -272,9 +272,19 @@ if [[ -f "$REL/backend/arman_speech/install_vps.sh" ]]; then
     # وابستگی‌ها در یک پوشهٔ target جدا (با pip اصلیِ اثبات‌شده) نصب می‌شوند؛
     # سرویس با python3 سیستم + PYTHONPATH همان پوشه بالا می‌آید (unit در repo).
     ARMAN_PKGS="$BASE/shared/arman-pkgs"
+    # گارد آویختگی: اگر av با پین requirements یکی نبود، هدف پاک می‌شود
+    # (av>=19 با faster-whisper==1.2.1 کرش می‌دهد: open() metadata_errors)
+    ARMAN_REQ="$REL/backend/arman_speech/requirements.txt"
+    WANT_AV=$(awk -F'==' '/^av==/{print $2}' "$ARMAN_REQ" 2>/dev/null | head -1)
+    CUR_AV=$(PYTHONPATH="$ARMAN_PKGS" python3 -c "import av;print(av.__version__)" 2>/dev/null || echo none)
+    if [[ -n "$WANT_AV" && "$CUR_AV" != "$WANT_AV" && "$ARMAN_PKGS" == *arman-pkgs ]]; then
+      echo "arman_av_drift cur=$CUR_AV want=$WANT_AV — پاک‌سازی هدف برای نصب پین‌شده"
+      rm -rf "$ARMAN_PKGS"
+      mkdir -p "$ARMAN_PKGS"
+    fi
     if [[ -x "$BASE/venv/bin/pip" ]]; then
-      if "$BASE/venv/bin/pip" install -q --upgrade --target "$ARMAN_PKGS" -r "$REL/backend/arman_speech/requirements.txt"; then
-        echo "arman_deps=ok target=$ARMAN_PKGS"
+      if "$BASE/venv/bin/pip" install -q --upgrade --target "$ARMAN_PKGS" -r "$ARMAN_REQ"; then
+        echo "arman_deps=ok target=$ARMAN_PKGS av=$(PYTHONPATH="$ARMAN_PKGS" python3 -c "import av;print(av.__version__)" 2>/dev/null || echo na)"
         if PYTHONPATH="$ARMAN_PKGS" python3 -c "import faster_whisper, piper, espeakng_loader" 2>/dev/null; then
           echo "arman_import=ok"
         else
