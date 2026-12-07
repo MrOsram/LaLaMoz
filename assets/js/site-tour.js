@@ -26,14 +26,62 @@
   let eligible = false, seen = false, active = false, timer, cleanup;
   try { seen = localStorage.getItem(key) === 'seen'; } catch (_) {}
   function blocked() {
+    /* هر چیزی که «یک لایه باز است» حساب می‌شود: گیت تمام‌صفحه، انتخاب شروع،
+       مودال‌های React، بنر نصب، پرسش رضایت صدا و خود تور. بدون این شرط، پرسش
+       راهنما می‌توانست روی گیت تمام‌صفحه بنشیند — همان «دو مودال پشت‌سرهم» که
+       گزارش QA گرفته بود. */
     return document.hidden || !document.querySelector('main') ||
+      document.documentElement.classList.contains('aop-fullscreen-required') ||
+      document.documentElement.classList.contains('aop-start-choice-active') ||
+      !!document.querySelector('#aop-fullscreen-gate:not([hidden]),#aop-start-choice:not([hidden]),.aop-tour-ask,.aop-site-tour,.aop-install-dialog[open],.vc-consent-layer:not([hidden])') ||
       [...document.querySelectorAll('[role="dialog"],.aop-quest-reward,.aop-menu-layer')].some(el => el.getBoundingClientRect().width && getComputedStyle(el).visibility !== 'hidden') ||
       document.body.innerText.includes('SYSTEM BOOT') ||
       /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
   }
+  /* بند ۲ گزارش QA: تور نباید خودش باز شود. اول یک پرسش کوچک می‌آید
+     («راهنمای کوتاه را ببینم؟») و فقط اگر کاربر «بله» را زد، تور شروع می‌شود.
+     یک بار «نه» = دیگر پرسیده نمی‌شود (کلید seen). */
+  var askKey = key + '.asked';
+  function askedAlready() { try { return localStorage.getItem(askKey) === 'yes'; } catch (_) { return false; } }
+  function markAsked() { try { localStorage.setItem(askKey, 'yes'); } catch (_) {} }
   function schedule() {
     if (seen || active || !eligible || timer) return;
-    timer = setTimeout(() => { timer = null; if (blocked()) schedule(); else start(); }, 1600);
+    timer = setTimeout(() => {
+      timer = null;
+      if (blocked()) { schedule(); return; }
+      if (askedAlready()) { start(); return; }   // پاسخ قبلی «بله» بود
+      ask();
+    }, 1600);
+  }
+  var asker = null;
+  function ask() {
+    if (asker || active || seen) return;
+    markAsked();
+    var layer = document.createElement('div');
+    layer.className = 'aop-tour-ask';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'false');
+    layer.setAttribute('aria-labelledby', 'aop-tour-ask-title');
+    layer.innerHTML = '<p id="aop-tour-ask-title" class="aop-tour-ask-text">راهنمای کوتاهی از بخش‌ها ببینیم؟ هر وقت خواستی می‌توانی رد کنی.</p>' +
+      '<div class="aop-tour-ask-actions">' +
+      '<button type="button" data-ask="yes">بله، نشانم بده</button>' +
+      '<button type="button" data-ask="no">نه، خودم می‌گردم</button>' +
+      '</div>';
+    document.body.appendChild(layer);
+    asker = layer;
+    function close(accept) {
+      if (asker) { asker.remove(); asker = null; }
+      try { localStorage.removeItem(askKey); } catch (_) {}
+      if (accept) { try { localStorage.setItem(askKey, 'yes'); } catch (_) {} start(); }
+      else { seen = true; try { localStorage.setItem(key, 'seen'); } catch (_) {} }
+    }
+    layer.querySelector('[data-ask="yes"]').addEventListener('click', function () { close(true); });
+    layer.querySelector('[data-ask="no"]').addEventListener('click', function () { close(false); });
+    layer.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(false); }
+    });
+    var yes = layer.querySelector('[data-ask="yes"]');
+    if (yes && yes.focus) { try { yes.focus({ preventScroll: true }); } catch (_) {} }
   }
   function start() {
     if (active) return;
