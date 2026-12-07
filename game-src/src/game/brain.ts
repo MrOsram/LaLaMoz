@@ -966,21 +966,21 @@ function localFallbackReply(
 
 function localFallbackPulse(snap: KingdomSnapshot, wantsProactive: boolean): BrainPulseResult {
   const kingPool = [
-    snap.popularity >= 70 ? 'لبخند مردم بزرگ‌ترین گنج من است.' : 'باید بیشتر هوای دل مردم را داشت.',
-    snap.buildingsTotal < 12 ? 'سنگ‌بنای شهری جاودان گذاشته شد.' : `${snap.buildingsTotal} بنا در قلب بیابان می‌درخشد!`,
-    snap.wallsBuilt > 10 ? 'باروهای سنگی ابهت خاصی دارد.' : 'روزی دور تا دور شهر دیوار سنگی می‌کشیم.',
-    snap.gold > 500 ? 'خزانه پررونق است؛ وقت شکوه شهر!' : 'کاروان‌های بازار رونق تازه‌ای آورده‌اند.',
-    `این ${snap.dayPhase} در واحه مرکزی بی‌نظیر است.`,
-    snap.food < 35 ? 'انبار غله کمی سبک شده؛ مزرعه لازم است.' : 'بوی نان تازه تا ایوان ارگ می‌آید!',
+    snap.popularity >= 70 ? 'لبخند مردم، گنج من است.' : 'باید بیشتر مراقب حال مردم باشیم.',
+    snap.buildingsTotal < 12 ? 'سنگ‌بنای شهری ماندگار نهاده شد.' : `${snap.buildingsTotal} بنا در قلب بیابان می‌درخشد!`,
+    snap.wallsBuilt > 10 ? 'باروهای سنگی ابهت خاصی دارد.' : 'روزی دیوار سنگی دور شهر می‌کشیم.',
+    snap.gold > 500 ? 'خزانه پربار است؛ وقت آبادی است!' : 'کاروان‌ها، بازار را رونق داده‌اند.',
+    `این ${snap.dayPhase} در واحهٔ مرکزی زیباست.`,
+    snap.food < 35 ? 'غله کم شده؛ به مزرعه نیاز داریم.' : 'بوی نان تازه به ارگ رسیده!',
   ];
   const workerPool = [
     'چه چوب محکمی برای سقف!', 'بوی نان تازه همه‌جا پیچیده!', 'آب واحه امروز خنک و زلاله.',
-    'سنگ‌های معدن آماده بارگیری‌اند.', 'شهرمان هر روز زیباتر می‌شود!', 'این باغ سایه دلچسبی دارد.',
+    'سنگ معدن آمادهٔ بارگیری است.', 'شهرمان هر روز زیباتر می‌شود!', 'این باغ سایه دلچسبی دارد.',
     'چکش‌ها را محکم‌تر بزنید!', 'محصول سیب امسال پربرکت است.',
   ];
   const soldierPool = [
-    'جاده شمالی آرام و امن است.', 'پرچم قلمرو در باد می‌درخشد!', 'نگهبانی از ارگ مرکزی افتخار ماست.',
-    'دروازه‌ها باز و کاروان‌ها در امان‌اند.', 'سلاح‌ها تیز و آماده رژه!',
+    'جاده شمالی آرام و امن است.', 'پرچم قلمرو در باد می‌درخشد!', 'نگهبانی از ارگ افتخار من است.',
+    'دروازه‌ها بازند؛ کاروان‌ها امن‌اند.', 'سلاح‌ها تیز و آماده رژه!',
   ];
   const merchantPool = [
     'قیمت گندم امروز مناسب است!', 'ابریشم و ادویه تازه رسید!', 'بازار مرکزی شلوغ و پررونق است.',
@@ -989,15 +989,15 @@ function localFallbackPulse(snap: KingdomSnapshot, wantsProactive: boolean): Bra
   let proactiveMessage: string | undefined;
   if (wantsProactive) {
     if (snap.food < 38) {
-      proactiveMessage = `نایب‌السلطنه، ذخیره غذا به ${snap.food} واحد رسیده. پیشنهاد می‌کنم یک مزرعه یا نانوایی تازه بسازیم؛ نظر شما چیست؟`;
+      proactiveMessage = `نایب‌السلطنه، ذخیرهٔ غذا به ${snap.food} واحد رسیده؛ مزرعه یا نانوایی دیگری بسازیم؟`;
     } else if (snap.pop >= snap.cap - 2) {
-      proactiveMessage = `شهر پر رونق شده اما خانه‌ها تقریباً پر است (${snap.pop}/${snap.cap}). مایلید فرمان ساخت چند خانه روستایی تازه را بدهید تا مردم تازه‌وارد جای زندگی داشته باشند؟`;
+      proactiveMessage = `شهر رونق گرفته، اما خانه‌ها نزدیک به ظرفیت‌اند (${snap.pop}/${snap.cap}). چند خانهٔ تازه بسازیم؟`;
     } else if (snap.army < 8 && snap.buildingsTotal >= 12) {
-      proactiveMessage = `شهرمان بزرگ شده اما فقط ${snap.army} نگهبان داریم. چون سپاه حوزه اقتدار شماست، نظرتان درباره آموزش چند کماندار و نیزه‌دار چیست؟`;
+      proactiveMessage = `شهر بزرگ شده، اما تنها ${snap.army} نگهبان داریم. چند کماندار و نیزه‌دار آموزش دهیم؟`;
     } else if (snap.wallsBuilt < 6 && snap.stone >= 70) {
-      proactiveMessage = `در انبار ${snap.stone} واحد سنگ جمع شده! مایلید فرمان آغاز حصارکشی سنگی دور ارگ مرکزی را بدهید؟`;
+      proactiveMessage = `در انبار ${snap.stone} واحد سنگ داریم؛ حصار سنگی دور ارگ بسازیم؟`;
     } else if (snap.gold >= 480 && snap.popularity < 72) {
-      proactiveMessage = `خزانه به ${snap.gold} طلا رسیده و رضایت ${snap.popularity}٪ است. شاید وقت یک جشن سلطنتی یا ساخت باغ و مجسمه باشد!`;
+      proactiveMessage = `خزانه ${snap.gold} طلا دارد و رضایت مردم ${snap.popularity}٪ است؛ شاید زمان جشن یا ساخت باغ باشد.`;
     } else {
       proactiveMessage = `گزارش کوتاه ${snap.dayPhase}: اکنون ${snap.pop} نفر در ${snap.eraName} زندگی می‌کنند و ${snap.buildingsTotal} بنا برپاست. چه برنامه‌ای برای گام بعدی دارید؟`;
     }
@@ -1047,15 +1047,15 @@ interface AdvisorRec { score: number; text: string }
 /** Senior-advisor utility scoring over the real kingdom snapshot (crisis-first). */
 function advise(snap: KingdomSnapshot): AdvisorRec[] {
   const recs: AdvisorRec[] = [];
-  if (snap.food < 30) recs.push({ score: 100, text: `غذا به ${snap.food} واحد رسیده — بدون نان رضایت سقوط می‌کند؛ اول یک مزرعه و یک نانوایی/آسیاب بسازیم.` });
-  else if (snap.food < 55) recs.push({ score: 58, text: `ذخیره غذا ${snap.food} واحد است؛ وقت دارد کم می‌شود — یک مزرعه یا باغ سیب اضافه بیاورید.` });
+  if (snap.food < 30) recs.push({ score: 100, text: `غذا به ${snap.food} واحد رسیده؛ برای حفظ رضایت مردم، مزرعه و نانوایی بسازیم.` });
+  else if (snap.food < 55) recs.push({ score: 58, text: `ذخیرهٔ غذا ${snap.food} واحد است و رو به کاهش؛ مزرعه یا باغ سیب دیگری بسازیم.` });
   if (snap.pop >= snap.cap - 2) recs.push({ score: 92, text: `خانه‌ها پر شده‌اند (${snap.pop}/${snap.cap}) — چند خانه روستایی بسازید تا مردم تازه‌وارد بی‌سرپناه نمانند.` });
-  if (snap.army < 8 && snap.buildingsTotal >= 12) recs.push({ score: 70, text: `فقط ${snap.army} نگهبان مسلح داریم؛ اگر هنوز سربازخانه داریم، دو نیزه‌دار و دو کماندار آموزش دهیم.` });
-  if (snap.wallsBuilt < 10 && (snap.stone >= 60)) recs.push({ score: 66, text: `${snap.stone} سنگ در انبار جمع شده؛ چند بخش حصار سنگی دور ارگ بکشیم تا حمله غافلگیرمان نکند.` });
-  if (snap.popularity < 55 && snap.gold >= 180) recs.push({ score: 74, text: `رضایت مردم ${snap.popularity}٪ است؛ یک جشن سلطنتی (۹۰ طلا) یا کاهش یک پله مالیات، بهترین سرمایه‌گذاری است.` });
-  if (snap.idlePeasants >= 6) recs.push({ score: 48, text: `${snap.idlePeasants} شهروند بیکارند؛ چوبداری، معدن سنگ یا مزرعه‌ای تازه کارشان می‌دهد.` });
-  if (snap.gold >= 500 && snap.territory < 44) recs.push({ score: 38, text: `خزانه ${snap.gold} طلا دارد و قلمرو کوچک است؛ گسترش مرزها یا یک بازار پررونق، بازده سرمایه است.` });
-  if (snap.ale === 0 && snap.gold > 120 && snap.popularity < 70) recs.push({ score: 34, text: `«خانه تیزاب» (میخانه/کاروانسرا) با نوشیدنی، هم رضایت را بالا می‌برد هم درآمد طلا را.` });
+  if (snap.army < 8 && snap.buildingsTotal >= 12) recs.push({ score: 70, text: `تنها ${snap.army} نگهبان مسلح داریم؛ دو نیزه‌دار و دو کماندار آموزش دهیم؟` });
+  if (snap.wallsBuilt < 10 && (snap.stone >= 60)) recs.push({ score: 66, text: `در انبار ${snap.stone} سنگ داریم؛ چند بخش حصار دور ارگ بسازیم؟` });
+  if (snap.popularity < 55 && snap.gold >= 180) recs.push({ score: 74, text: `رضایت مردم ${snap.popularity}٪ است؛ جشن ۹۰ طلایی یا یک پله کاهش مالیات می‌تواند کمک کند.` });
+  if (snap.idlePeasants >= 6) recs.push({ score: 48, text: `${snap.idlePeasants} شهروند بیکارند؛ با ساخت معدن یا مزرعه کار ایجاد کنیم.` });
+  if (snap.gold >= 500 && snap.territory < 44) recs.push({ score: 38, text: `خزانه ${snap.gold} طلا دارد و قلمرو کوچک است؛ گسترش مرز یا ساخت بازار سودآور است.` });
+  if (snap.ale === 0 && snap.gold > 120 && snap.popularity < 70) recs.push({ score: 34, text: `«خانه تیزاب» با نوشیدنی، رضایت مردم و درآمد طلا را بالا می‌برد.` });
   if (!recs.length) {
     recs.push({ score: 30, text: `قلمرو پایدار است (خزانه ${snap.gold} طلا، سپاه ${snap.army}، رضایت ${snap.popularity}٪)؛ توسعه متوازن: یک بنای اقتصادی تا یک بنای دفاعی.` });
   }
@@ -1110,7 +1110,7 @@ function triageReply(text: string, snap: KingdomSnapshot, pendingVeto: PendingVe
     return {
       ...common,
       mood: 'خوشحال',
-      reply: `قابلی ندارد نایب‌السلطنه؛ آبادانی این قلمرو حاصل هماهنگی گوش و اندیشه شماست. من و تاج و مردم پشتیبان هم‌ایم.${vetoReminder}`,
+      reply: `اختیار دارید نایب‌السلطنه؛ آبادانی این قلمرو حاصل همکاری ماست. من و مردم پشتیبان شماییم.${vetoReminder}`,
       reasoning: 'تشکر محترمانه',
       kingBubble: 'همیشه در خدمت قلمرو!',
       citizens: [{ role: 'worker', speaker: pick(CITIZEN_NAMES.worker), text: 'نایب‌السلطنه آدمِ خودمان است.' }],
@@ -1121,7 +1121,7 @@ function triageReply(text: string, snap: KingdomSnapshot, pendingVeto: PendingVe
     return {
       ...common,
       mood: 'متفکر',
-      reply: `بدرود تا دیدار بعدی! دروازه‌های ارگ همیشه به روی شما باز است. دعا کنید باد بر کشتزارهایمان بوزد و دیوارها استوار بمانند.${vetoReminder}`,
+      reply: `تا دیدار بعد، نایب‌السلطنه! دروازه‌های ارگ به روی شما باز است؛ به امید روزهای آباد.${vetoReminder}`,
       reasoning: 'بدرود',
       kingBubble: 'بدرود نایب‌السلطنه!',
       citizens: [{ role: 'soldier', speaker: pick(CITIZEN_NAMES.soldier), text: 'بدرود و پیروز باد!' }],
@@ -1144,7 +1144,7 @@ function triageReply(text: string, snap: KingdomSnapshot, pendingVeto: PendingVe
   return {
     ...common,
     mood: snap.food < 30 ? 'نگران' : 'خشنود',
-    reply: `با نگاه به نبض قلمرو، اولویت‌ها را چنین دسته‌بندی می‌کنم — ${lines} پیشنهاد اول را که بپسندی فوراً اجرا می‌کنیم.${vetoReminder}`,
+    reply: `نبض قلمرو را سنجیدم؛ اولویت‌ها این‌هاست: ${lines} پیشنهاد نخست را انتخاب کنید تا اجرا شود.${vetoReminder}`,
     reasoning: 'رتبه‌بندی مشاور-اقتصادشناس بر اساس آمار زنده',
     kingBubble: 'اولویت‌ها را بشنی!',
     citizens: [{ role: 'merchant', speaker: pick(CITIZEN_NAMES.merchant), text: 'شاه می‌خواهد مشورت دهد.' }],

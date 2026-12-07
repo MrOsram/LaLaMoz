@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-BCgurnPVNHVWnabqiRRZbfyGmwIcqvyZli9UY9Oz5GA=' 'sha256-PZ+aFPqRVHOtuLxGy21XHG41TRa3Ex1EjK3RKYhF9xw=' 'sha256-uaEgeCHIza70h2mpahwOE3Wz+lu8ntbI45gE8BS+ols=' 'sha256-N4sD2kZj5xfLuBtiKuVSzHikuWTJn++Bp1wx6Ni1Qn4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-IR5eZNObTuCn/FNcHsgdfxqa4lx00ZAUyZEEVPzfEoI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-raeZBCcBozCHMWIxR5bkDgF4VgRcMdVfcxjE5HzVvg4=' 'sha256-G34Gs5RM7HpvFNhjUpiV3GKxDjqt3wohyk1/xbNZ0Sk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -23,8 +23,8 @@
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=4" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
-<title>سیستم شخصی</title>
-<meta name="description" content="چند پرسش کوتاه برای ساخت برنامهٔ شخصی؛ با ویدئوی پایانی و ورود مستقیم به برنامه.">
+<title>همراه شخصی</title>
+<meta name="description" content="چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.">
 <link rel="canonical" href="https://lalamoz.ir/">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=16">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/images/icon-512.png?v=16">
@@ -757,11 +757,11 @@
   <div id="topbar">
     <div class="tb-nav">
       <button id="btnBack" class="icon-btn" aria-label="بازگشت به مرحلهٔ قبل" title="مرحلهٔ قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button id="btnSkip">رد این بخش</button>
+      <button id="btnSkip">رد کردن</button>
     </div>
     <div class="tb-meter">
       <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="مرحلهٔ ۱ از ۱"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="step-count" id="stepCount" aria-hidden="true">مرحلهٔ ۱ از ۱</span>
+      <span class="step-count" id="stepCount" aria-hidden="true">۱ از ۱</span>
     </div>
   </div>
   <main id="screens"></main>
@@ -877,10 +877,10 @@ let onboardingSynced = false;
 const save = () => { if (onboardingSynced) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const ACTIVITIES = [
-  { id: "sedentary", t: "کم‌تحرک", s: "بیشتر روز پشت میز یا در حال استراحت", ico: "chair", f: 1.2 },
-  { id: "light", t: "فعالیت کم", s: "پیاده‌روی سبک یا ورزش ۱ تا ۲ روز در هفته", ico: "walk", f: 1.375 },
+  { id: "sedentary", t: "کم‌تحرک", s: "بیشتر روز پشت میز می‌گذرونم", ico: "chair", f: 1.2 },
+  { id: "light", t: "فعالیت کم", s: "پیاده‌روی سبک یا ۱–۲ روز ورزش در هفته", ico: "walk", f: 1.375 },
   { id: "moderate", t: "فعالیت متوسط", s: "ورزش منظم ۳ تا ۵ روز در هفته", ico: "run", f: 1.55 },
-  { id: "high", t: "فعالیت زیاد", s: "ورزش سنگین یا کار بدنی روزانه", ico: "lift", f: 1.725 },
+  { id: "high", t: "فعالیت زیاد", s: "ورزش سنگین یا کار بدنی هر روز", ico: "lift", f: 1.725 },
 ];
 const DIETS = [
   { id: "normal", t: "معمولی", ico: "cloche" },
@@ -900,16 +900,16 @@ const RESTRICTIONS = [
   { id: "soy", t: "سویا", ico: "soy" },
 ];
 const GOALS = [
-  { id: "lose", t: "کاهش وزن", s: "سبک‌تر و پرانرژی‌تر بشم", ico: "down" },
-  { id: "maintain", t: "حفظ وزن", s: "همین وزن رو سالم نگه دارم", ico: "equal" },
-  { id: "gain", t: "افزایش وزن", s: "عضله و وزن سالم بسازم", ico: "up" },
-  { id: "fitness", t: "تناسب اندام", s: "استقامت، قدرت و انعطاف‌پذیری", ico: "dumbbell" },
+  { id: "lose", t: "کاهش وزن", s: "سبک‌تر و سرحال‌تر بشم", ico: "down" },
+  { id: "maintain", t: "حفظ وزن", s: "وزنم رو سالم نگه دارم", ico: "equal" },
+  { id: "gain", t: "افزایش وزن", s: "عضله بسازم", ico: "up" },
+  { id: "fitness", t: "تناسب اندام", s: "قدرت، استقامت و انعطاف بیشتر", ico: "dumbbell" },
 ];
 const WEIGHT_NEUTRAL = (g) => g === "maintain" || g === "fitness";
 const PACES = [
-  { id: "slow", t: "آهسته و پیوسته", s: "ملایم‌ترین مسیر، بدون فشار", kg: 0.25 },
-  { id: "mid", t: "متعادل", s: "تعادل عالی بین سرعت و پایداری", kg: 0.5, reco: true },
-  { id: "fast", t: "سریع", s: "نتیجه زودتر، نیازمند نظم بیشتر", kg: 0.75 },
+  { id: "slow", t: "آهسته و پیوسته", s: "آروم و بدون فشار", kg: 0.25 },
+  { id: "mid", t: "متعادل", s: "تعادل بین سرعت و ماندگاری", kg: 0.5, reco: true },
+  { id: "fast", t: "سریع", s: "نتیجه زودتر؛ با نظم بیشتر", kg: 0.75 },
 ];
 
 const TRUST = ``;
@@ -936,8 +936,8 @@ screensEl.innerHTML = `
       </div>
 
     <div class="wlc-copy">
-      <h1 class="wlc-title">دستیارِ خونگیِ <span class="hl">هوشمندِت</span></h1>
-      <p class="wlc-sub">چند پرسش کوتاه برای ساخت برنامهٔ شخصی‌ات؛ بعد ویدئوی پایانی پخش می‌شود و وارد برنامه می‌شوی.</p>
+      <h1 class="wlc-title">دستیار خونگیِ <span class="hl">هوشمندِت</span></h1>
+      <p class="wlc-sub">چند سؤال کوتاه جواب بده؛ برنامه‌ات آماده می‌شه و بعد ویدئوی پایانی رو می‌بینی.</p>
     </div>
     </div>
     <div class="wlc-spacer" aria-hidden="true"></div>
@@ -945,26 +945,26 @@ screensEl.innerHTML = `
     <dialog class="wlc-dialog" id="welcomeMore" aria-labelledby="welcomeMoreTitle">
       <div class="wlc-dialog-head">
         <h2 class="wlc-dialog-title" id="welcomeMoreTitle">اطلاعات بیشتر</h2>
-        <button class="wlc-dialog-close" id="btnCloseWelcomeMore" type="button" aria-label="بستن توضیحات">×</button>
+        <button class="wlc-dialog-close" id="btnCloseWelcomeMore" type="button" aria-label="بستن راهنما">×</button>
       </div>
       <div class="wlc-dialog-content">
-        <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل دقیق</b><small>بدن، سلامت و سبک زندگی؛ همان چیزی که برنامه‌ات از آن ساخته می‌شود.</small></div></div>
-        <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند پرسش کوتاه را پاسخ بده تا برنامهٔ شخصی‌ات آماده شود.</small></div></div>
-        <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌سو با تو</b><small>هدف، سبک غذایی و حساسیت‌ها در پیشنهادهای برنامه لحاظ می‌شود.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل شخصی</b><small>بدن، سلامت و سبک زندگی‌ات؛ پایه‌های برنامهٔ شخصی تو.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند سؤال کوتاه جواب بده تا برنامه‌ات آماده بشه.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌پای تو</b><small>هدف، سبک غذایی و حساسیت‌هات توی پیشنهادها لحاظ می‌شن.</small></div></div>
       </div>
       <div class="wlc-dialog-actions">
-        <button class="btn btn-primary" id="btnCloseWelcomeMoreAction" type="button">متوجه شدم</button>
+        <button class="btn btn-primary" id="btnCloseWelcomeMoreAction" type="button">فهمیدم</button>
       </div>
     </dialog>
   </div>
 
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnStart">شروع کنیم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnStart">بزن بریم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
     <button class="btn btn-ghost wlc-btn" id="btnMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="welcomeMore">
-      <span>اطلاعات بیشتر</span>
+      <span>بیشتر بدانید</span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
-    <button class="btn btn-ghost" id="btnResume" hidden>ادامه از مرحلهٔ قبلی</button>
+    <button class="btn btn-ghost" id="btnResume" hidden>ادامه از قبل</button>
   </div>
 
   <footer class="aop-trust-entry" aria-label="نماد اعتماد الکترونیکی">
@@ -974,7 +974,7 @@ screensEl.innerHTML = `
     </div>
     <div class="aop-enamad-copy">
       <p class="aop-enamad-title">نماد اعتماد الکترونیکی</p>
-      <p class="aop-enamad-sub">استعلام اصالت در سامانه رسمی</p>
+      <p class="aop-enamad-sub">استعلام از سامانه رسمی</p>
     </div>
   </footer>
 </section>
@@ -982,8 +982,8 @@ screensEl.innerHTML = `
 <!-- ۱. جنسیت -->
 <section class="screen" data-screen="gender">
   <div class="q-head">
-    <h1 class="q-title">جنسیت شما چیست<span class="accent">؟</span></h1>
-    <p class="q-sub">برای تجربه‌ای بهتر، جنسیت خود را انتخاب کنید</p>
+    <h1 class="q-title">جنسیتت چیه؟<span class="accent">؟</span></h1>
+    <p class="q-sub">جنسیتت رو برای برنامهٔ شخصی‌تر انتخاب کن.</p>
   </div>
   <div class="card-grid grid-2 gender-grid">
     <div class="choice-card gender-card" data-gender="male" role="button" tabindex="0" aria-label="مرد">
@@ -1004,7 +1004,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="age">
   <div class="q-head">
     <h1 class="q-title">چند سالته<span class="accent">؟</span></h1>
-    <p class="q-sub">سن روی سوخت‌وساز بدن تأثیر مستقیم دارد</p>
+    <p class="q-sub">سن، نیاز بدنت به انرژی رو تغییر می‌ده.</p>
   </div>
   <div class="wheel-wrap">
     <div class="wheel-band"></div>
@@ -1019,7 +1019,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="height">
   <div class="q-head">
     <h1 class="q-title">قدت چنده<span class="accent">؟</span></h1>
-    <p class="q-sub">ما از این اطلاعات برای محاسبهٔ دقیق‌تر استفاده می‌کنیم</p>
+    <p class="q-sub">برای محاسبهٔ دقیق‌تر بهش نیاز داریم.</p>
   </div>
   <div class="h-hero">
     <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt=""></div>
@@ -1038,7 +1038,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="weight">
   <div class="q-head">
     <h1 class="q-title">وزنت چقدره<span class="accent">؟</span></h1>
-    <p class="q-sub">وزن خود را با دقت تنظیم کنید</p>
+    <p class="q-sub">وزنت رو تنظیم کن.</p>
   </div>
   <div class="w-hero">
     <img id="weightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt="">
@@ -1055,7 +1055,7 @@ screensEl.innerHTML = `
     <p class="body-confirm-msg" id="bodyConfirmMsg" role="alert" aria-live="polite"></p>
     <label class="body-confirm-check" for="bodyConfirmChk">
       <input type="checkbox" id="bodyConfirmChk">
-      <span>مقادیر نشان‌دادهٔ سن، قد و وزن را بررسی کردم و تأیید می‌کنم</span>
+      <span>سن، قد و وزن رو بررسی کردم و تأیید می‌کنم</span>
     </label>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextWeight">بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1064,8 +1064,8 @@ screensEl.innerHTML = `
 <!-- ۵. تحرک -->
 <section class="screen" data-screen="activity">
   <div class="q-head">
-    <h1 class="q-title">چقدر تحرک داری<span class="accent">؟</span></h1>
-    <p class="q-sub">فعالیت روزانه‌ات میزان کالری مورد نیاز رو تغییر می‌ده</p>
+    <h1 class="q-title">چقدر فعالی<span class="accent">؟</span></h1>
+    <p class="q-sub">تحرک روزانه روی کالری موردنیازت اثر داره.</p>
   </div>
   <div class="opt-grid opt-grid-2" id="activityGrid"></div>
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1074,34 +1074,34 @@ screensEl.innerHTML = `
 <!-- ۶. سبک غذایی -->
 <section class="screen" data-screen="diet">
   <div class="q-head">
-    <h1 class="q-title">غذات رو چطور بچینیم<span class="accent">؟</span></h1>
-    <p class="q-sub">اگر بخواهی، پیشنهادهای غذایی دقیق‌تر می‌شوند؛ می‌توانی از این بخش بگذری.</p>
+    <h1 class="q-title">ترجیح غذایی‌ات چیه؟<span class="accent">؟</span></h1>
+    <p class="q-sub">با این اطلاعات پیشنهادهای غذایی دقیق‌تر می‌شن؛ می‌تونی ردش کنی.</p>
   </div>
   <div class="opt-section">
     <p class="sec-lbl">سبک غذایی</p>
     <div class="opt-grid opt-grid-3" id="dietGrid"></div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">حساسیت یا محدودیت</p>
-    <p class="sec-hint">چند مورد هم می‌شود</p>
+    <p class="sec-lbl">حساسیت‌ها</p>
+    <p class="sec-hint">چند انتخاب</p>
     <div class="chips" id="restrictChips"></div>
   </div>
-  <div class="cta-area"><button class="btn btn-primary" id="nextDiet">ادامهٔ شخصی‌سازی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+  <div class="cta-area"><button class="btn btn-primary" id="nextDiet">ادامهٔ تنظیمات <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
 <!-- ۶ب. کار و پول -->
 <section class="screen" data-screen="work">
   <div class="q-head">
-    <h1 class="q-title">کار و پولت چطوره<span class="accent">؟</span></h1>
-    <p class="q-sub">مسیر کاری و مالی هم بخشی از سیستم توست</p>
+    <h1 class="q-title">کار و درآمد؟<span class="accent">؟</span></h1>
+    <p class="q-sub">کار و پول هم بخشی از زندگی توئه.</p>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">الان کجای مسیری؟</p>
+    <p class="sec-lbl">الان کجای کاری؟</p>
     <div class="opt-grid opt-grid-2" id="workGrid"></div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">تمرکز مالی</p>
-    <p class="sec-hint">چند مورد هم می‌شود</p>
+    <p class="sec-lbl">مالی</p>
+    <p class="sec-hint">چند انتخاب</p>
     <div class="chips" id="moneyChips"></div>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextWork">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1110,12 +1110,12 @@ screensEl.innerHTML = `
 <!-- ۶پ. ذهن و یادگیری -->
 <section class="screen" data-screen="mind">
   <div class="q-head">
-    <h1 class="q-title">ذهنت رو کجا رشد بدیم<span class="accent">؟</span></h1>
-    <p class="q-sub">یادگیری و مهارت، موتور تکامل شخصی توست</p>
+    <h1 class="q-title">چی یاد بگیری؟<span class="accent">؟</span></h1>
+    <p class="q-sub">مهارت‌های تازه، به رشدت کمک می‌کنن.</p>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">دنبال چه یادگیری‌ای هستی؟</p>
-    <p class="sec-hint">چند مورد هم می‌شود</p>
+    <p class="sec-lbl">چی دوست داری یاد بگیری؟</p>
+    <p class="sec-hint">چند انتخاب</p>
     <div class="chips" id="learnChips"></div>
   </div>
   <div class="opt-section">
@@ -1129,7 +1129,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="rest">
   <div class="q-head">
     <h1 class="q-title">خواب و آب<span class="accent">؟</span></h1>
-    <p class="q-sub">ریتم بدنت، پایهٔ انرژی و تمرکز روزانه است</p>
+    <p class="q-sub">خواب و آب روی انرژی و تمرکزت اثر دارن.</p>
   </div>
   <div class="opt-section">
     <p class="sec-lbl">خواب شبانه</p>
@@ -1140,7 +1140,7 @@ screensEl.innerHTML = `
     </div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">آب روزانه</p>
+    <p class="sec-lbl">آب در روز</p>
     <div class="meter-row">
       <button class="meter-btn" id="wtMinus" aria-label="کم کردن لیوان آب">−</button>
       <div class="meter-val"><b id="wtNum"></b><span>لیوان</span></div>
@@ -1157,12 +1157,12 @@ screensEl.innerHTML = `
 <!-- ۶ث. عادت‌ها -->
 <section class="screen" data-screen="habits">
   <div class="q-head">
-    <h1 class="q-title">کدوم عادت‌ها رو بسازیم<span class="accent">؟</span></h1>
-    <p class="q-sub">عادت‌های کوچک روزانه، ماموریت‌های - را می‌سازند</p>
+    <h1 class="q-title">چه عادت‌هایی؟<span class="accent">؟</span></h1>
+    <p class="q-sub">عادت‌های روزانه، ماموریت‌هات رو می‌سازن.</p>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">عادت‌های مورد نظرت</p>
-    <p class="sec-hint">چند مورد هم می‌شود</p>
+    <p class="sec-lbl">عادت‌های دلخواهت</p>
+    <p class="sec-hint">چند انتخاب</p>
     <div class="chips" id="habitChips"></div>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextHabits">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1172,15 +1172,15 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="social">
   <div class="q-head">
     <h1 class="q-title">روابطت چطوره<span class="accent">؟</span></h1>
-    <p class="q-sub">زندگی اجتماعی، بخشی از تعادل و رشد توست</p>
+    <p class="q-sub">روابط خوب به تعادل و رشدت کمک می‌کنن.</p>
   </div>
   <div class="opt-section">
     <p class="sec-lbl">انرژی اجتماعی</p>
     <div class="opt-grid opt-grid-2" id="socialStyleGrid"></div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">کدوم بخش را تقویت کنیم؟</p>
-    <p class="sec-hint">چند مورد هم می‌شود</p>
+    <p class="sec-lbl">کدوم بخش رو بهتر کنیم؟</p>
+    <p class="sec-hint">چند انتخاب</p>
     <div class="chips" id="socialChips"></div>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextSocial">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1190,7 +1190,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="goal">
   <div class="q-head">
     <h1 class="q-title">هدفت چیه<span class="accent">؟</span></h1>
-    <p class="q-sub">مسیر برنامهٔ تو بر اساس همین انتخاب ساخته می‌شه</p>
+    <p class="q-sub">برنامه‌ات با همین انتخاب شکل می‌گیره.</p>
   </div>
   <div class="goal-list" id="goalList"></div>
   <div class="path-preview" id="pathPreview" aria-label="نمودار مفهومی روند وزن">
@@ -1200,10 +1200,10 @@ screensEl.innerHTML = `
     </div>
     <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
       <title id="pathTitle">پیش‌نمایش روند وزن</title>
-      <desc id="pathDesc">یک هدف را انتخاب کن تا جهت روند مفهومی نمایش داده شود.</desc>
+      <desc id="pathDesc">هدفت رو انتخاب کن تا روند احتمالی رو ببینی.</desc>
     </svg>
     <div class="path-time" aria-hidden="true"><span>اکنون</span><span>آینده</span></div>
-    <p class="path-caption" id="pathLbl">یک هدف را انتخاب کن تا جهت مسیر پیشنهادی را ببینی.</p>
+    <p class="path-caption" id="pathLbl">برای دیدن مسیر، یک هدف انتخاب کن.</p>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextGoal" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
@@ -1211,7 +1211,7 @@ screensEl.innerHTML = `
 <!-- ۸. سرعت -->
 <section class="screen" data-screen="pace">
   <div class="q-head">
-    <h1 class="q-title" id="paceTitle">با چه سرعتی<span class="accent">؟</span></h1>
+    <h1 class="q-title" id="paceTitle">سرعت تغییر؟<span class="accent">؟</span></h1>
     <p class="q-sub" id="paceSub"></p>
   </div>
   <div class="goal-list" id="paceList" style="margin-top:6px"></div>
@@ -1221,7 +1221,7 @@ screensEl.innerHTML = `
 <!-- ۹. وزن هدف -->
 <section class="screen" data-screen="target">
   <div class="q-head">
-    <h1 class="q-title">دوست داری به چه وزنی برسی<span class="accent">؟</span></h1>
+    <h1 class="q-title">وزن هدفت چقدره؟<span class="accent">؟</span></h1>
     <p class="q-sub" id="targetSub"></p>
   </div>
   <div class="stepper-row" style="margin-top:18px">
@@ -1238,31 +1238,31 @@ screensEl.innerHTML = `
 
 <section class="screen" data-screen="name">
   <div class="q-head">
-    <h1 class="q-title">یک نام نمایشی؟</h1>
-    <p class="q-sub">اختیاری است؛ بدون نام هم می‌توانی وارد برنامه شوی.</p>
+    <h1 class="q-title">نام دلخواهت؟</h1>
+    <p class="q-sub">اختیاریه؛ بدون نام هم وارد می‌شی.</p>
   </div>
   <div class="field identity-name-field">
     <label for="fName">نام نمایشی <span>(اختیاری)</span></label>
     <input id="fName" type="text" autocomplete="given-name" maxlength="40" placeholder="مثلاً آرمان" aria-describedby="nameHint">
-    <p class="field-hint" id="nameHint">شمارهٔ موبایل و ساخت حساب لازم نیست.</p>
+    <p class="field-hint" id="nameHint">بدون شماره موبایل و ساخت حساب</p>
   </div>
   <p class="entry-save-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnFinishOnboarding">ادامه و پخش ویدئو <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnFinishOnboarding">ادامه و ویدئو <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   </div>
 </section>
 
 <section class="screen" data-screen="done" aria-labelledby="doneTitle">
   <div class="done-wrap">
-    <h1 id="doneTitle" class="sr-only">شروع مسیر تازه — آفرین؛ آماده‌ای؟</h1>
+    <h1 id="doneTitle" class="sr-only">آفرین! آماده‌ای شروع کنی؟</h1>
     <video id="onboardingVideo" class="done-video" playsinline webkit-playsinline disablePictureInPicture preload="auto" aria-label="ویدئوی پایانی آنبوردینگ">
       <source src="./VID_20261201_113305_613.mp4" type="video/mp4">
-      مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
+      مرورگرت نمی‌تونه ویدئو رو پخش کنه.
     </video>
     <p class="sr-only" id="doneVideoStatus" role="status" aria-live="polite"></p>
     <!-- فقط خطای ذخیره؛ ورود خودکارِ ۵ثانیه‌ای بدون نمایش هیچ دکمه/متنی -->
     <div class="done-fallback" id="doneFallback" hidden>
-      <button class="btn btn-primary" id="btnContinueAfterVideo" type="button" disabled>ورود به برنامه</button>
+      <button class="btn btn-primary" id="btnContinueAfterVideo" type="button" disabled>ورود</button>
       <p class="done-save-error" id="doneSaveError" role="alert" aria-live="polite" hidden></p>
     </div>
   </div>
@@ -1565,7 +1565,7 @@ function editable(wrapEl, opts) {
       if (hi !== null && !Number.isNaN(hi) && v > hi) { v = hi; clamped = true; }
       restore();
       opts.set(v);
-      if (clamped) toast(`این مقدار خارج از بازهٔ مجاز بود؛ روی ${faW(v, true)} تنظیم شد.`);
+      if (clamped) toast(`مقدار مجاز نبود؛ روی ${faW(v, true)} تنظیم شد.`);
     };
     inp.addEventListener("blur", done);
     inp.addEventListener("keydown", (e) => {
@@ -1590,7 +1590,7 @@ function paintWheel() {
   S.age = AGE_MIN + idx;
   wheelEl.setAttribute("aria-valuenow", String(S.age));
   wheelEl.setAttribute("aria-valuetext", fa(S.age) + " سال");
-  const msgs = [[17, "دوران طلایی رشد — تغذیه الان خیلی مهمه"], [29, "بهترین زمان برای ساختن عادت‌های ماندگار"], [45, "سوخت‌وساز بدن رو با برنامه فعال نگه می‌داریم"], [200, "تغذیهٔ دقیق، کلید سلامتی و انرژی بیشتره"]];
+  const msgs = [[17, "الان وقت خوبیه برای ساخت عادت سالم"], [29, "بهترین زمان برای ساختن عادت‌های خوب"], [45, "با برنامه، سوخت‌وسازت رو فعال نگه می‌داریم"], [200, "تغذیهٔ خوب، انرژی و سلامتی بیشتری می‌ده"]];
   ageBadge.innerHTML = `<b>${fa(S.age)} سال</b> — ` + msgs.find((m) => S.age <= m[0])[1];
 }
 let wheelRaf = 0;
@@ -1762,8 +1762,8 @@ function showBodyConfirm() {
   bodyConfirmEl.hidden = false;
   bodyConfirmEl.classList.remove("is-error");
   bodyConfirmChk.checked = false;
-  bodyConfirmMsg.textContent = "این مقادیر هنوز لمس نشده‌اند: " + list.join("، ") +
-    ". برنامهٔ کالری دقیقاً از همین‌ها ساخته می‌شود؛ یا تغییرشان بده، یا صریحاً تأیید کن.";
+  bodyConfirmMsg.textContent = "این مقدارها هنوز تأیید نشدن: " + list.join("، ") +
+    "برنامهٔ کالری بر پایهٔ همین مقدارهاست؛ تغییرشون بده یا تأییدشون کن.";
   bodyConfirmChk.focus({ preventScroll: true });
 }
 $("#nextWeight").addEventListener("click", () => {
@@ -1771,7 +1771,7 @@ $("#nextWeight").addEventListener("click", () => {
   if (!bodyConfirmEl.hidden && bodyConfirmChk.checked) { bodyConfirmEl.hidden = true; go("activity"); return; }
   if (!bodyConfirmEl.hidden && !bodyConfirmChk.checked) {
     bodyConfirmEl.classList.add("is-error");
-    bodyConfirmMsg.textContent = "برای ادامه تیک تأیید را بزن؛ یا برگرد و مقدار را خودت تنظیم کن.";
+    bodyConfirmMsg.textContent = "برای ادامه تأیید کن یا برگرد و مقدارها رو تغییر بده.";
     bodyConfirmChk.focus({ preventScroll: true });
     return;
   }
@@ -1833,26 +1833,26 @@ const LEARN = [
   { id: "sci", t: "علم و دانشگاه", ico: "flask" }, { id: "write", t: "مطالعه و نویسندگی", ico: "pen" },
 ];
 const LEARN_TIMES = [
-  { id: "15", t: "۱۵ دقیقه", s: "شروع سبک", ico: "leaf" }, { id: "30", t: "۳۰ دقیقه", s: "پیوسته و پایدار", ico: "walk" },
-  { id: "60", t: "۱ ساعت", s: "رشد جدی", ico: "run" }, { id: "120", t: "۲ ساعت یا بیشتر", s: "تمرکز عمیق", ico: "bolt" },
+  { id: "15", t: "۱۵ دقیقه", s: "شروع سبک", ico: "leaf" }, { id: "30", t: "۳۰ دقیقه", s: "منظم و پیوسته", ico: "walk" },
+  { id: "60", t: "۱ ساعت", s: "پیشرفت", ico: "run" }, { id: "120", t: "۲ ساعت یا بیشتر", s: "تمرکز عمیق", ico: "bolt" },
 ];
 const CHRONO = [
-  { id: "morning", t: "صبح‌محور", s: "اوج تمرکزم صبحه", ico: "sun" },
+  { id: "morning", t: "صبح‌محور", s: "صبح‌ها متمرکزم", ico: "sun" },
   { id: "night", t: "شب‌محور", s: "شب‌ها فعال‌ترم", ico: "moon" },
 ];
 const HABITS = [
   { id: "read", t: "مطالعهٔ روزانه", ico: "book" }, { id: "meditate", t: "مدیتیشن و آرام‌سازی", ico: "leaf" },
-  { id: "journal", t: "نوشتن و ژورنال", ico: "pen" }, { id: "walk", t: "پیاده‌روی", ico: "walk" },
-  { id: "phone", t: "کمتر شدن زمان موبایل", ico: "phone" }, { id: "plan", t: "برنامه‌ریزی فردا", ico: "target" },
+  { id: "journal", t: "نوشتن روزانه", ico: "pen" }, { id: "walk", t: "پیاده‌روی", ico: "walk" },
+  { id: "phone", t: "زمان کمتر با موبایل", ico: "phone" }, { id: "plan", t: "برنامه‌ریزی فردا", ico: "target" },
 ];
 const SOC_STYLES = [
   { id: "intro", t: "درون‌گرا", s: "با خلوت شارژ می‌شم", ico: "home" },
   { id: "balanced", t: "متعادل", s: "ترکیبی از هر دو", ico: "equal" },
-  { id: "extro", t: "برون‌گرا", s: "با آدم‌ها شارژ می‌شم", ico: "users" },
+  { id: "extro", t: "برون‌گرا", s: "با جمع شارژ می‌شم", ico: "users" },
 ];
 const SOC_FOCUS = [
   { id: "family", t: "خانواده", ico: "home" }, { id: "friends", t: "دوستان", ico: "users" },
-  { id: "partner", t: "شریک زندگی", ico: "heart" }, { id: "network", t: "شبکه‌سازی حرفه‌ای", ico: "briefcase" },
+  { id: "partner", t: "شریک زندگی", ico: "heart" }, { id: "network", t: "ارتباطات کاری", ico: "briefcase" },
   { id: "community", t: "فعالیت گروهی", ico: "users" }, { id: "comm", t: "مهارت ارتباطی", ico: "chat" },
 ];
 const lifeLab = (list, id) => (list.find((x) => x.id === id) || {}).t || "";
@@ -1909,7 +1909,7 @@ const PATHS = {
   lose: { d: "M8,18 C70,20 104,36 150,50 S246,77 312,82", startY: 18, endY: 82, label: "کاهش تدریجی" },
   maintain: { d: "M8,50 C62,46 110,53 160,50 S255,47 312,50", startY: 50, endY: 50, label: "حفظ وزن" },
   gain: { d: "M8,82 C72,79 111,63 158,49 S247,23 312,18", startY: 82, endY: 18, label: "افزایش تدریجی" },
-  fitness: { d: "M8,50 C48,43 73,57 112,50 S174,44 210,51 S274,55 312,46", startY: 50, endY: 46, label: "تناسب اندام · روند پایدار" },
+  fitness: { d: "M8,50 C48,43 73,57 112,50 S174,44 210,51 S274,55 312,46", startY: 50, endY: 46, label: "تناسب اندام · پایدار" },
 };
 const PATH_GRID = '<path class="path-grid" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
 function paintPath() {
@@ -1917,13 +1917,13 @@ function paintPath() {
   const title = '<title id="pathTitle">پیش‌نمایش روند وزن</title>';
   const p = PATHS[S.goal];
   if (!p) {
-    const description = "محور افقی زمان و محور عمودی روند نسبی وزن را نشان می‌دهد؛ برای دیدن مسیر، یک هدف را انتخاب کن.";
-    $("#pathLbl").textContent = "یک هدف را انتخاب کن تا جهت مسیر پیشنهادی را ببینی.";
+    const description = "محور افقی زمان و محور عمودی روند وزن رو نشون می‌ده. برای دیدنش هدفت رو انتخاب کن.";
+    $("#pathLbl").textContent = "برای دیدن مسیر، یک هدف انتخاب کن.";
     svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" d="M8 50H312"/>`;
     return;
   }
-  const description = `${p.label}. محور افقی زمان و محور عمودی روند نسبی وزن را نشان می‌دهد؛ نمودار مفهومی است و مقدار یا زمان دقیق را پیش‌بینی نمی‌کند.`;
-  $("#pathLbl").textContent = `روند مفهومی: ${p.label} · نه پیش‌بینی دقیق`;
+  const description = `${p.label}. نمودار، روند احتمالی رو نشون می‌ده؛ نه مقدار یا زمان دقیق رو.`;
+  $("#pathLbl").textContent = `روند: ${p.label} · مفهومی`;
   svg.innerHTML = `
     ${title}<desc id="pathDesc">${description}</desc>
     <defs><linearGradient id="pathFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
@@ -1946,10 +1946,10 @@ function applyGoalGate() {
   const adult = (S.age || 20) >= 18;
   const blockedGoals = {};
   if (!adult) {
-    blockedGoals.lose = "برای زیر ۱۸ سال غیرفعاله؛ کاهش وزن فقط با نظارت پزشک.";
-    blockedGoals.gain = "برای زیر ۱۸ سال فقط «حفظ» یا «تناسب» مجازه.";
+    blockedGoals.lose = "زیر ۱۸ سال غیرفعاله؛ کاهش وزن فقط با نظر پزشک.";
+    blockedGoals.gain = "زیر ۱۸ سال فقط «حفظ وزن» یا «تناسب» فعاله.";
   } else if (bmiNow !== null && bmiNow < 18.5) {
-    blockedGoals.lose = "BMI فعلیت کمتر از ۱۸٫۵ است؛ کاهش وزن ایمن نیست.";
+    blockedGoals.lose = "BMI تو زیر ۱۸٫۵ه؛ کاهش وزن ایمن نیست.";
   }
   $$("#goalList .goal-card").forEach((card) => {
     const id = card.dataset.goal;
@@ -2000,10 +2000,10 @@ $("#nextGoal").addEventListener("click", () => {
 
 /* --- pace --- */
 function buildPace() {
-  $("#paceSub").textContent = S.goal === "lose" ? "سرعت کاهش وزنت رو انتخاب کن — بعداً قابل تغییره" : "سرعت افزایش وزنت رو انتخاب کن — بعداً قابل تغییره";
+  $("#paceSub").textContent = S.goal === "lose" ? "سرعت کاهش وزن رو انتخاب کن؛ قابل تغییره" : "سرعت افزایش وزن رو انتخاب کن؛ قابل تغییره";
   $("#paceList").innerHTML = PACES.map((p) => `
     <div class="choice-card pace-card" data-pace="${p.id}" role="button" tabindex="0" >
-      ${p.reco ? '<span class="reco-row"><span class="reco">پیشنهاد متخصصان</span></span>' : ""}
+      ${p.reco ? '<span class="reco-row"><span class="reco">پیشنهاد متخصص</span></span>' : ""}
       <span class="check">${I.check}</span>
       <span class="g-txt"><span class="c-title">${p.t}</span><br><span class="c-sub">${p.s}</span></span>
       <span class="pace-kg" style="direction:rtl">${fa(p.kg)} کیلوگرم در هفته</span>
@@ -2047,13 +2047,13 @@ function paintTarget(v) {
     <span class="t-chip">مدت تقریبی: <b>${weeks ? `${fa(weeks)} هفته` : "نامشخص"}</b></span>
     <span class="t-chip">BMI هدف: <b>${fa(bmi.toFixed(1))}</b></span>`;
   const warn = $("#targetWarn");
-  if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن کمتر از محدودهٔ سالم (BMI ۱۸٫۵) است. پیشنهاد می‌کنیم هدف ملایم‌تری انتخاب کنی."; warn.classList.add("show"); }
-  else if (S.goal === "gain" && bmi > 30) { warn.textContent = "این وزن بالاتر از محدودهٔ سالم (BMI ۳۰) است. پیشنهاد می‌کنیم هدف ملایم‌تری انتخاب کنی."; warn.classList.add("show"); }
+  if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۱۸٫۵) کمتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
+  else if (S.goal === "gain" && bmi > 30) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۳۰) بیشتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
   else warn.classList.remove("show");
 }
 enterHooks.target = () => {
   const b = targetBounds();
-  $("#targetSub").textContent = S.goal === "lose" ? `وزن فعلیت ${faW(S.weight, true)} کیلوگرمه — هدفت رو انتخاب کن` : `وزن فعلیت ${faW(S.weight, true)} کیلوگرمه — هدفت رو انتخاب کن`;
+  $("#targetSub").textContent = S.goal === "lose" ? `وزن فعلیت ${faW(S.weight, true)} کیلوئه؛ هدفت رو انتخاب کن` : `وزن فعلیت ${faW(S.weight, true)} کیلوگرمه — هدفت رو انتخاب کن`;
   const def = S.targetWeight && S.targetWeight >= b.min && S.targetWeight <= b.max ? S.targetWeight : S.goal === "lose" ? Math.max(b.min, Math.round((S.weight - 5) * 10) / 10) : Math.min(b.max, Math.round((S.weight + 5) * 10) / 10);
   if (!rulerT) rulerT = makeRuler($("#rulerT"), { min: b.min, max: b.max, step: 0.1, px: 22, value: def, ariaLabel: "وزن هدف (کیلوگرم)", onChange: paintTarget });
   else rulerT.setRange(b.min, b.max, def);
@@ -2194,7 +2194,7 @@ function enterApp(errorTarget = $("#entrySaveError")) {
   const result = compute();
   if (!syncToApp(result)) {
     if (errorTarget) {
-      errorTarget.textContent = "ذخیرهٔ برنامه انجام نشد. اتصال ذخیره‌سازی را بررسی کن و دوباره بزن؛ پاسخ‌ها حفظ شده‌اند.";
+      errorTarget.textContent = "برنامه ذخیره نشد. اتصال رو بررسی کن و دوباره بزن؛ جواب‌هات موندن.";
       errorTarget.hidden = false;
     }
     return false;
@@ -2256,12 +2256,12 @@ doneVideo.addEventListener("playing", () => {
 });
 doneVideo.addEventListener("error", () => {
   if (current !== "done") return;
-  doneVideoStatus.textContent = "ویدئو بارگذاری نشد؛ ورود خودکار انجام می‌شود.";
+  doneVideoStatus.textContent = "ویدئو بارگذاری نشد؛ مستقیم وارد برنامه می‌شی.";
   armDoneAutoEnter(); // خطا → حداکثر ۵ ثانیهٔ دیگر وارد برنامه می‌شویم
 });
 doneVideo.addEventListener("ended", () => {
   if (current !== "done") return;
-  doneVideoStatus.textContent = "ویدئو کامل پخش شد.";
+  doneVideoStatus.textContent = "ویدئو تموم شد.";
   doneVideo.classList.add("is-leaving"); // سایهٔ ریزِ پایان (fadeOut)
   setTimeout(() => { if (current === "done") doneEnter(); }, 700);
 });
@@ -2511,7 +2511,7 @@ document.addEventListener("load", (ev) => {
 
 $$(".num[role='button']").forEach((n) => {
   n.setAttribute("tabindex", "0");
-  n.setAttribute("title", n.getAttribute("title") || "برای ورود دستی لمس کن");
+  n.setAttribute("title", n.getAttribute("title") || "برای ورود، لمس کن");
   n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); n.click(); } });
 });
 

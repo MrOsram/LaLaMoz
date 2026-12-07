@@ -10,7 +10,7 @@
     var backTo = new URL('./index.html', location.href).href.split('#')[0] + hash;
     var wantsFresh = /(?:\?|&)fresh=1(?:&|$)/.test(location.search);
     if (wantsFresh) {
-      var ok = window.confirm('می‌خواهی از ابتدا وارد شوی؟ داده‌های فعلی - پاک نمی‌شود و هر لحظه می‌توانی برگردی.');
+      var ok = window.confirm('می‌خوای از اول شروع کنی؟ داده‌های فعلی پاک نمی‌شن؛ هر وقت بخوای برمی‌گردی.');
       if (ok) return;          /* ورود صریح به آنبوردینگ؛ ریدایرکت انجام نمی‌شود. */
       location.replace(backTo); /* انصراف → برگشت به همان‌جا که بودی. */
       return;

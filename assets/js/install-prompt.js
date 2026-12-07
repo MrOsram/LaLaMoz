@@ -13,8 +13,8 @@
     if(!dialog)return;
     dialog.querySelector('[data-install]').textContent=pending?'نصب برنامه':'روش نصب';
     dialog.querySelector('[data-message]').textContent=pending?
-      '- را مثل یک برنامه باز کن؛ بدون جست‌وجوی دوباره در مرورگر. برای ادامه، نصب را در پنجرهٔ مرورگر تأیید کن.':
-      'اگر مرورگرت پشتیبانی کند، می‌توانی - را به صفحهٔ اصلی یا برنامه‌های دستگاه اضافه کنی.';
+      'LaLaMoz رو مثل یه برنامه باز کن؛ برای نصب، درخواست مرورگر رو تأیید کن.':
+      'اگه مرورگرت پشتیبانی کنه، می‌تونی LaLaMoz رو به صفحهٔ اصلی اضافه کنی.';
   }
   function show(){
     if(shown||installed||document.hidden||!document.body||document.querySelector('#aop-boot,.aop-site-tour,dialog[open],[aria-modal="true"]'))return;

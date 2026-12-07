@@ -118,19 +118,19 @@
     var name = userName();
     var hi = name ? name + '، ' : '';
     if (THANKS.indexOf(bare) >= 0) {
-      return pick('thanks', ['خواهش می‌کنم! خوشحالم که کمک کردم.', 'قابلی نداشت! هر وقت لازم داشتی من اینجام.']);
+      return pick('thanks', ['خوشحالم که کمک کردم!', 'قابلی نداشت! هر وقت خواستی، من اینجام.']);
     }
     if (BYES.indexOf(bare) >= 0) {
       return pick('bye', ['خداحافظ! مراقب خودت باش.', 'فعلاً خداحافظ! منتظرتم.']);
     }
     if (HOWRU.indexOf(bare) >= 0) {
-      return pick('howru', ['خوبم، ممنون! تو چطوری؟ امروز چه خبر؟', 'عالی‌ام! تو بگو چطوری؟']);
+      return pick('howru', ['خوبم، مرسی! تو چطوری؟ امروز چه خبره؟', 'عالی‌ام! تو بگو چطوری؟']);
     }
     if (GREETINGS.indexOf(bare) >= 0) {
       return pick('greeting', [
-        'سلام ' + hi + 'خوشحالم که اینجایی. امروز چطور پیش می‌ره؟',
+        'سلام ' + hi + 'خوش اومدی! امروز چطور می‌گذره؟',
         'درود ' + hi + 'بگو چه کمکی از دستم برمیاد؟',
-        'سلام ' + hi + 'من اینجام؛ حرف بزنیم یا کاری انجام بدیم؟'
+        'سلام ' + hi + 'من اینجام؛ گپ بزنیم یا کاری کنیم؟'
       ]);
     }
     var words = bare.split(' ').filter(Boolean);
@@ -138,9 +138,9 @@
       var restOk = words.slice(1).every(function (w) { return GREET_EXTRA.indexOf(w) >= 0; });
       if (restOk) {
         return pick('greeting', [
-          'سلام ' + hi + 'خوشحالم که اینجایی. امروز چطور پیش می‌ره؟',
+          'سلام ' + hi + 'خوش اومدی! امروز چطور می‌گذره؟',
           'درود ' + hi + 'بگو چه کمکی از دستم برمیاد؟',
-          'سلام ' + hi + 'من اینجام؛ حرف بزنیم یا کاری انجام بدیم؟'
+          'سلام ' + hi + 'من اینجام؛ گپ بزنیم یا کاری کنیم؟'
         ]);
       }
     }
@@ -717,7 +717,7 @@
       if (btn.textContent !== label) btn.textContent = label;
       if (btn.getAttribute('data-mode') !== m) btn.setAttribute('data-mode', m);
       var ta = document.querySelector('.aop-composer textarea');
-      var placeholder = m === 'chat' ? 'فقط حرف بزن…' : 'درخواست کاری را وارد کنید…';
+      var placeholder = m === 'chat' ? 'فقط گپ بزن…' : 'درخواستت رو بنویس…';
       if (ta && ta.getAttribute('placeholder') !== placeholder) ta.setAttribute('placeholder', placeholder);
     }
     btn.addEventListener('click', function () {

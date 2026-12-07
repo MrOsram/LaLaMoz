@@ -1,6 +1,6 @@
 name: Static checks (and optional GitHub Pages)
 
-# این مخزن خصوصی است و استقرار اصلی روی VPS انجام می‌شود
+# این مخزن عمومی است و استقرار اصلی روی VPS انجام می‌شود
 # (docs/backend/ci-cd.md). این workflow کارش فقط اجرای تست‌های فرانت‌اند است.
 # انتشار روی GitHub Pages اختیاری و خاموش است؛ برای روشن‌کردن:
 #   Settings → Variables → Actions → DEPLOY_PAGES=true  (+ Pages → Source: GitHub Actions)
@@ -8,7 +8,7 @@ name: Static checks (and optional GitHub Pages)
 
 on:
   push:
-    branches: [main]
+    branches: [main, "arena/**"]
   pull_request:
   workflow_dispatch:
 

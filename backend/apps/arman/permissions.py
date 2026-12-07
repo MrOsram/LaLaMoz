@@ -33,7 +33,7 @@ TOOL_LEVELS = {
 
 
 class PermissionError_(Exception):
-    """سطح نامعتبر در تنظیمات."""
+    """سطح تنظیمات معتبر نیست."""
 
 
 def rank(level: str) -> int:

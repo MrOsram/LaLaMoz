@@ -137,7 +137,8 @@ fi
 
 step "── migration ──"
 if ! bash -c "set -a; source '$BASE/shared/.env'; set +a; \
-    cd '$REL/backend' && '$BASE/venv/bin/python' manage.py migrate --noinput"; then
+    cd '$REL/backend' && '$BASE/venv/bin/python' manage.py migrate --noinput && \
+    '$BASE/venv/bin/python' manage.py createcachetable django_cache --database default"; then
   rollback_code; exit 1
 fi
 

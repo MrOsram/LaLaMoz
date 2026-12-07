@@ -67,7 +67,7 @@
     }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
         if (!response.ok) {
-          var error = new Error((data && data.detail) || "خطا در ارتباط با سرور");
+          var error = new Error((data && data.detail) || "خطای اتصال به سرور");
           error.code = data && data.code;
           error.status = response.status;
           throw error;
@@ -270,7 +270,7 @@
   function statusBlock() {
     if (state.loading) {
       return el("div", {}, [
-        el("div", { class: "aop-commit-status", "data-state": "loading", text: "در حال دریافت اطلاعات از سرور…" }),
+        el("div", { class: "aop-commit-status", "data-state": "loading", text: "در حال دریافت اطلاعات…" }),
         el("div", { class: "aop-commit-skeleton" }, [el("span"), el("span"), el("span")]),
       ]);
     }
@@ -310,18 +310,18 @@
           onclick: decline,
         }),
       ]),
-      el("p", { class: "aop-commit-hint", text: "بستن این پنجره هیچ تعهدی ایجاد نمی‌کند. این سیستم اختیاری است و هیچ بخشی از لالاموز را محدود نمی‌کند." }),
+      el("p", { class: "aop-commit-hint", text: "بستن این پنجره تعهدی ایجاد نمی‌کنه. این قابلیت اختیاریه و استفاده از لالاموز رو محدود نمی‌کنه." }),
       statusBlock(),
     ]);
   }
 
   function confirmView() {
     return el("div", {}, [
-      el("p", { class: "aop-commit-body", text: "برای فعال‌شدن تعهد، یک بار دیگر تأیید کن. از این لحظه فعالیت‌هایی که خودت انتخاب می‌کنی و مهلتشان بگذرد، مشمول جریمهٔ روزانه می‌شوند." }),
+      el("p", { class: "aop-commit-body", text: "برای فعال‌شدن تعهد، دوباره تأیید کن. از این لحظه، فعالیت‌هایی که خودت انتخاب می‌کنی و مهلتشون بگذره، مشمول جریمهٔ روزانه می‌شن." }),
       el("ul", { class: "aop-commit-list" }, [
         el("li", { class: "aop-commit-row" }, [el("span", { text: "مبلغ هر فعالیت انجام‌نشده" }), el("span", { class: "aop-commit-amount", text: ruleMoney("per_task_amount") })]),
         el("li", { class: "aop-commit-row" }, [el("span", { text: "سقف روزانه" }), el("span", { class: "aop-commit-amount", text: ruleMoney("daily_cap") })]),
-        el("li", { class: "aop-commit-row" }, [el("span", { text: "پرداخت" }), el("i", { text: "فقط با اقدام مستقیم خودت — بدون برداشت خودکار" })]),
+        el("li", { class: "aop-commit-row" }, [el("span", { text: "پرداخت" }), el("i", { text: "فقط با اقدام خودت؛ برداشت خودکار نداریم" })]),
       ]),
       el("div", { class: "aop-commit-actions" }, [
         el("button", {
@@ -360,7 +360,7 @@
             disabled: state.loading ? "disabled" : null, onclick: pay,
           }),
         ]),
-        el("p", { class: "aop-commit-hint", text: "مبلغ دقیق پیش از پرداخت نمایش داده شد. پرداخت واقعی پس از اتصال درگاه و بررسی حقوقی فعال می‌شود؛ هیچ برداشت خودکاری وجود ندارد." }),
+        el("p", { class: "aop-commit-hint", text: "مبلغ دقیق پیش از پرداخت نمایش داده می‌شه. پرداخت واقعی فقط پس از اتصال درگاه و بررسی حقوقی فعال می‌شه؛ برداشت خودکار نداریم." }),
       ];
     }
     return el("div", {}, [
@@ -370,7 +370,7 @@
       ]),
       el("ul", { class: "aop-commit-list" }, rows),
       decided
-        ? el("p", { class: "aop-commit-hint", text: invoice.decision === "accepted" ? "این جریمه را پذیرفته‌ای. مبلغ قابل پرداخت: " + money(payable) : "این جریمه را رد کردی؛ هیچ بدهی ثبت نشد." })
+        ? el("p", { class: "aop-commit-hint", text: invoice.decision === "accepted" ? "این جریمه رو پذیرفتی. مبلغ قابل پرداخت: " + money(payable) : "این جریمه رو رد کردی؛ بدهی ثبت نشد." })
         : el("div", { class: "aop-commit-actions" }, [
             el("button", {
               class: "aop-commit-btn aop-commit-btn--danger", type: "button", text: "این جریمه را می‌پذیرم",
@@ -405,7 +405,7 @@
           onclick: function () { state.error = ""; state.step = "invoice"; render(); },
         }),
       ]),
-      el("p", { class: "aop-commit-hint", text: "بستن این پنجره بدون تأیید، جریمه‌ای ثبت نمی‌کند." }),
+      el("p", { class: "aop-commit-hint", text: "بستن این پنجره بدون تأیید، جریمه‌ای ثبت نمی‌کنه." }),
       statusBlock(),
     ]);
   }
@@ -503,7 +503,7 @@
         ]),
       ]),
       el("p", { class: "aop-commit-hint",
-        text: "گزارش روزانه فقط پیشنهاد است؛ تا خودت تأیید نکنی هیچ بدهی‌ای ثبت نمی‌شود. بستن پنجره هیچ تصمیمی نیست." }),
+        text: "گزارش روزانه فقط پیشنهاده. تا وقتی خودت تأیید نکنی، بدهی ثبت نمی‌شه؛ بستن پنجره هم تصمیمی نیست." }),
       statusBlock(),
     ];
     return el("div", {}, blocks);
@@ -540,7 +540,7 @@
     });
     if (!rows.length) {
       rows = [el("li", { class: "aop-commit-row aop-commit-row--safe" },
-        [el("span", { text: "هنوز فعالیتی مشمول تعهد نکرده‌ای. فقط با تأیید خودت اضافه می‌شود." })])];
+        [el("span", { text: "هنوز فعالیتی مشمول تعهد نکردی؛ فقط با تأیید خودت اضافه می‌شه." })])];
     }
 
     var picker = null;
@@ -548,7 +548,7 @@
       var quests = state.pickerQuests;
       picker = el("div", { class: "aop-commit-picker" }, [
         el("p", { class: "aop-commit-hint",
-          text: "پیش از افزودن، جریمهٔ احتمالی هر فعالیت نمایش داده می‌شود. فعالیت‌های قدیمی خودکار مشمول نمی‌شوند." }),
+          text: "قبل از افزودن، جریمهٔ احتمالی هر فعالیت رو می‌بینی. فعالیت‌های قبلی خودکار مشمول نمی‌شن." }),
         quests === null
           ? el("div", { class: "aop-commit-skeleton" }, [el("span"), el("span")])
           : quests.length
@@ -578,7 +578,7 @@
       ]),
       picker,
       el("p", { class: "aop-commit-hint",
-        text: "حذف یک فعالیت فقط تعهدِ آینده را متوقف می‌کند؛ جریمه‌های قبلیِ پذیرفته‌شده دست‌نخورده می‌مانند." }),
+        text: "حذف فعالیت، فقط تعهدهای آینده رو متوقف می‌کنه؛ جریمه‌های قبلیِ پذیرفته‌شده باقی می‌مونن." }),
       statusBlock(),
     ]);
   }
@@ -666,7 +666,7 @@
       var amountInput = el("input", { class: "aop-commit-input", type: "number", min: "0", step: "1000",
         id: "aop-commit-dispute-amount" });
       var reasonInput = el("textarea", { class: "aop-commit-input", rows: "2", maxlength: "2000",
-        id: "aop-commit-dispute-reason", placeholder: "دلیل اعتراض، مثلاً: فعالیت را انجام داده‌ام" });
+        id: "aop-commit-dispute-reason", placeholder: "دلیل اعتراض؛ مثلاً فعالیت رو انجام دادم" });
       var syncAmount = function () {
         var inv = accepted.filter(function (row) { return String(row.id) === select.value; })[0];
         if (inv) amountInput.value = String(inv.payable || 0);
@@ -687,7 +687,7 @@
             } }),
         ]),
         el("p", { class: "aop-commit-hint",
-          text: "مبلغ مورد اعتراض از قابل‌پرداخت جدا می‌شود؛ هیچ سابقهٔ حسابرسی حذف نمی‌شود." }),
+          text: "مبلغ مورد اعتراض از مبلغ قابل پرداخت جدا می‌شه؛ سوابق حسابرسی پاک نمی‌شن." }),
       ]);
       syncAmount();
     }
@@ -711,7 +711,7 @@
           onclick: stopCommitment }),
       ]),
       el("p", { class: "aop-commit-hint",
-        text: "توقف، فعالیت‌های جدید را مشمول نمی‌کند اما سوابق، صورتحساب‌ها و جریمه‌های پذیرفته‌شدهٔ قبلی را حذف نمی‌کند. هر زمان بخواهی دوباره می‌توانی فعال کنی." }),
+        text: "توقف، فعالیت‌های تازه رو مشمول تعهد نمی‌کنه؛ سوابق، صورتحساب‌ها و جریمه‌های پذیرفته‌شدهٔ قبلی باقی می‌مونن. هر وقت بخوای دوباره فعالش کن." }),
       statusBlock(),
     ]);
   }
@@ -740,7 +740,7 @@
     api("/decline/", { method: "POST", body: {} })
       .then(function () {
         state.loading = false;
-        state.message = "بدون تعهد ادامه می‌دهی؛ هیچ بدهی و محدودیتی ایجاد نشد.";
+        state.message = "بدون تعهد ادامه بده؛ بدهی یا محدودیتی ایجاد نمی‌شه.";
         state.step = "done";
         render();
       })
@@ -753,7 +753,7 @@
 
   function accept() {
     if (!state.intro) {
-      state.error = "متن تعهد هنوز از سرور نرسیده؛ چند لحظه بعد دوباره تلاش کن.";
+      state.error = "متن تعهد هنوز از سرور نرسیده؛ کمی بعد دوباره تلاش کن.";
       render();
       return;
     }
@@ -766,7 +766,7 @@
     })
       .then(function () {
         state.loading = false;
-        state.message = "تعهد فعال شد. هر روز فقط یک صورتحساب برایت صادر می‌شود.";
+        state.message = "تعهد فعال شد؛ هر روز فقط یک صورتحساب صادر می‌شه.";
         state.step = "home";
         state.tab = "home";
         return refreshStatus();
@@ -790,8 +790,8 @@
         state.loading = false;
         state.step = "invoice";
         state.message = decision === "accepted"
-          ? "جریمه پذیرفته شد. پرداخت کاملاً اختیاری و دستی است."
-          : "رد شد؛ هیچ بدهی ثبت نشد.";
+          ? "جریمه پذیرفته شد؛ پرداخت کاملاً اختیاری و دستی است."
+          : "رد شد؛ بدهی ثبت نشد.";
         return refreshStatus();
       })
       .then(function () { render(); })
@@ -817,7 +817,7 @@
       })
       .then(function (payment) {
         state.loading = false;
-        state.message = "پرداخت آزمایشی " + money(payment.amount) + " ثبت شد. پرداخت واقعی پس از اتصال درگاه فعال می‌شود.";
+        state.message = "پرداخت آزمایشی " + money(payment.amount) + " ثبت شد؛ پرداخت واقعی پس از اتصال درگاه فعال می‌شه.";
         return refreshStatus();
       })
       .then(function () { render(); })
@@ -835,7 +835,7 @@
     api("/tasks/exclude/", { method: "POST", body: { quest_client_id: questId } })
       .then(function () {
         state.loading = false;
-        state.message = "فعالیت از تعهد آینده حذف شد؛ سوابق مالی قبلی دست‌نخورده ماند.";
+        state.message = "فعالیت از تعهدهای آینده حذف شد؛ سوابق مالی قبلی باقی موند.";
         return refreshStatus();
       })
       .then(function () { render(); })
@@ -853,7 +853,7 @@
     api("/tasks/include/", { method: "POST", body: { quest_client_id: questId } })
       .then(function () {
         state.loading = false;
-        state.message = "فعالیت مشمول تعهد شد؛ مبلغ جریمهٔ احتمالی آن: " +
+        state.message = "فعالیت به تعهد اضافه شد؛ جریمهٔ احتمالی: " +
           money((state.intro || {}).per_task_amount || 10000) + ".";
         state.picker = false;
         state.pickerQuests = null;
@@ -904,7 +904,7 @@
     api("/stop/", { method: "POST", body: {} })
       .then(function () {
         state.loading = false;
-        state.message = "تعهد متوقف شد. سوابق و جریمه‌های پذیرفته‌شدهٔ قبلی دست‌نخورده ماندند.";
+        state.message = "تعهد متوقف شد؛ سوابق و جریمه‌های پذیرفته‌شده باقی موندن.";
         state.step = "done";
         return refreshStatus();
       })
