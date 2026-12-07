@@ -202,6 +202,7 @@ html.aop-chat-open .aop-trust-footer,
 html.aop-qa-open .aop-trust-footer,
 html.aw-session-live .aop-trust-footer,
 body.aop-workout-open .aop-trust-footer,
+body:has(.aop-fs-page) .aop-trust-footer,
 body:has(.aop-report) .aop-trust-footer {
   display: none;
 }

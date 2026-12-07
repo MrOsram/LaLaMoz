@@ -68,7 +68,7 @@ assert.equal((entryHtml.match(/LaLaMoz/g) || []).length, 1,
 assert.ok(!/transition\s*:[^;]*\ball\b/i.test(css), 'enamad.css must not use transition: all');
 assert.match(css, /prefers-reduced-motion:\s*reduce/, 'enamad.css must honor prefers-reduced-motion');
 assert.match(css, /@media\s+print/, 'enamad.css must hide seal in print');
-for (const sel of ['html.aop-chat-open', 'html.aop-qa-open', 'html.aw-session-live', 'body.aop-workout-open']) {
+for (const sel of ['html.aop-chat-open', 'html.aop-qa-open', 'html.aw-session-live', 'body.aop-workout-open', 'body:has(.aop-fs-page)']) {
   assert.ok(css.includes(sel), `enamad.css must hide footer for ${sel}`);
 }
 for (const m of css.matchAll(/font-size\s*:\s*([0-9.]+)(px|rem)/gi)) {
