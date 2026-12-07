@@ -93,4 +93,6 @@ jobs:
           [ -n "$code" ] || code=000
           echo "public_post_status=$code (403=csrf/auth gate normal, 401=auth, 5xx=server)"
           echo "::notice title=diag-armans-public::POST /api/v1/arman/message/ status=$code"
+          echo "==8 update.log arman_diag =="
+          awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -45 | cut -c1-240
           exit 0

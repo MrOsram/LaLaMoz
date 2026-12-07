@@ -102,9 +102,21 @@ function askArman(phrase){
   feedback('در حال پرسش از آرمان…');
   window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
     armanBusy=false;
-    if(err||!data||typeof data.reply!=='string'||!data.reply){feedback('اتصال به آرمان برقرار نشد؛ دوباره بگویید.');return;}
+    if(err||!data||typeof data.reply!=='string'||!data.reply){feedback(armanErrText(err));return;}
     feedback(data.reply);
   });
+}
+/* پیام صادقانهٔ علت خطا (بدون افشای جزئیات داخلی) — قرارداد «شکست صادقانه». */
+function armanErrText(err){
+  var code=(err&&(err.code||(err.data&&err.data.code)))||'';
+  var st=err&&err.status;
+  if(st===401||st===403||code==='not_authenticated')return 'برای پرسش از آرمان ابتدا وارد حساب خود شوید.';
+  if(st===503||code==='brain_unavailable')return 'مغز آرمان موقتاً در دسترس نیست؛ چند لحظه بعد دوباره بگویید.';
+  if(st===429||code==='throttled')return 'درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره بگویید.';
+  if(st===502||code==='bad_model_output')return 'پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.';
+  if(st===0)return 'اتصال به اینترنت برقرار نشد؛ شبکه را بررسی کنید.';
+  if(st>=500)return 'خطای سرور آرمان؛ دوباره تلاش کنید.';
+  return 'اتصال به آرمان برقرار نشد؛ دوباره بگویید.';
 }
 function closeTarget(){targetState=null;$('.vc-target-layer').hidden=true;$('.vc-target-list').replaceChildren();}
 function targetDo(item,phrase,scope){
