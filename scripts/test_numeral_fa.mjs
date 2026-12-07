@@ -15,6 +15,8 @@ import assert from 'node:assert/strict';
 const ROOT = new URL('..', import.meta.url);
 const src = readFileSync(new URL('assets/js/numeral-fa.js', ROOT), 'utf8');
 const html = readFileSync(new URL('index.html', ROOT), 'utf8');
+const commitmentSrc = readFileSync(new URL('assets/js/commitment-daily.js', ROOT), 'utf8');
+const quickAccessSrc = readFileSync(new URL('assets/js/quick-access.js', ROOT), 'utf8');
 
 /* ── ۱) خود مبدل ── */
 const sandbox = { document: undefined, addEventListener() {}, setTimeout, clearTimeout, setInterval, clearInterval };
@@ -73,6 +75,12 @@ const iNum = html.indexOf('<script src="./assets/js/numeral-fa.js');
 const iApp = html.indexOf('<script src="./assets/js/app.js');
 assert.ok(iNum > 0, 'numeral-fa.js must be referenced from index.html');
 assert.ok(iNum < iApp, 'numeral-fa.js must load before app.js');
+
+/* مصرف‌کنندگان باید از APIهای واقعاً منتشرشده استفاده کنند؛ نام‌های قدیمی silently fall back می‌کردند. */
+assert.match(commitmentSrc, /AOPNumeralFa\.toFa/, 'commitment UI must use the numeral API that is actually exported');
+assert.doesNotMatch(commitmentSrc, /AOPNumber\b/, 'commitment UI must not reference the nonexistent AOPNumber global');
+assert.match(quickAccessSrc, /root\.AOP\s*&&\s*typeof root\.AOP\.go/, 'quick access must use the app navigation API');
+assert.doesNotMatch(quickAccessSrc, /AOPNavigate\b/, 'quick access must not reference the nonexistent AOPNavigate global');
 
 /* نگهبان ناوبری: بدون آن، مسیرهای SPA بعد از موج اول رقم لاتین نشان می‌دهند */
 assert.match(src, /hashchange/, 'numeral-fa must re-run on SPA navigation');

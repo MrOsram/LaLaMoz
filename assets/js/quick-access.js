@@ -25,14 +25,14 @@
   function goto(id) {
     close(true);
     if (id === 'commitment') {
-      /* تعهد روزانه یک مدال است، نه مسیر؛ بدون AOPNavigate باز می‌شود. */
+      /* تعهد روزانه یک مدال است، نه مسیر؛ با API خودش باز می‌شود. */
       try {
         if (root.AOPCommitment && typeof root.AOPCommitment.open === 'function') { root.AOPCommitment.open(); return; }
       } catch (_) {}
       return;
     }
     try {
-      if (root.AOPNavigate && typeof root.AOPNavigate === 'function') { root.AOPNavigate(id); return; }
+      if (root.AOP && typeof root.AOP.go === 'function') { root.AOP.go(id); return; }
     } catch (_) {}
     try { root.location.hash = '#/' + id; } catch (_) {}
   }

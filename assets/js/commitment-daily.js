@@ -39,8 +39,8 @@
 
   function fa(n) {
     try {
-      if (window.AOPNumber && typeof window.AOPNumber.fa === "function") {
-        return window.AOPNumber.fa(n);
+      if (window.AOPNumeralFa && typeof window.AOPNumeralFa.toFa === "function") {
+        return window.AOPNumeralFa.toFa(n);
       }
     } catch (_) {}
     return String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; });
