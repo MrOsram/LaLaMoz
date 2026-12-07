@@ -19,11 +19,11 @@ function field({value='',editable=true,connected=true,hidden=false,msg=null,kind
 }
 const chatRow=(cls)=>({classList:{contains:c=>c===cls}});
 
-// Minimal element that behaves enough like a DOM node for the banner builder
-// (className/textContent/append/lastElementChild/addEventListener).
+// Minimal element with the DOM behavior needed by the informational update notice.
 function makeEl(){
   const el={className:'',textContent:'',children:[],listeners:{},
     setAttribute(k,v){el[k]=v;},remove(){banner=null;},
+    querySelector(sel){return el.children.find(c=>sel==='.aop-update-text'&&c.className==='aop-update-text')||null;},
     // Real DOM append() takes any number of nodes; the fixture must too, otherwise
     // a correct append(text,go,close) looks like it dropped the buttons.
     append(){for(var i=0;i<arguments.length;i++)el.children.push(arguments[i]);},
@@ -125,7 +125,7 @@ h.advance(1000);
 assert.equal(h.replacements.length,0);
 assert(!h.storage.has('aop.update.attempt'),'a landed reload must not keep the loop guard');
 
-/* ── سد تلاش: خودکار بعد از ۴۵ ثانیه، خطا فقط بعد از ۳ تلاش، دکمه کار می‌کند ── */
+/* ── سد تلاش: پس از ۳ تلاش، به‌روزرسانی هر ۵ دقیقه خودکار تکرار می‌شود ── */
 const T=1700000000000;
 // تلاش تازه (کمتر از ۴۵ ثانیه) → بدون ریدیور و بدون پیام (سکوت، نه بن‌بست)
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:1})});
@@ -135,18 +135,15 @@ assert(!h.banner,'the cooldown must be silent');
 h=await harness({attempt:JSON.stringify({v:latest,at:T-60000,n:1})});
 assert.equal(h.replacements.length,1,'after the cooldown the update retries by itself');
 assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,2);
-// سقف ۳ تلاش → پیام خطا بدون توصیهٔ «ببند و باز کن»، و دکمه‌ای که سد را دور می‌زند
+// سقف تلاش اولیه: فقط اعلان وضعیت، بدون دکمهٔ نصب/ردکردن؛ تلاش مجدد خودکار باقی است.
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:3})});
 assert.equal(h.replacements.length,0);
-assert(h.banner,'after three attempts the user is told what happened');
-const bannerText=h.banner.children.map(c=>c.textContent||'').join(' ');
-assert(/کامل نشد/.test(bannerText),'error message shown');
-assert(!/کامل ببند/.test(bannerText),'no more «close the whole tab» advice');
-const retryBtn=h.banner.children.find(c=>c.className==='aop-update-go');
-assert(retryBtn&&typeof retryBtn.listeners.click==='function','retry button exists');
-retryBtn.listeners.click();
-assert.equal(h.replacements.length,1,'the retry button bypasses the guard');
-assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,1,'a manual retry starts a fresh cycle');
+assert(h.banner,'after three attempts the user sees the automatic retry status');
+assert.match(h.banner.children.map(c=>c.textContent||'').join(' '),/خودکار/);
+assert.equal(h.banner.children.length,1,'the update notice has no manual or dismiss controls');
+h.advance(301000);h.tick();
+assert.equal(h.replacements.length,1,'retry proceeds automatically after the backoff');
+assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,4,'automatic retries keep a monotonic guard');
 
 /* ── release stamping ────────────────────────────────────────────────────── */
 const dir=await mkdtemp(join(tmpdir(),'aop-release-'));
@@ -158,13 +155,12 @@ try{
 }finally{await rm(dir,{recursive:true,force:true});}
 console.log('PASS — release stamping, automatic cache-busted update, unsaved-edit protection (live draft check, selects, unmounted editors), chat busy vs idle, modal deferral, offline failure, and reload-loop guard.');
 
-/* ── BUG: the banner must keep its text AND its buttons ───────────────────── */
+/* ── status message is informational; no manual update or dismissal ──────── */
 let hb=await harness({activeField:field({value:'draft'})}); await new Promise(r=>setImmediate(r));
-assert(hb.banner,'banner shown while a draft blocks the update');
+assert(hb.banner,'banner shown while a draft safely defers the update');
 const textNode=hb.banner.children.find(c=>/نسخهٔ تازه|ذخیره‌نشده/.test(c.textContent||''));
-assert(textNode,'banner still shows a message (old code wiped it)');
-const goBtn=hb.banner.children.find(c=>c.className==='aop-update-go');
-const closeBtn=hb.banner.children.find(c=>c.className==='aop-update-close');
-assert(goBtn&&typeof goBtn.listeners.click==='function','explicit «به‌روزرسانی» button survives');
-assert(closeBtn&&typeof closeBtn.listeners.click==='function','dismiss button survives');
-console.log('PASS — update banner keeps its message, its explicit button and its dismiss control.');
+assert(textNode,'banner explains that update will apply automatically');
+assert.equal(hb.banner.children.length,1,'mandatory update has no dismiss or click-to-update controls');
+hb.doc.activeElement=null;hb.advance(3000);hb.tick();
+assert.equal(hb.replacements.length,1,'update runs automatically as soon as the draft is safe');
+console.log('PASS — update status is informational, cannot be dismissed, and reloads automatically once safe.');
