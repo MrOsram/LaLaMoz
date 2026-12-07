@@ -79,7 +79,7 @@ def _load_stt():
                 logger.info("faster-whisper ready in %.1fs", time.time() - t0)
                 return _stt
             except Exception as exc:  # noqa: BLE001 — گزارش صادقانه و تلاش بعدی
-                _stt["error"] = f"faster-whisper: {type(exc).__name__}"
+                _stt["error"] = f"faster-whisper: {type(exc).__name__}: {str(exc)[:300]}"
                 logger.exception("faster-whisper load failed")
         # ۲) جایگزین: whisper.cpp (ggml از releaseهای github)
         if os.path.exists(STT_GGML):
@@ -94,7 +94,7 @@ def _load_stt():
                 logger.info("whisper.cpp ready in %.1fs", time.time() - t0)
                 return _stt
             except Exception as exc:  # noqa: BLE001
-                _stt["error"] = f"whisper.cpp: {type(exc).__name__}"
+                _stt["error"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:300]}"
                 logger.exception("whisper.cpp load failed")
         if _stt["model"] is None and not _stt["error"]:
             _stt["error"] = "model_missing"
