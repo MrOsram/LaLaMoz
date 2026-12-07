@@ -67,8 +67,11 @@ assert.ok(bottom, 'bottom navigation not found');
 const ids = [...bottom[1].matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
 assert.deepEqual(
   ids,
-  ['home', 'quests', 'goals', 'health', 'workout'],
-  `mobile nav order must match Quick Access (خانه، ماموریت‌ها، اهداف، سلامت، ورزش), found ${ids}`,
+  ['home', 'quests', 'goals', 'player', 'health'],
+  `the bottom nav is home، ماموریت‌ها، اهداف، بازیکن، سلامت — «بازیکن» must stay and «ورزش با وزن بدن» must not take its slot, found ${ids}`,
 );
+
+assert.ok(!ids.includes('workout'), '«ورزش با وزن بدن» must not be a bottom-nav item');
+assert.ok(ids.includes('player'), '«بازیکن» must stay in the bottom nav');
 
 console.log('PASS — desktop branding: one brand, no hyphen copy, empty dashboard starts somewhere, nav order matches');
