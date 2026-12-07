@@ -17,7 +17,12 @@ mkdir -p "$MODELS"
 log() { printf '[arman-install] %s\n' "$*"; }
 
 # ── 1) مدل STT (faster-whisper-small CT2) ────────────────────────────────
-stt_ok() { [ -f "$STT_DIR/model.bin" ] && [ -f "$STT_DIR/config.json" ] && [ -s "$STT_DIR/model.bin" ]; }
+stt_ok() {
+  [ -f "$STT_DIR/model.bin" ] && [ -f "$STT_DIR/config.json" ] || return 1
+  local sz; sz=$(stat -c%s "$STT_DIR/model.bin" 2>/dev/null || echo 0)
+  # مدل سالم small ≥ 200MB؛ کوچک‌تر = ناقص/خراب
+  [ "$sz" -ge 200000000 ]
+}
 
 verify_stt_sha() {
   # sha256 ترجیحاً از خود بستهٔ npm (model.sha256 در p0)
@@ -33,61 +38,57 @@ verify_stt_sha() {
 }
 
 install_stt() {
-  if stt_ok; then
-    log "STT: از قبل موجود است ($(du -sh "$STT_DIR" 2>/dev/null | cut -f1)) — رد می‌شوم"
+  if stt_ok && verify_stt_sha; then
+    log "STT: از قبل موجود و معتبر است ($(du -sh "$STT_DIR" 2>/dev/null | cut -f1)) — رد می‌شوم"
     return 0
   fi
   rm -rf "$STT_DIR"; mkdir -p "$STT_DIR"
 
-  # ── منبع A: HuggingFace ──
-  log "STT: تلاش A — HuggingFace Systran/faster-whisper-small…"
-  local ok_a=1
-  if command -v curl >/dev/null 2>&1; then
-    local base="https://huggingface.co/Systran/faster-whisper-small/resolve/main"
-    local f
-    for f in config.json model.bin vocabulary.json tokenizer.json preprocessor_config.json; do
-      if ! curl -fL --retry 2 --connect-timeout 10 --max-time 600 -o "$STT_DIR/$f" "$base/$f"; then ok_a=0; break; fi
-    done
-    [ "$ok_a" = 1 ] && stt_ok || ok_a=0
-  else
-    ok_a=0
-  fi
-  if [ "$ok_a" = 1 ]; then log "STT: نصب از HF شد ($(du -sh "$STT_DIR" | cut -f1))"; return 0; fi
-  log "STT: منبع A (HF) ناموفق — تلاش B (npm registry)…"
-
-  # ── منبع B: قطعات npm (در sandbox بازسازی+sha تأیید شده) ──
-  rm -rf "$STT_DIR"; mkdir -p "$STT_DIR"
+  # ── منبع A: قطعات npm (sha256 قابل‌تأیید؛ در sandbox اثبات شد) ──
+  log "STT: تلاش A — قطعات npm registry…"
   local i tgz
   for i in 0 1 2 3; do
     tgz="/tmp/whisper-p$i.tgz"
-    if ! curl -fL --retry 2 --connect-timeout 10 --max-time 600 -o "$tgz" \
+    if ! curl -fL --retry 3 --connect-timeout 10 --max-time 900 -o "$tgz" \
         "https://registry.npmjs.org/@skillninja/shortmovie-telop-model-p$i/-/shortmovie-telop-model-p$i-1.0.0.tgz"; then
-      log "STT: دانلود قطعه p$i ناموفق"; rm -f "$tgz"; return 1
+      log "STT: دانلود قطعه p$i ناموفق"; rm -f "$tgz"; break
     fi
-    tar -xzf "$tgz" -C /tmp || { log "STT: باز کردن p$i ناموفق"; rm -f "$tgz"; return 1; }
-    # پوشه استخراجشده package/ نام دارد
+    tar -xzf "$tgz" -C /tmp 2>/dev/null || { log "STT: باز کردن p$i ناموفق"; rm -f "$tgz"; break; }
     if [ -d /tmp/package ]; then
       if [ "$i" = 0 ]; then
         cp -f /tmp/package/model.sha256 "$STT_DIR/.npm-sha256" 2>/dev/null || true
         cp -f /tmp/package/*.json "$STT_DIR/" 2>/dev/null || true
       fi
-      if [ -f /tmp/package/model.bin.part$i ] || [ -f /tmp/package/model.bin ]; then
-        if [ -f /tmp/package/model.bin ]; then
-          cp -f /tmp/package/model.bin "$STT_DIR/model.bin"
-        else
-          cat /tmp/package/model.bin.part$i >> "$STT_DIR/model.bin"
-        fi
+      if [ -f /tmp/package/model.bin.part$i ]; then
+        cat /tmp/package/model.bin.part$i >> "$STT_DIR/model.bin"
       fi
       rm -rf /tmp/package
     fi
     rm -f "$tgz"
   done
-  # تکمیل: ممکن است model.bin به‌صورت کلی در یکی از قطعه‌ها باشد — بررسی نهایی
   if stt_ok && verify_stt_sha; then
-    log "STT: نصب از npm شد ($(du -sh "$STT_DIR" | cut -f1))"
+    log "STT: نصب از npm + sha تأیید شد ($(du -sh "$STT_DIR" | cut -f1))"
     return 0
   fi
-  log "STT: هیچ منبعی جواب نداد — espeak/متنی ادامه می‌دهد"
+  log "STT: منبع A ناموفق — تلاش B — HuggingFace (با کنترل content-length)…"
+  rm -rf "$STT_DIR"; mkdir -p "$STT_DIR"
+
+  # ── منبع B: HuggingFace ──
+  local base="https://huggingface.co/Systran/faster-whisper-small/resolve/main"
+  local f
+  for f in config.json vocabulary.json tokenizer.json preprocessor_config.json; do
+    curl -fL --retry 3 --connect-timeout 10 --max-time 300 -o "$STT_DIR/$f" "$base/$f" || { log "STT: $f نیامد"; return 1; }
+  done
+  local cl sz
+  cl=$(curl -fsSI "$base/model.bin" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}' | tail -1)
+  curl -fL -C - --retry 3 --connect-timeout 10 --max-time 1800 -o "$STT_DIR/model.bin" "$base/model.bin" || { log "STT: model.bin ناقص ماند"; return 1; }
+  sz=$(stat -c%s "$STT_DIR/model.bin" 2>/dev/null || echo 0)
+  if [ -n "$cl" ] && [ "$sz" != "$cl" ]; then
+    log "STT: اندازه نادرست (got=$sz want=$cl) — رد می‌شود"
+    return 1
+  fi
+  if stt_ok; then log "STT: نصب از HF شد ($(du -sh "$STT_DIR" | cut -f1))"; return 0; fi
+  log "STT: هیچ منبعی جواب نداد — متنی/espeak ادامه می‌دهد"
   return 1
 }
 
