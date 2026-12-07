@@ -197,7 +197,7 @@ ARMAN_ENABLED = env.bool("ARMAN_ENABLED", default=True)
 # سقف عملیات خودکار بدون تأیید (READ..EXECUTE). بالاتر (CONFIRM) همیشه تأیید صریح می‌خواهد.
 ARMAN_AUTO_LEVEL = env("ARMAN_AUTO_LEVEL", default="EXECUTE")
 ARMAN_LLM_TIMEOUT = env.int("ARMAN_LLM_TIMEOUT", default=20)
-ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=3)
+ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=9)
 ARMAN_LLM_MAX_TOKENS = env.int("ARMAN_LLM_MAX_TOKENS", default=700)
 ARMAN_CONTEXT_MESSAGES = env.int("ARMAN_CONTEXT_MESSAGES", default=12)
 ARMAN_PENDING_TTL_SECONDS = env.int("ARMAN_PENDING_TTL_SECONDS", default=300)
