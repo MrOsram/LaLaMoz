@@ -332,9 +332,11 @@ set -e
 echo "✅ دیپلوی موفق: $REL  (health ok, current -> $REL)"
 
 # ── تشخیص مسیر آرمان (فقط‌خواندنی؛ برای رفع گزارش کاربر «اتصال به آرمان برقرار نشد») ──
-# هیچ دستوری شکست را به دیپلوی تبدیل نمی‌کند؛ خروجی فقط در update.log می‌ماند.
+# خروجی: فایل arman-diag.log + مستقیم به annotation اکشن (stdout همین اجرا).
+# امنیت: set +x قبل از هر چیز تا xtrace هرگز مقدار env را چاپ نکند.
 set +e
-{
+set +x
+DIAG=$( {
   echo "=== arman_diag $(date -u +%FT%TZ) ==="
   echo "-- nginx arman requests (tail15) --"
   grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | tail -15
@@ -358,5 +360,9 @@ except Exception as e:
     echo "env_or_python_unavailable"
   fi
   echo "=== end arman_diag ==="
-} >> /opt/aop/shared/update.log 2>&1
+} 2>&1 )
+printf '%s\n' "$DIAG" >> /opt/aop/shared/arman-diag.log 2>/dev/null
+FLAT=$(printf '%s' "$DIAG" | tr '\n' '|' | tr -s '|' | cut -c1-1500)
+FLAT=${FLAT//%/%25}
+echo "::notice title=arman-diag::$FLAT"
 set -e

@@ -82,8 +82,8 @@ jobs:
           echo "diag_rc=$RC"
           echo "$FLAT"
           echo "::notice title=diag-armans::rc=$RC | $FLAT"
-          DIAG=$(awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -50 | tr '\n' '|' | tr -s '|' | cut -c1-1700)
-          META=$( { echo "==9 update.log meta =="; ls -la /opt/aop/shared/update.log 2>&1 | head -1; grep -c arman_diag /opt/aop/shared/update.log 2>&1 | head -1; echo "==tail=="; tail -c 500 /opt/aop/shared/update.log 2>&1 | tr '\n' '|' | cut -c1-500; } | tr '\n' '|' | tr -s '|' | cut -c1-700)
+          DIAG=$( { awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/arman-diag.log 2>/dev/null | tail -50; echo "--update.log--"; awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -30; } | tr '\n' '|' | tr -s '|' | cut -c1-1700)
+          META=$( { echo "==9 files =="; ls -la /opt/aop/shared/ 2>&1 | head -14; echo "==diagfile=="; tail -c 700 /opt/aop/shared/arman-diag.log 2>&1 | tr '\n' '|' | cut -c1-700; } | tr '\n' '|' | tr -s '|' | cut -c1-900)
           echo "::notice title=diag-armans-log::$META $DIAG"
           exit 0
 
