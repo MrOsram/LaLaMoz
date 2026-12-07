@@ -22,6 +22,8 @@ import logging
 import threading
 import time
 
+from django.conf import settings
+
 logger = logging.getLogger(__name__)
 
 # وضعیت‌هایی که یعنی «این کلید الان به کار نمی‌آید» (نباید به کاربر نشان داده شوند)
@@ -102,11 +104,28 @@ class KeyPool:
                     self._fails.pop(key, None)
             # کلیدهایی که دیتابیس اصلاً نمی‌شناسد و در حافظه هم سرد نیستند: دست‌نخورده
 
-    def order(self, keys: list[str]) -> list[str]:
-        """کلیدهای گرم به ترتیب نوبتی؛ اگر همه سرد بودند، همه با ترتیب نوبتی.
+    def _window_slot(self, size: int) -> int | None:
+        """خانهٔ چرخش بر اساس **زمان** (هر `AI_KEY_ROTATE_SECONDS` ثانیه یک پله).
 
-        نقطهٔ چرخش از شمارندهٔ مشترک می‌آید تا با چند worker هم بار پخش شود؛
-        اگر دیتابیس در دسترس نبود، همان شمارندهٔ حافظهٔ پروسه استفاده می‌شود.
+        صاحب محصول خواست کلیدها «هر ۳۰ ثانیه جای‌شان را عوض کنند». این تابع همان
+        را پیاده می‌کند: از epoch، پنجره‌ها را می‌شماریم و هر پنجره یک خانه جلو
+        می‌رویم. مزیت مهم: همهٔ workerها **بدون هماهنگی** به یک خانه می‌رسند، و
+        کلیدِ فعالِ هر بازه در کل استخر یکی است (نه یک کلید به‌ازای هر درخواست).
+        مقدار صفر یعنی «این حالت خاموش است» → همان round-robin قبلی.
+        """
+        seconds = float(getattr(settings, "AI_KEY_ROTATE_SECONDS", 0) or 0)
+        if seconds <= 0 or size <= 0:
+            return None
+        window = int(time.time() // seconds)
+        return window % size
+
+    def order(self, keys: list[str]) -> list[str]:
+        """ترتیب تلاش کلیدها.
+
+        ۱) اگر `AI_KEY_ROTATE_SECONDS` > ۰ باشد: چرخش زمانی (پیش‌فرض ۳۰s) — در هر
+           بازه یک کلید «اول صف» است و بقیه به همان ترتیب بعد از آن می‌آیند.
+        ۲) وگرنه round-robin درخواستی با شمارندهٔ مشترک (سازگاری با نسخهٔ قبل).
+        کلیدهای سرد (سهمیه‌تمام/خطادار) در هر دو حالت آخر صف می‌روند.
         """
         keys = [k for k in keys if k]
         if not keys:
@@ -114,8 +133,19 @@ class KeyPool:
         warm = self.available(keys)
         if not warm:
             warm = keys[:]
-        start = self.shared.next_cursor(len(warm))
-        if start is None:
+        window = self._window_slot(len(warm))
+        cursor = self.shared.next_cursor(len(warm))
+        if window is not None and cursor is not None:
+            # هر ۳۰ ثانیه «پایهٔ» چرخش یک خانه جلو می‌رود و در همان پنجره،
+            # درخواست‌ها نوبتی از همان پایه پخش می‌شوند. این‌طور هم خواستهٔ
+            # «جابه‌جایی هر ۳۰ ثانیه» برآورده می‌شود، هم ترافیک زیاد روی یک کلید
+            # متمرکز نمی‌شود (که سهمیهٔ همان کلید را می‌سوزاند).
+            start = (window + cursor) % len(warm)
+        elif cursor is not None:
+            start = cursor
+        elif window is not None:
+            start = window
+        else:
             with self._lock:
                 start = self._cursor % len(warm)
                 self._cursor = (self._cursor + 1) % max(1, len(warm))

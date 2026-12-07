@@ -92,9 +92,16 @@ test('۷ · دکمهٔ تأیید و ثبت دستی فعالیت نام قاب�
 
 /* ── بند ۸: رضایت صوتی فقط یک بار ── */
 test('۸ · پاسخ کاربر در localStorage ذخیره می‌شود', () => {
+  /* نیت این تست «ذخیرهٔ پاسخ» است، نه محل بازشدن رضایت‌نامه. بازکردن خودکار
+     عمداً حذف شد (بند ۲ گزارش QA: رضایت‌نامه فقط با لمس دکمهٔ صدا می‌آید)،
+     پس به‌جای تابع حذف‌شده، قرارداد واقعی را می‌سنجیم. */
   assert.match(voice, /CONSENT_KEY='aop\.voice\.consent\.v1'/);
   assert.match(voice, /function writeConsent\(/);
-  assert.match(voice, /if\(readConsent\(\)\)\{promptDone=true;return;\}/);
+  assert.match(voice, /function readConsent\(\)\{\s*\n?\s*try\{return localStorage\.getItem\(CONSENT_KEY\);\}/,
+    'readConsent باید از localStorage بخواند');
+  /* «پاسخ داده‌شده» یعنی accepted؛ dismiss فقط یعنی «این بار نه» */
+  assert.match(voice, /function needsConsent\(\)\{return readConsent\(\)!=='accepted';\}/,
+    'needsConsent باید فقط پاسخ پذیرفته‌شده را رضایت بداند');
 });
 test('۸ · میکروفون تا کلیک صریح کاربر روشن نمی‌شود', () => {
   assert.ok(voice.includes("$('.vc-consent-accept').addEventListener('click'"),

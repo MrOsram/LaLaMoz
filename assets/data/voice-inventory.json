@@ -248,6 +248,12 @@
       ]
     },
     {
+      "text": "SECTIONS · بخش‌ها",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "Safari یا Chrome",
       "sources": [
         "assets/js/browser-guidance.js"
@@ -3154,6 +3160,12 @@
       ]
     },
     {
+      "text": "ثبت هدف",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "ثبت هوشمند خوراک امروز",
       "sources": [
         "assets/js/app.js"
@@ -4716,12 +4728,6 @@
     },
     {
       "text": "روزه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روزهای هفت روز گذشته",
       "sources": [
         "assets/js/app.js"
       ]
@@ -6888,7 +6894,7 @@
       ]
     },
     {
-      "text": "مرکز کنترل -",
+      "text": "مرکز کنترل",
       "sources": [
         "assets/js/app.js"
       ]
@@ -7755,6 +7761,12 @@
       "text": "هفتم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هفتهٔ جاری — شنبه تا جمعه",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -8997,12 +9009,6 @@
       ]
     },
     {
-      "text": "کارنامهٔ من",
-      "sources": [
-        "assets/js/quick-access.js"
-      ]
-    },
-    {
       "text": "کارهای اجرایی را ثبت و پس از انجام تکمیل کن.",
       "sources": [
         "assets/js/app.js"
@@ -9534,6 +9540,12 @@
     },
     {
       "text": "یا میان‌وعده مصرف‌شده",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یا همین بالا یک مأموریت بنویس و Enter بزن؛ هستهٔ AI آن را به هدف و برنامه وصل می‌کند.",
       "sources": [
         "assets/js/app.js"
       ]

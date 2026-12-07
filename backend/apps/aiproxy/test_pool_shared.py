@@ -60,8 +60,17 @@ class SharedStateTests(TestCase):
         # دور بعد از دور اول شروع می‌شود (چرخش پیوسته، نه تصادفی)
         self.assertEqual(pool.order(KEYS)[0], seen[0])
 
-    def test_cursor_starts_at_the_first_key(self):
-        self.assertEqual(KeyPool().order(KEYS)[0], KEYS[0])
+    def test_rotation_window_is_a_pure_function_of_time(self):
+        """همهٔ workerها بدون هماهنگی به یک خانه می‌رسند: (زمان ÷ طول پنجره) % تعداد."""
+        import time as _time
+
+        from django.test import override_settings
+
+        with override_settings(AI_KEY_ROTATE_SECONDS=30):
+            order = KeyPool().order(KEYS)
+        expected = KEYS[int(_time.time() // 30) % len(KEYS)]
+        self.assertEqual(order[0], expected,
+                         "the pool must start from the current 30s window's key")
 
     def test_snapshot_merges_shared_and_keeps_numbers(self):
         KeyPool().penalize(KEYS[0], 429, cooldown=60, cap=1800)
@@ -91,10 +100,19 @@ class SharedStateTests(TestCase):
 
 class DegradedSharedStateTests(TestCase):
     def test_pool_still_works_when_shared_state_is_off(self):
+        from django.test import override_settings
+
         pool = KeyPool(shared=DbSharedState(enabled=False))
-        first = pool.order(KEYS)
-        second = pool.order(KEYS)
-        self.assertNotEqual(first[0], second[0])
+        # چرخش درخواستی (بدون DB): هر درخواست یک خانه جلو می‌رود
+        with override_settings(AI_KEY_ROTATE_SECONDS=0):
+            first = pool.order(KEYS)
+            second = pool.order(KEYS)
+            self.assertNotEqual(first[0], second[0])
+        # چرخش زمانی (بدون DB): پایه از زمان می‌آید، پس داخل یک پنجره ثابت است
+        with override_settings(AI_KEY_ROTATE_SECONDS=30):
+            a = pool.order(KEYS)[0]
+            b = pool.order(KEYS)[0]
+            self.assertEqual(a, b, "inside one window the base key must not change")
         pool.penalize(KEYS[0], 429, cooldown=60, cap=600)
         self.assertNotIn(KEYS[0], pool.available(KEYS))
 
@@ -212,19 +230,23 @@ class NineKeyRotationTests(TestCase):
             )
 
     def test_rotation_walks_every_key_in_order(self):
+        """۹ درخواست پیاپی = هر ۹ کلید دقیقاً یک‌بار، به ترتیب پیوسته از پایهٔ پنجره.
+
+        پایه با زمان تعیین می‌شود (چرخش ۳۰ثانیه‌ای)، پس ترتیب مطلق مهم نیست؛
+        چیزی که مهم است: بدون تکرار، بدون پرش، و همهٔ ۹ کلید در یک دور.
+        """
+        seen = []
         for i in range(9):
             resp = self._post(f"پیام {i}")
             self.assertEqual(resp.status_code, 200)
-        self.assertEqual(
-            self.handler.hits,
-            [k[-4:] for k in KEYS],
-            f"rotation is not a clean round-robin: {self.handler.hits}",
-        )
-        # دور دوم هم دقیقاً همان ترتیب (پیوسته، نه تصادفی)
-        self.handler.hits = []
-        for i in range(9):
-            self._post(f"دور دوم {i}")
-        self.assertEqual(self.handler.hits, [k[-4:] for k in KEYS])
+            seen.append(self.handler.hits[-1])
+        self.assertEqual(len(set(seen)), len(KEYS),
+                         f"a key repeated before all 9 were tried: {seen}")
+        suffixes = [k[-4:] for k in KEYS]
+        start = suffixes.index(seen[0])
+        expected = suffixes[start:] + suffixes[:start]
+        self.assertEqual(seen, expected,
+                         f"rotation is not a sequential walk from the window base: {seen}")
 
     def test_dead_key_is_skipped_and_returns_to_pool_after_cooldown(self):
         self.handler.dead = {KEYS[2][-4:]}

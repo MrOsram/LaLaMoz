@@ -48,10 +48,12 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa-logo { display: none; /* لوگو فقط آیکون PWA است — در رابط دیده نمی‌شود (۲۰۲۶-۱۲-۰۶) */ }
 .aop-qa-head .aop-qa-title-wrap { flex: 1 1 auto; }
 .aop-qa-head .aop-qa-close { flex: 0 0 auto; }
-.aop-qa-title-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+/* هر دو سطر از لبهٔ راست شروع می‌شوند؛ سطر لاتین هم راست‌چین است (نه چپ) */
+.aop-qa-title-wrap { display: flex; flex-direction: column; align-items: flex-start; text-align: right; gap: 2px; min-width: 0; }
 .aop-qa-eyebrow {
   font-family: var(--font-tech, "Chakra Petch", monospace); font-size: 12px; letter-spacing: .18em;
-  color: var(--accent, #3be8ff); opacity: .85; direction: ltr; unicode-bidi: isolate;
+  color: var(--accent, #3be8ff); opacity: .85;
+  direction: ltr; unicode-bidi: isolate; text-align: right; align-self: flex-start;
 }
 .aop-qa-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink, #e6f1ff); line-height: 1.25; }
 .aop-qa-close {

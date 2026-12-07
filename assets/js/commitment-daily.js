@@ -116,11 +116,19 @@
       root = el("div", { id: "aop-commit-root", "aria-live": "polite" });
       document.body.appendChild(root);
     }
+    /* Quick Access هم z-index 95 دارد. وقتی «تعهد روزانه» از داخل منوی دسترسی
+       سریع باز می‌شود، ریشهٔ ما بعد از بستن منو در DOM می‌ماند و با تساوی
+       z-index، ترتیب DOM برنده است — پس پنل تعهد باید همیشه **بعد از** منو
+       در بدنه باشد تا دکمه‌هایش واقعاً دریافت‌کنندهٔ کلیک باشند. */
+    if (root.parentNode === document.body && root !== document.body.lastElementChild) {
+      try { document.body.appendChild(root); } catch (_) {}
+    }
     return root;
   }
 
   function close() {
     state.open = false;
+    unbindKeys();
     var host = ensureRoot();
     host.replaceChildren(); // بدون observer، بدون حلقه
     document.documentElement.style.removeProperty("overflow");
@@ -130,17 +138,46 @@
     lastFocus = null;
   }
 
-  function trapFocus(panel) {
-    panel.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") { event.preventDefault(); close(); return; }
+  /* Esc + حبس فوکوس: **یک** شنوندهٔ سطح سند که با هر focus داخل پنل کار می‌کند.
+   *
+   * باگ قبلی: `trapFocus(panel)` در هر render() روی پنل **تازه** وصل می‌شد. چون
+   * هر رندر کل درخت را با replaceChildren عوض می‌کند، شنونده‌های قبلی با پنل
+   * قدیمی زباله می‌شدند — بی‌خطر، ولی رندرهای پیاپی (loading → داده → خطا)
+   * چند شنوندهٔ هم‌زمان می‌ساختند و Esc/تب را چندبار پردازش می‌کردند. اکنون
+   * شنونده فقط یک‌بار روی document ثبت می‌شود و فوکوس را داخل آخرین پنل
+   * می‌گیرد؛ هیچ شنونده‌ای باقی نمی‌ماند که با DOM جدید ناهم‌خوان باشد. */
+  var onKeyDown = null;
+
+  function bindKeys() {
+    if (onKeyDown) return;
+    onKeyDown = function (event) {
+      if (!state.open) return;
+      var panel = root && root.querySelector(".aop-commit-panel");
+      if (!panel) return;
+      if (event.key === "Escape") {
+        /* فقط وقتی فوکوس داخل پنل است می‌بندیم؛ Escape سراسری اپ را ندزدیم. */
+        if (panel.contains(document.activeElement) || document.activeElement === document.body) {
+          event.preventDefault();
+          close();
+        }
+        return;
+      }
       if (event.key !== "Tab") return;
-      var nodes = panel.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+      if (!panel.contains(document.activeElement)) return;
+      var nodes = panel.querySelectorAll('button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
       if (!nodes.length) return;
       var first = nodes[0];
       var last = nodes[nodes.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    });
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+  }
+
+  function unbindKeys() {
+    if (!onKeyDown) return;
+    document.removeEventListener("keydown", onKeyDown, true);
+    onKeyDown = null;
   }
 
   /* ------------------------------------------------------- اعلان روزانه (Toast) */
@@ -903,10 +940,16 @@
       class: "aop-commit-scrim",
       onclick: function (event) { if (event.target === scrim) close(); },
     }, [panel]);
-    trapFocus(panel);
+    bindKeys();
+    /* فوکوس فعلی را نگه می‌داریم تا رندرهای پیاپی (loading → داده) فوکوس را از
+       دکمه‌ای که کاربر انتخاب کرده ندزدند؛ فقط اگر فوکوس بیرون پنل بود جابه‌جا می‌کنیم. */
+    var hadFocusInPanel = !!host.querySelector(".aop-commit-panel") &&
+      host.querySelector(".aop-commit-panel").contains(document.activeElement);
     host.replaceChildren(scrim);
-    var focusTarget = panel.querySelector(".aop-commit-btn--primary, .aop-commit-close");
-    if (focusTarget) { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }
+    if (!hadFocusInPanel) {
+      var focusTarget = panel.querySelector(".aop-commit-btn--primary, .aop-commit-close");
+      if (focusTarget) { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }
+    }
   }
 
   /* -------------------------------------------------------------- public API */
