@@ -8,5 +8,9 @@
 faster-whisper==1.2.1
 piper-tts==1.9.0
 espeakng-loader==0.2.4
+# پین‌های حیاتی: av>=19 با faster-whisper==1.2.1 ناسازگار است
+# (TypeError: open() metadata_errors). numpy هم باید با محیط اثبات‌شده یکی باشد.
+av==18.1.1
+numpy==2.4.6
 # جایگزین STT (اختیاری، مدل ggml از releaseهای ggml-org/whisper.cpp):
 # pywhispercpp==1.5.1
