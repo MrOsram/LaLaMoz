@@ -95,23 +95,58 @@ function feedback(message){setStatus(message);toast(message);const draft=documen
    قرارداد test_voice_local: در این فایل هیچ fetch نیست؛ شبکه با AOPArman.ask
    (arman.js) انجام می‌شود و همین‌جا فقط وضعیت/پاسخ نمایش داده می‌شود. ── */
 let armanBusy=false;
-function askArman(phrase){
-  if(armanBusy){feedback('آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.');return;}
-  if(!window.AOPArman||typeof window.AOPArman.ask!=='function'){feedback('اتصال به آرمان برقرار نشد؛ دوباره بگویید.');return;}
+function hasArmanBridge(){
+  return !!(window.AOPArman&&typeof window.AOPArman.ask==='function');
+}
+function runArman(phrase){
+  if(!hasArmanBridge()){armanBusy=false;feedback('آرمان هنوز آماده نیست؛ صفحه را تازه‌سازی کنید.');return;}
   armanBusy=true;
   feedback('در حال پرسش از آرمان…');
-  window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
-    armanBusy=false;
-    if(err||!data||typeof data.reply!=='string'||!data.reply){
-      feedback(armanErrText(err));
-      /* 401/403 = بدون ورود: دروازهٔ حساب را باز کن و بعد از ورود همان پرسش را دوباره بفرست. */
-      if(err&&(err.status===401||err.code==='not_authenticated')&&window.AOPAuthUI){
-        window.AOPAuthUI.open(function(){ askArman(phrase); });
+  try{
+    window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
+      armanBusy=false;
+      if(err||!data||typeof data.reply!=='string'||!data.reply){
+        feedback(armanErrText(err));
+        const code=err&&(err.code||(err.data&&err.data.code));
+        /* نبود نشست در DRF ممکن است HTTP 403 باشد، نه 401. */
+        if(err&&(err.status===401||code==='not_authenticated')&&window.AOPAuthUI){
+          window.AOPAuthUI.open(function(){askArman(phrase);});
+        }
+        return;
       }
-      return;
-    }
-    feedback(data.reply);
-  });
+      feedback(data.reply);
+    });
+  }catch(_){
+    armanBusy=false;
+    feedback('ارتباط داخلی آرمان برقرار نشد؛ صفحه را تازه‌سازی کنید.');
+  }
+}
+function askArman(phrase){
+  if(armanBusy){feedback('آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.');return;}
+  if(hasArmanBridge()){runArman(phrase);return;}
+  /* voice-control یک ES module است؛ ممکن است پیش از اسکریپت defer آرمان اجرا شود. */
+  armanBusy=true;
+  feedback('در حال آماده‌سازی آرمان…');
+  let timer=0, settled=false;
+  const cleanup=()=>{
+    if(settled)return;
+    settled=true;
+    if(timer)window.clearTimeout(timer);
+    window.removeEventListener('aop:arman-ready',onReady);
+  };
+  const onReady=()=>{
+    if(!hasArmanBridge())return;
+    cleanup();
+    armanBusy=false;
+    runArman(phrase);
+  };
+  window.addEventListener('aop:arman-ready',onReady);
+  if(hasArmanBridge()){onReady();return;}
+  timer=window.setTimeout(()=>{
+    cleanup();
+    armanBusy=false;
+    feedback('ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
+  },10000);
 }
 /* پیام صادقانهٔ علت خطا (بدون افشای جزئیات داخلی) — قرارداد «شکست صادقانه». */
 function armanErrText(err){
