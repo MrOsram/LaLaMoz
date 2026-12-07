@@ -2374,7 +2374,6 @@
         "assets/js/auth-ui.js",
         "assets/js/commitment-daily.js",
         "assets/js/dialog-accessibility.js",
-        "assets/js/platform-updates.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
       ]
@@ -2546,13 +2545,13 @@
       ]
     },
     {
-      "text": "به‌روزرسانی",
+      "text": "به‌روزرسانی خودکار در دسترس نیست؛ اتصال یا انتشار نسخه را بررسی می‌کنیم.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
     },
     {
-      "text": "به‌روزرسانی قبلی کامل نشد؛ دوباره امتحان کن.",
+      "text": "به‌روزرسانی در حال تلاش مجدد خودکار است.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
@@ -7119,12 +7118,6 @@
       ]
     },
     {
-      "text": "متنی ذخیره‌نشده داری. اگر مهم نیست، دوباره «به‌روزرسانی» را بزن.",
-      "sources": [
-        "assets/js/platform-updates.js"
-      ]
-    },
-    {
       "text": "متوسط",
       "sources": [
         "assets/js/aop-workout.js",
@@ -7809,7 +7802,13 @@
       ]
     },
     {
-      "text": "نسخهٔ تازه آماده است؛ برای اعمال، دکمه را بزن.",
+      "text": "نسخهٔ تازه آماده است؛ برای حفظ اطلاعات، پس از پایان کار جاری خودکار به‌روز می‌شود.",
+      "sources": [
+        "assets/js/platform-updates.js"
+      ]
+    },
+    {
+      "text": "نسخهٔ تازه آماده است؛ پس از پایان کار جاری، سایت خودکار به‌روز می‌شود.",
       "sources": [
         "assets/js/platform-updates.js"
       ]
