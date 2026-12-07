@@ -71,10 +71,12 @@ try {
   await page.waitForSelector('.aop-qa:not([hidden])', { timeout: 5000 });
   const tileState = await page.evaluate(() => {
     const t = document.querySelector('.aop-qa [data-go="arman"]');
+    const aiIcon = document.querySelector('.aop-qa [data-go="ai"] .aop-qa-glyph svg');
     window.AOPQuickAccess.close();
-    return { hasTile: !!t };
+    return { hasTile: !!t, hasAiIcon: !!aiIcon };
   });
   ok(!tileState.hasTile, 'کاشی جداگانهٔ آرمان در دسترسی سریع وجود ندارد (دستور کاربر)');
+  ok(!tileState.hasAiIcon, 'آیکون دستیار آرمان در منوی ≡ نمایش داده نمی‌شود');
   await page.evaluate(() => window.AOPArman.open());
   await page.waitForSelector('#aop-arman-root:not([hidden])', { timeout: 5000 });
   ok(true, 'پنل آرمان باز شد (از طریق API — ورودی‌های Chat/صدا)');
