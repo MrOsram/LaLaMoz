@@ -55,12 +55,11 @@ jobs:
           timeout 20 journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null | grep -aiE 'arman|brain' | tail -10 | cut -c1-200
           echo "==6 recent arman request statuses =="
           timeout 20 journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null | grep -a '/api/v1/arman/' | tail -10 | cut -c1-200
-          echo "==7 nginx access log: arman paths (status codes) =="
-          for f in /var/log/nginx/access.log /var/log/nginx/*.log; do
-            [ -r "$f" ] || continue
-            grep -a 'arman' "$f" 2>/dev/null | tail -15 | cut -c1-220
-            break
-          done
+          echo "==7 nginx aop.access.log: arman paths (status codes) =="
+          ls -la /var/log/nginx/ 2>&1 | head -8
+          grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | tail -20 | cut -c1-240
+          echo "==7e2 last20 lines of aop.access.log =="
+          tail -20 /var/log/nginx/aop.access.log 2>/dev/null | grep -aE 'arman| (4[0-9][0-9]|5[0-9][0-9]) ' | cut -c1-240
           echo "==7b journal readability =="
           journalctl -u aop-gunicorn -n 2 --no-pager 2>&1 | head -4
           echo "==7c env file readable by deploy =="
@@ -73,12 +72,8 @@ jobs:
               print({k:v for k,v in d.items() if isinstance(v,(bool,int))})
           except Exception as e:
               print('health_parse_fail', type(e).__name__)"
-          echo "==7e recent nginx lines any 4xx/5xx on arman =="
-          for f in /var/log/nginx/access.log /var/log/nginx/*.log; do
-            [ -r "$f" ] || continue
-            grep -a 'arman' "$f" 2>/dev/null | grep -aE ' (4[0-9][0-9]|5[0-9][0-9]) ' | tail -8 | cut -c1-220
-            break
-          done
+          echo "==7e arman 4xx/5xx =="
+          grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | grep -aE ' (4[0-9][0-9]|5[0-9][0-9]) ' | tail -10 | cut -c1-240
           exit 0
           REMOTE
           )
