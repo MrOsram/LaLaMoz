@@ -92,6 +92,21 @@ try {
     document.activeElement?.blur();
     window.dispatchEvent(new Event('aop:voice-open'));
   });
+  /* بند ۲ گزارش QA: اولین لمس دکمهٔ صدا ابتدا رضایت‌نامه را می‌آورد (نه ضبط).
+     پس همان کاری را می‌کنیم که کاربر واقعی می‌کند: «قبول» را می‌زنیم و بعد
+     انتظار داریم شنیدن شروع شود. اگر رضایت از قبل پذیرفته شده باشد، این مرحله
+     بی‌اثر رد می‌شود. */
+  await page.waitForFunction(
+    () => {
+      const layer = document.querySelector('.vc-consent-layer');
+      const open = layer && !layer.hidden && layer.getBoundingClientRect().width > 0;
+      if (!open) return !!window.__voiceTest?.onresult;
+      const accept = layer.querySelector('.vc-consent-accept');
+      if (accept) accept.click();
+      return false;
+    },
+    { timeout: 8000 },
+  );
   await page.waitForFunction(() => !!window.__voiceTest?.onresult);
   const speak = text => page.evaluate(t => window.__voiceTest.emit(t),text);
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');

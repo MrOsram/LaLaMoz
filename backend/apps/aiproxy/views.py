@@ -17,7 +17,7 @@ from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
 from . import cache as ai_cache
 from . import ratelimit
-from .keys import has_next_model, is_key_failure, pool
+from .keys import KEY_FAILURE_STATUSES, has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
 
@@ -193,6 +193,145 @@ def _attempt_plan(payload, keys, client_key):
     return plan[: max(limit, 1)]
 
 
+def _send_headers(key: str, model, body: bytes):
+    """سرآیند و بدنهٔ یک تلاش — مشترک بین مسیر عادی و مسیر موازی."""
+    headers = _auth_headers_with(key)
+    send_body = body
+    headers["Content-Type"] = "application/json"
+    if model:
+        send_body = _with_model(body, model)
+    return headers, send_body
+
+
+def _key_label(key: str) -> str:
+    return f"key…{key[-4:]}" if key else "no-key"
+
+
+def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_ms):
+    """مسابقهٔ موازی چند کلید برای **گفت‌وگوی آزاد** (اولین پاسخ برنده است).
+
+    چرا: در حالت صف، اگر کلید اول ۴۲۹ بدهد یا کند باشد، کاربر تا پایان مهلتِ
+    همان کلید منتظر می‌ماند و بعد کلید بعدی امتحان می‌شود. با hedging، «کلید بعدی»
+    فقط با چند صد میلی‌ثانیه تأخیر شروع می‌شود و هرکدام اول جواب داد همان به
+    کاربر می‌رود.
+
+    ایمنی:
+      - فقط برای چت بدون ابزار؛ مسیر ابزار صف می‌ماند (tool_call تکراری نسازد).
+      - حداکثر `AI_PARALLEL_KEYS` (پیش‌فرض ۲) درخواست هم‌زمان.
+      - برنده = اولین 2xx؛ بازنده‌ها بسته و **جریمه نمی‌شوند**.
+      - کلید خطادار/کند مثل مسیر عادی سرد می‌شود.
+
+    خروجی: (outcome یا None, نتایج، خطاها) — خطاها = [(status, content, ctype, label)]
+    """
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+    def attempt(key, model):
+        headers, send_body = _send_headers(key, model, body)
+        try:
+            response, content = _send_once(client, method, url, send_body, headers)
+            return {"key": key, "model": model, "response": response,
+                    "content": content, "status": response.status_code}
+        except httpx.TimeoutException:
+            return {"key": key, "model": model, "timeout": True}
+        except httpx.HTTPError:
+            return {"key": key, "model": model, "connect": True}
+
+    queue = [(k, m) for m in models for k in keys]
+    if not queue:
+        return None, []
+
+    window = max(1, int(getattr(settings, "AI_PARALLEL_KEYS", 2) or 2))
+    hedge = max(0.0, float(hedge_after_ms)) / 1000.0
+    results, errors = [], []
+
+    # ⚠️ عمداً بدون `with`: خروج از `with` در ThreadPoolExecutor منتظر **پایان همهٔ**
+    # تسک‌ها می‌ماند (shutdown(wait=True)) و برندهٔ سریع تا اتمام کلیدِ کند معطل
+    # می‌شد — همان چیزی که مسابقه باید حذف کند. پس خودمان مدیریت می‌کنیم و در
+    # پایان (بعد از برگشت برنده یا اتمام صف) صریحاً shutdown(wait=False) می‌زنیم.
+    if True:
+        pool_exec = ThreadPoolExecutor(max_workers=window, thread_name_prefix="ai-race")
+
+        def launch():
+            key, model = queue.pop(0)
+            future = pool_exec.submit(attempt, key, model)
+            pending[future] = (key, model)
+
+        pending = {}
+        launch()                                   # همیشه با یک کلید شروع می‌کنیم
+        last_launch = time.monotonic()
+
+        while pending:
+            # کلید بعدی فقط اگر مدتی گذشته و ظرفیت داریم (hedging)
+            if queue and len(pending) < window:
+                wait_for = max(0.0, hedge - (time.monotonic() - last_launch))
+            else:
+                wait_for = None
+            done, _ = wait(list(pending), timeout=wait_for, return_when=FIRST_COMPLETED)
+
+            if not done:
+                if queue and len(pending) < window:
+                    launch()
+                    last_launch = time.monotonic()
+                continue
+
+            for future in done:
+                key, model = pending.pop(future)
+                try:
+                    outcome = future.result()
+                except Exception:  # noqa: BLE001
+                    outcome = {"key": key, "model": model, "connect": True}
+                results.append(outcome)
+                label = _key_label(key)
+
+                if outcome.get("timeout"):
+                    if key:
+                        pool.penalize(key, 504, cooldown=settings.AI_KEY_COOLDOWN,
+                                      cap=settings.AI_KEY_COOLDOWN_MAX)
+                    continue
+                if outcome.get("connect"):
+                    if key:
+                        pool.penalize(key, 502, cooldown=settings.AI_KEY_COOLDOWN,
+                                      cap=settings.AI_KEY_COOLDOWN_MAX)
+                    continue
+
+                status = outcome["status"]
+                if status < 400:
+                    if key:
+                        pool.reward(key)
+                    for other in pending:          # بازنده‌ها بسته می‌شوند
+                        other.cancel()
+                    pool_exec.shutdown(wait=False)
+                    return outcome, results, errors
+
+                if key and status in KEY_FAILURE_STATUSES:
+                    pool.penalize(key, status, cooldown=settings.AI_KEY_COOLDOWN,
+                                  cap=settings.AI_KEY_COOLDOWN_MAX)
+                elif key:
+                    pool.reward(key)
+                response = outcome.get("response")
+                if response is not None:
+                    content = outcome.get("content")
+                    if content is None:
+                        try:
+                            content = response.read()
+                        except Exception:  # noqa: BLE001
+                            content = b""
+                    errors.append((status, content,
+                                   response.headers.get("content-type", "application/json"),
+                                   label))
+                    try:
+                        response.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+            if queue and len(pending) < window:
+                launch()
+                last_launch = time.monotonic()
+
+    pool_exec.shutdown(wait=False)
+    return None, results, errors
+
+
 def _proxy(request, path: str, method: str):
     if not settings.AI_PROXY_ENABLED:
         return _disabled_response()
@@ -304,13 +443,100 @@ def _proxy(request, path: str, method: str):
         total = float(settings.AI_PROXY_TIMEOUT)
     timeout = httpx.Timeout(total, connect=15.0)
     plan = _attempt_plan(payload, keys, client_key) if method == "POST" else [(k, None) for k in pool.order(keys)]
+    started_at = time.monotonic()
+
+    # ── مسیر سریع چت: مسابقهٔ موازی کلیدها (به‌جای صف) ──
+    # فقط برای POST چت بدون ابزار و وقتی اپراتور خاموش نکرده باشد.
+    race_enabled = (method == "POST" and not client_key and _is_chat(payload)
+                    and int(getattr(settings, "AI_PARALLEL_KEYS", 2) or 0) > 1)
+    if race_enabled:
+        race_keys = []
+        for key, _model in plan:
+            if key and key not in race_keys:
+                race_keys.append(key)
+        race_models = []
+        for _key, model in plan:
+            if model and model not in race_models:
+                race_models.append(model)
+        if not race_models:
+            race_models = [None]
+        # ترتیب کلیدهای مسابقه دقیقاً از برنامهٔ `_attempt_plan` می‌آید (کلید گرم
+        # اول). `order()` دوباره صدا زده نمی‌شود تا پایهٔ چرخش جابه‌جا نشود.
+        if race_keys and race_keys[0] != plan[0][0]:
+            first = plan[0][0]
+            race_keys = [first] + [k for k in race_keys if k != first]
+        # بودجهٔ تلاش همان بودجهٔ `_attempt_plan` است: مسابقه نباید از سقفِ
+        # تعیین‌شده (تعداد کلید × مدل‌های بادجت‌شده) بیشتر به بالادست بزند.
+        budget = max(1, len(plan))
+        race_models = race_models[: max(1, budget // max(1, len(race_keys)))]
+        if len(race_keys) > 1:
+            winner, race_results, race_errors = _parallel_chat_race(
+                _client_for(timeout), method, url, body, race_keys, race_models,
+                hedge_after_ms=getattr(settings, "AI_HEDGE_AFTER_MS", 700),
+            )
+            if winner is not None:
+                upstream = winner["response"]
+                content = winner.get("content")
+                ctype = upstream.headers.get("content-type", "application/json")
+                key = winner.get("key") or ""
+                model = winner.get("model")
+                if content is None:  # SSE از این مسیر عبور نمی‌کند (stream=True پیام ابزار دارد)
+                    def stream_race():
+                        try:
+                            yield from upstream.iter_bytes(chunk_size=4096)
+                        finally:
+                            upstream.close()
+                    resp = StreamingHttpResponse(stream_race(), status=upstream.status_code,
+                                                 content_type=ctype)
+                    resp["Cache-Control"] = "no-cache"
+                    resp["X-Accel-Buffering"] = "no"
+                    return resp
+                upstream.close()
+                resp = HttpResponse(content, status=upstream.status_code, content_type=ctype)
+                resp["X-AI-Key"] = ("key-" + key[-4:]) if key else "no-key"
+                resp["X-AI-Attempts"] = str(len(race_results))
+                resp["X-AI-Mode"] = "race"
+                resp["X-AI-Time-Ms"] = str(int((time.monotonic() - started_at) * 1000))
+                if model:
+                    resp["X-AI-Model"] = model
+                if cache_token and content and ai_cache.store(cache_token, content, label=cache_label):
+                    resp["X-AI-Cache"] = "STORE"
+                return resp
+            # مسابقه موفق نشد: پاسخ‌ها همان‌طور که مسیر صف می‌ساخت برگردانده می‌شوند
+            # (خطای همهٔ کلیدها → 503 قابل‌اقدام؛ خطای یک کلید → همان پاسخ بالادست).
+            ratelimit.clear_duplicate(request, body)
+            tried = [{"key": _key_label(r.get("key", "")), "model": r.get("model"),
+                      "status": r.get("status")} for r in race_results]
+            logger.warning("AI proxy: race failed for every key: %s", tried)
+            if race_errors:
+                status, err_body, err_ctype, _label = race_errors[-1]
+                if is_key_failure(status) and len(keys) > 1 and len(race_keys) >= len(keys):
+                    return JsonResponse(
+                        {"detail": "همهٔ کلیدهای هوش مصنوعی در حال استراحت‌اند؛ چند لحظه بعد دوباره تلاش کن.",
+                         "code": "ai_all_keys_failed", "attempts": len(tried)},
+                        status=503,
+                    )
+                resp = HttpResponse(err_body, status=status, content_type=err_ctype)
+                resp["X-AI-Attempts"] = str(len(tried))
+                resp["X-AI-Mode"] = "race"
+                return resp
+            if any(r.get("timeout") for r in race_results):
+                return JsonResponse({"detail": "سرویس هوش مصنوعی پاسخ نداد؛ دوباره تلاش کن.",
+                                     "code": "ai_timeout"}, status=504)
+            if any(r.get("connect") for r in race_results):
+                return JsonResponse({"detail": "اتصال به سرویس هوش مصنوعی برقرار نشد.",
+                                     "code": "ai_upstream_error"}, status=502)
+            return JsonResponse(
+                {"detail": "هیچ‌کدام از کلیدهای هوش مصنوعی پاسخ ندادند؛ چند لحظه بعد دوباره تلاش کن.",
+                 "code": "ai_all_keys_failed"},
+                status=503,
+            )
     # کلاینت ماندگار: اتصال گرم می‌ماند و handshake در هر پیام تکرار نمی‌شود.
     # بستن آن در finally ممنوع است (اتصال برای درخواست بعدی لازم است).
     client = _client_for(timeout)
     tried: list[dict] = []
     last_response = None
     last_kind = ""      # "timeout" | "connect" | ""
-    started_at = time.monotonic()
     try:
         for key, model in plan:
             if (not client_key and tried and key not in pool.available(keys)
