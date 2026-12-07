@@ -1403,7 +1403,7 @@ function AopQuestsCombined({initial=0}){const [v,set]=xe.useState(initial),[voic
 var AopJsonErrFa=function(err){
   var raw=String(err&&err.message||"");
   if(/Unexpected end of JSON input|Unterminated string|Unexpected token .*end of/i.test(raw))return "پاسخ هوش مصنوعی کامل نرسید؛ دوباره امتحان کن.";
-  if(/Unexpected token|Expected .* after|not valid JSON|in JSON at position/i.test(raw))return "پاسخ هوش مصنوعی قابل‌خواندن نبود؛ دوباره امتحان کن.";
+  if(/Unexpected token|Expected .* after|not valid JSON|in JSON at position/i.test(raw))return "ساختار پاسخ هوش مصنوعی درست نبود؛ دوباره امتحان کن.";
   return raw||"اتصال برقرار نشد یا پاسخ پردازش نشد؛ دوباره امتحان کن.";
 };
 function AopAiJsonSlice(raw){
