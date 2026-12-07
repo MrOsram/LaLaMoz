@@ -718,6 +718,12 @@
       ]
     },
     {
+      "text": "اتصال به اینترنت برقرار نشد؛ شبکه را بررسی کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "اتصال به سرور برقرار نشد.",
       "sources": [
         "assets/js/api-client.js"
@@ -2008,6 +2014,12 @@
       "text": "برای ورود دستی لمس کن",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "برای پرسش از آرمان ابتدا وارد حساب خود شوید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -3880,6 +3892,12 @@
       ]
     },
     {
+      "text": "خطای سرور آرمان؛ دوباره تلاش کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "خطایی رخ داد — جزئیات را ببینید",
       "sources": [
         "assets/js/arman.js"
@@ -4336,6 +4354,12 @@
       "text": "درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره بگویید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -7280,6 +7304,12 @@
       ]
     },
     {
+      "text": "مغز آرمان موقتاً در دسترس نیست؛ چند لحظه بعد دوباره بگویید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "مغز:",
       "sources": [
         "assets/js/arman.js"
@@ -8586,6 +8616,12 @@
       "text": "پاسخ AI کامل نیست؛ هیچ تغییری اعمال نشد. محدوده را کوچک‌تر کنید.",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {

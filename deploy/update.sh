@@ -330,3 +330,33 @@ done
 set -e
 
 echo "✅ دیپلوی موفق: $REL  (health ok, current -> $REL)"
+
+# ── تشخیص مسیر آرمان (فقط‌خواندنی؛ برای رفع گزارش کاربر «اتصال به آرمان برقرار نشد») ──
+# هیچ دستوری شکست را به دیپلوی تبدیل نمی‌کند؛ خروجی فقط در update.log می‌ماند.
+set +e
+{
+  echo "=== arman_diag $(date -u +%FT%TZ) ==="
+  echo "-- nginx arman requests (tail15) --"
+  grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | tail -15
+  echo "-- journal arman/brain (7d, tail15) --"
+  journalctl -u aop-gunicorn --since '-7 days' --no-pager 2>/dev/null | grep -aiE 'arman|brain' | tail -15
+  echo "-- brain under prod env --"
+  if [[ -x /opt/aop/venv/bin/python && -r /opt/aop/shared/.env ]]; then
+    (
+      set -a; . /opt/aop/shared/.env; set +a
+      cd /opt/aop/current/backend 2>/dev/null || cd /opt/aop/current 2>/dev/null
+      /opt/aop/venv/bin/python manage.py shell -c "from apps.arman import brain; print('brain_available=', brain.available(), 'keys=', len(brain._keys()))" 2>&1 | tail -2
+      echo "-- one real brain call --"
+      /opt/aop/venv/bin/python manage.py shell -c "from apps.arman import brain
+try:
+    out = brain.complete('فقط کلمه سلام را برگردان.', [{'role':'user','content':'سلام'}], temperature=0)
+    print('brain_call OK', len(out))
+except Exception as e:
+    print('brain_call FAIL', type(e).__name__, str(e)[:100])" 2>&1 | tail -2
+    )
+  else
+    echo "env_or_python_unavailable"
+  fi
+  echo "=== end arman_diag ==="
+} >> /opt/aop/shared/update.log 2>&1
+set -e
