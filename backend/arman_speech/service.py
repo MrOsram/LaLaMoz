@@ -387,7 +387,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             except Exception as exc:  # noqa: BLE001
                 logger.exception("stt failed")
-                self._json(502, {"error": "stt_failed", "detail": type(exc).__name__})
+                self._json(502, {"error": "stt_failed", "detail": f"{type(exc).__name__}: {str(exc)[:300]}"})
                 return
             logger.info("stt ok in %.2fs (%d bytes)", time.time() - t0, len(audio))
             self._json(200, {"text": text})
@@ -413,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             except Exception as exc:  # noqa: BLE001
                 logger.exception("tts failed")
-                self._json(502, {"error": "tts_failed", "detail": type(exc).__name__})
+                self._json(502, {"error": "tts_failed", "detail": f"{type(exc).__name__}: {str(exc)[:300]}"})
                 return
             self._bytes(200, wav, "audio/wav")
             logger.info("tts ok via %s (%d bytes)", engine, len(wav))

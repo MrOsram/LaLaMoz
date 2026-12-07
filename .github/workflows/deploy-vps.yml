@@ -403,6 +403,9 @@ jobs:
           echo "stt_dir=$(du -sh $MD/faster-whisper-small 2>/dev/null | cut -f1 || echo missing)"
           echo "fa_voices=$(ls $MD/fa_*.onnx 2>/dev/null | tr '\n' ',' || echo none)"
           echo "pkgs=$(du -sh /opt/aop/shared/arman-pkgs 2>/dev/null | cut -f1 || echo missing)"
+          echo "py=$(python3 --version 2>&1)"
+          echo "np=$(PYTHONPATH=/opt/aop/shared/arman-pkgs python3 -c 'import numpy;print(numpy.__version__)' 2>/dev/null || echo na)"
+          echo "av=$(PYTHONPATH=/opt/aop/shared/arman-pkgs python3 -c 'import av;print(av.__version__)' 2>/dev/null || echo na)"
           REMOTE
           )
           # annotation فقط یک خط می‌پذیرد؛ خطوط را به « | » تبدیل می‌کنیم
