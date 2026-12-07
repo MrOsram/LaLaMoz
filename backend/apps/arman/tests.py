@@ -212,7 +212,20 @@ class ArmanApiTests(APITestCase):
     # ── خروجی نامعتبر مدل / مغز در دسترس نیست ────────────────────────
 
     @mock.patch("apps.arman.views.brain.complete", return_value="این متن JSON نیست")
-    def test_bad_model_output_gives_honest_error(self, _m):
+    def test_plain_text_reply_is_conversational_without_action(self, _m):
+        """قرارداد جدید: مدل متن سادهٔ بدون JSON برای گفتگو = پاسخ200 بدون هیچ اقدامی."""
+        resp = self.client.post("/api/v1/arman/message/", {"text": "تست"}, format="json")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["reply"], "این متن JSON نیست")
+        self.assertIn(data.get("action"), (None, {}))
+        msg = ArmanMessage.objects.filter(user=self.user, role="assistant").first()
+        self.assertIsNotNone(msg)
+        self.assertFalse(msg.is_error)
+
+    @mock.patch("apps.arman.views.brain.complete", return_value='{"reply": ناقص')
+    def test_broken_json_gives_honest_error(self, _m):
+        """خروجی شبیه‌سازی‌شدهٔ JSON خراب (شروع با {) همچنان خطای صادقانه502 است."""
         resp = self.client.post("/api/v1/arman/message/", {"text": "تست"}, format="json")
         self.assertEqual(resp.status_code, 502)
         self.assertEqual(resp.json()["code"], "bad_model_output")

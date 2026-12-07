@@ -45,12 +45,22 @@ def audit(user, event: str, *, session=None, tool: str = "", detail: dict | None
         logger.exception("arman audit write failed")
 
 
+def _validate(tool, args) -> dict:
+    """اعتبارسنجی ورودی؛ خطای نوع/مقدار از مدل → ToolError (نه ۵۰۰)."""
+    if not isinstance(args, dict):
+        args = {}
+    try:
+        return tool.validate(args)
+    except (ValueError, TypeError, KeyError, OverflowError) as exc:
+        raise ToolError("ورودی عملیات نامعتبر است.", "bad_argument") from exc
+
+
 def execute_tool(user, session, tool_name: str, args: dict, *, request_id: str = "", via_confirm: bool = False) -> dict:
     """اجرای واقعی ابزار (پس از گیت مجوز). خروجی: دیکت JSON-شونده."""
     tool = get_tool(tool_name)  # ناشناخته → ToolError
     if permissions.requires_confirm(tool.name) and not via_confirm:
         raise ToolError("این عملیات نیازمند تأیید صریح است.", "confirm_required", 409)
-    clean = tool.validate(args or {})
+    clean = _validate(tool, args)
     try:
         result = tool.handler(user, clean)
     except ToolError:
@@ -84,12 +94,16 @@ def summarize(tool_name: str, args: dict) -> str:
         return f"ویرایش هدف {args.get('client_id', '')}"
     if tool_name == "goals.delete":
         return f"حذف هدف {args.get('client_id', '')}"
+    if tool_name == "commitments.invoice_decide":
+        return f"ثبت تصمیم «{args.get('decision', '')}» برای صورتحساب {args.get('invoice_id', '')}"
+    if tool_name == "commitments.stop":
+        return "توقف تعهد روزانه"
     return f"اجرای {tool_name}"
 
 
 def request_op(user, session, tool_name: str, args: dict, *, request_id: str = "") -> ArmanPendingOp:
     tool = get_tool(tool_name)
-    clean = tool.validate(args or {})  # زودتر شکست بخورد، قبل از ساخت توکن
+    clean = _validate(tool, args)  # زودتر شکست بخورد، قبل از ساخت توکن
     ttl = int(getattr(settings, "ARMAN_PENDING_TTL_SECONDS", 300) or 300)
     op = ArmanPendingOp.objects.create(
         user=user,

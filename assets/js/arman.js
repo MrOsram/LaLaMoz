@@ -12,7 +12,7 @@
   'use strict';
 
   var API = '/api/v1/arman';
-  var MAX_TEXT = 4000;          // باید با سرور یکی باشد
+  var MAX_TEXT = 2000;          // باید با سرور یکی باشد
   var MAX_REC_MS = 60000;       // سقف ضبط
   var MAX_REC_BYTES = 1500000;  // نزدیک سقف سرور (2MB) — قبل از ارسال کنترل می‌شود
   var STATES = {
@@ -40,6 +40,18 @@
     // الگوی سرور: ^[A-Za-z0-9._-]{8,64}$ (crypto.randomUUID با خط تیره مناسب است)
     try { return 'aop-' + crypto.randomUUID(); }
     catch (e) { return 'aop-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+  }
+
+  function sessionId() {
+    return /^\d+$/.test(String(AOP.session || '')) ? parseInt(AOP.session, 10) : null;
+  }
+
+  function saveSession(id) {
+    AOP.session = id || '';
+    try {
+      if (id) localStorage.setItem('aop_arman_session', id);
+      else localStorage.removeItem('aop_arman_session');
+    } catch (e) { /* noop */ }
   }
 
   function el(tag, cls, text) {
@@ -262,8 +274,9 @@
     return fetch(API + path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (!r.ok) {
-          var err = new Error(data.error || ('http_' + r.status));
+          var err = new Error(data.code || ('http_' + r.status));
           err.status = r.status;
+          err.code = data.code || '';
           err.data = data;
           throw err;
         }
@@ -285,13 +298,10 @@
   function askAssistant(text, done) {
     setBusy(true);
     setState('thinking');
-    apiPost('/message/', { text: text, session_id: AOP.session }, AOP.idemKey)
+    apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) {
         AOP.idemKey = newIdem();
-        if (data.session_id) {
-          AOP.session = data.session_id;
-          try { localStorage.setItem('aop_arman_session', AOP.session); } catch (e) { /* noop */ }
-        }
+        if (data.session_id) saveSession(data.session_id);
         if (data.ui_action === 'commitment-open') {
           try { window.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} })); } catch (e) { /* noop */ }
         }
@@ -306,19 +316,17 @@
   function sendText(text) {
     setBusy(true);
     setState('thinking');
-    apiPost('/message/', { text: text, session_id: AOP.session }, AOP.idemKey)
+    apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
       .catch(function (err) { handleApiError(err); })
       .then(function () { setBusy(false); });
   }
 
   function handleReply(data) {
-    if (data.session_id) {
-      AOP.session = data.session_id;
-      localStorage.setItem('aop_arman_session', AOP.session);
-    }
+    if (data.session_id) saveSession(data.session_id);
     if (data.transcript) addBubble('user', data.transcript, 'صوتی');
     if (data.reply) addBubble('assistant', data.reply);
+    if (data.reply && data.transcript && data.message_id && !(data.pending && data.pending.token)) speak(data.message_id, null);
     if (data.ui_action === 'commitment-open') {
       // همان مسیر P4: صوت/متن → باز شدن تعهد روزانه (بدون دکمه نمایشی)
       try { window.dispatchEvent(new CustomEvent('aop:commitment-open', { detail: {} })); } catch (e) { /* noop */ }
@@ -329,18 +337,19 @@
       return;
     }
     removeConfirmCards();
-    setState('ready');
-    if (data.action && data.action.status === 'done') {
-      // اجرای موفق؛ چیزی اضافه نمی‌کنیم — پاسخ بالا کافی است
-    }
+    if (!AOP.playing) setState('ready');
   }
 
   function handleApiError(err) {
     var msg;
+    var code = err.code || (err.data && err.data.code) || '';
     switch (err.status) {
-      case 400: msg = 'درخواست نامعتبر است (' + (err.data && err.data.error) + ').'; break;
-      case 404: msg = 'نشست پیدا نشد؛ گفتگوی تازه بسازید.'; break;
-      case 409: msg = 'این عملیات قبلاً انجام یا لغو شده است.'; break;
+      case 400: msg = (err.data && err.data.detail) || 'درخواست نامعتبر است.'; break;
+      case 401:
+      case 403: msg = 'برای استفاده از آرمان ابتدا وارد حساب خود شوید.'; break;
+      case 404: msg = 'نشست پیدا نشد؛ گفتگوی تازه شروع شد.'; saveSession(''); break;
+      case 409: msg = (err.data && err.data.detail) || 'این عملیات قبلاً انجام یا لغو شده است.'; break;
+      case 422: msg = 'هیچ صدایی تشخیص داده نشد؛ دوباره صحبت کنید.'; break;
       case 413: msg = 'فایل صوتی خیلی بزرگ است (سقف ' + Math.round(MAX_REC_BYTES / 1000) + ' کیلوبایت).'; break;
       case 429: msg = 'درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.'; break;
       case 500: msg = 'خطای داخلی سرور؛ گزارش ثبت شد.'; break;
@@ -348,8 +357,8 @@
       case 503: msg = 'دستیار یا گفتار موقتاً در دسترس نیست — جزئیات را از مدیر بخواهید.'; break;
       default: msg = 'ارتباط برقرار نشد؛ اینترنت را بررسی کنید.';
     }
-    if (err.data && err.data.error === 'speech_busy') msg = 'یک پردازش صوتی دیگر در جریان است؛ لحظه‌ای صبر کنید.';
-    if (err.data && err.data.error === 'empty_transcript') msg = 'صدایی دریافت نشد؛ دوباره صحبت کنید.';
+    if (code === 'speech_busy') msg = 'یک پردازش صوتی دیگر در جریان است؛ لحظه‌ای صبر کنید.';
+    if ((code === 'brain_unavailable' || code === 'stt_unavailable') && err.data && err.data.detail) msg = err.data.detail;
     addBubble('error', msg);
     setState('error');
     setTimeout(function () { setState('ready'); }, 3500);
@@ -362,15 +371,11 @@
     apiPost('/confirm/', { token: token }, newIdem())
       .then(function (data) {
         removeConfirmCards();
-        if (data.result && data.result.done) addBubble('system', 'انجام شد ✓ ' + (data.result.done === true ? '' : data.result.done));
-        else addBubble('system', 'انجام شد ✓');
+        addBubble('system', data.reply || 'انجام شد ✓');
         setState('ready');
       })
       .catch(function (err) {
-        if (err.status === 409 && err.data && err.data.error === 'already_done') {
-          removeConfirmCards(); addBubble('system', 'قبلاً انجام شده بود.'); setState('ready'); return;
-        }
-        if (err.status === 409 && err.data && err.data.error === 'expired') {
+        if (err.status === 409 && err.code === 'expired') {
           removeConfirmCards(); addBubble('error', 'مهلت تأیید تمام شد؛ دوباره درخواست دهید.'); setState('ready'); return;
         }
         yesBtn.disabled = false; noBtn.disabled = false;
@@ -396,8 +401,9 @@
 
   function speak(messageId, sourceBubble) {
     if (!messageId) return;
+    stopPlayback();
     setState('speaking');
-    AOP.stopBtn.hidden = false;
+    if (AOP.stopBtn) AOP.stopBtn.hidden = false;
     var headers = { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' };
     fetch(API + '/speech/', {
       method: 'POST', credentials: 'same-origin', headers: headers,
@@ -411,11 +417,11 @@
       AOP.playing = { audio: audio, url: url };
       audio.addEventListener('ended', function () { stopPlayback(); });
       audio.addEventListener('error', function () { stopPlayback(); });
+      if (sourceBubble) sourceBubble.setAttribute('data-audible', '1');
       var p = audio.play();
       if (p && p.catch) p.catch(function () { stopPlayback(); });
-      if (sourceBubble) sourceBubble.setAttribute('data-audible', '1');
     }).catch(function () {
-      addBubble('error', 'پخش صدا ممکن نشد (سرویس TTS در دسترس نیست).');
+      if (AOP.list) addBubble('error', 'پخش صدا ممکن نشد (سرویس TTS در دسترس نیست).');
       stopPlayback();
     });
   }
@@ -426,8 +432,8 @@
       try { URL.revokeObjectURL(AOP.playing.url); } catch (e) { /* noop */ }
       AOP.playing = null;
     }
-    AOP.stopBtn.hidden = true;
-    if (AOP.root.getAttribute('data-state') === 'speaking') setState('ready');
+    if (AOP.stopBtn) AOP.stopBtn.hidden = true;
+    if (AOP.root && AOP.root.getAttribute('data-state') === 'speaking') setState('ready');
   }
 
   /* ───────────────────────── speech in (P1) ───────────────────────── */
@@ -490,7 +496,7 @@
     setState('transcribing');
     var form = new FormData();
     form.append('audio', blob, 'arman-rec.' + ((blob.type || '').indexOf('mp4') >= 0 ? 'm4a' : 'webm'));
-    if (AOP.session) form.append('session_id', AOP.session);
+    if (sessionId()) form.append('session_id', sessionId());
     apiPost('/audio/', form, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
       .catch(function (err) { handleApiError(err); })
@@ -507,13 +513,13 @@
   function loadStatus() {
     apiGet('/status/').then(function (data) {
       AOP.status = data;
-      var ok = !!data.available;
+      var ok = !!(data && data.enabled && data.brain && data.brain.available);
       var chip = AOP.statusChip;
       chip.textContent = ok ? 'آنلاین' : 'غیرفعال';
       chip.setAttribute('data-ok', ok ? '1' : '0');
-      chip.title = 'مغز: ' + (data.brain && data.brain.available ? data.brain.engine : 'در دسترس نیست') +
-        ' · گفتار: ' + (data.speech && data.speech.available ? data.speech.engine : 'در دسترس نیست');
-      if (!ok) addBubble('system', 'دستیار در دسترس نیست؛ پیام متنی ثبت می‌شود.');
+      chip.title = 'مغز: ' + (data.brain && data.brain.available ? 'آماده' : 'در دسترس نیست') +
+        ' · گفتار: ' + (data.speech && data.speech.stt && data.speech.stt.available ? 'آماده' : 'در دسترس نیست');
+      if (!ok) addBubble('system', 'دستیار فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.');
     }).catch(function () {
       AOP.statusChip.textContent = 'نامشخص';
       AOP.statusChip.setAttribute('data-ok', '0');
@@ -521,8 +527,9 @@
   }
 
   function loadHistory() {
-    var url = '/history/' + (AOP.session ? ('?session_id=' + encodeURIComponent(AOP.session)) : '');
+    var url = '/history/' + (sessionId() ? ('?session_id=' + sessionId()) : '');
     apiGet(url).then(function (data) {
+      if (data && data.code === 'not_found') { saveSession(''); return loadHistory(); }
       AOP.list.replaceChildren();
       removeConfirmCards();
       var msgs = (data && data.messages) || [];
@@ -532,14 +539,10 @@
       }
       for (var i = 0; i < msgs.length; i++) {
         var m = msgs[i];
-        if (m.role === 'user') addBubble('user', m.text, m.kind === 'voice' ? 'صوتی' : null);
-        else if (m.role === 'assistant') addBubble('assistant', m.text);
+        if (m.role === 'user') addBubble('user', m.content, m.kind === 'audio' ? 'صوتی' : null);
+        else if (m.role === 'assistant') addBubble(m.is_error ? 'error' : 'assistant', m.content);
       }
-      var last = msgs[msgs.length - 1];
-      if (last && last.role === 'assistant' && last.message_id) {
-        // فقط کارت پایدار: اگر pending واقعی بود نمایش می‌دهیم
-      }
-      if (data.session_id) AOP.session = data.session_id;
+      if (data.session_id) saveSession(data.session_id);
       setState('ready');
     }).catch(function () {
       AOP.list.replaceChildren();
@@ -549,8 +552,7 @@
 
   function newConversation() {
     stopPlayback();
-    AOP.session = '';
-    localStorage.removeItem('aop_arman_session');
+    saveSession('');
     AOP.idemKey = newIdem();
     AOP.list.replaceChildren();
     removeConfirmCards();
@@ -560,13 +562,14 @@
   }
 
   function clearHistory() {
-    if (!AOP.session) { addBubble('system', 'چیزی برای پاک کردن نیست.'); return; }
+    if (!sessionId()) { addBubble('system', 'چیزی برای پاک کردن نیست.'); return; }
     var headers = { 'X-CSRFToken': csrfToken(), 'Content-Type': 'application/json' };
     fetch(API + '/history/', {
       method: 'DELETE', credentials: 'same-origin', headers: headers,
-      body: JSON.stringify({ session_id: AOP.session }),
+      body: JSON.stringify({ session_id: sessionId() }),
     }).then(function (r) {
       if (!r.ok && r.status !== 204) throw new Error('' + r.status);
+      saveSession('');
       AOP.list.replaceChildren();
       removeConfirmCards();
       addBubble('system', 'تاریخچه این گفتگو پاک شد.');

@@ -225,7 +225,7 @@ def _commitments_status(user, args):
     payment = Payment.objects.filter(user=user).order_by("-id").first()
     return {
         "commitment": (
-            {"status": commitment.status, "started_at": commitment.created_at.isoformat()}
+            {"status": commitment.status, "started_at": commitment.accepted_at.isoformat()}
             if commitment else None
         ),
         "latest_invoice": (
@@ -242,6 +242,86 @@ def _dj_message(exc: DjValidationError) -> str:
         return messages[0] if messages else "عملیات نامعتبر بود."
     except Exception:
         return "عملیات نامعتبر بود."
+
+
+def _time_now(user, args):
+    from django.utils import timezone
+
+    now = timezone.localtime()
+    return {"now": now.isoformat(), "date": now.date().isoformat(), "time": now.strftime("%H:%M")}
+
+
+def _quests_search(user, args):
+    q = args.get("query", "")
+    qs = Quest.objects.filter(user=user, payload__title__icontains=q).order_by("-created_at_ms", "-id")
+    rows = [x.payload for x in qs[:50]]
+    return {"quests": _cap_list(rows, args.get("_limit", 20)), "total": qs.count()}
+
+
+def _goals_search(user, args):
+    q = args.get("query", "")
+    qs = Goal.objects.filter(user=user, payload__title__icontains=q).order_by("-created_at_ms", "-id")
+    rows = [x.payload for x in qs[:50]]
+    return {"goals": _cap_list(rows, args.get("_limit", 20)), "total": qs.count()}
+
+
+def _v_search(args):
+    args = dict(args or {})
+    args["query"] = _text(args.get("query"), min_len=1, max_len=200, label="عبارت جستجو")
+    args["_limit"] = int(args.get("limit") or 20)
+    return args
+
+
+def _commit_invoices_list(user, args):
+    qs = DailyInvoice.objects.filter(user=user).order_by("-date", "-id")
+    rows = [
+        {
+            "id": inv.pk,
+            "date": inv.date.isoformat(),
+            "missed_count": inv.missed_count,
+            "amount": inv.amount,
+            "decision": inv.decision,
+        }
+        for inv in qs[: max(1, min(int(args.get("_limit", 20)), 50))]
+    ]
+    return {"invoices": rows, "total": qs.count()}
+
+
+def _commit_invoice_decide(user, args):
+    from apps.commitments import services as cservices
+
+    inv = DailyInvoice.objects.filter(user=user, pk=args["invoice_id"]).first()
+    if inv is None:
+        raise ToolError("صورتحساب موردنظر پیدا نشد.", "not_found", 404)
+    try:
+        inv = cservices.decide_invoice(inv, args["decision"])
+    except PermissionError as exc:
+        raise ToolError(str(exc), "already_decided", 409) from exc
+    except ValueError as exc:
+        raise ToolError("تصمیم نامعتبر است.", "bad_argument") from exc
+    return {"invoice_id": inv.pk, "decision": inv.decision}
+
+
+def _commit_stop(user, args):
+    from apps.commitments import services as cservices
+
+    commitment = Commitment.objects.filter(user=user, status="active").order_by("-id").first()
+    if commitment is None:
+        raise ToolError("تعهد فعالی برای توقف پیدا نشد.", "not_found", 404)
+    cservices.stop_commitment(commitment)
+    return {"stopped": True, "commitment_id": commitment.pk}
+
+
+def _v_invoice_decide(args):
+    args = dict(args or {})
+    try:
+        args["invoice_id"] = int(args.get("invoice_id"))
+    except (TypeError, ValueError) as exc:
+        raise ToolError("شناسهٔ صورتحساب نامعتبر است.", "bad_argument") from exc
+    args["decision"] = _opt_choice(args.get("decision"), {"accepted", "rejected"}, None, "تصمیم")
+    if not args["decision"]:
+        raise ToolError("تصمیم باید پذیرفتن یا رد کردن باشد.", "bad_argument")
+    return args
 
 
 # ── اعتبارسنجی‌ها ────────────────────────────────────────────────────
@@ -301,7 +381,7 @@ def _v_goal_create(args):
             p = int(args["priority"])
         except (TypeError, ValueError) as exc:
             raise ToolError("اولویت باید عدد ۱ تا ۵ باشد.", "bad_argument") from exc
-        if not1 <= p <= 5:
+        if not 1 <= p <= 5:
             raise ToolError("اولویت باید بین ۱ تا ۵ باشد.", "bad_argument")
         args["priority"] = p
     return args
@@ -321,7 +401,7 @@ def _v_goal_update(args):
             p = int(args["priority"])
         except (TypeError, ValueError) as exc:
             raise ToolError("اولویت باید عدد ۱ تا ۵ باشد.", "bad_argument") from exc
-        if not1 <= p <= 5:
+        if not 1 <= p <= 5:
             raise ToolError("اولویت باید بین ۱ تا ۵ باشد.", "bad_argument")
         args["priority"] = p
     return args
@@ -411,6 +491,54 @@ def _specs() -> dict[str, Tool]:
             {},
             _commitments_status,
             _v_empty,
+        ),
+        "time.now": Tool(
+            "time.now",
+            "تاریخ و ساعت فعلی سرور (برای جواب به سؤال‌های زمانی).",
+            {},
+            _time_now,
+            _v_empty,
+            level="READ",
+        ),
+        "quests.search": Tool(
+            "quests.search",
+            "جستجوی مأموریت‌ها بر اساس عنوان.",
+            {"query": "عبارت جستجو (الزامی)", "limit": "۱ تا ۵۰"},
+            _quests_search,
+            _v_search,
+            level="READ",
+        ),
+        "goals.search": Tool(
+            "goals.search",
+            "جستجوی اهداف بر اساس عنوان.",
+            {"query": "عبارت جستجو (الزامی)", "limit": "۱ تا ۵۰"},
+            _goals_search,
+            _v_search,
+            level="READ",
+        ),
+        "commitments.invoices": Tool(
+            "commitments.invoices",
+            "فهرست صورتحساب‌های روزانهٔ تعهد کاربر (تاریخ، تعداد موارد عقب‌افتاده، مبلغ، تصمیم).",
+            {"limit": "۱ تا ۵۰"},
+            _commit_invoices_list,
+            lambda a: {"_limit": int((a or {}).get("limit") or 20)},
+            level="READ",
+        ),
+        "commitments.invoice_decide": Tool(
+            "commitments.invoice_decide",
+            "پذیرفتن یا رد کردن یک صورتحساب روزانه — همیشه نیازمند تأیید صریح کاربر است.",
+            {"invoice_id": "شناسهٔ صورتحساب (الزامی)", "decision": "accepted|rejected"},
+            _commit_invoice_decide,
+            _v_invoice_decide,
+            level="CONFIRM",
+        ),
+        "commitments.stop": Tool(
+            "commitments.stop",
+            "توقف تعهد روزانهٔ فعال — همیشه نیازمند تأیید صریح کاربر است.",
+            {},
+            _commit_stop,
+            _v_empty,
+            level="CONFIRM",
         ),
     }
 

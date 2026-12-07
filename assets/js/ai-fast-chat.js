@@ -588,10 +588,10 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf, 'Idempotency-Key': idem },
-        body: JSON.stringify({ text: String(text).slice(0, 4000), session_id: session }),
+        body: JSON.stringify({ text: String(text).slice(0, 2000), session_id: /^\d+$/.test(session) ? parseInt(session, 10) : null }),
       };
       if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-        try { opts.signal = AbortSignal.timeout(10000); } catch (_) {}
+        try { opts.signal = AbortSignal.timeout(40000); } catch (_) {}
       }
       return root.fetch('/api/v1/arman/message/', opts).then(function (r) {
         if (!r || !r.ok) return null;
