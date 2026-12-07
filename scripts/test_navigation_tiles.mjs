@@ -1,7 +1,7 @@
 /* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
-     - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
+     - 9 tiles (4×2+1 — «دستیار آرمان») + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
      - «تعهد روزانه» دیگر کاشی نیست؛ کارتِ جای «کارنامهٔ من» است و باید مدال را باز کند
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
@@ -57,7 +57,7 @@ try{
    assert.equal(geometry.overflow,false);
    assert.equal(geometry.scrollLocked,true);
    assert.equal(geometry.sheetFits,true);
-   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:4});
+   assert.deepEqual(geometry.counts,{tiles:9,cards:2,minis:4});
    // کارت تعهد جای «کارنامهٔ من» است، نه یک کاشی جدا
    assert.equal(geometry.commitCard.label,'تعهد روزانه','the commitment card must replace «کارنامهٔ من»');
    assert.equal(geometry.commitCard.exists,true,'commitment card is missing');

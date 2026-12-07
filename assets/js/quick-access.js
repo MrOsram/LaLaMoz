@@ -31,6 +31,13 @@
       } catch (_) {}
       return;
     }
+    if (id === 'arman') {
+      /* دستیار آرمان یک پنل است، نه مسیر. */
+      try {
+        if (root.AOPArman && typeof root.AOPArman.open === 'function') { root.AOPArman.open(); return; }
+      } catch (_) {}
+      return;
+    }
     try {
       if (root.AOPNavigate && typeof root.AOPNavigate === 'function') { root.AOPNavigate(id); return; }
     } catch (_) {}
@@ -77,7 +84,8 @@
     { id: 'workout', label: 'ورزش', en: 'TRAINING' },
     { id: 'skills', label: 'مهارت‌ها', en: 'SKILLS' },
     { id: 'mind', label: 'نقشهٔ ذهن', en: 'MIND' },
-    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' }
+    { id: 'ai', label: 'هستهٔ AI', en: 'AI CORE' },
+    { id: 'arman', label: 'دستیار آرمان', en: 'ARMAN' }
   ];
   var MINIS = [
     { id: 'dungeons', label: 'پروژه‌ها' },
@@ -89,7 +97,8 @@
     home: 'home', quests: 'quests', goals: 'goals', health: 'health', workout: 'workout',
     skills: 'skills', mind: 'mind', ai: 'ai', dungeons: 'dungeons', inventory: 'inventory',
     stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player',
-    commitment: 'pledge'
+    commitment: 'pledge',
+    arman: 'spark'
   };
 
   var el = null, lastFocus = null, onKey = null;

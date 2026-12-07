@@ -6,7 +6,7 @@
       doubles any side effect added later);
 
    2) the «تعهد روزانه» tile coming back into Quick Access TILES — it must live
-      only as the card that replaced «کارنامهٔ من»; the tiles row is 4x2 = 8.
+      only as the card that replaced «کارنامهٔ من»; tiles = 4x2+1 («دستیار آرمان») = 9.
 
    Pure text checks: no DOM, no browser, so this runs everywhere. */
 
@@ -70,17 +70,17 @@ for (const file of SELF_HOSTED) {
   }
 }
 
-/* ── 2. Quick Access tiles: exactly 8, and «تعهد روزانه» is NOT one of them ── */
+/* ── 2. Quick Access tiles: exactly 9 (8+arman), and «تعهد روزانه» is NOT one of them ── */
 const qa = await read('assets/js/quick-access.js');
 
 const tilesBlock = qa.match(/var TILES = \[([\s\S]*?)\n[ \t]*\];/);
 assert.ok(tilesBlock, 'quick-access.js: TILES array not found');
 const tileIds = [...tilesBlock[1].matchAll(/\bid:\s*'([a-z-]+)'/g)].map((m) => m[1]);
 
-assert.equal(tileIds.length, 8, `Quick Access must show 8 tiles (4x2), found ${tileIds.length}: ${tileIds}`);
+assert.equal(tileIds.length, 9, `Quick Access must show 9 tiles (4x2+1 — دستیار آرمان), found ${tileIds.length}: ${tileIds}`);
 assert.deepEqual(
   tileIds,
-  ['home', 'quests', 'goals', 'health', 'workout', 'skills', 'mind', 'ai'],
+  ['home', 'quests', 'goals', 'health', 'workout', 'skills', 'mind', 'ai', 'arman'],
   'Quick Access tile order changed unexpectedly',
 );
 assert.ok(
@@ -108,4 +108,4 @@ for (const asset of ['quick-access.css', 'quick-access.js', 'commitment-daily.js
   assert.ok(Number(m[1]) >= 1, `${asset} has a zero cache-buster`);
 }
 
-console.log('PASS — merge sanity: no duplicated functions, 8 Quick Access tiles, commitment stays a card');
+console.log('PASS — merge sanity: no duplicated functions, 9 Quick Access tiles, commitment stays a card');

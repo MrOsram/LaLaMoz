@@ -1,0 +1,263 @@
+// scripts/test_arman_ui.mjs — تست پنل دستیار آرمان (ARMAN):
+//   1) کاشی «دستیار آرمان» در دسترسی سریع + باز شدن پنل
+//   2) ساختار پنل (dialog, ورودی, میکروفون, خط وضعیت, aria)
+//   3) ارسال متن → حباب کاربر + پاسخ خدمه (fetch شبیه‌سازی‌شده)
+//   4) P4 واقعی: پاسخ با ui_action=commitment-open → رویداد → باز شدن پنل تعهد روزانه
+//   5) کارت تأیید pending → دکمه تأیید → POST /confirm
+//   6) بستن با Escape + اندازه‌های WCAG (دکمه ≥44px، فونت ≥12px)
+// اجرا: node scripts/test_arman_ui.mjs
+// نیاز: یک صفحهٔ Django با static (index.html) + assets/js/arman.js در ریشه.
+
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+
+let puppeteer;
+try { puppeteer = (await import('puppeteer')).default; }
+catch {
+  try { puppeteer = createRequire('/tmp/package.json')('puppeteer'); }
+  catch { console.log('SKIP arman UI: puppeteer unavailable'); process.exit(0); }
+}
+
+const ROOT = resolve('.');
+let BASE = process.env.BASE || 'http://127.0.0.1:8000/';
+/* اگر Django محلی بالا نیست (مثلاً CI) → سرور استاتیک همین ریپو را بالا می‌آوریم.
+   بررسی endpoint واقعی فقط در حالت Django انجام می‌شود (پوشش آن در تست‌های Django). */
+let backendMode = false;
+try {
+  const probe = await fetch(BASE, { method: 'GET', signal: AbortSignal.timeout(3000) });
+  backendMode = probe.status > 0;
+} catch { backendMode = false; }
+let staticServer = null;
+if (!backendMode) {
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  staticServer = createServer(async (req, res) => {
+    try {
+      const u = new URL(req.url, 'http://x');
+      let path = resolve(ROOT, '.' + decodeURIComponent(u.pathname));
+      if (u.pathname === '/' || !extname(path)) path = resolve(ROOT, 'index.html');
+      if (!path.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
+      const body = await readFile(path);
+      res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream' }).end(body);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((r) => staticServer.listen(0, '127.0.0.1', r));
+  BASE = `http://127.0.0.1:${staticServer.address().port}/`;
+  console.log('note: Django در دسترس نیست — سرور استاتیک محلی (' + BASE + ')');
+}
+const LAUNCH = { headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] };
+if (process.env.CHROME_PATH) LAUNCH.executablePath = process.env.CHROME_PATH;
+
+let pass = 0, fail = 0;
+const ok = (cond, name) => {
+  if (cond) { pass++; console.log('  ✓ ' + name); }
+  else { fail++; console.log('  ✗ FAIL: ' + name); }
+};
+
+const browser = await puppeteer.launch(LAUNCH);
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'skip-entry', { waitUntil: 'networkidle2', timeout: 60000 });
+  await page.waitForFunction(() => !!(window.AOPArman && window.AOPCommitment), { timeout: 15000 });
+
+  // ── 1) کاشی دسترسی سریع ──
+  await page.evaluate(() => window.AOPQuickAccess.open());
+  await page.waitForSelector('.aop-qa:not([hidden])', { timeout: 5000 });
+  const tileText = await page.evaluate(() => {
+    const t = document.querySelector('.aop-qa [data-go="arman"]');
+    if (!t) return null;
+    t.click();
+    return t.textContent;
+  });
+  ok(!!tileText, 'کاشی «دستیار آرمان» در دسترسی سریع هست');
+  await page.waitForSelector('#aop-arman-root:not([hidden])', { timeout: 5000 });
+  ok(true, 'کلیک روی کاشی → پنل آرمان باز شد');
+
+  // ── 2) ساختار پنل ──
+  const struct = await page.evaluate(() => {
+    const root = document.getElementById('aop-arman-root');
+    return {
+      role: root.getAttribute('role'),
+      modal: root.getAttribute('aria-modal'),
+      label: root.getAttribute('aria-label'),
+      input: !!document.getElementById('aop-arman-input'),
+      mic: !!document.getElementById('aop-arman-mic'),
+      send: !!document.getElementById('aop-arman-send'),
+      state: !!document.getElementById('aop-arman-state'),
+      chip: !!document.getElementById('aop-arman-chip'),
+      list: !!document.getElementById('aop-arman-list'),
+      tools: document.querySelectorAll('.arman-tool').length,
+      dir: getComputedStyle(root).direction,
+    };
+  });
+  ok(struct.role === 'dialog' && struct.modal === 'true', 'پنل dialog+modal است');
+  ok(struct.label && struct.label.includes('آرمان'), 'aria-label پنل فارسی است');
+  ok(struct.input && struct.mic && struct.send, 'ورودی + میکروفون + ارسال موجودند');
+  ok(struct.state && struct.chip && struct.list, 'خط وضعیت + چип + لیست پیام موجودند');
+  ok(struct.tools >= 3, 'ابزارها (توقف/تازه/پاک) هستند');
+  ok(struct.dir === 'rtl', 'پنل RTL است');
+
+  // ── شبیه‌سازی fetch برای مسیرهای ARMAN ──
+  await page.evaluate(() => {
+    window.__armanCalls = [];
+    const realFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.includes('/api/v1/arman/')) {
+        const method = (init && init.method) || 'GET';
+        window.__armanCalls.push({ url, method, body: init && init.body ? String(init.body) : '' });
+        if (url.includes('/status')) {
+          return Promise.resolve(new Response(JSON.stringify({
+            available: true,
+            brain: { available: true, engine: 'openai-compatible' },
+            speech: { available: true, engine: 'espeak-ng' },
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (url.includes('/history')) {
+          return Promise.resolve(new Response(JSON.stringify({ session_id: '', messages: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (url.includes('/message') && method === 'POST') {
+          const body = JSON.parse(init.body);
+          // سناریوی P4 برای متن «موز قرمز را بردم»:
+          if (body.text && body.text.includes('موز قرمز')) {
+            return Promise.resolve(new Response(JSON.stringify({
+              reply: 'ثبت شد: موز قرمز را بردید.',
+              session_id: 's-p4',
+              message_id: 'm-p4',
+              ui_action: 'commitment-open',
+              action: { name: 'commitment_register', status: 'done' },
+              pending: null,
+            }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+          }
+          // سناریوی pending:
+          if (body.text && body.text.includes('بده')) {
+            return Promise.resolve(new Response(JSON.stringify({
+              reply: 'برای ثبت هزینه تأیید لازم است.',
+              session_id: 's-1',
+              message_id: 'm-1',
+              ui_action: null,
+              action: { name: 'expense_add', status: 'pending' },
+              pending: { token: 'tk-12345678', summary: 'ثبت هزینه: نان ۵۰۰۰ تومان', expires_at: '2030-01-01T00:00:00Z' },
+            }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+          }
+          return Promise.resolve(new Response(JSON.stringify({
+            reply: 'دریافت شد.',
+            session_id: 's-1',
+            message_id: 'm-2',
+            ui_action: null,
+            action: null,
+            pending: null,
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (url.includes('/confirm') && method === 'POST') {
+          return Promise.resolve(new Response(JSON.stringify({ done: true, result: { done: true } }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return realFetch(input, init);
+    };
+  });
+
+  // ── 3) ارسال متن ساده ──
+  await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'سلام آرمان');
+  await page.click('#aop-arman-send');
+  await page.waitForFunction(() => {
+    const b = [...document.querySelectorAll('.arman-bubble')].map((x) => x.textContent);
+    return b.includes('سلام آرمان') && b.includes('دریافت شد.');
+  }, { timeout: 5000 });
+  ok(true, 'ارسال متن → حباب کاربر + پاسخ خدمه');
+
+  // ── 4) P4 واقعی: متن → ui_action → باز شدن تعهد روزانه ──
+  await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'موز قرمز را بردم');
+  await page.click('#aop-arman-send');
+  await page.waitForFunction(() => !!document.querySelector('.aop-commit-panel'), { timeout: 6000 });
+  ok(true, 'P4: «موز قرمز را بردم» → ui_action=commitment-open → پنل تعهد روزانه باز شد');
+  const p4Reply = await page.evaluate(() =>
+    [...document.querySelectorAll('.arman-bubble')].some((x) => x.textContent.includes('ثبت شد')));
+  ok(p4Reply, 'پاسخ فارسی ثبت تعهد نمایش داده شد');
+
+  // ── 5) کارت تأیید ──
+  await page.evaluate(() => { try { window.AOPCommitment.close(); } catch (e) {} });
+  await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'بده ثبت کن');
+  await page.click('#aop-arman-send');
+  await page.waitForSelector('.arman-confirm', { timeout: 5000 });
+  const card = await page.evaluate(() => {
+    const c = document.querySelector('.arman-confirm');
+    return {
+      sum: c.querySelector('.arman-confirm-sum')?.textContent || '',
+      yes: !!c.querySelector('.arman-confirm-yes'),
+      no: !!c.querySelector('.arman-confirm-no'),
+      token: c.getAttribute('data-token'),
+    };
+  });
+  ok(card.sum.includes('نان'), 'خلاصه عملیات در کارت تأیید هست');
+  ok(card.yes && card.no && card.token === 'tk-12345678', 'دکمه‌ها + توکن تأیید وصل است');
+  await page.click('.arman-confirm-yes');
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.arman-confirm');
+    const done = [...document.querySelectorAll('.arman-bubble')].some((x) => x.textContent.includes('انجام شد'));
+    return (!c || c.hidden) && done;
+  }, { timeout: 5000 });
+  const confirmCalls = await page.evaluate(() =>
+    window.__armanCalls.filter((c) => c.url.includes('/confirm') && c.method === 'POST').length);
+  ok(confirmCalls >= 1, 'تأیید → POST /api/v1/arman/confirm ارسال شد');
+
+  // ── 6) بستن با Escape ──
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.getElementById('aop-arman-root').hidden === true, { timeout: 3000 });
+  ok(true, 'Escape پنل را می‌بندد');
+
+  // ── اندازه‌ها (زیر 768px) ──
+  await page.evaluate(() => window.AOPArman.open());
+  await new Promise((r) => setTimeout(r, 250));
+  const sizes = await page.evaluate(() => {
+    const out = {};
+    const mic = document.getElementById('aop-arman-mic');
+    const send = document.getElementById('aop-arman-send');
+    const input = document.getElementById('aop-arman-input');
+    const b = document.querySelector('.arman-bubble');
+    const rect = (x) => x ? { width: x.getBoundingClientRect().width, height: x.getBoundingClientRect().height } : null;
+    out.mic = rect(mic);
+    out.send = rect(send);
+    out.input = rect(input);
+    out.bubbleFont = b ? parseFloat(getComputedStyle(b).fontSize) : 0;
+    out.stateFont = parseFloat(getComputedStyle(document.getElementById('aop-arman-state')).fontSize);
+    return out;
+  });
+  ok(sizes.mic && sizes.mic.width >= 44 && sizes.mic.height >= 44, `میکروفون ≥44px (${sizes.mic && Math.round(sizes.mic.width)}×${sizes.mic && Math.round(sizes.mic.height)})`);
+  ok(sizes.send && sizes.send.height >= 44, `دکمه ارسال ≥44px (${sizes.send && Math.round(sizes.send.height)})`);
+  ok(sizes.input && sizes.input.height >= 44, `ورودی ≥44px (${sizes.input && Math.round(sizes.input.height)})`);
+  ok(sizes.bubbleFont >= 12 && sizes.stateFont >= 12, `فونت‌ها ≥12px (bubble=${sizes.bubbleFont}, state=${sizes.stateFont})`);
+
+  // ── endpoint واقعی سرور (سیم‌کشی بک‌اند) ──
+  if (backendMode) {
+    const real = await page.evaluate(async () => {
+      try {
+        const r = await fetch('/api/v1/arman/status/', { credentials: 'same-origin' });
+        return { status: r.status };
+      } catch (e) { return { status: -1 }; }
+    });
+    ok(real.status !== 404 && real.status !== -1, `مسیر /api/v1/arman/status واقعی است (HTTP ${real.status})`);
+  } else {
+    console.log('  note: حالت سرور استاتیک — بررسی endpoint واقعی اینجا اعمال نمی‌شود (پوشش در Django tests)');
+  }
+
+  // ── خطاهای کنسول ──
+  const realErrors = errors.filter((e) =>
+    !e.includes('Failed to load resource') && !e.includes('net::ERR') &&
+    !e.includes('401') && !e.includes('403') && !e.includes('429') &&
+    !e.includes('ERR_INTERNET_DISCONNECTED'));
+  ok(realErrors.length === 0, 'بدون خطای JS' + (realErrors.length ? ' — ' + realErrors.slice(0, 3).join(' | ') : ''));
+} finally {
+  await browser.close();
+  if (staticServer) staticServer.close();
+}
+
+console.log(`\nArman UI: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "apps.appstate",
     "apps.aiproxy",
     "apps.commitments",
+    "apps.arman",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +128,9 @@ REST_FRAMEWORK = {
         "password_reset": "5/hour",
         "state_write": "90/min",
         "ai": "30/min",
+        "arman": "30/min",
+        "arman_audio": "8/min",
+        "arman_speech": "30/min",
     },
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
@@ -182,6 +186,21 @@ AI_UPSTREAM_KEYS = _load_keys()
 # مدل ترجیحی و زنجیرهٔ پشتیبان (هر کدام جدا با کاما). اگر خالی باشد، مدل خواستهٔ کلاینت
 # دست‌نخورده می‌ماند و فقط کلیدها می‌چرخند.
 AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gemini-3-8-flash")
+
+# ── آرمان — دستیار صوتی هوشمند (apps/arman + arman_speech) ──
+ARMAN_ENABLED = env.bool("ARMAN_ENABLED", default=True)
+# سقف عملیات خودکار بدون تأیید (READ..EXECUTE). بالاتر (CONFIRM) همیشه تأیید صریح می‌خواهد.
+ARMAN_AUTO_LEVEL = env("ARMAN_AUTO_LEVEL", default="EXECUTE")
+ARMAN_LLM_TIMEOUT = env.int("ARMAN_LLM_TIMEOUT", default=45)
+ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=6)
+ARMAN_LLM_MAX_TOKENS = env.int("ARMAN_LLM_MAX_TOKENS", default=700)
+ARMAN_CONTEXT_MESSAGES = env.int("ARMAN_CONTEXT_MESSAGES", default=12)
+ARMAN_PENDING_TTL_SECONDS = env.int("ARMAN_PENDING_TTL_SECONDS", default=300)
+ARMAN_MAX_TEXT = env.int("ARMAN_MAX_TEXT", default=2000)
+ARMAN_MAX_AUDIO_BYTES = env.int("ARMAN_MAX_AUDIO_BYTES", default=2_000_000)
+ARMAN_SPEECH_URL = env("ARMAN_SPEECH_URL", default="http://127.0.0.1:8765")
+ARMAN_STT_TIMEOUT = env.int("ARMAN_STT_TIMEOUT", default=45)
+ARMAN_TTS_TIMEOUT = env.int("ARMAN_TTS_TIMEOUT", default=30)
 # زنجیرهٔ پشتیبان: اگر خالی باشد، فهرست رسمی Coarena (۳۳ مدل) به‌ترتیب اولویت استفاده
 # می‌شود — از apps.aiproxy.keys.default_model_chain. اگر پر باشد، همان اولویت است.
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]

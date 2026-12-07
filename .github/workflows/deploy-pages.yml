@@ -134,6 +134,15 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_chat_runtime.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_chat_runtime.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      # پنل دستیار آرمان (ARMAN): در CI بدون Django بالا می‌آید (سرور استاتیک داخل تست)
+      - name: Browser test — arman panel (ARMAN)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_arman_ui.mjs 2>&1 | tee "/tmp/browser-logs/test_arman_ui.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_arman_ui.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_arman_ui.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_arman_ui.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       - name: Browser test — navigation tiles (Quick Access)
         run: |
           mkdir -p /tmp/browser-logs
