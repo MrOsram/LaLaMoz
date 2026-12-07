@@ -55,8 +55,30 @@ jobs:
           timeout 20 journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null | grep -aiE 'arman|brain' | tail -10 | cut -c1-200
           echo "==6 recent arman request statuses =="
           timeout 20 journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null | grep -a '/api/v1/arman/' | tail -10 | cut -c1-200
-          echo "==7 table counts =="
-          "$PY" manage.py shell -c "from apps.arman.models import ArmanMessage, ArmanAudit, ArmanSession; print('counts', ArmanMessage.objects.count(), ArmanAudit.objects.count(), ArmanSession.objects.count())" 2>&1 | tail -2
+          echo "==7 nginx access log: arman paths (status codes) =="
+          for f in /var/log/nginx/access.log /var/log/nginx/*.log; do
+            [ -r "$f" ] || continue
+            grep -a 'arman' "$f" 2>/dev/null | tail -15 | cut -c1-220
+            break
+          done
+          echo "==7b journal readability =="
+          journalctl -u aop-gunicorn -n 2 --no-pager 2>&1 | head -4
+          echo "==7c env file readable by deploy =="
+          test -r /opt/aop/shared/.env && echo env_readable || echo env_unreadable
+          echo "==7d health scalars (names+bool/int only) =="
+          curl -s --max-time 8 -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/v1/health/ \
+            | python3 -c "import json,sys
+          try:
+              d=json.load(sys.stdin)
+              print({k:v for k,v in d.items() if isinstance(v,(bool,int))})
+          except Exception as e:
+              print('health_parse_fail', type(e).__name__)"
+          echo "==7e recent nginx lines any 4xx/5xx on arman =="
+          for f in /var/log/nginx/access.log /var/log/nginx/*.log; do
+            [ -r "$f" ] || continue
+            grep -a 'arman' "$f" 2>/dev/null | grep -aE ' (4[0-9][0-9]|5[0-9][0-9]) ' | tail -8 | cut -c1-220
+            break
+          done
           exit 0
           REMOTE
           )
