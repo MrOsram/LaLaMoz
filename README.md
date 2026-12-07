@@ -160,9 +160,10 @@ in Cloudflare separately if they are no longer wanted.
 ## Request budget and network audit
 
 See [request optimization report](docs/reports/request-optimization.md) for measured
-client changes versus a clearly hypothetical future-backend budget. Run
-`python3 scripts/audit_network.py --write` to regenerate the credential-free static
-network inventory. The app still has no custom backend or server synchronization.
+client changes and network-budget notes. Run `python3 scripts/audit_network.py --write`
+to regenerate the credential-free static network inventory. The live web app uses
+Django + PostgreSQL for account-backed synchronization; GitHub Pages and offline use
+remain local-only fallbacks.
 
 Public workout animation data is also kept in versioned IndexedDB across Chrome
 restarts; see [animation cache behavior and limits](docs/workout-animation-cache.md).
