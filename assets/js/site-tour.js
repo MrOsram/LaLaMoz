@@ -26,14 +26,12 @@
   let eligible = false, seen = false, active = false, timer, cleanup;
   try { seen = localStorage.getItem(key) === 'seen'; } catch (_) {}
   function blocked() {
-    /* هر چیزی که «یک لایه باز است» حساب می‌شود: گیت تمام‌صفحه، انتخاب شروع،
-       مودال‌های React، بنر نصب، پرسش رضایت صدا و خود تور. بدون این شرط، پرسش
-       راهنما می‌توانست روی گیت تمام‌صفحه بنشیند — همان «دو مودال پشت‌سرهم» که
-       گزارش QA گرفته بود. */
+    /* هر چیزی که «یک لایه باز است» حساب می‌شود: گیت تمام‌صفحه، مودال‌های React،
+       بنر نصب، پرسش رضایت صدا و خود تور. بدون این شرط، پرسش راهنما می‌توانست روی
+       گیت تمام‌صفحه بنشیند — همان «دو مودال پشت‌سرهم» که گزارش QA گرفته بود. */
     return document.hidden || !document.querySelector('main') ||
       document.documentElement.classList.contains('aop-fullscreen-required') ||
-      document.documentElement.classList.contains('aop-start-choice-active') ||
-      !!document.querySelector('#aop-fullscreen-gate:not([hidden]),#aop-start-choice:not([hidden]),.aop-tour-ask,.aop-site-tour,.aop-install-dialog[open],.vc-consent-layer:not([hidden])') ||
+      !!document.querySelector('#aop-fullscreen-gate:not([hidden]),.aop-tour-ask,.aop-site-tour,.aop-install-dialog[open],.vc-consent-layer:not([hidden])') ||
       [...document.querySelectorAll('[role="dialog"],.aop-quest-reward,.aop-menu-layer')].some(el => el.getBoundingClientRect().width && getComputedStyle(el).visibility !== 'hidden') ||
       document.body.innerText.includes('SYSTEM BOOT') ||
       /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');

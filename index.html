@@ -5,7 +5,7 @@
     <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
          Harden/redirect policy: docs/reports/security-hardening.md.
          Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-vetMA17ZWOlw94ByvaTKaXZXVmLUET+CRxOL4PxQ3x0=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-OT9RmcpDEOmiCYFrxxq8hf7HkwNGXo+FuYu+5gtINLg=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -39,13 +39,12 @@
     .aop-boot.is-waiting .aop-boot-slow{display:block}
     html,body{margin:0;background:#05070e;color:#e6f1ff}</style>
 
-    <!-- must stay blocking: reads AOP_START_CHOICE_PENDING set by the inline script right below -->
-    <script src="./assets/js/fullscreen-gate.js?v=25"></script>
+    <!-- Keep blocking: the fullscreen gate must exist before the app shell starts. -->
+    <script src="./assets/js/fullscreen-gate.js?v=26"></script>
 
     <script>
       /* AOP link: route to onboarding until the profile is initialized. */
       (function () {
-        if (window.AOP_START_CHOICE_PENDING) return;
         var HASH = /^#\/?[A-Za-z0-9_-]/.test(location.hash) ? location.hash : "";
         var ENTRY_URL = "./aop-entry.html" + HASH;
         try {
@@ -100,7 +99,7 @@
     <script src="./assets/js/numeral-fa.js?v=9" defer></script>
     <script src="./assets/js/quest-reward.js?v=1" defer></script>
     <script src="./assets/js/ai-tool-guard.js?v=1" defer></script>
-    <script src="./assets/js/site-tour.js?v=14" defer></script>
+    <script src="./assets/js/site-tour.js?v=15" defer></script>
     <script src="./assets/js/install-prompt.js?v=4" defer></script>
     <!-- لایهٔ بک‌اند: کلاینت API، همگام‌سازی وضعیت، دروازهٔ ورود (قبل از app.js تا رهگیری ذخیره‌سازی نصب شود) -->
     <script src="./assets/js/api-client.js?v=1" defer></script>
@@ -108,7 +107,7 @@
     <script src="./assets/js/backend-sync.js?v=5" defer></script>
     <script src="./assets/js/account-sync.js?v=2" defer></script>
     <script src="./assets/js/app.js?v=90" defer fetchpriority="high"></script>
-    <script src="./assets/js/dialog-accessibility.js?v=15" defer></script>
+    <script src="./assets/js/dialog-accessibility.js?v=16" defer></script>
     <script id="aop-hljs-inline-js" src="./assets/js/highlight.js?v=15" async fetchpriority="low"></script>
     <script src="./assets/js/aop-workout.js?v=49" defer></script>
     <script type="module" src="./assets/js/voice-control.js?v=29"></script>

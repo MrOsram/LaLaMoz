@@ -6,7 +6,7 @@
       the user taps the voice button (it used to fire 1.2s after load);
    2) the guided tour asks first («راهنمای کوتاه را ببینیم؟») instead of
       starting itself, and its own blocking test refuses to fire while any other
-      layer is open (fullscreen gate, start choice, install dialog, consent);
+      layer is open (fullscreen gate, install dialog, consent);
    3) «ادامه بدون تمام‌صفحه» is remembered for days, not just until the tab
       closes, so the gate cannot become a daily back-to-back prompt. */
 
@@ -38,7 +38,6 @@ assert.match(tour, /localStorage\.setItem\(key, 'seen'\)/, '"no" is not remember
 /* blocked() covers the other layers */
 for (const layer of [
   'aop-fullscreen-required',
-  'aop-start-choice-active',
   'aop-fullscreen-gate',
   'aop-install-dialog',
   'vc-consent-layer',
