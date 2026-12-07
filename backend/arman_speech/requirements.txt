@@ -7,6 +7,6 @@
 #   rhasspy/piper-voices → fa/fa_IR/gyro/medium یا MahtaFetrat/Mana-Persian-Piper
 faster-whisper==1.2.1
 piper-tts==1.9.0
-espeakng-loader==1.0.2
+espeakng-loader==0.2.4
 # جایگزین STT (اختیاری، مدل ggml از releaseهای ggml-org/whisper.cpp):
 # pywhispercpp==1.5.1
