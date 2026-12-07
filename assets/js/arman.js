@@ -33,7 +33,7 @@
     session: localStorage.getItem('aop_arman_session') || '',
     idemKey: newIdem(),
     recorder: null, chunks: [], recTimer: 0, recStart: 0,
-    playing: null, busy: false, status: null,
+    playing: null, busy: false, status: null, csrf: '',
   };
 
   function newIdem() {
@@ -258,7 +258,42 @@
 
   function csrfToken() {
     var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-    return m ? m[1] : '';
+    if (m) {
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    return AOP.csrf || '';
+  }
+
+  function invalidateCsrf() {
+    AOP.csrf = '';
+    try { document.cookie = 'csrftoken=; Max-Age=0; path=/'; } catch (e) { /* noop */ }
+  }
+
+  function ensureCsrf(force) {
+    var current = csrfToken();
+    if (current && !force) return Promise.resolve(current);
+    return fetch('/api/v1/auth/csrf/', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' },
+    }).then(function (r) {
+      if (!r.ok) {
+        var err = new Error('csrf_http_' + r.status);
+        err.status = r.status;
+        err.code = 'csrf_unavailable';
+        throw err;
+      }
+      return r.json().catch(function () { return {}; });
+    }).then(function (data) {
+      var token = csrfToken() || (data && typeof data.csrf === 'string' ? data.csrf : '');
+      if (!token) {
+        var err = new Error('csrf_missing');
+        err.code = 'csrf_missing';
+        throw err;
+      }
+      AOP.csrf = token;
+      return token;
+    });
   }
 
   function apiPost(path, body, idem) {
@@ -285,6 +320,32 @@
     });
   }
 
+  /* تمام POSTهای آرمان CSRF معتبر می‌گیرند؛ توکن منقضی فقط یک‌بار تازه می‌شود. */
+  function apiPostWithRecovery(path, body, idem) {
+    var csrfRetried = false;
+    function attempt() {
+      return ensureCsrf().then(function () {
+        return apiPost(path, body, idem);
+      }).catch(function (err) {
+        var code = err && (err.code || (err.data && err.data.code)) || '';
+        if (!csrfRetried && err && err.status === 403 && code !== 'not_authenticated') {
+          csrfRetried = true;
+          invalidateCsrf();
+          return ensureCsrf(true).then(attempt);
+        }
+        throw err;
+      });
+    }
+    return attempt();
+  }
+
+  function needsLogin(err) {
+    var code = err && (err.code || (err.data && err.data.code)) || '';
+    var detail = err && (err.message || (err.data && err.data.detail)) || '';
+    return !!err && (err.status === 401 || code === 'not_authenticated' ||
+      (err.status === 403 && /authentication credentials were not provided/i.test(String(detail))));
+  }
+
   function onSend() {
     var text = (AOP.input.value || '').trim();
     if (!text || AOP.busy) return;
@@ -296,7 +357,7 @@
 
   /* درخواست عمومی برای پل‌های بیرونی (فرمان صوتی): بدون باز کردن پنل. */
   function askAssistant(text, done) {
-    var retried = false, fin = false;
+    var sessionRetried = false, fin = false;
     function finish(err, data) {
       if (fin) return;
       fin = true;
@@ -304,13 +365,8 @@
       setBusy(false);
       try { done(err, data); } catch (e) { /* noop */ }
     }
-    function ensureCsrf() {
-      if (csrfToken()) return Promise.resolve();
-      return fetch('/api/v1/auth/csrf/', { credentials: 'same-origin' }).catch(function () {});
-    }
     function attempt() {
-      return ensureCsrf()
-        .then(function () { return apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey); })
+      return apiPostWithRecovery('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
         .then(function (data) {
           AOP.idemKey = newIdem();
           if (data.session_id) saveSession(data.session_id);
@@ -322,10 +378,10 @@
         })
         .catch(function (err) {
           err = err || new Error('net');
-          if (!retried && (err.status === 404 || (err.status === 403 && err.code !== 'not_authenticated'))) {
-            retried = true;
-            if (err.status === 404) saveSession('');
-            else document.cookie = 'csrftoken=; Max-Age=0; path=/';
+          var code = err.code || (err.data && err.data.code) || '';
+          if (!sessionRetried && err.status === 404 && (code === 'not_found' || code === 'bad_session')) {
+            sessionRetried = true;
+            saveSession('');
             return attempt();
           }
           finish(err);
@@ -339,12 +395,12 @@
   function sendText(text) {
     setBusy(true);
     setState('thinking');
-    apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
+    apiPostWithRecovery('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
       .catch(function (err) {
         handleApiError(err);
-        /* 401 بدون ورود: دروازهٔ حساب را باز کن؛ بعد از ورود همان متن دوباره ارسال شود. */
-        if (err && err.status === 401 && window.AOPAuthUI) {
+        /* نبود نشست در SessionAuthentication جنگو می‌تواند با 403 هم برگردد. */
+        if (needsLogin(err) && window.AOPAuthUI) {
           window.AOPAuthUI.open(function () { sendText(text); });
         }
       })
@@ -397,7 +453,7 @@
     yesBtn.disabled = true;
     noBtn.disabled = true;
     setState('executing');
-    apiPost('/confirm/', { token: token }, newIdem())
+    apiPostWithRecovery('/confirm/', { token: token }, newIdem())
       .then(function (data) {
         removeConfirmCards();
         addBubble('system', data.reply || 'انجام شد ✓');
@@ -414,7 +470,7 @@
 
   function doCancel(token, card) {
     setState('executing');
-    apiPost('/cancel/', { token: token }, newIdem())
+    apiPostWithRecovery('/cancel/', { token: token }, newIdem())
       .then(function () {
         card.remove();
         addBubble('system', 'لغو شد؛ هیچ اجرایی نداشت.');
@@ -526,9 +582,14 @@
     var form = new FormData();
     form.append('audio', blob, 'arman-rec.' + ((blob.type || '').indexOf('mp4') >= 0 ? 'm4a' : 'webm'));
     if (sessionId()) form.append('session_id', sessionId());
-    apiPost('/audio/', form, AOP.idemKey)
+    apiPostWithRecovery('/audio/', form, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
-      .catch(function (err) { handleApiError(err); })
+      .catch(function (err) {
+        handleApiError(err);
+        if (needsLogin(err) && window.AOPAuthUI) {
+          window.AOPAuthUI.open(function () { sendAudio(blob); });
+        }
+      })
       .then(function () { setBusy(false); });
   }
 
@@ -649,4 +710,6 @@
       return false;
     },
   };
+  /* پل‌های صوتیِ type=module ممکن است زودتر از اسکریپت defer آرمان اجرا شوند. */
+  try { window.dispatchEvent(new Event('aop:arman-ready')); } catch (e) { /* noop */ }
 })();

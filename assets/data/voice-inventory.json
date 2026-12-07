@@ -407,6 +407,12 @@
       ]
     },
     {
+      "text": "آرمان هنوز آماده نیست؛ صفحه را تازه‌سازی کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -823,6 +829,12 @@
       "text": "ارتباط با هسته برقرار نشد؛ دوباره تلاش کن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ارتباط داخلی آرمان برقرار نشد؛ صفحه را تازه‌سازی کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4226,6 +4238,12 @@
       ]
     },
     {
+      "text": "در حال آماده‌سازی آرمان…",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "در حال اتصال دوبارهٔ میکروفون…",
       "sources": [
         "assets/js/voice-control.js"
@@ -7007,6 +7025,12 @@
       "text": "ماهی",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {

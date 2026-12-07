@@ -20,7 +20,8 @@ REQUIRED = [
 OPTIONAL = [
     ("secret", "VPS_PORT", "پورت SSH (پیش‌فرض ۲۲)"),
     ("variable", "VPS_APP_DIR", "مسیر نصب (پیش‌فرض /opt/aop)"),
-    ("secret", "AI_UPSTREAM_KEY", "کلید هوش مصنوعی — سمت سرور، هرگز در فرانت‌اند"),
+    ("secret", "AI_UPSTREAM_KEYS", "استخر کلیدهای اصلی هوش مصنوعی — مرجع قطعی Deploy"),
+    ("secret", "AI_UPSTREAM_KEY", "کلید تکی اختیاری — سمت سرور، هرگز در فرانت‌اند"),
     ("variable", "AI_UPSTREAM_BASE", "آدرس بالادست (پیش‌فرض https://coarena.ai/api/v1)"),
     ("variable", "AI_PROXY_ENABLED", "1 تا پروکسی AI فعال شود"),
 ]
