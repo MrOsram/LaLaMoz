@@ -19,8 +19,9 @@ install_stt() {
     return 0
   fi
   log "STT: در حال دانلود Systran/faster-whisper-small از HuggingFace…"
-  if command -v python3 >/dev/null 2>&1 && "$SHARED/arman-venv/bin/python" -c "import huggingface_hub" >/dev/null 2>&1; then
-    "$SHARED/arman-venv/bin/python" - <<'PY' || return 1
+  MAIN_PY="${ARMAN_MAIN_PYTHON:-$SHARED/../venv/bin/python}"
+  if command -v python3 >/dev/null 2>&1 && "$MAIN_PY" -c "import huggingface_hub" >/dev/null 2>&1; then
+    "$MAIN_PY" - <<'PY' || return 1
 from huggingface_hub import snapshot_download
 p = snapshot_download(
     repo_id="Systran/faster-whisper-small",
