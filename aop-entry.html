@@ -5,11 +5,11 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-jYRd+lOMHxHBCiPUW4vxYvZFci2kmf0yk6fOQSm7evQ=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-SWqByyEmZuPoJ1xXS/tTh6bpP11Qg8Wl3aU3NIClI/Y=' 'sha256-BCgurnPVNHVWnabqiRRZbfyGmwIcqvyZli9UY9Oz5GA=' 'sha256-ACEO9aeEErEJ/sBvJgWMpZDvDw4f6PakrivYeNF0VV0=' 'sha256-MTtPO9r2bCXjLr9xVpagKSKm/fVli4I3gZ+6TrjHsks=' 'sha256-+YQvSg4bbkudQGW9JX2YKvmRPUOELUNTz0yc9AiCtG4=' 'sha256-IC/Wpz7uMeLYOZ3tUnLgPk+OjGiQM90kYiV4P/DCS5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
-<script src="./assets/js/security-guard.js?v=2"></script>
+<script src="./assets/js/security-guard.js?v=3"></script>
 <meta name="aop-release" content="development">
 <script src="./assets/js/platform-updates.js?v=6" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -734,6 +734,8 @@
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
 <link rel="stylesheet" href="./assets/css/onboarding.css?v=7" />
+<link rel="stylesheet" href="./assets/css/enamad.css?v=1" />
+<script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
 <div id="app">
@@ -959,6 +961,17 @@ screensEl.innerHTML = `
     </button>
     <button class="btn btn-ghost" id="btnResume" hidden>ادامه از مرحلهٔ قبلی</button>
   </div>
+
+  <footer class="aop-trust-entry" aria-label="نماد اعتماد الکترونیکی">
+    <div class="aop-enamad-box">
+      <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9122725&Code=8wjrZyWsAKl0rZljve22zjTzRH7z0RkY'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9122725&Code=8wjrZyWsAKl0rZljve22zjTzRH7z0RkY' alt='' style='cursor:pointer' code='8wjrZyWsAKl0rZljve22zjTzRH7z0RkY'></a>
+      <span class="aop-enamad-fallback" aria-hidden="true">اینماد</span>
+    </div>
+    <div class="aop-enamad-copy">
+      <p class="aop-enamad-title">نماد اعتماد الکترونیکی</p>
+      <p class="aop-enamad-sub">استعلام اصالت در سامانه رسمی</p>
+    </div>
+  </footer>
 </section>
 
 <!-- ۱. جنسیت -->

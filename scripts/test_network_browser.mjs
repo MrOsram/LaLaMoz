@@ -33,6 +33,7 @@ try{
   await page.setBypassCSP(true);
   await page.setRequestInterception(true);
   page.on('request',async req=>{
+   if(req.url().startsWith('https://trustseal.enamad.ir/')){await req.abort();return;}
    if(req.url().includes('/chat/completions')||req.url().includes('/api/ai/')){paid++;await req.abort();return;}
    if(req.url().includes('workout-lottie.js'))maps++;
    await req.continue();
