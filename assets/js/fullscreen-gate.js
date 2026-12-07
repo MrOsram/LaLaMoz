@@ -10,41 +10,7 @@
   'use strict';
 
   var root = document.documentElement;
-  /* The start-choice decision dialog must own the screen while it is up.
-   * If it is showing, wait until the user answers, then offer fullscreen — never stack the two. */
-  var deferred = false;
-  try { deferred = !!window.AOP_START_CHOICE_PENDING; } catch (error) {}
-
-  function whenStartChoiceAnswered(callback) {
-    if (typeof MutationObserver !== 'function' || !root) {
-      var tries = 0;
-      var poll = window.setInterval(function () {
-        tries += 1;
-        if (!window.AOP_START_CHOICE_PENDING || tries > 240) { window.clearInterval(poll); callback(); }
-      }, 250);
-      return;
-    }
-    var done = false;
-    var finish = function () {
-      if (done) return;
-      done = true;
-      try { observer.disconnect(); } catch (error) {}
-      callback();
-    };
-    var observer = new MutationObserver(function () {
-      if (!root.classList.contains('aop-start-choice-active')) finish();
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    /* safety net: 60s without an answer → stop watching rather than pop up mid-session */
-    window.setTimeout(function () { try { observer.disconnect(); } catch (error) {} }, 60000);
-    if (!root.classList.contains('aop-start-choice-active')) finish();
-  }
-
-  if (deferred) {
-    whenStartChoiceAnswered(function () { boot(); });
-    return;
-  }
-
+  /* The old start-choice flow was removed; there is no second dialog to defer for. */
   boot();
   function boot() {
     /* Scripts in <head> run before <body> exists — wait for it rather than render into <html>. */

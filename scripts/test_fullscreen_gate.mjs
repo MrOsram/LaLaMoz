@@ -8,6 +8,8 @@ import {readFileSync, existsSync} from "node:fs";
 
 const GATE = new URL("../assets/js/fullscreen-gate.js", import.meta.url).pathname;
 const INDEX = new URL("../index.html", import.meta.url).pathname;
+const TOUR = new URL("../assets/js/site-tour.js", import.meta.url).pathname;
+const DIALOGS = new URL("../assets/js/dialog-accessibility.js", import.meta.url).pathname;
 const JSDOM_PATH = process.env.AOP_JSDOM || "/tmp/jsd/pkg/package/lib/api.js";
 const hasJsdom = existsSync(JSDOM_PATH);
 
@@ -42,6 +44,16 @@ test("همیشه راه خروج هست: دکمهٔ دوم روی خود درو�
   // و استایلش وجود دارد
   const css = readFileSync(new URL("../assets/css/start-choice.css", import.meta.url), "utf8");
   assert.match(css, /\.aop-fs-btn-quiet/, "کلاس دکمهٔ دوم در css");
+});
+
+test("مسیر start-choice حذف‌شده دیگر باعث deferral خیالی در گیت نمی‌شود", () => {
+  const gate = readFileSync(GATE, "utf8");
+  const html = readFileSync(INDEX, "utf8");
+  const tour = readFileSync(TOUR, "utf8");
+  const dialogs = readFileSync(DIALOGS, "utf8");
+  assert.doesNotMatch(gate + html + tour + dialogs,
+    /AOP_START_CHOICE_PENDING|whenStartChoiceAnswered|aop-start-choice-active|#aop-start-choice|aop-start-choice/,
+    "the removed start-choice flow must not leave stale globals, blockers, or dialog exceptions");
 });
 
 test("هر دو صفحهٔ ورودی دروازه را با نسخهٔ جدید بار می‌کنند", () => {
