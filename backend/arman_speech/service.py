@@ -55,6 +55,7 @@ _tts_cache: dict[str, bytes] = {}
 _tts_cache_lock = threading.Lock()
 TTS_CACHE_MAX = 32
 
+_stt_loading = threading.Event()
 _stt_sem = threading.Semaphore(1)     # حداکثر ۱ STT هم‌زمان
 _tts_sem = threading.Semaphore(1)
 _stt_waiting = threading.Semaphore(MAX_QUEUE + 1)  # سقف صف
@@ -210,7 +211,7 @@ def _espeak_synth_wav(text: str) -> bytes:
     lib.espeak_Terminate.argtypes = [c_int]
 
     rate = lib.espeak_Initialize(
-        AUDIO_OUTPUT_RETRIEVE if False else AUDIO_OUTPUT_RETRIEVAL,
+        AUDIO_OUTPUT_RETRIEVAL,
         100,
         os.path.dirname(data_path).encode(),
         0,
@@ -325,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/info":
             self._json(404, {"error": "not_found"})
             return
-        stt = _load_stt()
+        stt = _stt  # بدون بارگذاری همزمان مدل: /info باید فوری جواب دهد
         with _engine_lock:
             tts_engine = _tts.get("engine")
             tts_voice = _tts.get("voice")
@@ -335,6 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 "available": True,
                 "stt": {
                     "available": stt["model"] is not None,
+                    "loading": stt["model"] is None and not stt.get("error") and _stt_loading.is_set(),
                     "engine": stt.get("engine"),
                     "model": stt.get("model_name"),
                     "error": stt.get("error"),
@@ -426,6 +428,14 @@ def main() -> int:
     parser.add_argument("--host", default=HOST)
     parser.add_argument("--port", type=int, default=PORT)
     args = parser.parse_args()
+    def _preload():
+        _stt_loading.set()
+        try:
+            _load_stt()
+        finally:
+            _stt_loading.clear()
+
+    threading.Thread(target=_preload, daemon=True).start()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.daemon_threads = True
     logger.info("arman speech service on http://%s:%s", args.host, args.port)

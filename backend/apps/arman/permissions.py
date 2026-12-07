@@ -23,6 +23,12 @@ TOOL_LEVELS = {
     "goals.delete": "CONFIRM",
     "report.daily": "ANALYZE",
     "commitments.status": "READ",
+    "time.now": "READ",
+    "quests.search": "READ",
+    "goals.search": "READ",
+    "commitments.invoices": "READ",
+    "commitments.invoice_decide": "CONFIRM",
+    "commitments.stop": "CONFIRM",
 }
 
 

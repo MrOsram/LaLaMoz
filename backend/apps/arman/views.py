@@ -146,6 +146,20 @@ def _try_shortcut(user, session, text: str, *, kind: str, transcript: str, idem_
     return _message_payload(assistant, extra=extra)
 
 
+def _bad_output(user, session, request_id: str) -> Response:
+    execution.audit(user, "error", session=session, detail={"code": "bad_model_output"}, request_id=request_id)
+    _store(
+        user,
+        session,
+        "assistant",
+        "پاسخی از مدل دریافت نشد که بتوانم مطمئن باشم. لطفاً دوباره بپرس.",
+        is_error=True,
+        meta={"error_code": "bad_model_output", "request_id": request_id},
+    )
+    _touch(session)
+    return _error(502, "پاسخ نامعتبر از مدل؛ دوباره تلاش کن.", "bad_model_output")
+
+
 # ── هستهٔ پیام (مشترک متن/صوت) ──────────────────────────────────────
 
 def _handle_text(
@@ -202,22 +216,17 @@ def _handle_text(
     messages = context.build_messages(session, user)
     try:
         raw_text = brain.complete(context.system_prompt(), messages)
-        parsed = context.validate_model_output(brain.extract_json(raw_text))
     except brain.BrainUnavailable:
         return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
-    except (ValueError, KeyError) as exc:
-        logger.warning("arman bad model output: %s", type(exc).__name__)
-        execution.audit(user, "error", session=session, detail={"code": "bad_model_output"}, request_id=request_id)
-        _store(
-            user,
-            session,
-            "assistant",
-            "پاسخی از مدل دریافت نشد که بتوانم مطمئن باشم. لطفاً دوباره بپرس.",
-            is_error=True,
-            meta={"error_code": "bad_model_output", "request_id": request_id},
-        )
-        _touch(session)
-        return _error(502, "پاسخ نامعتبر از مدل؛ دوباره تلاش کن.", "bad_model_output")
+    try:
+        parsed = context.validate_model_output(brain.extract_json(raw_text))
+    except (ValueError, KeyError, TypeError) as exc:
+        plain = raw_text.strip() if isinstance(raw_text, str) else ""
+        if not plain or plain.startswith(("{", "```")):
+            logger.warning("arman bad model output: %s", type(exc).__name__)
+            return _bad_output(user, session, request_id)
+        # گفت‌وگوی ساده: متن بدون JSON = پاسخ بدون هیچ اقدامی. ابزاری اجرا نمی‌شود.
+        parsed = {"reply": plain[:4000], "action": None, "ui_action": None}
 
     reply = parsed["reply"]
     action = parsed["action"]
@@ -440,9 +449,20 @@ def cancel(request):
     )
 
 
-@api_view(["GET"])
+@api_view(["GET", "DELETE"])
 @permission_classes([IsAuthenticated])
 def history(request):
+    if request.method == "DELETE":
+        raw = request.data.get("session_id") if hasattr(request.data, "get") else None
+        try:
+            sid_val = int(raw)
+        except (TypeError, ValueError):
+            return _error(400, "شناسهٔ نشست نامعتبر است.", "bad_session")
+        deleted, _ = ArmanSession.objects.filter(pk=sid_val, user=request.user).delete()
+        if not deleted:
+            return _error(404, "نشست موردنظر پیدا نشد.", "not_found")
+        execution.audit(request.user, "history.delete", detail={"session": sid_val})
+        return Response(status=204)
     sid = request.query_params.get("session_id")
     session = None
     if sid:
@@ -469,7 +489,8 @@ def history(request):
     ]
     messages = []
     if session:
-        for m in ArmanMessage.objects.filter(session=session).order_by("created_at")[-200:]:
+        recent = list(ArmanMessage.objects.filter(session=session).order_by("-created_at", "-pk")[:200])
+        for m in reversed(recent):
             messages.append(
                 {
                     "id": m.pk,
