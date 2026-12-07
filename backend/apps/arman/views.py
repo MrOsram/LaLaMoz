@@ -201,7 +201,7 @@ def _handle_text(
         return Response(shortcut)
 
     if not brain.available():
-        return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
+        return _error(503, "الان آرمان در دسترس نیست؛ کمی بعد دوباره امتحان کن.", "brain_unavailable")
 
     _store(
         user,
