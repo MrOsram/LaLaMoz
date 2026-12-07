@@ -397,13 +397,20 @@ jobs:
             fi
             rm -f /tmp/arman-tts.wav
           fi
+          MD=/opt/aop/shared/arman-models
+          echo "models_dir=$(ls -la $MD 2>/dev/null | tr '\n' ',' | cut -c1-300)"
+          echo "stt_dir=$(du -sh $MD/faster-whisper-small 2>/dev/null | cut -f1 || echo missing)"
+          echo "fa_voices=$(ls $MD/fa_*.onnx 2>/dev/null | tr '\n' ',' || echo none)"
+          echo "pkgs=$(du -sh /opt/aop/shared/arman-pkgs 2>/dev/null | cut -f1 || echo missing)"
           REMOTE
           )
-          echo "arman_speech_probe=$OUT"
-          if printf '%s' "$OUT" | grep -q 'NOT_UP\|SSH_FAIL'; then
-            echo "::notice title=ARMAN speech::$OUT — سایت سالم است؛ گفتار در دسترس نیست (update.log را ببینید)"
+          # annotation فقط یک خط می‌پذیرد؛ خطوط را به « | » تبدیل می‌کنیم
+          FLAT=$(printf '%s' "$OUT" | tr '\n' '|' | tr -s '|')
+          echo "arman_speech_probe=$FLAT"
+          if printf '%s' "$FLAT" | grep -q 'NOT_UP\|SSH_FAIL'; then
+            echo "::notice title=ARMAN speech::$FLAT — سایت سالم است؛ گفتار در دسترس نیست (update.log را ببینید)"
           else
-            echo "::notice title=ARMAN speech::$OUT"
+            echo "::notice title=ARMAN speech::$FLAT"
           fi
 
       - name: Summary
