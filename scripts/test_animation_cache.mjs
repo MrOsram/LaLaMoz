@@ -33,7 +33,7 @@ try{
  let page;
  async function newPage(){page=await browser.newPage();/* ابزارهای تست از طریق addScriptTag تزریق می‌شوند؛ متا-CSP صفحه آن را بلاک می‌کند.
   bypass فقط برای همین تزریق تستی است — خودِ سیاست CSP با test_csp_hashes/audit_security دست‌نخورده. */
-  await page.setBypassCSP(true);await page.setCacheEnabled(false);await page.setRequestInterception(true);page.on('request',req=>req.url().includes('/chat/completions')?req.abort():req.continue());}
+  await page.setBypassCSP(true);await page.setCacheEnabled(false);await page.setRequestInterception(true);page.on('request',req=>(req.url().includes('/chat/completions')||req.url().startsWith('https://trustseal.enamad.ir/'))?req.abort():req.continue());}
  await newPage();
  const base=`http://127.0.0.1:${server.address().port}`;
  const instrumented=source.replace('views: { FocusWizard','__cacheTest: {ensureLottie, lottieCache}, views: { FocusWizard');

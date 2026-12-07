@@ -5,11 +5,11 @@
     <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
          Harden/redirect policy: docs/reports/security-hardening.md.
          Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-vetMA17ZWOlw94ByvaTKaXZXVmLUET+CRxOL4PxQ3x0=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-vetMA17ZWOlw94ByvaTKaXZXVmLUET+CRxOL4PxQ3x0=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
-    <script src="./assets/js/security-guard.js?v=2"></script>
+    <script src="./assets/js/security-guard.js?v=3"></script>
 <meta name="aop-release" content="development">
 <script src="./assets/js/platform-updates.js?v=6" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -121,8 +121,10 @@
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
 <!-- دسترسی سریع (≡): صفحهٔ تمام‌قاب بدون اسکرول، هم‌هویت با app.css -->
 <link rel="stylesheet" href="./assets/css/quick-access.css?v=9" />
+<link rel="stylesheet" href="./assets/css/enamad.css?v=1" />
 <script src="./assets/js/quick-access.js?v=8" defer></script>
 <script src="./assets/js/commitment-daily.js?v=3" defer></script>
+<script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
   <body data-aop-shell="main">
     <a class="aop-skip" href="#aop-main-content">پرش به محتوای اصلی</a>
@@ -145,5 +147,20 @@
         }, 10000);
       })();
     </script>
+    <footer class="aop-trust-footer aop-noprint" aria-label="نماد اعتماد الکترونیکی">
+      <div class="aop-trust-footer-inner">
+        <div class="aop-trust-seal-group">
+          <div class="aop-enamad-box">
+            <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9122725&Code=8wjrZyWsAKl0rZljve22zjTzRH7z0RkY'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9122725&Code=8wjrZyWsAKl0rZljve22zjTzRH7z0RkY' alt='' style='cursor:pointer' code='8wjrZyWsAKl0rZljve22zjTzRH7z0RkY'></a>
+            <span class="aop-enamad-fallback" aria-hidden="true">اینماد</span>
+          </div>
+          <div class="aop-enamad-copy">
+            <p class="aop-enamad-title">نماد اعتماد الکترونیکی</p>
+            <p class="aop-enamad-sub">برای استعلام اصالت دامنه در سامانه رسمی کلیک کنید</p>
+          </div>
+        </div>
+        <p class="aop-trust-brand-note"><span class="tech">LaLaMoz</span> — پلتفرم مدیریت و تکامل زندگی</p>
+      </div>
+    </footer>
   </body>
 </html>
