@@ -5,7 +5,7 @@
  *   1. Exact verbatim official snippet is present in both index.html (static HTML
  *      for crawlers & onboarded dashboard users) and aop-entry.html (welcome screen
  *      for un-onboarded visitors / payment-gateway reviewers).
- *   2. Both pages load security-guard.js?v=3, enamad.css?v=1, enamad-seal.js?v=1,
+ *   2. Both pages load security-guard.js?v=3, enamad.css?v=2, enamad-seal.js?v=1,
  *      and include https://trustseal.enamad.ir inside CSP img-src (and NOT in script-src/frame-src).
  *   3. enamad.css obeys repo invariants (no transition: all, no font-size < 12px,
  *      no .screen--welcome display override outside .active, prefers-reduced-motion,

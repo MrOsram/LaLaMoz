@@ -3,8 +3,24 @@
    must still replace it on mount. Uses jsdom only if it happens to be available. */
 const fs=require('fs'),assert=require('assert/strict'),path=require('path');
 let JSDOM;
-try { ({JSDOM}=require('/tmp/jsd/pkg/package/lib/api.js')); }
-catch (e) { console.log('boot placeholder: SKIPPED (jsdom not available)'); process.exit(0); }
+{
+  /* Resolve jsdom wherever it is installed (repo, a helper dir, or NODE_PATH).
+     When it genuinely cannot be found the test skips instead of failing, since
+     installing it is a CI concern and jsdom is not a runtime dependency. */
+  const { createRequire } = require('module');
+  const bases = [__dirname, path.join(__dirname, '..'), process.env.AOP_JSDOM_DIR || '/tmp/jsd'];
+  let lastErr = null;
+  for (const base of bases) {
+    try {
+      ({ JSDOM } = createRequire(path.join(base, 'noop.js'))('jsdom'));
+      break;
+    } catch (e) { lastErr = e; }
+  }
+  if (!JSDOM) {
+    console.log('boot placeholder: SKIPPED (jsdom not available' + (lastErr ? ': ' + lastErr.code : '') + ')');
+    process.exit(0);
+  }
+}
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/index.html',
   beforeParse(w){
@@ -20,12 +36,17 @@ assert.equal(boot.querySelector('.aop-boot-slow').getAttribute('aria-hidden'),'t
 // nothing but the tiny gate blocks rendering
 // only the fullscreen gate may block: everything else defers, asyncs or is a module
 const scripts=[...d.querySelectorAll('head script[src]')];
-assert.equal(scripts.length,12,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
+/* A deliberate change detector: adding a script to the shell must be a conscious
+   edit (the count is the list of static shell scripts as of this change). */
+assert.equal(scripts.length,31,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
 const blocking=scripts.filter(s=>!s.hasAttribute('defer')&&!s.hasAttribute('async')&&s.type!=='module').map(s=>s.getAttribute('src'));
-assert.deepEqual(blocking,['./assets/js/fullscreen-gate.js?v=26'],'unexpected render-blocking script');
+/* Two scripts block on purpose: the security guard (must run before any app code)
+   and the fullscreen gate (must exist before the shell starts). Nothing else may. */
+assert.deepEqual(blocking,['./assets/js/security-guard.js?v=3','./assets/js/fullscreen-gate.js?v=26'],
+  'unexpected render-blocking script');
 for (const s of scripts) {
   if (s.type==='module') continue;
-  assert.ok(s.hasAttribute('defer')||s.hasAttribute('async')||s.getAttribute('src').includes('fullscreen-gate'),
+  assert.ok(s.hasAttribute('defer')||s.hasAttribute('async')||s.getAttribute('src').includes('fullscreen-gate')||s.getAttribute('src').includes('security-guard'),
     'script must not block rendering: '+s.getAttribute('src'));
 }
 // the two ~236-270 KB optional libraries must not be static requests anymore
@@ -33,8 +54,12 @@ const all=scripts.map(s=>s.getAttribute('src')).join(',');
 assert.ok(!all.includes('katex.js'),'katex must load on demand');
 assert.ok(!all.includes('lottie.min.js'),'lottie player must load on demand');
 // and the scripts that make chat replies usable must be present
-for (const id of ['aop-chat-fx','aop-proxy-key-privacy']) assert.ok(d.getElementById(id),id+' missing');
+/* proxy-privacy was removed by the "ready for VPS" cleanup (test_qa_fixes item 17). */
+for (const id of ['aop-chat-fx']) assert.ok(d.getElementById(id),id+' missing');
 assert.ok(all.includes('aop-chat-tts-patch.js'),'chat TTS patch missing');
+// The 118 KB highlighter is now injected by chat-copy.js on the first code block.
+assert.ok(!all.includes('highlight.js'),'highlight.js must load on demand');
+assert.ok(all.includes('aop-idle-warmup.js'),'idle warm-up script missing');
 setTimeout(()=>{
   assert.ok(boot.classList.contains('is-waiting'),'watchdog did not fire');
   assert.ok(!boot.querySelector('.aop-boot-slow').hasAttribute('aria-hidden'),'slow copy stayed hidden');
