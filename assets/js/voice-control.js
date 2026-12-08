@@ -82,14 +82,14 @@ liveGuide.addEventListener('toggle',()=>{
 });
 const $=s=>root.querySelector(s),panel=$('.vc-panel'),status=$('.vc-status'),lastText=$('.vc-result span'),startButton=$('.vc-start'),stopButton=$('.vc-stop');
 function openVoicePanel(){
-  openVoicePanel();
+  panel.hidden=false;
   if(typeof panel.showModal==='function'){
     if(!panel.open)panel.showModal();
   }else panel.setAttribute('open','');
 }
 function closeVoicePanel(){
   if(typeof panel.close==='function'&&panel.open)panel.close();
-  closeVoicePanel();
+  panel.hidden=true;
   panel.removeAttribute('open');
 }
 function voicePanelIsOpen(){return panel.open===true||(!panel.hidden&&panel.hasAttribute('open'));}
