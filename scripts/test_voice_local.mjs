@@ -15,6 +15,7 @@ assert(fastChat.includes('همیشه فارسی پاسخ بده'));
 assert(fastChat.includes('صرفِ انگلیسی‌بودن پیام درخواست تغییر زبان نیست'));
 assert(voice.includes('Whisper محلی'));
 assert(voice.includes('role="dialog" aria-modal="true"'));
+assert(voice.includes("!e.closest('.vc-toast')"),'the subtitle modal must not block its own voice command');
 assert(voice.includes('vc-toast-transcript'));
 assert(voice.includes('فرمان‌های شناخته‌شده در مرورگر تفسیر می‌شوند'));
 assert(voice.includes('فقط متن تشخیص‌داده‌شده'));
