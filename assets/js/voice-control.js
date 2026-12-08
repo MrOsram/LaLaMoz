@@ -86,6 +86,8 @@ function openVoicePanel(){
   if(typeof panel.showModal==='function'){
     if(!panel.open)panel.showModal();
   }else panel.setAttribute('open','');
+  const close=$('.vc-close');
+  if(close)try{close.focus({preventScroll:true});}catch(_){}
 }
 function closeVoicePanel(){
   if(typeof panel.close==='function'&&panel.open)panel.close();
@@ -93,7 +95,7 @@ function closeVoicePanel(){
   panel.removeAttribute('open');
 }
 function voicePanelIsOpen(){return panel.open===true||(!panel.hidden&&panel.hasAttribute('open'));}
-let localRecognizer=null, active=false, manualMode=false, generation=0, startupTimer=0, heartbeatTimer=0, lastActivity=0, lastCommand='', lastAt=0;
+let localRecognizer=null, active=false, everStarted=false, manualMode=false, generation=0, startupTimer=0, heartbeatTimer=0, lastActivity=0, lastCommand='', lastAt=0;
 let pendingNavigation=0;
 let targetState=null, tutorialStep='', tutorialObserver=null, tutorialTimer=0, dictation=null, dictationArmTimer=0;
 const TUTORIAL_KEY='aop.voice.tutorial.completed.v1';
@@ -327,7 +329,7 @@ function stop(message='میکروفون خاموش است.'){
   if(recognizer)try{recognizer.stop();}catch(_){}
   toggleFullscreen(false);startButton.disabled=false;stopButton.disabled=true;feedback(message);
 }
-function visibleModal(){return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(e=>!e.closest('.vc-toast')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
+function visibleModal(){return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(e=>!e.closest('#aop-voice-control')&&!e.closest('.vc-toast')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
 function scrollTarget(axis){
   const target=document.elementsFromPoint(innerWidth/2,innerHeight/2).find(e=>!e.closest('#aop-voice-control'));
   for(let e=target;e&&e!==document.body;e=e.parentElement){const st=getComputedStyle(e),value=axis==='x'?st.overflowX:st.overflowY;if(/auto|scroll/.test(value)&&(axis==='x'?e.scrollWidth>e.clientWidth+1:e.scrollHeight>e.clientHeight+1))return e;}
@@ -336,7 +338,7 @@ function scrollTarget(axis){
 function execute(command){
   if(command.type==='stop'){stop('شنیدن فرمان‌ها متوقف شد.');return 'شنیدن متوقف شد.';}
   if(['quest-title','quest-field','quest-confirm','quest-cancel'].includes(command.type)){
-    const dialogs=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(e=>!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+    const dialogs=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(e=>!e.closest('#aop-voice-control')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
     const draft=dialogs.length===1?dialogs[0].querySelector('[data-voice-quest="true"]'):null;
     if(!draft)return 'ابتدا پیش‌نویس ماموریت صوتی را باز کنید.';
     if(command.type==='quest-confirm'&&draft.dataset.hasTitle!=='true')return 'ابتدا عنوان ماموریت را وارد کنید یا بگویید.';
@@ -438,6 +440,7 @@ function showManual(message){
 }
 async function start(){
   if(active)return;
+  everStarted=true;
   /* unlock Web Audio synchronously in the user's tap, before any async microphone/network work */
   try{if(window.AopTTS&&typeof window.AopTTS.unlock==='function')window.AopTTS.unlock();}catch(_){}
   if(!window.isSecureContext){showManual('برای فعال‌سازی میکروفون باید سایت را با HTTPS باز کنی.');return;}
@@ -590,10 +593,8 @@ window.addEventListener('aop:voice-open',()=>{
     return;
   }
   consent.hidden=true;
-  openVoicePanel();           // پنجرهٔ کنترل در مرکز صفحه هنگام فعال‌سازی
+  if(!everStarted)openVoicePanel();
   start();
-  const close=$('.vc-close');
-  if(close)try{close.focus({preventScroll:true});}catch(_){}
 });
 $('.vc-close').addEventListener('click',()=>{closeVoicePanel();restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());
