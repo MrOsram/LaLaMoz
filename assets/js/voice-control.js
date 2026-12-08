@@ -37,7 +37,7 @@ root.innerHTML=`
   </div>
   <div class="vc-live" role="status" aria-live="polite"></div>
   <div class="vc-toast" hidden>
-    <section class="vc-toast-card" role="dialog" aria-modal="false" aria-labelledby="vc-toast-title">
+    <section class="vc-toast-card" role="dialog" aria-modal="true" aria-labelledby="vc-toast-title">
       <header class="vc-toast-head"><span class="vc-kicker">VOICE SUBTITLES</span><button type="button" class="vc-toast-close" aria-label="بستن زیرنویس">بستن</button></header>
       <h2 id="vc-toast-title">زیرنویس فرمان صوتی</h2>
       <p class="vc-toast-transcript" aria-label="متن تشخیص داده‌شده"></p>
@@ -90,13 +90,32 @@ function setStatus(message){
   window.AOPControlState=window.AOPControlState||{};window.AOPControlState.voiceMessage=message;
   window.dispatchEvent(new Event('aop:control-feedback'));
 }
+let subtitleReturnFocus=null;
+function closeSubtitle(){
+  const el=$('.vc-toast');
+  if(!el||el.hidden)return;
+  clearTimeout(toast.timer);
+  el.hidden=true;
+  el.classList.remove('is-out');
+  const target=subtitleReturnFocus;
+  subtitleReturnFocus=null;
+  if(target&&target.isConnected&&typeof target.focus==='function'){
+    try{target.focus({preventScroll:true});}catch(_){try{target.focus();}catch(__){}}
+  }
+}
 function openSubtitle(){
   const el=$('.vc-toast');
   if(!el)return;
-  el.hidden=false;
+  const opening=el.hidden;
+  if(opening){
+    subtitleReturnFocus=document.activeElement;
+    el.hidden=false;
+    const close=$('.vc-toast-close');
+    if(close)try{close.focus({preventScroll:true});}catch(_){}
+  }
   el.classList.remove('is-out');
   clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>{el.classList.add('is-out');toast.timer=setTimeout(()=>{el.hidden=true;el.classList.remove('is-out')},220)},8000);
+  toast.timer=setTimeout(()=>{el.classList.add('is-out');toast.timer=setTimeout(closeSubtitle,220)},8000);
 }
 function showSubtitle(phrase){
   const el=$('.vc-toast');
@@ -111,7 +130,10 @@ function toast(message){
   $('.vc-toast-text').textContent=String(message).slice(0,2000);
   openSubtitle();
 }
-$('.vc-toast-close').addEventListener('click',()=>{clearTimeout(toast.timer);$('.vc-toast').hidden=true;});
+$('.vc-toast-close').addEventListener('click',closeSubtitle);
+root.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('.vc-toast').hidden){event.preventDefault();closeSubtitle();}
+});
 function feedback(message){setStatus(message);toast(message);const draft=document.querySelector('[data-voice-quest] .aop-voice-draft-feedback');if(draft)draft.textContent=message;}
 /* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
    قرارداد test_voice_local: در این فایل هیچ fetch نیست؛ شبکه با AOPArman.ask
