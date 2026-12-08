@@ -28,11 +28,11 @@ class PersianSTTFallbackTests(unittest.TestCase):
         SERVICE.STT_MODEL_DIR = str(self.small)
         SERVICE.STT_FALLBACK_MODEL_DIR = str(self.small)
         SERVICE.STT_GGML = str(self.ggml)
-        SERVICE._stt.update(engine=None, model=None, model_name=None, error=None)
+        SERVICE._stt.update(engine=None, model=None, model_name=None, error=None, fallback_reason=None)
 
     def tearDown(self):
         SERVICE.STT_MODEL_DIR, SERVICE.STT_FALLBACK_MODEL_DIR, SERVICE.STT_GGML = self.old_paths
-        SERVICE._stt.update(engine=None, model=None, model_name=None, error=None)
+        SERVICE._stt.update(engine=None, model=None, model_name=None, error=None, fallback_reason=None)
         self.tempdir.cleanup()
 
     @staticmethod
@@ -72,6 +72,7 @@ class PersianSTTFallbackTests(unittest.TestCase):
         self.assertEqual(result["engine"], "faster-whisper")
         self.assertEqual(result["model_name"], self.small.name)
         self.assertIsNone(result["error"])
+        self.assertIn("simulated GGML load failure", result["fallback_reason"])
 
     def test_uses_small_if_persian_model_file_is_absent(self):
         self.ggml.unlink()
