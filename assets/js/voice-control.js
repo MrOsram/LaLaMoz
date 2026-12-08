@@ -333,7 +333,7 @@ function stop(message='میکروفون خاموش است.'){
   generation++;active=false;manualMode=false;endDictation('دیکته به همراه میکروفون متوقف شد.');closeTarget();tutorialStep='';$('.vc-tutorial-layer').hidden=true;clearTimeout(tutorialTimer);if(tutorialObserver){tutorialObserver.disconnect();tutorialObserver=null;}delete window.AOPVoiceQuestDraft;clearTimeout(startupTimer);clearInterval(heartbeatTimer);startupTimer=0;heartbeatTimer=0;
   const recognizer=localRecognizer;localRecognizer=null;
   if(recognizer)try{recognizer.stop();}catch(_){}
-  toggleFullscreen(false);startButton.disabled=false;stopButton.disabled=true;feedback(message);
+  toggleFullscreen(false);startButton.disabled=false;stopButton.disabled=true;closeVoicePanel();feedback(message);
 }
 function visibleModal(){return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(e=>!e.closest('#aop-voice-control')&&!e.closest('.vc-toast')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
 function scrollTarget(axis){
@@ -441,7 +441,8 @@ function errorMessage(error){
 }
 function showManual(message){
   manualMode=true;
-  if(!panel.hidden){$('.vc-manual').hidden=false;}
+  openVoicePanel();
+  $('.vc-manual').hidden=false;
   feedback(message);
 }
 async function start(){
