@@ -35,6 +35,7 @@
         crusaderMusic.preload = 'auto';
         crusaderMusic.volume = 0.6;
       }
+      if (!crusaderMusic.paused) return; /* در حال پخش است؛ دوباره از صفر نچین */
       crusaderMusic.currentTime = 0;
       var played = crusaderMusic.play();
       if (played && typeof played.catch === 'function') played.catch(function () {});
@@ -47,8 +48,17 @@
       crusaderMusic.currentTime = 0;
     } catch (_) {}
   }
+  function isGameFrame(node) {
+    try {
+      if (!node || node.tagName !== 'IFRAME') return false;
+      var src = node.getAttribute('data-src') || node.getAttribute('src') || '';
+      return /(^\.|\/)\/?game\/index\.html/.test(src) || src.indexOf('/game/') !== -1;
+    } catch (_) { return false; }
+  }
   function onFullscreenChange() {
     var fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || null;
+    /* هر مسیری که بازی را تمام‌صفحه کند (دکمهٔ ≡ یا دکمهٔ خود بازی داخل قاب) → موسیقی */
+    if (fsEl && isGameFrame(fsEl)) { startCrusaderMusic(); return; }
     if (!fsEl) stopCrusaderMusic();
   }
   doc.addEventListener('fullscreenchange', onFullscreenChange);
@@ -245,14 +255,15 @@
       if (e.target === el) { close(); return; }
       /* تمام‌صفحهٔ بازی: iframe پخش زنده تمام‌صفحه می‌شود (هم‌مبدأ، بدون پنجرهٔ جدید) */
       if (e.target.closest('[data-live-fs]')) {
-        startCrusaderMusic();
         var fr = el.querySelector('.aop-qa-live-frame');
         var stg = fr && fr.closest ? fr.closest('.aop-qa-live-stage') : null;
         if (stg && stg.classList.contains('is-blocked')) {
-          /* frame blocked by X-Frame-Options → same-origin popup (gesture ok) */
+          /* قاب مسدود است → پنجرهٔ جدا؛ موسیقی اینجا (پنجرهٔ بازکننده) پخش می‌شود تا دوباره‌صا نباشد */
+          startCrusaderMusic();
           try { root.open('./game/index.html?embed=1', '_blank'); } catch (_) {}
           return;
         }
+        startCrusaderMusic();
         if (fr && fr.requestFullscreen) { try { fr.requestFullscreen(); } catch (_) {} }
         return;
       }
