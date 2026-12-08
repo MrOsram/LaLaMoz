@@ -172,6 +172,7 @@ try {
     throw new Error('Voice control panel is not a centered compact modal: ' + JSON.stringify(panelMetrics));
   }
   await page.waitForFunction(() => !!window.__voiceMicStarted && !!window.AOPControlState?.voice);
+  await page.waitForFunction(() => document.querySelector('.vc-panel')?.open === true, { timeout: 3000 });
   const speak = async text => {
     const before = await page.evaluate(() => window.__voiceTranscribeCount);
     await page.evaluate(t => { window.__voiceTranscript=t; window.__voiceSpeechFrames=7; }, text);
@@ -211,10 +212,11 @@ try {
   await page.waitForSelector('.aop-fs-page');
   await speak('برو به خانه');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page'));
+  await page.waitForFunction(()=>document.querySelector('.vc-panel')?.open===true, {timeout:3000});
   await speak('برو به سلامت سپس ثبت خوراک را بزن');
   await page.waitForFunction(() => location.hash==='#/health');
   await new Promise(r=>setTimeout(r,900));
-  if(!await page.evaluate(()=>document.querySelector('.vc-live').textContent.includes('اجرا شد')))throw new Error('Compound target did not execute');
+  if(!await page.evaluate(()=>window.AOPControlState?.voiceMessage?.includes('اجرا شد')))throw new Error('Compound target did not execute: '+String(window.AOPControlState?.voiceMessage||''));
   // No confirmation bypass: an unknown write button, reached via a synonym, waits.
   await page.evaluate(() => {
     for(const e of document.querySelectorAll('[role="dialog"]')) e.closest('[class*="layer"]')?.setAttribute('hidden','');
@@ -248,11 +250,13 @@ try {
   await page.evaluate(()=>{const el=document.querySelector('#aop-meal-input');el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-meal-input"]').click());
   await page.waitForFunction(()=>window.AOPControlState.dictationTarget==='aop-meal-input',{timeout:8000});
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('دو قاشق بستنی خوردم');
   await page.waitForFunction(()=>document.querySelector('#aop-meal-input').value.includes('بستنی'),{timeout:8000});
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-activity-text"]').click());
   await page.waitForFunction(()=>window.AOPControlState.dictationTarget==='aop-activity-text',{timeout:8000});
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await speak('سی دقیقه پیاده روی کردم');
   await page.waitForFunction(()=>document.querySelector('#aop-activity-text').value.includes('پیاده'),{timeout:8000});
   if(aiRequests)throw new Error('Voice interpretation made AI requests');
