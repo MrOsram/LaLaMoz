@@ -119,6 +119,7 @@ async function dismissOverlays() {
 await page.goto(`${base}/index.html?skip-entry=1`, { waitUntil: 'domcontentloaded', timeout: 45000 });
 await page.evaluate(() => {
   localStorage.setItem('aop.site-tour.v1','seen');
+  localStorage.setItem('aop.voice.tutorial.completed.v1','1');
   localStorage.setItem('aop.state.v1', JSON.stringify({
     v: 1, profile: { name: 'آرمان', focus: '' },
     settings: { onboarded: true, modules: {}, accent: 'cyan' },
@@ -155,31 +156,27 @@ try {
     },
     { timeout: 8000 },
   );
-  const panelHandle = await page.waitForFunction(() => {
-    const panel = document.querySelector('.vc-panel');
-    if (!panel || panel.hidden) return false;
-    const rect = panel.getBoundingClientRect();
-    if (panel.tagName !== 'DIALOG' || !panel.open || panel.getAttribute('role') !== 'dialog' || panel.getAttribute('aria-modal') !== 'true') return false;
-    return {
-      x: rect.x, y: rect.y, width: rect.width, height: rect.height,
-      viewportWidth: innerWidth, viewportHeight: innerHeight,
-    };
-  }, { timeout: 3000 });
-  const panelMetrics = await panelHandle.jsonValue();
-  if (Math.abs(panelMetrics.x + panelMetrics.width / 2 - panelMetrics.viewportWidth / 2) > 4 ||
-      Math.abs(panelMetrics.y + panelMetrics.height / 2 - panelMetrics.viewportHeight / 2) > 4 ||
-      panelMetrics.height >= panelMetrics.viewportHeight * 0.9) {
-    throw new Error('Voice control panel is not a centered compact modal: ' + JSON.stringify(panelMetrics));
-  }
+  await page.waitForFunction(() => document.querySelector('.vc-panel')?.open !== true, { timeout: 3000 });
   await page.waitForFunction(() => !!window.__voiceMicStarted && !!window.AOPControlState?.voice);
-  await page.waitForFunction(() => document.querySelector('.vc-panel')?.open === true, { timeout: 3000 });
+  if(await page.$eval('.vc-panel',panel=>panel.open))throw new Error('Routine voice activation unexpectedly opened the controller modal');
   const speak = async text => {
     const before = await page.evaluate(() => window.__voiceTranscribeCount);
     await page.evaluate(t => { window.__voiceTranscript=t; window.__voiceSpeechFrames=7; }, text);
     await page.waitForFunction(n => window.__voiceTranscribeCount>n, {timeout:12000}, before);
-    await page.waitForFunction(t => document.querySelector('.vc-toast-transcript')?.textContent===t, {timeout:12000}, text);
+    if(await page.$('.vc-toast-transcript'))throw new Error('Voice transcript must not be shown in the assistant reply area');
   };
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
+  await page.waitForFunction(()=>!!window.AOP?.TTS&&!!window.AOPArman);
+  await page.evaluate(()=>{
+    window.__spokenReply=null;
+    window.AOP.TTS.speakVoiceReply=(text,lang)=>{window.__spokenReply={text,lang};};
+    window.AOPArman.ask=(_prompt,done)=>done(null,{reply:'پاسخ آزمایشی آرمان'});
+  });
+  await speak('این یک پرسش آزمایشی آزاد است');
+  await page.waitForFunction(()=>document.querySelector('.vc-toast-text')?.textContent==='پاسخ آزمایشی آرمان');
+  if(await page.evaluate(()=>window.__spokenReply?.text)!=='پاسخ آزمایشی آرمان')throw new Error('AI reply was not sent to the local voice player');
+  if(await page.evaluate(()=>window.__spokenReply?.lang)!=='fa')throw new Error('Default Persian reply did not select Persian TTS');
+  await page.evaluate(()=>document.querySelector('.vc-toast-close').click());
   if(process.env.AOP_SCREENSHOT)await (await page.$('.aop-voice-header-trigger')).screenshot({path:process.env.AOP_SCREENSHOT});
   const activeColor=await page.$eval('.aop-voice-header-trigger',el=>({background:getComputedStyle(el).backgroundColor,animation:getComputedStyle(el).animationName}));
   if(activeColor.background!=='rgba(239, 68, 68, 0.1)'||activeColor.animation!=='none')throw new Error('Active voice button is not subtle static red');
@@ -187,9 +184,7 @@ try {
   const beforeFirst = await page.evaluate(()=>window.__voiceTranscribeCount);
   await page.evaluate(()=>{window.__voiceTranscript='برو به خانه';window.__voiceSpeechFrames=7;});
   await page.waitForFunction(n=>window.__voiceTranscribeCount>n,{timeout:12000},beforeFirst);
-  await page.waitForFunction(()=>document.querySelector('.vc-toast-transcript')?.textContent==='برو به خانه',{timeout:12000});
-  const modalMetrics=await page.$eval('.vc-toast-card',el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,font:getComputedStyle(document.querySelector('.vc-toast-transcript')).fontSize}));
-  if(modalMetrics.width<320||parseFloat(modalMetrics.font)<22)throw new Error('Voice subtitle modal is too small');
+  if(await page.$eval('.vc-toast',el=>!el.hidden))throw new Error('Recognized commands must not open an assistant reply overlay');
   await page.evaluate(()=>document.querySelector('.vc-toast-close').click());
   await page.evaluate(()=>document.querySelector('.aop-voice-header-trigger').click());
   await page.waitForFunction(()=>!window.AOPControlState.voice);
@@ -212,7 +207,7 @@ try {
   await page.waitForSelector('.aop-fs-page');
   await speak('برو به خانه');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page'));
-  await page.waitForFunction(()=>document.querySelector('.vc-panel')?.open===true, {timeout:3000});
+  if(await page.$eval('.vc-panel',panel=>panel.open))throw new Error('Routine voice commands must not reopen the controller modal');
   await speak('برو به سلامت سپس ثبت خوراک را بزن');
   await page.waitForFunction(() => location.hash==='#/health');
   await new Promise(r=>setTimeout(r,900));
@@ -253,19 +248,19 @@ try {
   await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('دو قاشق بستنی خوردم');
-  await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&document.querySelector('.vc-toast-card')?.getAttribute('aria-modal')==='false',{timeout:3000});
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&document.querySelector('.vc-toast-card')?.getAttribute('role')!=='dialog',{timeout:3000});
   await page.waitForFunction(()=>document.querySelector('#aop-meal-input').value.includes('بستنی'),{timeout:8000});
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-activity-text"]').click());
   await page.waitForFunction(()=>window.AOPControlState.dictationTarget==='aop-activity-text',{timeout:8000});
   await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await speak('سی دقیقه پیاده روی کردم');
-  await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&document.querySelector('.vc-toast-card')?.getAttribute('aria-modal')==='false',{timeout:3000});
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&document.querySelector('.vc-toast-card')?.getAttribute('role')!=='dialog',{timeout:3000});
   await page.waitForFunction(()=>document.querySelector('#aop-activity-text').value.includes('پیاده'),{timeout:8000});
   if(aiRequests)throw new Error('Voice interpretation made AI requests');
   if(errors.length)throw new Error('JavaScript error in voice browser test');
   if(await page.evaluate(()=>window.__voiceTranscribeCount)<10)throw new Error('Local Whisper endpoint was not used for all voice segments');
   if(await page.evaluate(()=>!!window.__voiceTest))throw new Error('Legacy browser SpeechRecognition mock was used');
-  console.log('PASS — local Whisper transcription, large centered subtitle modal, compound navigation, aliases, write confirmation, dictation and stop behavior.');
+  console.log('PASS — local Whisper transcription, non-modal AI-only reply surface, compound navigation, aliases, write confirmation, dictation and stop behavior.');
 } finally {
   await browser.close();
   await new Promise(r=>server.close(r));

@@ -500,6 +500,7 @@
       this.current = null;
       this.voices = [];
       this.audioCtx = null;
+      this.requestController = null;
       if (HAS_SPEECH) {
         const load = () => {
           try { this.voices = window.speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; }
@@ -721,6 +722,8 @@
       if (item.lang !== 'fa' || gen !== this.gen) return false;
       if (this.localTtsFailureUntil && Date.now() < this.localTtsFailureUntil) return false;
 
+      const controller = new AbortController();
+      this.requestController = controller;
       let csrf = '';
       try {
         const match = String(document.cookie || '').match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -732,6 +735,7 @@
           const tokenResponse = await fetch('/api/v1/auth/csrf/', {
             credentials: 'same-origin',
             cache: 'no-store',
+            signal: controller.signal,
           });
           if (!tokenResponse.ok) throw new Error('csrf_unavailable');
           const tokenData = await tokenResponse.json();
@@ -747,6 +751,7 @@
             'X-CSRFToken': csrf,
           },
           body: JSON.stringify({ text: String(text).slice(0, 1800) }),
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error('local_tts_' + response.status);
         const blob = await response.blob();
@@ -763,8 +768,10 @@
         }
       } catch (e) {
         /* no secret or user text is logged; remote TTS fallback is disabled for privacy */
-        this.localTtsFailureUntil = Date.now() + 15000;
+        if (gen === this.gen) this.localTtsFailureUntil = Date.now() + 15000;
         return false;
+      } finally {
+        if (this.requestController === controller) this.requestController = null;
       }
     }
 
@@ -868,6 +875,10 @@
     stop() {
       this.gen += 1;
       this.queue = [];
+      if (this.requestController) {
+        try { this.requestController.abort(); } catch (e) { /* already settled */ }
+        this.requestController = null;
+      }
       this.paused = false;
       this.busy = false;
       if (HAS_SPEECH) window.speechSynthesis.cancel();

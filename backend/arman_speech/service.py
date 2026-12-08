@@ -119,6 +119,14 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             # Wider beam than the previous greedy search (beam_size=1) consistently improves
             # Persian transcription accuracy at a small CPU cost.
             beam_size=5,
+            # Preserve short function words around commands and add modest edge padding to
+            # handle clipped recorder boundaries without carrying silence into decoding.
+            vad_parameters={
+                "threshold": 0.35,
+                "min_speech_duration_ms": 100,
+                "min_silence_duration_ms": 250,
+                "speech_pad_ms": 180,
+            },
             # Re-enable faster-whisper's confidence fallback. If the first greedy pass looks
             # low-confidence (high compression ratio / low log-prob), it re-decodes at higher
             # temperatures. This recovers hard or noisy utterances without slowing down clean
@@ -128,7 +136,12 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             condition_on_previous_text=False,
             # Anchor decoding to this app's Persian command domain so common words/commands
             # are spelled the way the rest of the app expects them.
-            initial_prompt="رونویسی گفتار فارسی فرمان‌های برنامهٔ لالاموز است.",
+            initial_prompt=(
+                "رونویسی دقیق گفتار فارسی محاوره‌ای ایران است؛ متن را بدون خلاصه‌سازی بنویس. "
+                "نام‌های برنامه: لالاموز، سلامت، خوراک، ماموریت‌ها، آینده‌نگری، جعبه جادویی، "
+                "نقشه ذهنی، تنظیمات، آرمان. عبارت‌های رایج: برو به سلامت، ثبت خوراک، "
+                "توقف شنیدن، شروع دیکته، پایان دیکته، تایید فرمان."
+            ),
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(parts).strip()
