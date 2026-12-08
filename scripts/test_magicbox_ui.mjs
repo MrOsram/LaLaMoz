@@ -316,9 +316,10 @@ test("دکمهٔ فرمان صوتی: برچسب همیشه دیده می‌شو
 test("دکمهٔ فرمان صوتی: کلید دوحالته با مودال مرکزی", () => {
   const src = readFileSync(new URL("../assets/js/voice-control.js", import.meta.url), "utf8");
   const css = readFileSync(new URL("../assets/css/voice-control.css", import.meta.url), "utf8");
-  const m = src.match(/addEventListener\('aop:voice-open'[\s\S]{0,700}?\}\);/);
-  assert.ok(m, "شنوندهٔ aop:voice-open پیدا نشد");
-  const body = m[0];
+  const start = src.indexOf("window.addEventListener('aop:voice-open'");
+  const end = src.indexOf("$('.vc-close').addEventListener", start);
+  assert.ok(start >= 0 && end > start, "شنوندهٔ aop:voice-open پیدا نشد");
+  const body = src.slice(start, end);
   assert.match(body, /stop\(/, "کلیک دوم باید شنیدن را خاموش کند");
   assert.match(body, /start\(\)/, "کلیک اول باید شنیدن را روشن کند");
   assert.match(body, /consent\.hidden\s*=\s*true/, "رضایت‌نامهٔ قبلی باید بسته شود");
