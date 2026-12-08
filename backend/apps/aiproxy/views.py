@@ -229,7 +229,7 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
         lease_token = pool.reserve(
             key,
             max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
-            lease_seconds=float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30) + 10.0,
+            lease_seconds=min(float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30), float(getattr(settings, "AI_CHAT_TIMEOUT", 30) or 30)) + 10.0,
         )
         if lease_token is None:
             return {"key": key, "model": model, "busy": True}
