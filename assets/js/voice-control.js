@@ -116,6 +116,26 @@ function feedback(message){setStatus(message);toast(message);const draft=documen
 /* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
    قرارداد test_voice_local: در این فایل هیچ fetch نیست؛ شبکه با AOPArman.ask
    (arman.js) انجام می‌شود و همین‌جا فقط وضعیت/پاسخ نمایش داده می‌شود. ── */
+function requestedReplyVoiceLanguage(value){
+  const text=String(value||'');
+  const rules=[
+    [/\b(?:in|speak|reply|answer)\s+english\b|please\s+speak\s+english|به انگلیسی|به زبان انگلیسی|انگلیسی صحبت کن|انگلیسی جواب بده|پاسخ انگلیسی بده/i,'en'],
+    [/\b(?:in|speak|reply|answer)\s+german\b|به آلمانی|به زبان آلمانی|آلمانی جواب بده/i,'de'],
+    [/\b(?:in|speak|reply|answer)\s+french\b|به فرانسوی|به فرانسه|به زبان فرانسوی|فرانسوی جواب بده/i,'fr'],
+    [/\b(?:in|speak|reply|answer)\s+spanish\b|به اسپانیایی|به زبان اسپانیایی|اسپانیایی جواب بده/i,'es'],
+    [/\b(?:in|speak|reply|answer)\s+arabic\b|به عربی|به زبان عربی|عربی جواب بده/i,'ar'],
+    [/\b(?:in|speak|reply|answer)\s+russian\b|به روسی|به زبان روسی|روسی جواب بده/i,'ru'],
+    [/\b(?:in|speak|reply|answer)\s+turkish\b|به ترکی|به زبان ترکی|ترکی جواب بده/i,'tr'],
+    [/\b(?:in|speak|reply|answer)\s+chinese\b|به چینی|به زبان چینی|چینی جواب بده/i,'zh'],
+    [/\b(?:in|speak|reply|answer)\s+japanese\b|به ژاپنی|به زبان ژاپنی|ژاپنی جواب بده/i,'ja'],
+    [/\b(?:in|speak|reply|answer)\s+italian\b|به ایتالیایی|به زبان ایتالیایی|ایتالیایی جواب بده/i,'it'],
+    [/\b(?:in|speak|reply|answer)\s+portuguese\b|به پرتغالی|به زبان پرتغالی|پرتغالی جواب بده/i,'pt'],
+    [/\b(?:in|speak|reply|answer)\s+hindi\b|به هندی|به زبان هندی|هندی جواب بده/i,'hi'],
+  ];
+  const match=rules.find(([pattern])=>pattern.test(text));
+  return match?match[1]:'fa';
+}
+
 let armanBusy=false;
 function hasArmanBridge(){
   return !!(window.AOPArman&&typeof window.AOPArman.ask==='function');
@@ -137,8 +157,7 @@ function runArman(phrase){
         return;
       }
       feedback(data.reply);
-      const explicitEnglish=/\b(?:in english|english please|speak english)\b|به انگلیسی|انگلیسی صحبت کن|به زبان انگلیسی/i.test(String(phrase||''));
-      const speechLanguage=explicitEnglish?'en':'fa';
+      const speechLanguage=requestedReplyVoiceLanguage(phrase);
       const tts=window.AOP&&window.AOP.TTS;
       if(tts&&typeof tts.isEnabled==='function'&&!tts.isEnabled())return;
       if(tts&&typeof tts.speak==='function')tts.speak(data.reply,speechLanguage);
