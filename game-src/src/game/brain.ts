@@ -209,7 +209,7 @@ export function formatSnapshotForPrompt(s: KingdomSnapshot): string {
     `FOOD:${s.food} ALE:${s.ale} POP:${s.pop}/${s.cap} IDLE:${s.idlePeasants}`,
     `ARMY:${s.army}(${s.armyBreakdown}) POPR:${s.popularity} TAX:L${s.taxLevel} RATION:L${s.rationLevel}`,
     s.platformPulse != null ? `PLT:${s.platformPulse}` : '',
-    s.life ? `LIFE: literacy ${s.life.literacy}%, simulated diabetes ${s.life.diabetes}%` : '',
+    s.life ? `LIFE: literacy ${s.life.literacy}%, simulated diabetes ${s.life.diabetes}%, water days ${s.life.waterDays}, sleep days ${s.life.sleepDays}, short sleep days ${s.life.shortSleepDays}, exercise minutes ${s.life.workoutMinutes}, meal days ${s.life.mealDays}, completed tasks ${s.life.doneTasks}, failed tasks ${s.life.failedTasks}, cleared projects ${s.life.clearedProjects}` : '',
     `B:${s.buildingsTotal}+${s.wallsBuilt}w TERR:${s.territory} Q:${s.queuedCount}`,
     notable ? `BLD:${notable}` : '',
     s.recentEvents.length ? `EV:${s.recentEvents.slice(-2).join('|')}` : '',
