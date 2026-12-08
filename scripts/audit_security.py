@@ -47,10 +47,6 @@ CONNECT_HOSTS = [
     ("https://coarena.ai/api/v1/", "existing AI gateway used by app.js (AIBase)"),
     ("https://translate.google.com", "existing cloud-TTS fallback (aop-workout.js speakCloud)"),
     ("https://translate.googleapis.com", "existing cloud-TTS fallback (second endpoint)"),
-    # «آرمان محلی» (arman-local.js): فقط وزن‌های مدل متن‌باز پس از رضایت صریح کاربر
-    # (≈۵۱۲MB یک‌بار)؛ هیچ داده‌ای از گفتگو ارسال نمی‌شود. آینه برای مناطقی که HF در دسترس نیست.
-    ("https://huggingface.co", "local fallback model weights only (arman-local.js, user-consented)"),
-    ("https://hf-mirror.com", "mirror for the same model files when HF is unreachable"),
 ]
 MEDIA_HOSTS = [
     ("https://translate.google.com", "cloud-TTS audio element (media-src)"),
@@ -113,10 +109,6 @@ TEXT_ONLY_HOSTS = {
     "tailwindcss.com": "MIT licence banner comment in app.css (string only)",
     "www.w3.org": "SVG/MathML/XHTML namespace identifiers used by katex, lottie and React (never fetched)",
     "lalamoz.ir": "the site's own apex domain — canonical/og:url metadata only, never fetched as an asset",
-    "cdn.jsdelivr.net": "default wasmPaths string inside the vendored transformers bundle — always overridden to same-origin vendor/ai/ at runtime (arman-local.js)",
-    "developer.mozilla.org": "documentation URL string inside the vendored transformers bundle (never fetched)",
-    "gist.github.com": "documentation URL string inside the vendored transformers bundle (never fetched)",
-    "web.dev": "documentation URL string inside the vendored transformers bundle (never fetched)",
 }
 
 # Vendored libraries: third-party code kept byte-for-byte, with the reason it is safe.

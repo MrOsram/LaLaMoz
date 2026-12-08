@@ -5,7 +5,7 @@
     <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
          Harden/redirect policy: docs/reports/security-hardening.md.
          Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-OT9RmcpDEOmiCYFrxxq8hf7HkwNGXo+FuYu+5gtINLg=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com https://huggingface.co https://hf-mirror.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-OT9RmcpDEOmiCYFrxxq8hf7HkwNGXo+FuYu+5gtINLg=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -126,7 +126,6 @@
 <link rel="stylesheet" href="./assets/css/enamad.css?v=1" />
 <script src="./assets/js/quick-access.js?v=10" defer></script>
 <script src="./assets/js/commitment-daily.js?v=5" defer></script>
-<script type="module" src="./assets/js/arman-local.js?v=1"></script>
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
   <body data-aop-shell="main">

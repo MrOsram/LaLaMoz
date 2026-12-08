@@ -324,20 +324,3 @@ user action, and that the checks which prove it now run on every push.
 CSP سایت هم `frame-src 'self'` شد (قبلاً `'none'`) — فقط قاب‌های هم‌مبدأ مجاز. هر iframe
 دیگری همچنان در همان لحظهٔ تزریق حذف و در `aop:security-block` با `embedded-content` ثبت
 می‌شود (تست‌های `test_security_guard.js` و `test_security_browser.mjs` بدون تغییر سبز می‌مانند).
-
-## مدل محلی آرمان (2026-12-08) — دو میزبان connect-src جدید
-
-- **چرا:** وقتی سرور در دسترس نیست، `assets/js/arman-local.js` یک مدل متن‌باز
-  (`onnx-community/Qwen2.5-0.5B-Instruct`، Apache-2.0) را روی CPU دستگاه اجرا می‌کند
-  تا پاسخِ صادقانهٔ برچسب‌خوردهٔ «محلی» بدهد؛ بدون شبکه هم کار می‌کند.
-- **میزبان‌های جدید فقط برای `connect-src`:** `https://huggingface.co` و
-  `https://hf-mirror.com` — فقط GET فایل‌های مدل/توکنایزر؛ **هیچ داده‌ای از
-  گفتگو یا حساب کاربر به آن‌ها فرستاده نمی‌شود** (خروجی مدل همیشه محلی است).
-- **رضایت:** دانلود (≈۵۱۲MB یک‌بار) فقط پس از تأیید صریح کاربر و با نمایش
-  حجم؛ انتخاب در `localStorage` ذخیره می‌شود. ردِ کاربر = همان خطای صادقانهٔ سرور.
-- **بدون CDN برای اسکریپت:** runtime (`transformers.web.min.js` + wasm/mjs
-  onnxruntime) داخل `assets/js/vendor/ai/` است و از خود سایت بارگذاری می‌شود
-  (پروانه‌ها: Apache-2.0 / MIT — نگاه کن به `THIRD-PARTY.md` همان پوشه).
-- **بدون WebGPU/COOP/COEP:** تک‌نخه (`numThreads=1`) روی همهٔ مرورگرها.
-- `scripts/audit_security.py` → `CONNECT_HOSTS` به‌روز شد (اسکریپت‌ها همچنان فقط `'self'`).
-
