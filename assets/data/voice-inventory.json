@@ -338,6 +338,12 @@
       ]
     },
     {
+      "text": "» را خواسته است؛ متنِ طبیعی پاسخ را به همان زبان بنویس و ساختار JSON/ابزار را دست نزن.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "،",
       "sources": [
         "aop-entry.html",
@@ -9738,6 +9744,12 @@
       "text": "کادر «",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "کاربر صریحاً پاسخ به زبان «",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {

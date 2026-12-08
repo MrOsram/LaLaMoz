@@ -4,6 +4,7 @@ import {candidates, currentScope, isAvailable, needsConfirmation, isTextControl,
 import {canDictate, insertDictation} from './voice-dictation.js?v=2';
 import {safeSpeechAlternative} from './voice-alternatives.js?v=8';
 import {isDuplicateVoiceResult} from './voice-timing.js?v=3';
+import './reply-lang.js?v=1';
 import {createLocalVoiceRecognizer} from './voice-stt.js?v=3';
 
 /* ضبط صدا با اجازهٔ صریح کاربر؛ STT فقط با Whisper خودمیزبان LaLaMoz انجام می‌شود. */
@@ -122,26 +123,25 @@ function feedback(message){setStatus(message);const draft=document.querySelector
 /* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
    قرارداد test_voice_local: در این فایل هیچ fetch نیست؛ شبکه با AOPArman.ask
    (arman.js) انجام می‌شود و همین‌جا فقط وضعیت/پاسخ نمایش داده می‌شود. ── */
-function requestedReplyVoiceLanguage(value){
-  const text=String(value||'');
-  const rules=[
-    [/\b(?:in|speak|reply|answer)\s+english\b|please\s+speak\s+english|به انگلیسی|به زبان انگلیسی|انگلیسی صحبت کن|انگلیسی جواب بده|پاسخ انگلیسی بده/i,'en'],
-    [/\b(?:in|speak|reply|answer)\s+german\b|به آلمانی|به زبان آلمانی|آلمانی جواب بده/i,'de'],
-    [/\b(?:in|speak|reply|answer)\s+french\b|به فرانسوی|به فرانسه|به زبان فرانسوی|فرانسوی جواب بده/i,'fr'],
-    [/\b(?:in|speak|reply|answer)\s+spanish\b|به اسپانیایی|به زبان اسپانیایی|اسپانیایی جواب بده/i,'es'],
-    [/\b(?:in|speak|reply|answer)\s+arabic\b|به عربی|به زبان عربی|عربی جواب بده/i,'ar'],
-    [/\b(?:in|speak|reply|answer)\s+russian\b|به روسی|به زبان روسی|روسی جواب بده/i,'ru'],
-    [/\b(?:in|speak|reply|answer)\s+turkish\b|به ترکی|به زبان ترکی|ترکی جواب بده/i,'tr'],
-    [/\b(?:in|speak|reply|answer)\s+chinese\b|به چینی|به زبان چینی|چینی جواب بده/i,'zh'],
-    [/\b(?:in|speak|reply|answer)\s+japanese\b|به ژاپنی|به زبان ژاپنی|ژاپنی جواب بده/i,'ja'],
-    [/\b(?:in|speak|reply|answer)\s+italian\b|به ایتالیایی|به زبان ایتالیایی|ایتالیایی جواب بده/i,'it'],
-    [/\b(?:in|speak|reply|answer)\s+portuguese\b|به پرتغالی|به زبان پرتغالی|پرتغالی جواب بده/i,'pt'],
-    [/\b(?:in|speak|reply|answer)\s+hindi\b|به هندی|به زبان هندی|هندی جواب بده/i,'hi'],
-  ];
-  const match=rules.find(([pattern])=>pattern.test(text));
-  return match?match[1]:'fa';
+/* زبانِ پاسخ از قانون مشترک می‌آید (assets/js/reply-lang.js): پیش‌فرض فارسی،
+   استثنا فقط درخواست صریح کاربر. اگر ماژول بارگذاری نشده باشد، محافظه‌کارانه
+   فارسی می‌ماند و هیچ‌وقت خودسرانه زبان عوض نمی‌شود. */
+function replyLanguageOf(value){
+  const api=window.AopReplyLang||window.AopLang;
+  if(api&&typeof api.forReply==='function')return api.normalize(api.forReply(value));
+  return 'fa';
 }
-
+function replyVoiceLanguage(phrase,reply){
+  const api=window.AopReplyLang||window.AopLang;
+  const requested=replyLanguageOf(phrase);
+  if(requested!=='fa')return requested;
+  /* پاسخ فارسی است؛ اگر کل پاسخ به زبان دیگری نوشته شده باشد، صدای همان زبان. */
+  if(api&&typeof api.languageOf==='function'){
+    const actual=api.normalize(api.languageOf(reply));
+    if(actual!=='fa')return actual;
+  }
+  return 'fa';
+}
 let armanBusy=false;
 function hasArmanBridge(){
   return !!(window.AOPArman&&typeof window.AOPArman.ask==='function');
@@ -163,7 +163,7 @@ function runArman(phrase){
         return;
       }
       showAssistantReply(data.reply);
-      const speechLanguage=requestedReplyVoiceLanguage(phrase);
+      const speechLanguage=replyVoiceLanguage(phrase,data.reply);
       const tts=window.AOP&&window.AOP.TTS;
       /* کاربر همین حالا فرمان صوتی را فعال کرده است؛ پاسخ آرمان باید شنیدنی باشد،
          حتی اگر autoplay چت یا صدای تمرین خاموش باشد. این مسیر فقط برای پاسخ صوتی آرمان است. */
