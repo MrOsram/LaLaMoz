@@ -74,7 +74,12 @@ def _load_stt():
 
                 logger.info("loading faster-whisper from %s", STT_MODEL_DIR)
                 t0 = time.time()
-                model = WhisperModel(STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=2)
+                # Use as many cores as the box has (capped) so a single clip decodes faster;
+                # the STT semaphore already limits concurrent transcriptions to one.
+                _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
+                model = WhisperModel(
+                    STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
+                )
                 _stt.update(engine="faster-whisper", model_name=os.path.basename(STT_MODEL_DIR))
                 _stt["model"] = model
                 logger.info("faster-whisper ready in %.1fs", time.time() - t0)
@@ -112,6 +117,10 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             io.BytesIO(audio),
             language="fa",
             beam_size=1,
+            # Single-pass decode: skip faster-whisper's temperature-fallback re-decode loop.
+            # The fallback only runs when the first pass looks low-confidence; for clean
+            # command-style speech it just doubles latency with no accuracy benefit.
+            temperature=0.0,
             vad_filter=True,
             condition_on_previous_text=False,
         )
