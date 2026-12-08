@@ -108,8 +108,10 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
 | Variable | `AI_MODEL` *(اختیاری)* | پیش‌فرض: `puta` |
 | Variable | `AI_AUTH_SCHEME` *(اختیاری)* | پیش‌فرض: `bearer` |
 
-ارائه‌دهندهٔ بالا اولویت اول است. اگر خطا بدهد، استخر قدیمی `AI_UPSTREAM_KEY(S)` با
-`AI_UPSTREAM_BASE` به‌عنوان پشتیبان استفاده می‌شود. کلید تازه را در **Actions Secret**
+مدل `puta` همیشه اولین تلاش است؛ اگر پاسخ معتبر ندهد، مدل‌های فهرست‌شده در
+`AI_MODEL_FALLBACKS` به‌ترتیب امتحان می‌شوند و پس از آن استخر قدیمی
+`AI_UPSTREAM_KEY(S)` با `AI_UPSTREAM_BASE` وارد عمل می‌شود. درخواست چت به مسیر
+`/chat/completions` با متد **POST** ارسال می‌شود. کلید تازه را در **Actions Secret**
 با نام دقیق `AI_API_KEY` قرار دهید؛ مقدار آن را در Variable یا فایل مخزن نگذارید.
 چون workflow از Environment با نام `production` استفاده می‌کند، اگر Secret هم‌نامی
 در همان Environment تعریف شده باشد، همان مقدار Environment اعمال می‌شود.
