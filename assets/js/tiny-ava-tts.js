@@ -18,8 +18,8 @@
 
   const scriptUrl = document.currentScript && document.currentScript.src;
   const workerUrl = scriptUrl
-    ? new URL('./tiny-ava-worker.js', scriptUrl).href
-    : './assets/js/tiny-ava-worker.js';
+    ? new URL('./tiny-ava-worker.js?v=1', scriptUrl).href
+    : './assets/js/tiny-ava-worker.js?v=1';
 
   let worker = null;
   let loadPromise = null;
