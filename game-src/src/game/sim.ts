@@ -1,3 +1,4 @@
+import { readPlatformScore } from './platform';
 import {
   BUILDINGS, FERTILITY, FOODS, RATIONS, RES, RES_INFO, START_STOCK, TAX_LEVELS, T, UNITS,
   emptyStock, SAVE_VERSION, PERSONALITIES,
@@ -37,7 +38,7 @@ export interface Team {
 }
 export interface PopParts {
   base: number; tax: number; ration: number; variety: number; civic: number;
-  ale: number; defense: number; water: number; hunger: number; housing: number; penalty: number; wealth: number;
+  ale: number; defense: number; water: number; hunger: number; housing: number; penalty: number; wealth: number; life: number;
 }
 export interface Stats {
   housing: number; peasants: number; army: number; cap: Stock; popBonus: number; towers: number;
@@ -868,7 +869,9 @@ export class Sim {
       if (rc.inp) this.pay(b.team, rc.inp);
       b.cyc = 1e-4; b.status = 'در حال تولید';
     }
-    const eff = (0.72 + t.popularity / 190) * (this.droughtT > 0 && rc.out.water ? 0.45 : 1);
+    const life = b.team === 0 ? readPlatformScore() : null;
+    const lifeEfficiency = life ? 1 + (life.literacy - 20) / 400 - life.diabetes / 300 : 1;
+    const eff = (0.72 + t.popularity / 190) * lifeEfficiency * (this.droughtT > 0 && rc.out.water ? 0.45 : 1);
     b.cyc += dt * Math.min(1, b.present / def.workers) * eff;
     if (b.cyc >= rc.time) {
       b.cyc = 0; const out: Partial<Stock> = {};
@@ -1596,6 +1599,7 @@ export class Sim {
     const income = peasants * TAX_LEVELS[t.tax].gold;
     const hasAleBonus = activeInns > 0 && t.res.ale >= 1;
     const aleBonus = hasAleBonus ? Math.min(8, activeInns * 4) : 0;
+    const life = team === 0 ? readPlatformScore() : null;
     const popParts: PopParts = {
       base: 50,
       tax: TAX_LEVELS[t.tax].pop,
@@ -1609,11 +1613,12 @@ export class Sim {
       housing: peasants > housing ? -8 : 0,
       penalty: -Math.min(40, Math.round(t.penalty * 10) / 10),
       wealth: t.res.gold > 150 ? 2 : 0,
+      life: life ? (life.literacy - 20) / 10 - life.diabetes / 5 : 0,
     };
     const targetPop = Math.max(0, Math.min(100,
       popParts.base + popParts.tax + popParts.ration + popParts.variety + popParts.civic +
       popParts.ale + popParts.defense + popParts.water + popParts.hunger + popParts.housing +
-      popParts.penalty + popParts.wealth,
+      popParts.penalty + popParts.wealth + popParts.life,
     ));
     const s: Stats = {
       housing, peasants, army, cap, popBonus: bonus, towers, variety, idle, jobsOpen: jobs,

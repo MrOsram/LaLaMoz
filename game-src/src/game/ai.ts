@@ -1193,6 +1193,7 @@ export interface KingdomSnapshot {
   queuedCount: number;
   /** Platform-activity pulse 0–100 — the co-regent's real life (platform.ts). */
   platformPulse?: number;
+  life?: { literacy: number; diabetes: number; studyTasks: number; highSugarDays: number };
 }
 
 export function getKingdomSnapshot(sim: Sim): KingdomSnapshot {
@@ -1260,6 +1261,7 @@ export function getKingdomSnapshot(sim: Sim): KingdomSnapshot {
     territory: t.territory,
     queuedCount: a.decreeQueue.length,
     platformPulse: readPlatformScore()?.score,
+    life: readPlatformScore() ?? undefined,
   };
 }
 
