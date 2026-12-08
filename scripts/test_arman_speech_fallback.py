@@ -54,6 +54,7 @@ class PersianSTTFallbackTests(unittest.TestCase):
         self.assertEqual(result["model_name"], "whisper-base-persian-q8_0")
         self.assertEqual(result["model"].kwargs["language"], "fa")
         self.assertEqual(result["model"].kwargs["n_threads"], 2)
+        self.assertEqual(result["model"].kwargs["beam_search"], {"beam_size": 5, "patience": -1.0})
 
     def test_falls_back_to_small_when_ggml_cannot_load(self):
         class BrokenCppModel:
