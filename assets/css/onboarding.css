@@ -146,6 +146,14 @@ body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) :is(
   touch-action: manipulation;
 }
 
+/* The generic touch-action above includes horizontal browser panning and was
+   cancelling the ruler's captured pointer after the first finger movement.
+   Keep vertical page scrolling native, but reserve horizontal swipes for the
+   ruler so the full drag stays precise and never loses its pointer mid-gesture. */
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) .ruler[role="slider"] {
+  touch-action: pan-y;
+}
+
 body[data-aop-shell="entry"] #btnBack {
   width: 44px;
   height: 44px;
