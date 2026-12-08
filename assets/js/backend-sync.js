@@ -14,14 +14,13 @@
   var PUSH_DEBOUNCE = 1500;
   var INTERVAL = 20000;
   var KEEPALIVE_LIMIT = 55000;
-  var MAX_LOCAL_ADOPTIONS = 3; /* سد حلقه در برابر پاسخ کهنهٔ کش/سرویس‌ورکر */
 
   var st = {
     backend: false, aiProxy: false,
     active: false, hydrated: false, importPending: false,
     baseRevision: 0, lastHashes: null, lastUser: null,
     dirty: false, pushing: false, pushTimer: null, interval: null,
-    lastSaved: null, lastError: null, localAdoptions: 0
+    lastSaved: null, lastError: null
   };
   var origSetItem = null, origRemoveItem = null, aiInstalled = false;
   var listeners = Object.create(null);
@@ -135,6 +134,11 @@
       (data.health && Object.keys(data.health).length));
   }
 
+  function isOnboarded(data) {
+    return !!(data && ((data.settings && data.settings.onboarded) ||
+      (data.profile && data.profile.name)));
+  }
+
   /* ── merge در تداخل: تغییرات محلی روی سند سرور ── */
   function merge(serverData, localData, lastHashes) {
     var merged = {};
@@ -206,63 +210,44 @@
     }
   }
 
-  /* ── نگهبان آنبوردینگ (باگ: رفرش، کاربر را به آنبوردینگ برمی‌گرداند) ──
-     چرا؟ چرخهٔ بوت این طور است: index.html با شرط
-     «settings.onboarded || profile.name» تصمیم می‌گیرد؛ بعد account-sync →
-     AOPSync.start → pull() سند سرور را روی localStorage می‌نشاند. اگر سند
-     سرور قدیمی‌تر از آنبوردینگِ تازه‌ثبت‌شده باشد (سرویس‌ورکر/کش، اسنپ‌شات
-     نیمه‌کاره، یا سندی که پیش از تکمیل آنبوردینگ نوشته شده)، settings.onboarded
-     پاک می‌شد و همان گارد کاربر را به aop-entry.html برمی‌گرداند.
-     حالا: سند «آنبوردینگ‌نشدهٔ» سرور روی دادهٔ آنبوردینگ‌شدهٔ محلی نمی‌نشیند. */
-  function isOnboardedData(data) {
-    if (!data || typeof data !== 'object') return false;
-    return !!((data.settings && data.settings.onboarded) || (data.profile && data.profile.name));
-  }
-  function serverBehindLocal(serverData, localData) {
-    if (!isOnboardedData(localData)) return false; /* برش باریک، نه هر داده‌ای */
-    return !isOnboardedData(serverData);
-  }
-
-  /* سند محلی را معتبر اعلام می‌کند و روی سرور می‌نشاند (بدون پاک‌کردن چیزی). */
-  async function adoptLocal(localData, serverData, baseRevision) {
-    var data = localData && typeof localData === 'object' ? localData : {};
-    st.baseRevision = baseRevision || 0;
-    /* مبنای مقایسه = سند سرور، نه سند محلی؛ وگرنه push خودش را «بدون تغییر» می‌بیند. */
-    st.lastHashes = hashesOf(serverData || {});
+  async function keepCompletedLocalOnboarding(local, serverData, revision) {
+    var baseline = serverData && typeof serverData === 'object' ? serverData : {};
+    /* The server has no completed onboarding yet. Treat the locally completed
+       setup as the source of truth, while retaining any server-only top-level
+       fields. This avoids turning a successful setup back into a first visit
+       during startup hydration. */
+    var data = merge(baseline, local || {}, null);
+    var old = null;
+    try { old = storage().getItem(KEY); } catch (_) {}
+    writeLocalRaw(JSON.stringify(data));
+    st.baseRevision = revision || 0;
+    st.lastHashes = hashesOf(baseline);
     st.hydrated = true;
     st.dirty = true;
-    st.localAdoptions += 1;
+    if (old !== JSON.stringify(data)) notifyApp(old, JSON.stringify(data));
     await push();
-    emit('hydrated', { revision: st.baseRevision });
-    return st.baseRevision;
+    emit('hydrated', { revision: st.baseRevision, onboardingPreserved: true });
   }
 
-  /* بوت: سند قدیمی‌تر از دادهٔ محلی روی آن نمی‌نشاند.
-     pull({force:true}) = رفتار صریح قبلی (همیشه نسخهٔ سرور). */
-  async function pull(opts) {
-    var force = !!(opts && opts.force);
+  async function pull() {
     var res = await root.AOPApi.getState();
+    var local = readLocal();
     if (res.data == null) {
-      var local = readLocal();
+      if (isOnboarded(local)) {
+        await keepCompletedLocalOnboarding(local, {}, res.revision);
+        return;
+      }
       if (hasMeaningfulData(local)) {
-        st.hydrated = true;
-        /* حساب تازه (سند سرور خالی): سند همین مرورگر روی آن می‌نشیند تا
-           برنامهٔ کاربر با پاک‌شدن مرورگر از دست نرود و رفرش بعدی هم او را به
-           آنبوردینگ برنگرداند. هیچ کلید محلی حذف نمی‌شود. */
-        if (!force && isOnboardedData(local) && st.localAdoptions < MAX_LOCAL_ADOPTIONS) {
-          await adoptLocal(local, null, 0);
-          return;
-        }
         st.importPending = true;
+        st.hydrated = true;
         emit('import-choice', { local: local });
         return;
       }
       hydrate({}, 0);
       return;
     }
-    var localNow = readLocal();
-    if (!force && serverBehindLocal(res.data, localNow) && st.localAdoptions < MAX_LOCAL_ADOPTIONS) {
-      await adoptLocal(localNow, res.data, res.revision);
+    if (isOnboarded(local) && !isOnboarded(res.data)) {
+      await keepCompletedLocalOnboarding(local, res.data, res.revision);
       return;
     }
     hydrate(res.data, res.revision);
@@ -376,13 +361,13 @@
         var isAiOrigin = url.indexOf(AI_ORIGIN) === 0;
         var isAiSelf = url.indexOf('/api/v1/ai/') === 0;
         if ((isAiOrigin || isAiSelf) && root.AOPApi) {
-          /* ترتیب تصمیم: کلید شخصی کاربر > پروکسی سرور > درخواست مستقیم.
-             (هیچ کلید جاسازی‌شده‌ای در باندل نیست.) */
-          var bypass = root.AOPAiKey ? !!root.AOPAiKey.has() : false;
-          /* مسیر نسبیِ هم‌مبدأ (R4): بدون IP/دومین خارجی؛ با کلید شخصی، هدر خودِ
-             کاربر می‌رود، و بدون کلید به پروکسی سمت‌سرور می‌رسد (CSRF در ادامه). */
-          var target = isAiSelf ? url : (!bypass && st.aiProxy ? '/api/v1/ai' + url.slice(AI_ORIGIN.length) : null);
-          if (!target) return origFetch(input, init);
+          /* همهٔ درخواست‌های مدل فقط از مسیر هم‌مبدأ و HTTPS عبور می‌کنند. */
+          if (isAiOrigin && !st.aiProxy) {
+            return Promise.reject(new TypeError('AI proxy unavailable; refusing direct external request'));
+          }
+          /* کلید شخصی اختیاری فقط در هدر HTTPS به سرور خودمان فرستاده می‌شود؛
+             در غیر این صورت سرور کلید محرمانهٔ خودش را انتخاب می‌کند. */
+          var target = isAiSelf ? url : '/api/v1/ai' + url.slice(AI_ORIGIN.length);
           var opts = {};
           var src = init || {};
           for (var key in src) opts[key] = src[key];
@@ -431,7 +416,7 @@
   function configure(opts) {
     st.backend = !!opts.backend;
     st.aiProxy = !!opts.aiProxy;
-    if (st.aiProxy) installAiProxy();
+    if (root.AOPApi) installAiProxy();
     emit('configured', status());
   }
 

@@ -218,8 +218,9 @@ test("فرمان صوتی: هیچ مودالی با روشن‌شدن باز ن�
 test("فرمان صوتی: بازخورد بیرون پنل دیده می‌شود", () => {
   const src = readFileSync(new URL("../assets/js/voice-control.js", import.meta.url), "utf8");
   const css = readFileSync(new URL("../assets/css/voice-control.css", import.meta.url), "utf8");
-  assert.match(src, /<div class="vc-toast" hidden><\/div>/, "نوار بازخورد باید در DOM باشد");
-  assert.match(src, /function toast\(message\)/, "تابع toast باید باشد");
+  assert.match(src, /<div class="vc-toast" hidden>[\s\S]*vc-toast-card[\s\S]*vc-toast-transcript/, "مودال زیرنویس باید در DOM باشد");
+  assert.match(src, /role="dialog" aria-modal="true"/, "زیرنویس باید یک دیالوگ modal باشد");
+  assert.match(src, /function toast\(message\)/, "تابع بازخورد باید باشد");
   assert.match(src, /function feedback\(message\)\{setStatus\(message\);toast\(message\)/, "feedback باید toast را صدا بزند");
   assert.match(css, /\.vc-toast\{[^}]*position:fixed/, "toast باید ثابت و روی صفحه باشد");
 });

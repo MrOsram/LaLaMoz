@@ -175,12 +175,21 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   transition: border-color .16s, filter .16s;
 }
 .aop-qa-card:hover, .aop-qa-card:focus-visible { border-color: var(--accent, #3be8ff); }
-.aop-qa-card--locked { border-color: rgba(138,160,191,.65); }
+.aop-qa-card--locked {
+  border-color: rgba(242, 179, 61, .58);
+  background: linear-gradient(150deg, rgba(100, 71, 16, .24), rgba(7,11,20,.94));
+}
 .aop-qa-card--locked:hover, .aop-qa-card--locked:focus-visible { border-color: var(--gold, #f2b33d); }
 .aop-qa-card-lock {
-  position: absolute; inset-block-start: 9px; inset-inline-end: 10px;
-  display: grid; place-items: center; color: var(--gold, #f2b33d);
+  position: absolute; top: 7px; inset-inline-end: 8px; z-index: 1;
+  display: grid; place-items: center; width: 28px; height: 28px;
+  color: var(--gold, #f2b33d);
+  border: 1px solid rgba(242, 179, 61, .38);
+  background: rgba(5, 7, 14, .58);
 }
+.aop-qa-card-lock svg { display: block; }
+.aop-qa-card--locked .aop-qa-card-t,
+.aop-qa-card--locked .aop-qa-card-s { max-width: calc(100% - 36px); }
 .aop-qa-card-veil {
   position: absolute; inset: 0;
   background:

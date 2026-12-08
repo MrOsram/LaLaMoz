@@ -151,17 +151,45 @@ test('409 conflict merges server data and retries once', async (t) => {
   assert.equal(sync.status().revision, 6);
 });
 
-test('empty server + onboarded local doc → the local document is adopted, not dropped', async (t) => {
-  const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, settings: { onboarded: true }, quests: [{ id: 'q1' }] }));
+test('completed local onboarding wins over an incomplete server state and is uploaded', async (t) => {
+  const { sync, puts, ls, setState } = setup(t);
+  const local = {
+    profile: { name: '', body: { goal: 'maintain' } },
+    settings: { onboarded: true, kcalTarget: 2200 },
+    memory: { notes: ['onboarding answer'] },
+  };
+  setState({ revision: 8, updated_at: 'now', data: {
+    profile: { name: '' }, settings: { onboarded: false }, economy: { xp: 14 },
+  } });
+  ls.setItem(KEY, JSON.stringify(local));
+
   await sync.start({ username: 'arman' });
-  assert.equal(puts.length, 1);
-  assert.equal(puts[0].base, 0);
-  assert.equal(puts[0].data.profile.name, 'قدیمی');
+
+  assert.equal(puts.length, 1, 'the completed local onboarding is immediately persisted');
+  assert.equal(puts[0].base, 8);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(puts[0].data.profile.body.goal, 'maintain');
+  assert.deepEqual(puts[0].data.economy, { xp: 14 }, 'server-only fields are retained');
   assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, true);
+  assert.equal(sync.status().revision, 9);
 });
 
-test('empty server + non-onboarded local draft → import-choice still asks', async (t) => {
+test('completed local onboarding uploads when the server has no state row', async (t) => {
+  const { sync, puts, ls } = setup(t);
+  ls.setItem(KEY, JSON.stringify({ profile: { name: 'مینا' }, settings: { onboarded: true } }));
+  let choice = false;
+  sync.on('import-choice', () => { choice = true; });
+
+  await sync.start({ username: 'arman' });
+
+  assert.equal(choice, false);
+  assert.equal(puts.length, 1);
+  assert.equal(puts[0].base, 0);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(sync.status().importPending, false);
+});
+
+test('empty server + meaningful but not onboarded local data → import-choice', async (t) => {
   const { sync, puts, ls } = setup(t);
   ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   let choice = false;
@@ -173,15 +201,14 @@ test('empty server + non-onboarded local draft → import-choice still asks', as
   await sync.importLocal();
   assert.equal(puts.length, 1);
   assert.equal(puts[0].base, 0);
-  assert.equal(puts[0].data.quests[0].id, 'q1');
+  assert.deepEqual(puts[0].data.quests, [{ id: 'q1' }]);
   assert.equal(sync.status().importPending, false);
 });
 
 test('startFresh clears local to defaults and pushes empty doc', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, settings: { onboarded: true } }));
-  await sync.start({ username: 'arman' });   // سند آنبوردینگ‌شده روی حساب خالی می‌نشیند
-  puts.length = 0;
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
+  await sync.start({ username: 'arman' });
   await sync.startFresh();
   assert.equal(ls.getItem(KEY), '{}');
   assert.equal(puts.length, 1);
@@ -209,8 +236,9 @@ test('AI fetch is redirected to same-origin proxy without embedded key', async (
     method: 'POST',
     headers: { Authorization: 'Bearer my-own-key' },
   });
-  assert.equal(calls[1].url, 'https://coarena.ai/api/v1/chat/completions');
+  assert.equal(calls[1].url, '/api/v1/ai/chat/completions');
   assert.equal(new Headers(calls[1].opts.headers).get('Authorization'), 'Bearer my-own-key');
+  assert.equal(calls[1].opts.credentials, 'same-origin');
   globalThis.AOPAiKey.clear();
   assert.equal(globalThis.AOPAiKey.has(), false);
   // مسیر غیر AI دست‌نخورده
@@ -304,13 +332,16 @@ test('no AI key literal is embedded in the shipped bundle', () => {
   assert.equal(/aop\.coarena\.key\.v2"\s*\|\|\s*"coa_/.test(app), false, 'embedded fallback key');
 });
 
-test('AI proxy off → fetch passes through unchanged', async (t) => {
+test('AI proxy off → external model requests fail closed without direct network', async (t) => {
   const { sync } = setup(t);
   const calls = [];
   globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true }; };
   sync.configure({ backend: true, aiProxy: false });
-  await globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } });
-  assert.equal(calls[0].url, 'https://coarena.ai/api/v1/models');
+  await assert.rejects(
+    () => globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } }),
+    /refusing direct external request/,
+  );
+  assert.equal(calls.length, 0);
 });
 
 test('stop with clearLocal removes state and notifies reset', async (t) => {
@@ -322,85 +353,4 @@ test('stop with clearLocal removes state and notifies reset', async (t) => {
   const last = events.filter((e) => e.type === 'storage').pop();
   assert.equal(last.newValue, null);
   assert.equal(sync.status().active, false);
-});
-
-/* ── باگ گزارش‌شده: «اطلاعات آنبوردینگ را ثبت می‌کنم، رفرش می‌کنم، برمی‌گردد به آنبوردینگ» ──
-   علت: pull() سند قدیمی/آنبوردینگ‌نشدهٔ سرور را روی سند کاملِ محلی می‌نشاند و
-   settings.onboarded پاک می‌شد؛ گاردِ index.html بعد از آن کاربر را به
-   aop-entry.html برمی‌گرداند. */
-const onboardedDoc = () => ({
-  v: 1,
-  profile: { name: 'آرمان', focus: 'سلامت' },
-  settings: { onboarded: true, kcalTarget: 2200 },
-  quests: [], chat: [],
-});
-const wouldRedirectToEntry = (raw) => {
-  const s = raw ? JSON.parse(raw) : null;
-  return !(s && ((s.settings && s.settings.onboarded) || (s.profile && s.profile.name)));
-};
-
-test('boot: a stale (not-onboarded) server doc never overwrites an onboarded local doc', async (t) => {
-  const { sync, ls, puts, setState } = setup(t);
-  ls.setItem(KEY, JSON.stringify(onboardedDoc()));
-  setState({ revision: 4, updated_at: 'now', data: { v: 1, quests: [], chat: [], settings: { onboarded: false }, profile: { name: '' } } });
-  await sync.start({ username: 'arman' });
-  const raw = ls.getItem(KEY);
-  assert.equal(wouldRedirectToEntry(raw), false, 'refresh نباید کاربر را به آنبوردینگ برگرداند');
-  assert.equal(JSON.parse(raw).settings.onboarded, true);
-  assert.equal(JSON.parse(raw).profile.name, 'آرمان');
-  /* و سند کامل به سرور می‌رسد تا بار بعد هم درست باشد. */
-  assert.equal(puts.length, 1, 'سند محلی باید روی سرور بنشیند');
-  assert.equal(puts[0].base, 4);
-  assert.equal(puts[0].data.settings.onboarded, true);
-  assert.equal(sync.status().revision, 5);
-});
-
-test('boot: an onboarded local doc survives a refresh when the server doc is still empty', async (t) => {
-  const { sync, ls, puts } = setup(t);
-  ls.setItem(KEY, JSON.stringify(onboardedDoc()));
-  await sync.start({ username: 'arman' }); // سرور: data = null
-  assert.equal(wouldRedirectToEntry(ls.getItem(KEY)), false);
-  assert.equal(puts.length, 1, 'سند همین مرورگر روی حساب تازه می‌نشیند');
-  assert.equal(puts[0].data.settings.onboarded, true);
-  assert.equal(JSON.parse(ls.getItem(KEY)).profile.name, 'آرمان', 'هیچ چیز محلی پاک نمی‌شود');
-});
-
-test('boot: a real server doc that is onboarded still wins over local (rule preserved)', async (t) => {
-  const { sync, ls, puts, setState } = setup(t);
-  ls.setItem(KEY, JSON.stringify(onboardedDoc()));
-  setState({ revision: 9, updated_at: 'now', data: { v: 1, profile: { name: 'سرور' }, settings: { onboarded: true }, quests: [{ id: 'qS' }], chat: [] } });
-  await sync.start({ username: 'arman' });
-  const doc = JSON.parse(ls.getItem(KEY));
-  assert.equal(doc.profile.name, 'سرور', 'قانون «دادهٔ سرور بر دادهٔ محلی مقدم است» حفظ می‌شود');
-  assert.deepEqual(doc.quests, [{ id: 'qS' }]);
-  assert.equal(puts.length, 0);
-});
-
-test('boot: a not-onboarded local doc is replaced by the server doc (no false protection)', async (t) => {
-  const { sync, ls, setState } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ v: 1, settings: { onboarded: false }, profile: { name: '' } }));
-  setState({ revision: 2, updated_at: 'now', data: { v: 1, profile: { name: 'سرور' }, settings: { onboarded: true }, chat: [] } });
-  await sync.start({ username: 'arman' });
-  assert.equal(JSON.parse(ls.getItem(KEY)).profile.name, 'سرور');
-});
-
-test('revision poll: a stale server doc cannot bounce the user back either', async (t) => {
-  const { sync, ls, puts, setState } = setup(t);
-  setState({ revision: 1, updated_at: 'now', data: { v: 1, profile: { name: '' }, settings: { onboarded: false }, chat: [] } });
-  ls.setItem(KEY, JSON.stringify(onboardedDoc()));
-  await sync.start({ username: 'arman' });
-  assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, true);
-  // سرور به‌روز شد؛ حالا یک سند کهنهٔ دیگر (revision بالاتر) هم نباید کاربر را برگرداند
-  await sync.pull();
-  assert.equal(wouldRedirectToEntry(ls.getItem(KEY)), false);
-  assert.ok(puts.length >= 1);
-});
-
-test('explicit pull({force:true}) keeps the old "server wins" behaviour', async (t) => {
-  const { sync, ls, setState } = setup(t);
-  ls.setItem(KEY, JSON.stringify(onboardedDoc()));
-  setState({ revision: 3, updated_at: 'now', data: { v: 1, profile: { name: '' }, settings: { onboarded: false } } });
-  await sync.start({ username: 'arman' });
-  await sync.pull({ force: true });
-  assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, false);
 });

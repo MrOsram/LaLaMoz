@@ -82,6 +82,12 @@ try {
     } catch (e) { /* استاتیک/آفلاین: کارتی در کار نیست */ }
   });
   await page.waitForFunction(() => !!(window.AOPArman && window.AOPCommitment), { timeout: 15000 });
+  /* پردهٔ بوت (z-[95]) تا ~۱.۵ ثانیه روی همه‌چیز است و کلیک‌ها را می‌بلعد؛
+     منتظر می‌مانیم خودش کنار برود تا تست به تایم‌بندی ماشین وابسته نباشد. */
+  await page.waitForFunction(
+    () => !document.querySelector('div.fixed.inset-0.z-\\[95\\]'),
+    { timeout: 15000 }
+  ).catch(() => {});
 
   // ── 1) بدون کاشی جداگانه (دستور کاربر): ورود از Chat/صدا/کد ──
   await page.evaluate(() => window.AOPQuickAccess.open());
@@ -94,34 +100,6 @@ try {
   });
   ok(!tileState.hasTile, 'کاشی جداگانهٔ آرمان در دسترسی سریع وجود ندارد (دستور کاربر)');
   ok(!tileState.hasAiIcon, 'آیکون دستیار آرمان در منوی ≡ نمایش داده نمی‌شود');
-  await page.evaluate(() => window.AOPArman.open());
-  await page.waitForSelector('#aop-arman-root:not([hidden])', { timeout: 5000 });
-  ok(true, 'پنل آرمان باز شد (از طریق API — ورودی‌های Chat/صدا)');
-
-  // ── 2) ساختار پنل ──
-  const struct = await page.evaluate(() => {
-    const root = document.getElementById('aop-arman-root');
-    return {
-      role: root.getAttribute('role'),
-      modal: root.getAttribute('aria-modal'),
-      label: root.getAttribute('aria-label'),
-      input: !!document.getElementById('aop-arman-input'),
-      mic: !!document.getElementById('aop-arman-mic'),
-      send: !!document.getElementById('aop-arman-send'),
-      state: !!document.getElementById('aop-arman-state'),
-      chip: !!document.getElementById('aop-arman-chip'),
-      list: !!document.getElementById('aop-arman-list'),
-      tools: document.querySelectorAll('.arman-tool').length,
-      dir: getComputedStyle(root).direction,
-    };
-  });
-  ok(struct.role === 'dialog' && struct.modal === 'true', 'پنل dialog+modal است');
-  ok(struct.label && struct.label.includes('آرمان'), 'aria-label پنل فارسی است');
-  ok(struct.input && struct.mic && struct.send, 'ورودی + میکروفون + ارسال موجودند');
-  ok(struct.state && struct.chip && struct.list, 'خط وضعیت + چип + لیست پیام موجودند');
-  ok(struct.tools >= 3, 'ابزارها (توقف/تازه/پاک) هستند');
-  ok(struct.dir === 'rtl', 'پنل RTL است');
-
   // ── شبیه‌سازی fetch برای مسیرهای ARMAN ──
   await page.evaluate(() => {
     window.__armanCalls = [];
@@ -192,9 +170,47 @@ try {
     };
   });
 
+  /* کوکی csrftoken ممکن است از محیط اجرا (پورت دیگر همان میزبان) باقی مانده
+     باشد؛ با پاک کردنش مسیر «گرفتن توکن از /auth/csrf/» قابل‌آزمون می‌شود. */
+  await page.deleteCookie({ name: 'csrftoken', domain: '127.0.0.1', path: '/' }).catch(() => {});
+  await page.evaluate(() => { try { document.cookie = 'csrftoken=; Max-Age=0; path=/'; } catch (e) {} });
+  await page.evaluate(() => window.AOPArman.open());
+  await page.waitForSelector('#aop-arman-root:not([hidden])', { timeout: 5000 });
+  ok(true, 'پنل آرمان باز شد (از طریق API — ورودی‌های Chat/صدا)');
+
+  // ── 2) ساختار پنل ──
+  const struct = await page.evaluate(() => {
+    const root = document.getElementById('aop-arman-root');
+    return {
+      role: root.getAttribute('role'),
+      modal: root.getAttribute('aria-modal'),
+      label: root.getAttribute('aria-label'),
+      input: !!document.getElementById('aop-arman-input'),
+      mic: !!document.getElementById('aop-arman-mic'),
+      send: !!document.getElementById('aop-arman-send'),
+      state: !!document.getElementById('aop-arman-state'),
+      chip: !!document.getElementById('aop-arman-chip'),
+      list: !!document.getElementById('aop-arman-list'),
+      tools: document.querySelectorAll('.arman-tool').length,
+      dir: getComputedStyle(root).direction,
+    };
+  });
+  ok(struct.role === 'dialog' && struct.modal === 'true', 'پنل dialog+modal است');
+  ok(struct.label && struct.label.includes('آرمان'), 'aria-label پنل فارسی است');
+  ok(struct.input && struct.mic && struct.send, 'ورودی + میکروفون + ارسال موجودند');
+  ok(struct.state && struct.chip && struct.list, 'خط وضعیت + چип + لیست پیام موجودند');
+  ok(struct.tools >= 3, 'ابزارها (توقف/تازه/پاک) هستند');
+  ok(struct.dir === 'rtl', 'پنل RTL است');
+  /* وضعیت «آماده» فقط بعد از پاسخ /status روشن می‌شود؛ صبر می‌کنیم تا تست به
+     سرعت ماشین CI وابسته نباشد (قبلاً همین‌جا روی رانر کند fail می‌شد). */
+  await page.waitForFunction(() => {
+    const s = document.getElementById('aop-arman-state');
+    return s && s.textContent && !/وصل نیست|در حال/.test(s.textContent);
+  }, { timeout: 15000 }).catch(() => {});
+
   // ── 3) ارسال متن ساده ──
   await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'سلام آرمان');
-  await page.click('#aop-arman-send');
+  await page.$eval('#aop-arman-send', (b) => b.click());
   await page.waitForFunction(() => {
     const b = [...document.querySelectorAll('.arman-bubble')].map((x) => x.textContent);
     return b.includes('سلام آرمان') && b.includes('دریافت شد.');
@@ -206,8 +222,8 @@ try {
 
   // ── 4) P4 واقعی: متن → ui_action → باز شدن تعهد روزانه ──
   await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'موز قرمز را بردم');
-  await page.click('#aop-arman-send');
-  await page.waitForFunction(() => !!document.querySelector('.aop-commit-panel'), { timeout: 6000 });
+  await page.$eval('#aop-arman-send', (b) => b.click());
+  await page.waitForFunction(() => !!document.querySelector('.aop-commit-panel'), { timeout: 15000 });
   ok(true, 'P4: «موز قرمز را بردم» → ui_action=commitment-open → پنل تعهد روزانه باز شد');
   const p4Reply = await page.evaluate(() =>
     [...document.querySelectorAll('.arman-bubble')].some((x) => x.textContent.includes('ثبت شد')));
@@ -216,7 +232,7 @@ try {
   // ── 5) کارت تأیید ──
   await page.evaluate(() => { try { window.AOPCommitment.close(); } catch (e) {} });
   await page.evaluate((t) => { const i = document.getElementById('aop-arman-input'); i.value = t; }, 'بده ثبت کن');
-  await page.click('#aop-arman-send');
+  await page.$eval('#aop-arman-send', (b) => b.click());
   await page.waitForSelector('.arman-confirm', { timeout: 5000 });
   const card = await page.evaluate(() => {
     const c = document.querySelector('.arman-confirm');
@@ -229,7 +245,7 @@ try {
   });
   ok(card.sum.includes('نان'), 'خلاصه عملیات در کارت تأیید هست');
   ok(card.yes && card.no && card.token === 'tk-12345678', 'دکمه‌ها + توکن تأیید وصل است');
-  await page.click('.arman-confirm-yes');
+  await page.$eval('.arman-confirm-yes', (b) => b.click());
   await page.waitForFunction(() => {
     const c = document.querySelector('.arman-confirm');
     const done = [...document.querySelectorAll('.arman-bubble')].some((x) => x.textContent.includes('انجام شد'));

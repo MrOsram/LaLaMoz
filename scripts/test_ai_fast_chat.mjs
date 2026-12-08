@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8');
+const appSource = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
 
 /* درخواست‌های واقعی مغز قدیمی (بدون احتساب تلاش پل آرمان) */
 const net = (calls) => calls.filter((c) => !String(c.url).includes('/api/v1/arman/'));
@@ -82,6 +83,12 @@ function makeEnv({ sse = null, fetchImpl = null } = {}) {
 
 const { api, calls } = makeEnv();
 assert.ok(api, 'AOPFastChat باید ساخته شود');
+const chatPrompt = api.chatSystemPrompt();
+assert.match(chatPrompt, /دستیار هوشمند سایت «لالاموز»/);
+assert.match(chatPrompt, /همیشه پاسخ را به فارسی معیار، درست و روان بنویس/);
+assert.match(chatPrompt, /نیم‌فاصله‌ها را بازبینی کن/);
+assert.match(appSource, /دستیار هوشمند سایت «لالاموز»/);
+assert.match(appSource, /همیشه پاسخ را به فارسی معیار، درست و روان بنویس/);
 
 // ── طبقه‌بندی: آنی (سلام/ممنون/خداحافظی خالص) ──
 for (const t of ['سلام', 'سلام خوبی؟', 'درود', 'hello', 'hi', 'صبح بخیر', 'سلام سلام']) {

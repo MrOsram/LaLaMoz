@@ -29,10 +29,11 @@
       window.setTimeout(refresh, 500);
     }
     const pick = (lang) => {
-      const p = lang === 'en' ? 'en' : 'fa';
+      const p = String(lang || 'fa').toLowerCase().split('-')[0];
+      const names = {fa:'persian|farsi',en:'english',fr:'french',de:'german',es:'spanish',ar:'arabic',ru:'russian',tr:'turkish',zh:'chinese',ja:'japanese',it:'italian'};
       return (
         voices.find((v) => String(v.lang || '').toLowerCase().indexOf(p) === 0) ||
-        voices.find((v) => new RegExp(lang === 'en' ? 'english' : 'persian|farsi', 'i').test(String(v.name || ''))) ||
+        voices.find((v) => new RegExp(names[p] || p, 'i').test(String(v.name || ''))) ||
         null
       );
     };
@@ -42,8 +43,10 @@
         if (!has || !text) return;
         try {
           const u = new window.SpeechSynthesisUtterance(String(text));
-          const lang = opts.lang === 'en' ? 'en' : 'fa';
-          u.lang = lang === 'en' ? 'en-US' : 'fa-IR';
+          const rawLang = String(opts.lang || 'fa').trim().toLowerCase();
+          const lang = /^[a-z]{2}(?:-[a-z]{2})?$/.test(rawLang) ? rawLang.split('-')[0] : 'fa';
+          const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
+          u.lang = locales[lang] || rawLang;
           const v = pick(lang);
           if (v) u.voice = v;
           u.rate = this.rate;
@@ -101,14 +104,15 @@
       const text = event.detail && event.detail.text;
       const settings = cfg();
       if (!text || settings.ttsEnabled === false || settings.ttsAutoPlay === false) return;
-      const lang = settings.ttsLang === 'en' ? 'en' : 'fa';
-      // Small delay so the chat bubble is rendered before the voice starts.
+      const requested = String(event.detail && event.detail.lang || 'fa').trim().toLowerCase();
+      const lang = /^[a-z]{2}(?:-[a-z]{2})?$/.test(requested) ? requested.split('-')[0] : 'fa';
+      // پاسخ فارسی پیش‌فرض است؛ زبان دیگر فقط از درخواست صریح همراه همان پاسخ می‌آید.
       setTimeout(() => tts.say(text, { lang }), 300);
     });
 
     window.AOP = window.AOP || {};
     window.AOP.TTS = {
-      speak: (text, lang) => tts.say(text, { lang: lang === 'en' ? 'en' : 'fa' }),
+      speak: (text, lang) => tts.say(text, { lang: lang || 'fa' }),
       pause: () => tts.pause(),
       resume: () => tts.resume(),
       stop: () => tts.stop(),

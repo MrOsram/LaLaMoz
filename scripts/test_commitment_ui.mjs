@@ -11,7 +11,7 @@
  *بدون puppeteer/Chromium → SKIP صریح. بدون سرور → SKIP با راهنمای اجرا.
  *اجرا:  node scripts/test_commitment_ui.mjs --url http://127.0.0.1:8000/
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const argIndex = process.argv.indexOf("--url");
 const base = argIndex > 0 ? process.argv[argIndex + 1] : "http://127.0.0.1:8000/";
@@ -59,6 +59,28 @@ const browser = await puppeteer.launch(launchOptions);
 
 try {
   const page = await browser.newPage();
+  /* در این تست فقط، گیت رابط باز می‌شود تا جریان کامل ماژول همچنان رگرسیون‌سنجی شود؛
+     آزمون ناوبری جداگانه رفتار قفلِ نسخهٔ واقعی را بررسی می‌کند. */
+  const shippedCommitmentUi = readFileSync(new URL("../assets/js/commitment-daily.js", import.meta.url), "utf8");
+  const testCommitmentUi = shippedCommitmentUi.replace(
+    "var DAILY_COMMITMENT_LOCKED = true;",
+    "var DAILY_COMMITMENT_LOCKED = false;",
+  );
+  if (testCommitmentUi === shippedCommitmentUi) {
+    result("FAIL", "گیت رابط تعهد روزانه در فایل اصلی پیدا نشد");
+  }
+  await page.setRequestInterception(true);
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.endsWith("/assets/js/commitment-daily.js")) {
+      request.respond({
+        status: 200,
+        headers: { "Content-Type": "text/javascript; charset=utf-8" },
+        body: testCommitmentUi,
+      }).catch(() => {});
+      return;
+    }
+    request.continue().catch(() => {});
+  });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(String(error).slice(0, 200)));
   await page.goto(`${base}?skip-entry=1`.replace("??", "?"), { waitUntil: "domcontentloaded", timeout: 45000 });

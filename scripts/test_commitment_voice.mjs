@@ -3,7 +3,7 @@
  *
  *  1) عبارت فعال‌سازی «موز قرمز را بردم» → {type:'commitment-open'} (allow-list دقیق).
  *  2) voice-control قرارداد رویداد `aop:commitment-open` را dispatch می‌کند.
- *  3) commitment-daily به همان رویداد گوش می‌دهد و پنجره را باز می‌کند.
+ *  3) commitment-daily به همان رویداد گوش می‌دهد و در دورهٔ قفل، پیام به‌روزرسانی را نشان می‌دهد.
  *  4) عبارات دیگر هرگز این نوع را نمی‌سازند (بدون فعال‌سازی تصادفی).
  *
  * اجرا: node scripts/test_commitment_voice.mjs
@@ -31,9 +31,11 @@ const control = readFileSync(new URL("../assets/js/voice-control.js", import.met
 assert.match(control, /command\.type==='commitment-open'/);
 assert.match(control, /new CustomEvent\('aop:commitment-open'\)/);
 
-// ۳) commitment-daily: شنوندهٔ رویداد → open()
+// ۳) commitment-daily: شنوندهٔ رویداد → مسیر قفلِ رابط کاربری
 const ui = readFileSync(new URL("../assets/js/commitment-daily.js", import.meta.url), "utf8");
-assert.match(ui, /addEventListener\("aop:commitment-open"/);
+assert.match(ui, /addEventListener\("aop:commitment-open"\s*,\s*open\)/);
+assert.match(ui, /var DAILY_COMMITMENT_LOCKED = true/);
+assert.match(ui, /function open\(options\)\s*\{\s*if\s*\(DAILY_COMMITMENT_LOCKED\)\s*\{\s*showLockedNotice\(\)/);
 
 console.log(JSON.stringify({
   test: "commitment-voice",

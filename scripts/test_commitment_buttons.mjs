@@ -15,6 +15,8 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/commitment-daily.js', import.meta.url), 'utf8');
+const unlockedSource = source.replace('var DAILY_COMMITMENT_LOCKED = true;', 'var DAILY_COMMITMENT_LOCKED = false;');
+assert.notEqual(unlockedSource, source, 'the release gate must be present in shipped source');
 
 /* ── یک DOM کوچک اما واقعی‌رفتار: children، contains، querySelector، events ── */
 class Node {
@@ -140,7 +142,7 @@ doc.documentElement.appendChild(doc.body);
 
 
 /* ── پاسخ‌های سرور قلابی: همان شکل واقعی API تعهد ── */
-function makeEnv(overrides = {}, featureEnabled = true) {
+function makeEnv(overrides = {}, locked = false) {
   const calls = [];
   const routes = {
     'GET /intro/': { title: 'به قولی که به خودت دادی پایبند بمون!', body: 'متن تعهد',
@@ -178,14 +180,29 @@ function makeEnv(overrides = {}, featureEnabled = true) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  const runtimeSource = featureEnabled ? source.replace('var FEATURE_ENABLED = false;', 'var FEATURE_ENABLED = true;') : source;
-  vm.runInContext(runtimeSource, sandbox);
+  vm.runInContext(locked ? source : unlockedSource, sandbox);
   return { api: sandbox.AOPCommitment, calls, sandbox, doc };
 }
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const panel = () => doc.body.querySelector('.aop-commit-panel');
 const buttons = () => panel().querySelectorAll('.aop-commit-btn');
+
+/* ── ۰) ورودی‌های رابط به‌جای API، پیام قفل را نشان می‌دهند ── */
+{
+  const { api, calls, sandbox } = makeEnv({}, true);
+  const listener = sandbox._win.find((entry) => entry.type === 'aop:commitment-open');
+  assert.ok(listener, 'the app-facing commitment event must be registered');
+  listener.fn();
+  api.open();
+  api.issueToday();
+  assert.ok(doc.body.querySelector('.aop-commit-panel--locked'),
+    'app-facing event must show the locked notice, not the commitment dashboard');
+  assert.match(panel().querySelector('.aop-commit-body').textContent, /به‌روزرسانی بعدی/,
+    'locked notice must say when the section becomes available');
+  assert.equal(calls.length, 0, 'locked entry must not contact the commitment API');
+  api.close();
+}
 
 /* ── ۱) کلیک روی دکمه‌ها در مسیر «رد کردن» به API درست می‌رسد ── */
 {
@@ -307,15 +324,5 @@ const buttons = () => panel().querySelectorAll('.aop-commit-btn');
     'commitment-daily.js must not poll with setInterval');
 }
 
-/* ── ۸) قفل انتشار: مسیرهای عمومی نه پنل باز می‌کنند و نه API صدا می‌زنند ── */
-{
-  const { api, calls } = makeEnv({}, false);
-  assert.equal(api.open(), false, 'locked commitment must refuse to open');
-  assert.equal(api.issueToday(), false, 'locked commitment must refuse invoice issuance');
-  assert.deepEqual(calls, [], 'locked commitment must not call the API');
-  const notice = doc.getElementById('aop-commit-locked-notice');
-  assert.ok(notice, 'attempting to open must explain that the feature is locked');
-  assert.match(notice.textContent, /به‌روزرسانی بعدی/);
-}
-
-console.log('PASS — commitment buttons: core actions, focus/listener guards, and locked release gate');
+console.log('PASS — commitment buttons: decline/accept/issue reach the API once, '
+  + 'Escape works, listeners do not stack, panel stays above Quick Access');
