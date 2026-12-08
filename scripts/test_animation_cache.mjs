@@ -99,20 +99,29 @@ try{
  await browser.close();browser=await puppeteer.launch(launchOptions);await newPage();await mount();
  assert.equal(await page.evaluate(async()=>Object.keys(await AopWorkout.__cacheTest.ensureLottie()).length),first.count);
  assert.equal(mapRequests,expectedFiles,'restarting Chrome with the same profile must not download the data again');
- /* A stale record for the index and one shard must be re-fetched — and only those. */
- await page.evaluate(()=>new Promise((resolve,reject)=>{
-  const name=[...window.__dbNames||[]][0];
-  const open=indexedDB.open(name,1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{
-   const db=open.result,tx=db.transaction('chunks','readwrite'),store=tx.objectStore('chunks');
+ /* A stale record for the index and one shard must be re-fetched — and only those.
+    window.__dbNames never existed; the real database name is derived the same way
+    the loader derives it, and the test fails if it could not invalidate anything
+    (otherwise "nothing was re-fetched" would pass for the wrong reason). */
+ const wiped=await page.evaluate(()=>new Promise((resolve)=>{
+  const scope=new URL('./assets/data/workout-lottie/',document.baseURI).pathname;
+  const req=indexedDB.open('aop.animations.v2:'+scope,1);
+  req.onerror=()=>resolve(0);
+  req.onblocked=()=>resolve(0);
+  req.onsuccess=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('chunks')){db.close();resolve(0);return;}
+   const tx=db.transaction('chunks','readwrite'),store=tx.objectStore('chunks');
+   let n=0;
    const keys=store.getAllKeys();
    keys.onsuccess=()=>{
-    const stale=['index','shard-1'].filter(k=>keys.result.includes(k));
-    stale.forEach(k=>store.put({version:'obsolete',data:{stale:true}},k));
-    tx.oncomplete=()=>{db.close();resolve(stale);};
+    ['index','shard-1'].filter(k=>keys.result.includes(k)).forEach(k=>{store.put({version:'obsolete',data:{stale:true}},k);n++;});
    };
-   tx.onerror=()=>reject(tx.error);
+   tx.oncomplete=()=>{db.close();resolve(n);};
+   tx.onerror=tx.onabort=()=>{db.close();resolve(0);};
   };
- }).catch(()=>null));
+ }));
+ assert.ok(wiped>=1,'the test must actually invalidate cached records (invalidated '+wiped+')');
  await mount();
  await page.evaluate(async()=>{const map=await AopWorkout.__cacheTest.ensureLottie();if(map.stale)throw Error('stale version used');});
  assert.equal(mapRequests,expectedFiles+2,'a stale index/shard must be re-fetched, nothing else');
