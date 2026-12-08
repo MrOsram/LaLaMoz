@@ -94,8 +94,6 @@ SESSION_ENGINE = "django.contrib.sessions.backends.db"
 ALLOW_SIGNUP = env.bool("ALLOW_SIGNUP", default=True)
 # PBKDF2 hashes for the three extra staff-admin login answers (never plaintext).
 ADMIN_QUESTION_1_ANSWER_HASH = env("ADMIN_QUESTION_1_ANSWER_HASH", default="")
-ADMIN_QUESTION_2_ANSWER_HASH = env("ADMIN_QUESTION_2_ANSWER_HASH", default="")
-ADMIN_QUESTION_3_ANSWER_HASH = env("ADMIN_QUESTION_3_ANSWER_HASH", default="")
 
 # ۱۴ روز پیش‌فرض. برای «نشست ابدی» در /opt/aop/shared/.env مقدار
 # SESSION_COOKIE_AGE=315360000 بگذارید (۱۰ سال) — از env خوانده می‌شود تا بدون تغییر کد
