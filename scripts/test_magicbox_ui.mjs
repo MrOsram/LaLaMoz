@@ -313,14 +313,18 @@ test("دکمهٔ فرمان صوتی: برچسب همیشه دیده می‌شو
   assert.match(css, /aop-voice-header-label\{display:inline/);
 });
 
-test("دکمهٔ فرمان صوتی: کلید دوحالته بدون مودال", () => {
+test("دکمهٔ فرمان صوتی: کلید دوحالته با مودال مرکزی", () => {
   const src = readFileSync(new URL("../assets/js/voice-control.js", import.meta.url), "utf8");
-  const m = src.match(/addEventListener\('aop:voice-open'[\s\S]{0,600}?\}\);/);
+  const css = readFileSync(new URL("../assets/css/voice-control.css", import.meta.url), "utf8");
+  const m = src.match(/addEventListener\('aop:voice-open'[\s\S]{0,700}?\}\);/);
   assert.ok(m, "شنوندهٔ aop:voice-open پیدا نشد");
   const body = m[0];
-  assert.match(body, /stop\(/, "کلیک دوم باید خاموش کند");
-  assert.match(body, /start\(\)/, "کلیک اول باید روشن کند");
-  assert.match(body, /consent\.hidden\s*=\s*true/, "رضایت‌نامه نباید باز شود");
-  assert.doesNotMatch(body, /panel\.hidden\s*=\s*false/, "پنل نباید باز شود");
-  assert.doesNotMatch(body, /consent\.hidden\s*=\s*false/, "مودال نباید باز شود");
+  assert.match(body, /stop\(/, "کلیک دوم باید شنیدن را خاموش کند");
+  assert.match(body, /start\(\)/, "کلیک اول باید شنیدن را روشن کند");
+  assert.match(body, /consent\.hidden\s*=\s*true/, "رضایت‌نامهٔ قبلی باید بسته شود");
+  assert.match(body, /panel\.hidden\s*=\s*false/, "پس از فعال‌سازی باید مودال کنترل باز شود");
+  assert.doesNotMatch(body, /consent\.hidden\s*=\s*false/, "رضایت میکروفون فقط از مسیر مجوز صریح باز می‌شود");
+  assert.match(src, /role="dialog" aria-modal="true" aria-labelledby="vc-panel-title"/, "پنل باید معنای دیالوگ modal داشته باشد");
+  assert.match(css, /\.vc-panel\{[^}]*top:50%[^}]*left:50%[^}]*transform:translate\(-50%,-50%\)/, "پنل باید در مرکز viewport قرار بگیرد");
+  assert.match(css, /max-height:min\(82dvh,720px\)/, "مودال نباید تمام‌قد شود");
 });
