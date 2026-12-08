@@ -569,9 +569,11 @@
           return /^[a-z]{2}$/.test(code) ? code : 'fa';
         })(),
         onStart: opts.onStart || null,
+        forceAudio: opts.forceAudio === true,
         started: false,
       });
       this.pump();
+      return true;
     }
 
     async pump() {
@@ -602,7 +604,7 @@
     }
 
     async speakChunk(text, item, gen) {
-      if (this.muted) return false;
+      if (this.muted && !item.forceAudio) return false;
       let ok = false;
 
       /* فارسی: اولویت اول Piper خودمیزبان LaLaMoz روی VPS است. */
@@ -766,7 +768,53 @@
       }
     }
 
-    playUrl(url, item) {
+    async playUrl(url, item) {
+      /* Piper WAV should use the AudioContext unlocked by the voice-button tap.
+         HTMLAudio.play() after an async network response is rejected by some mobile browsers. */
+      const ctx = this.audioCtx;
+      if (ctx && typeof ctx.decodeAudioData === 'function' && typeof ctx.createBufferSource === 'function') {
+        try {
+          if (ctx.state === 'suspended') await ctx.resume();
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('local_audio_fetch_failed');
+          const bytes = await response.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(bytes.slice(0));
+          return await new Promise((resolve) => {
+            const source = ctx.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = this.rate;
+            source.connect(ctx.destination);
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              if (this.current && this.current.source === source) this.current = null;
+              resolve(ok);
+            };
+            source.onended = () => finish(true);
+            this.current = {
+              kind: 'webaudio',
+              source,
+              cancel: () => {
+                try { source.stop(); } catch (e) { /* already stopped */ }
+                finish(false);
+              },
+            };
+            try {
+              source.start(0);
+              this.kick(item);
+            } catch (e) {
+              finish(false);
+            }
+          });
+        } catch (e) {
+          /* Older browsers: fall through to the HTMLAudio compatibility path. */
+        }
+      }
+      return this.playAudioElement(url, item);
+    }
+
+    playAudioElement(url, item) {
       return new Promise((resolve) => {
         if (typeof Audio === 'undefined') {
           resolve(false);
@@ -786,11 +834,7 @@
           kind: 'audio',
           audio,
           cancel: () => {
-            try {
-              audio.pause();
-            } catch (e) {
-              /* ignore */
-            }
+            try { audio.pause(); } catch (e) { /* ignore */ }
             finish(false);
           },
         };
@@ -802,12 +846,18 @@
     pause() {
       this.paused = true;
       if (HAS_SPEECH) window.speechSynthesis.pause();
+      if (this.current && this.current.kind === 'webaudio' && this.audioCtx) {
+        this.audioCtx.suspend().catch(() => {});
+      }
       if (this.current && this.current.audio) this.current.audio.pause();
     }
 
     resume() {
       this.paused = false;
       if (HAS_SPEECH) window.speechSynthesis.resume();
+      if (this.current && this.current.kind === 'webaudio' && this.audioCtx) {
+        this.audioCtx.resume().catch(() => {});
+      }
       if (this.current && this.current.audio) {
         const played = this.current.audio.play();
         if (played && typeof played.catch === 'function') played.catch(() => {});
