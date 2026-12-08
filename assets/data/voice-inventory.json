@@ -266,6 +266,12 @@
       ]
     },
     {
+      "text": "Whisper محلی روی سرور موقتاً در دسترس نیست.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "XP تمرینی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1520,6 +1526,12 @@
       ]
     },
     {
+      "text": "این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کن.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کنید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -1553,6 +1565,12 @@
       "text": "این مدل در Coarena پیدا نشد؛ اسم مدل و دسترسی حسابت رو بررسی کن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "این مرورگر ضبط محلی صدا را پشتیبانی نمی‌کند؛ مرورگر را به‌روز کن یا فرمان را بنویس.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -1891,6 +1909,12 @@
       ]
     },
     {
+      "text": "بخش صوتی طولانی بود؛ کوتاه‌تر و در چند جمله صحبت کن.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "بخش موردنظر باز شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -2017,6 +2041,12 @@
       ]
     },
     {
+      "text": "برای تشخیص گفتار محلی، سایت باید با HTTPS باز شود.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "برای ثبت انتخاب کن",
       "sources": [
         "assets/js/app.js"
@@ -2026,6 +2056,12 @@
       "text": "برای دیدن مسیر، یک هدف انتخاب کن.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "برای فعال‌سازی میکروفون باید سایت را با HTTPS باز کنی.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -2435,6 +2471,12 @@
       ]
     },
     {
+      "text": "بستن زیرنویس",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "بستن فهرست",
       "sources": [
         "assets/js/app.js"
@@ -2568,6 +2610,12 @@
       ]
     },
     {
+      "text": "به‌دلیل ۹۰ ثانیه بی‌صدایی، میکروفون خودکار خاموش شد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "به‌روز کن",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -2650,6 +2698,12 @@
       "text": "تأیید اجرای عملیات",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "تأیید امنیتی درخواست برقرار نشد؛ صفحه را تازه‌سازی کن.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -2802,6 +2856,12 @@
       "text": "تبدیل گره ناموفق",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "تبدیل گفتار با Whisper محلی ناموفق بود؛ دوباره واضح صحبت کن یا فرمان را بنویس.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -2958,7 +3018,14 @@
     {
       "text": "تعهد روزانه",
       "sources": [
-        "assets/js/commitment-daily.js"
+        "assets/js/commitment-daily.js",
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه باز شد.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4302,6 +4369,12 @@
       ]
     },
     {
+      "text": "در حال تبدیل گفتار با Whisper محلی…",
+      "sources": [
+        "assets/js/voice-stt.js"
+      ]
+    },
+    {
       "text": "در حال تحلیل…",
       "sources": [
         "assets/js/app.js"
@@ -4320,9 +4393,22 @@
       ]
     },
     {
-      "text": "در حال شنیدن فرمان فارسی…",
+      "text": "در حال شنیدن فرمان فارسی با تشخیص محلی",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "در حال شنیدن فرمان فارسی با تشخیص محلی…",
+      "sources": [
+        "assets/js/voice-stt.js"
+      ]
+    },
+    {
+      "text": "در حال شنیدن فرمان فارسی…",
+      "sources": [
+        "assets/js/voice-control.js",
+        "assets/js/voice-stt.js"
       ]
     },
     {
@@ -4369,6 +4455,12 @@
     },
     {
       "text": "درخواست مجوز میکروفون ارسال شد؛ پیام مرورگر را تأیید کنید.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "درخواست مجوز میکروفون؛ صدا فقط برای Whisper محلی ارسال می‌شود…",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -4435,6 +4527,12 @@
       ]
     },
     {
+      "text": "دسترسی به میکروفون در این مرورگر در دسترس نیست.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "دسترسی سریع",
       "sources": [
         "assets/js/quick-access.js"
@@ -4444,6 +4542,12 @@
       "text": "دسترسی میکروفون داده نشد؛ از تنظیمات مرورگر اجازه بده.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "دسترسی میکروفون رد شده است؛ مجوز میکروفون را در تنظیمات مرورگر بررسی کن.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -6138,6 +6242,12 @@
       ]
     },
     {
+      "text": "ضبط صدا ناموفق بود؛ مجوز میکروفون و تنظیمات دستگاه را بررسی کن.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "ضبط پیام صوتی",
       "sources": [
         "assets/js/arman.js"
@@ -6165,6 +6275,12 @@
       "text": "ظاهر و تنظیمات",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "ظرفیت Whisper محلی موقتاً پر است؛ چند لحظه بعد دوباره صحبت کن.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -6472,6 +6588,12 @@
     },
     {
       "text": "فعال‌سازی میکروفون به HTTPS یا localhost نیاز دارد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "فعال‌سازی میکروفون بیش از حد طول کشید؛ مجوز دستگاه را بررسی کن.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -7089,6 +7211,12 @@
       ]
     },
     {
+      "text": "متن تشخیص داده‌شده",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "متن تعهد هنوز از سرور نرسیده؛ کمی بعد دوباره تلاش کن.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -7642,6 +7770,12 @@
       "text": "میکروفون:",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "میکروفونی روی دستگاه پیدا نشد.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
