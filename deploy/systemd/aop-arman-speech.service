@@ -10,8 +10,9 @@ Group=aop
 WorkingDirectory=/opt/aop/current/backend/arman_speech
 Environment=ARMAN_SPEECH_HOST=127.0.0.1
 Environment=ARMAN_SPEECH_PORT=8765
-Environment=ARMAN_STT_MODEL_DIR=/opt/aop/shared/arman-models/faster-whisper-persian-turbo-int8
+Environment=ARMAN_STT_MODEL_DIR=/opt/aop/shared/arman-models/faster-whisper-small
 Environment=ARMAN_STT_FALLBACK_MODEL_DIR=/opt/aop/shared/arman-models/faster-whisper-small
+Environment=ARMAN_STT_GGML=/opt/aop/shared/arman-models/ggml-base-persian-q8_0.bin
 Environment=ARMAN_TTS_VOICE=/opt/aop/shared/arman-models/fa_IR-gyro-medium.onnx
 Environment=ARMAN_SPEECH_MAX_QUEUE=4
 Environment=PYTHONPATH=/opt/aop/shared/arman-pkgs
