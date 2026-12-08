@@ -91,9 +91,10 @@ sudo bash deploy/setup-domain.sh --ip-only
 [docs/backend/ci-cd.md](docs/backend/ci-cd.md).
 
 **بروزرسانی خودکار VPS از GitHub (pull-based، بدون توکن):** سیستمی مستقل که سرور خودش
-آخرین کد را از شاخهٔ `main` می‌گیرد و بدون قطعی نصب می‌کند — با وب‌هوک GitHub (HMAC)،
-تایمر ایمنی ۱۵ دقیقه‌ای، و دکمهٔ «بروزرسانی از GitHub» در پنل. یک‌بار راه‌اندازی:
-`sudo bash deploy/setup-auto-pull.sh`. راهنما: [docs/backend/self-update.md](docs/backend/self-update.md).
+آخرین کد را از شاخهٔ `main` می‌گیرد و بدون قطعی نصب می‌کند — با وب‌هوک GitHub (HMAC) و
+تایمر ایمنی ۱۵ دقیقه‌ای (تریگرها: وب‌هوک، تایمر، یا اجرای دستی روی سرور؛ دکمه‌ای در پنل
+مدیریت ندارد). یک‌بار راه‌اندازی: `sudo bash deploy/setup-auto-pull.sh`. راهنما:
+[docs/backend/self-update.md](docs/backend/self-update.md).
 
 ## ⚠️ نکتهٔ امنیتی / Security
 
