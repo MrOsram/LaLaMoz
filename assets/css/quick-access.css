@@ -175,6 +175,12 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   transition: border-color .16s, filter .16s;
 }
 .aop-qa-card:hover, .aop-qa-card:focus-visible { border-color: var(--accent, #3be8ff); }
+.aop-qa-card--locked { border-color: rgba(138,160,191,.65); }
+.aop-qa-card--locked:hover, .aop-qa-card--locked:focus-visible { border-color: var(--gold, #f2b33d); }
+.aop-qa-card-lock {
+  position: absolute; inset-block-start: 9px; inset-inline-end: 10px;
+  display: grid; place-items: center; color: var(--gold, #f2b33d);
+}
 .aop-qa-card-veil {
   position: absolute; inset: 0;
   background:
