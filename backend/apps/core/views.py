@@ -1,14 +1,18 @@
 """Health-check و (فقط در توسعه) سرو فایل‌های فرانت‌اند."""
+import json
 import mimetypes
+import os
 import re
 import secrets
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_POST
 
 SERVICE_VERSION = "1.0.0"
 
@@ -175,3 +179,44 @@ def serve_frontend(request, path: str = ""):
         resp["Cache-Control"] = "public, max-age=3600"
     resp["X-Content-Type-Options"] = "nosniff"
     return resp
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# بروزرسانی خودکار VPS از GitHub (pull-based، بدون توکن)
+# دکمهٔ پنل و وب‌هوک فقط فایل درخواست را لمس می‌کنند؛ اجرای واقعی با root
+# توسط deploy/pull-latest.sh انجام می‌شود (بکاپ → migrate → restart → health → rollback).
+# ─────────────────────────────────────────────────────────────────────────────
+AOP_BASE = Path(os.environ.get("AOP_BASE", "/opt/aop"))
+
+
+@login_required
+@require_POST
+def deploy_trigger(request):
+    """ثبت درخواست بروزرسانی از GitHub (توسط دکمهٔ پنل). اجرا با root انجام می‌شود."""
+    if not request.user.is_staff:
+        return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
+    req_file = AOP_BASE / "shared" / "requests" / "update.request"
+    try:
+        req_file.parent.mkdir(parents=True, exist_ok=True)
+        req_file.touch()
+        os.chmod(req_file, 0o644)
+    except Exception as exc:  # noqa: BLE001 - report the failure to the caller
+        return JsonResponse({"ok": False, "error": str(exc)}, status=500)
+    return JsonResponse({"ok": True, "message": "درخواست بروزرسانی ثبت شد."})
+
+
+@login_required
+@ensure_csrf_cookie
+@require_GET
+def deploy_status(request):
+    """خواندن وضعیت آخرین اجرا (بدون تماس با شبکه)."""
+    if not request.user.is_staff:
+        return JsonResponse({"state": "forbidden"}, status=403)
+    status_file = AOP_BASE / "shared" / "update-status.json"
+    data = {"state": "unknown"}
+    if status_file.exists():
+        try:
+            data = json.loads(status_file.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return JsonResponse(data)

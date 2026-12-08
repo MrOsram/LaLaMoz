@@ -4,6 +4,34 @@
 #   sudo bash /opt/aop/current/deploy/update.sh /opt/aop/incoming/release.tar.gz
 set -euo pipefail
 
+# ── نصب ابزار بروزرسانی خودکار (pull-based) ──
+# مکانیزم دیپلوی را با کد هم‌گام می‌کند: اسکریپت‌های pull + گیرندهٔ وب‌هوک + یونیت‌های
+# systemd را از ریلیز تازه روی مسیرهای canonical نصب می‌کند تا بروزرسانیِ خودِ سیستم
+# بروزرسانی نیز همیشه از همان کدِ روی main بیاید. نان‌فیتال است تا دیپلوی اصلی
+# هرگز به‌خاطر یک خطای جزئی در نصب یونیت نشکند.
+install_pull_tooling() {
+  local SRC="$1"
+  [[ -d "$SRC/deploy" ]] || return 0
+  for f in pull-latest.sh setup-auto-pull.sh webhook-receiver.py; do
+    if [[ -f "$SRC/deploy/$f" ]]; then
+      install -m 755 -o root -g root "$SRC/deploy/$f" /opt/aop/current/deploy/$f 2>/dev/null \
+        && echo "installed $f" || true
+    fi
+  done
+  if [[ -d "$SRC/deploy/systemd" ]]; then
+    for u in aop-pull-latest.path aop-pull-latest.service aop-pull-latest.timer aop-deploy-webhook.service; do
+      if [[ -f "$SRC/deploy/systemd/$u" ]]; then
+        install -m 644 -o root -g root "$SRC/deploy/systemd/$u" /etc/systemd/system/$u 2>/dev/null \
+          && echo "installed $u" || true
+      fi
+    done
+    systemctl daemon-reload 2>/dev/null || true
+    systemctl enable --now aop-pull-latest.path 2>/dev/null || true
+    systemctl enable --now aop-pull-latest.timer 2>/dev/null || true
+    systemctl restart aop-deploy-webhook.service 2>/dev/null || true
+  fi
+}
+
 # حالت ویژهٔ دیپلوی خودکار: فقط اسکریپت‌های تازه را (از ریلیز) روی همین مسیر نصب می‌کند.
 # sudoers کاربر دیپلوی فقط «bash /opt/aop/current/deploy/update.sh *» را مجاز می‌داند،
 # پس بدون این حالت، اصلاح خودِ این اسکریپت هرگز به سرور نمی‌رسید.
@@ -15,6 +43,7 @@ if [[ "${1:-}" == "--install-scripts" ]]; then
     install -m 755 -o root -g root "$SRC_DIR/$f" "$HERE/$f"
     echo "installed $f"
   done
+  install_pull_tooling "$SRC_DIR"
   exit 0
 fi
 
@@ -41,6 +70,7 @@ if [[ -n "$CANON" && "$SELF" != "$CANON" ]]; then
   install -m 755 -o root -g root "$SELF" "$CANON" 2>/dev/null && echo "self-installed updater: $CANON" || true
   [[ -f "$(dirname "$SELF")/backup.sh" ]] && install -m 755 -o root -g root "$(dirname "$SELF")/backup.sh" "$(dirname "$CANON")/backup.sh" 2>/dev/null || true
 fi
+install_pull_tooling "$(dirname "$SELF")"
 
 BASE=/opt/aop
 APP_USER=aop
@@ -117,6 +147,7 @@ CANON_NOW=$(readlink -f /opt/aop/current/deploy/update.sh 2>/dev/null || true)
 if [[ -n "$CANON_NOW" ]] && ! cmp -s "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null; then
   install -m 755 -o root -g root "$REL/deploy/update.sh" "$CANON_NOW" 2>/dev/null     && echo "updater refreshed: $CANON_NOW" || true
 fi
+install_pull_tooling "$REL"
 
 step "── بکاپ پیش از دیپلوی ──"
 if [[ "$SKIP_BACKUP" == "1" ]]; then
