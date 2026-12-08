@@ -28,6 +28,16 @@ if (!puppeteer) { console.log('chat runtime: SKIPPED (puppeteer not installed)')
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname === '/api/v1/auth/csrf/') {
+      const csrf = 'a'.repeat(64);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'csrftoken=' + csrf + '; Path=/; SameSite=Lax',
+      });
+      res.end(JSON.stringify({ csrf }));
+      return;
+    }
     let rel = decodeURIComponent(url.pathname);
     if (rel.endsWith('/')) rel += 'index.html';
     const abs = normalize(join(ROOT, rel));
