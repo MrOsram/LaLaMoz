@@ -1,13 +1,24 @@
 """سهمیه‌های سمت سرور برای پروکسی AI — همهٔ کنترل‌ها اینجا اعمال می‌شوند.
 
 سه لایهٔ مستقل (هیچ‌کدام به فرانت‌اند وابسته نیست):
-  ۱. per-IP:   دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۲۰) و روز ثابت
-               (`AI_RATE_LIMIT_PER_DAY`، پیش‌فرض ۱۰۰) — شناسه از X-Real-IP که
-               nginx بازنویسی‌اش می‌کند (XFFِ کلاینت نادیده گرفته می‌شود).
+  ۱. حساب:     دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۲۰) و روز ثابت
+               (`AI_RATE_LIMIT_PER_DAY`، پیش‌فرض ۱۰۰). شناسه = **کاربرِ نشست‌دار**
+               (`u:<pk>`) و فقط برای ترافیک ناشناس IP کلاینت (`ip:<ip>`).
   ۲. سراسری:   `AI_GLOBAL_MINUTE_LIMIT`/`AI_GLOBAL_DAILY_LIMIT` — فقط روی
-               درخواست‌هایی که کلید سرور مصرف می‌کنند تا چند IP نتوانند اعتبار
+               درخواست‌هایی که کلید سرور مصرف می‌کنند تا چند حساب نتوانند اعتبار
                API را تخلیه کنند.
-  ۳. تکراری:   هش (IP + بدنه) در کش، پنجرهٔ `AI_DUPLICATE_WINDOW` ثانیه.
+  ۳. تکراری:   هش (شناسه + بدنه) در کش، پنجرهٔ `AI_DUPLICATE_WINDOW` ثانیه.
+
+**چرا سهمیه به حساب است و نه به IP (ریشهٔ «با فیلترشکن کار نمی‌کند»):**
+هر کاربری که از VPN، NAT اپراتور موبایل، دانشگاه یا شبکهٔ شرکت می‌آید یک IP
+مشترک با صدها نفر دیگر دارد. وقتی سهمیهٔ روزانهٔ محصول (۱۰۰ درخواست) و سقف
+دقیقه‌ای (۲۰) به IP بسته بود، سهمیهٔ بقیهٔ کاربران همان خروجیِ VPN زودتر از
+همه تمام می‌شد و کاربر تازه‌وارد — بدون آنکه چیزی فرستاده باشد — پیام
+«سهمیهٔ روزانهٔ این آدرس اینترنتی به پایان رسیده» می‌گرفت و چت/صدا/گفتار
+کامل از کار می‌افتاد؛ همان چیزی که «سایت با فیلترشکن کار نمی‌کند» به نظر
+می‌رسد. اکنون هر حساب سهمیهٔ خودش را دارد و IP فقط برای ترافیک ناشناس و
+تشخیص تکرار استفاده می‌شود. سقف سراسری، مصرف کلید سرور را همچنان محدود
+می‌کند تا سوءاستفاده از طریق چند حساب گران نشود.
 
 شمارنده‌ها در دیتابیس‌اند (مشترک بین workerها)؛ تشخیص تکرار best-effort در
 کش محلی هر worker است (در بدترین حالت یک درخواست اضافه به بالادست می‌رود).
@@ -75,6 +86,52 @@ def client_ip(request) -> str:
         return "h:" + hashlib.sha256(raw.encode("utf8", "ignore")).hexdigest()[:32]
 
 
+def session_user(request):
+    """کاربرِ نشست‌دار (اگر باشد) — هم روی DRF Request و هم HttpRequest کار می‌کند."""
+    user = getattr(request, "user", None)
+    if user is None:
+        return None
+    try:
+        if not getattr(user, "is_authenticated", False):
+            return None
+        if getattr(user, "pk", None) is None:
+            return None
+    except Exception:  # noqa: BLE001 — کاربر ناشناس/خراب: مثل ناشناس رفتار کن
+        return None
+    return user
+
+
+def quota_identity(request) -> str:
+    """شناسهٔ سهمیه: حساب کاربر، و برای ترافیک ناشناس IP کلاینت.
+
+    کلید عمداً با پیشوند ذخیره می‌شود تا ردیف‌های قدیمیِ `min:<ip>` هرگز با
+    ردیف‌های حسابی قاطی نشوند و شمارنده‌های موجود در دیپلوی بی‌اثر نشوند.
+    """
+    user = session_user(request)
+    if user is not None:
+        return f"u:{user.pk}"
+    return f"ip:{client_ip(request)}"
+
+
+def is_anonymous_visitor(request) -> bool:
+    """آیا این درخواست ناشناس است (سهمیه‌اش به IP مشترک بسته است)؟
+
+    فقط برای متن پیام استفاده می‌شود: کاربرِ ناشناس پشت IP مشترک باید بداند
+    که ساختن حساب، مشکل را حل می‌کند.
+    """
+    return session_user(request) is None
+
+
+_ANON_DAY_DETAIL = (
+    "سهمیهٔ رایگانِ این آدرس اینترنتی تمام شده است. اگر از فیلترشکن یا شبکهٔ "
+    "مشترک استفاده می‌کنی، این سهمیه بین همهٔ کاربران آن آدرس تقسیم می‌شود؛ "
+    "وارد حساب خودت شو تا سهمیهٔ روزانهٔ مخصوص خودت را داشته باشی."
+)
+_ACCOUNT_DAY_DETAIL = (
+    "سهمیهٔ روزانهٔ این حساب به پایان رسیده؛ تا فردا دوباره تلاش کن."
+)
+
+
 def _maybe_cleanup() -> None:
     # پاک‌سازی احتمالی ردیف‌های کهنه؛ نیازی به cron نیست.
     if random.random() > 0.02:
@@ -137,34 +194,41 @@ def _day_check(
 
 
 def check_ip(request) -> JsonResponse | None:
-    """سقف‌های per-IP (دقیقه لغزان + روز ثابت)."""
+    """سقف‌های سهمیه (دقیقه لغزان + روز ثابت) — روی حساب، نه روی IP.
+
+    نام تابع برای سازگاری با فراخوان‌های موجود (`views.py`، `arman/`) حفظ شده؛
+    «ip» دیگر شناسهٔ سهمیه نیست: `quota_identity` آن را تعیین می‌کند.
+    """
     _maybe_cleanup()
-    ip = client_ip(request)
-    resp = _minute_check(f"min:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 20)), ip)
+    ident = quota_identity(request)
+    detail = _ANON_DAY_DETAIL if is_anonymous_visitor(request) else _ACCOUNT_DAY_DETAIL
+    resp = _minute_check(f"min:{ident}", int(getattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 20)), ident)
     if resp:
         return resp
-    return _day_check(f"day:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)), ip)
+    return _day_check(
+        f"day:{ident}", int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)), detail=detail
+    )
 
 
 def check_tts_ip(request) -> JsonResponse | None:
-    """سهمیهٔ مستقل گفتار محلی؛ هم به‌ازای IP و هم در سطح کل VPS."""
+    """سهمیهٔ مستقل گفتار محلی؛ روی حساب (یا IPِ ناشناس) و در سطح کل VPS."""
     _maybe_cleanup()
-    ip = client_ip(request)
+    ident = quota_identity(request)
     resp = _minute_check(
-        f"tts:min:{ip}",
+        f"tts:min:{ident}",
         int(getattr(settings, "AI_TTS_RATE_LIMIT_PER_MINUTE", 10)),
-        ip,
+        ident,
         code="speech_rate_limited",
-        detail="درخواست‌های صوتی این آدرس در این دقیقه تمام شده؛ کمی بعد دوباره تلاش کن.",
+        detail="درخواست‌های صوتی این بازه تمام شده؛ کمی بعد دوباره تلاش کن.",
     )
     if resp:
         return resp
     resp = _day_check(
-        f"tts:day:{ip}",
+        f"tts:day:{ident}",
         int(getattr(settings, "AI_TTS_RATE_LIMIT_PER_DAY", 100)),
-        ip,
+        ident,
         code="speech_daily_limit",
-        detail="سهمیهٔ روزانهٔ صدای این آدرس تمام شده است.",
+        detail="سهمیهٔ روزانهٔ صدای این حساب تمام شده است.",
     )
     if resp:
         return resp
@@ -191,22 +255,22 @@ def check_tts_ip(request) -> JsonResponse | None:
 def check_stt_ip(request) -> JsonResponse | None:
     """سهمیهٔ مستقل STT خودمیزبان؛ برای محافظت از CPU و صف Whisper."""
     _maybe_cleanup()
-    ip = client_ip(request)
+    ident = quota_identity(request)
     resp = _minute_check(
-        f"stt:min:{ip}",
+        f"stt:min:{ident}",
         int(getattr(settings, "AI_STT_RATE_LIMIT_PER_MINUTE", 12)),
-        ip,
+        ident,
         code="stt_rate_limited",
-        detail="درخواست‌های تشخیص گفتار این آدرس در این دقیقه تمام شده است.",
+        detail="درخواست‌های تشخیص گفتار این بازه تمام شده است.",
     )
     if resp:
         return resp
     resp = _day_check(
-        f"stt:day:{ip}",
+        f"stt:day:{ident}",
         int(getattr(settings, "AI_STT_RATE_LIMIT_PER_DAY", 100)),
-        ip,
+        ident,
         code="stt_daily_limit",
-        detail="سهمیهٔ روزانهٔ تشخیص گفتار این آدرس تمام شده است.",
+        detail="سهمیهٔ روزانهٔ تشخیص گفتار این حساب تمام شده است.",
     )
     if resp:
         return resp
@@ -262,8 +326,8 @@ def clear_duplicate(request, body: bytes) -> None:
     window = float(getattr(settings, "AI_DUPLICATE_WINDOW", 5) or 0)
     if window <= 0 or not body:
         return
-    ip = client_ip(request)
-    digest = hashlib.sha256(ip.encode("utf8") + b"\x00" + body).hexdigest()
+    ident = quota_identity(request)
+    digest = hashlib.sha256(ident.encode("utf8") + b"\x00" + body).hexdigest()
     try:
         cache.delete("ai:dup:" + digest)
     except Exception:  # noqa: BLE001
@@ -271,12 +335,16 @@ def clear_duplicate(request, body: bytes) -> None:
 
 
 def check_duplicate(request, body: bytes) -> JsonResponse | None:
-    """درخواست کاملاً یکسان از یک IP در پنجرهٔ کوتاه → کنترل (بدون مصرف بالادست)."""
+    """درخواست کاملاً یکسان از یک حساب در پنجرهٔ کوتاه → کنترل (بدون مصرف بالادست).
+
+    شناسه «حساب یا IP» است، نه IP خالی: دو کاربرِ متفاوت پشت یک IP مشترک
+    (VPN/NAT) که تصادفاً یک متن می‌فرستند نباید درخواست هم را ۴۲۹ کنند.
+    """
     window = float(getattr(settings, "AI_DUPLICATE_WINDOW", 5) or 0)
     if window <= 0 or not body:
         return None
-    ip = client_ip(request)
-    digest = hashlib.sha256(ip.encode("utf8") + b"\x00" + body).hexdigest()
+    ident = quota_identity(request)
+    digest = hashlib.sha256(ident.encode("utf8") + b"\x00" + body).hexdigest()
     cache_key = "ai:dup:" + digest
     try:
         if cache.get(cache_key):
@@ -284,7 +352,7 @@ def check_duplicate(request, body: bytes) -> JsonResponse | None:
                 "duplicate_request",
                 "این درخواست را به‌تازگی فرستاده‌ای؛ چند لحظه صبر کن و سپس دوباره تلاش کن.",
                 int(window),
-                ip=ip,
+                ip=ident,
             )
         cache.set(cache_key, 1, int(window) + 1)
     except Exception:  # noqa: BLE001 — کش در دسترس نباشد: از کنترل تکرار صرف‌نظر می‌کنیم

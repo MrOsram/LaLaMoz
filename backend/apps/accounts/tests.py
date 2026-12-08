@@ -321,6 +321,43 @@ class ThrottleTests(TestCase):
             resp = client.post("/api/v1/auth/login/", {"username": "x", "password": "y"}, format="json")
             self.assertEqual(resp.status_code, 429)
 
+    def test_login_quota_is_per_account_not_per_shared_ip(self):
+        """کاربرانِ پشت یک IP مشترک (فیلترشکن/NAT) نباید سهمیهٔ هم را بخورند."""
+        from unittest import mock
+
+        from .views import LoginIpThrottle, LoginThrottle
+        client = APIClient()
+        with mock.patch.dict(LoginThrottle.THROTTLE_RATES, {"login": "1/min"}), \
+             mock.patch.dict(LoginIpThrottle.THROTTLE_RATES, {"login_ip": "100/min"}):
+            # یک IP واحد (REMOTE_ADDR در تست) و سه حساب متفاوت: هر سه باید رد شوند
+            # با 400 (نام کاربری نادرست) — نه 429 «درخواست بیش از حد».
+            for name in ("vpn-user-a", "vpn-user-b", "vpn-user-c"):
+                resp = client.post(
+                    "/api/v1/auth/login/", {"username": name, "password": "y"}, format="json"
+                )
+                self.assertEqual(resp.status_code, 400, name)
+            # حملهٔ حدسِ رمز روی همان حساب همچنان محدود می‌شود
+            again = client.post(
+                "/api/v1/auth/login/", {"username": "vpn-user-a", "password": "y"}, format="json"
+            )
+            self.assertEqual(again.status_code, 429)
+
+    def test_login_phone_shared_ip_does_not_block_new_accounts(self):
+        """ساخت حساب/ورودِ آنبوردینگ از یک IP مشترک نباید 429 بدهد."""
+        from unittest import mock
+
+        from .views import LoginIpThrottle, LoginThrottle
+        with mock.patch.dict(LoginThrottle.THROTTLE_RATES, {"login": "1/min"}), \
+             mock.patch.dict(LoginIpThrottle.THROTTLE_RATES, {"login_ip": "100/min"}):
+            for idx, phone in enumerate(("09120000001", "09120000002", "09120000003")):
+                client = APIClient()
+                resp = client.post(
+                    "/api/v1/auth/login-phone/",
+                    {"display_name": f"کاربر {idx}", "phone_number": phone},
+                    format="json",
+                )
+                self.assertEqual(resp.status_code, 201, phone)
+
 
 class SharedDatabaseCacheTests(TestCase):
     def test_database_cache_is_shared_across_cache_instances(self):

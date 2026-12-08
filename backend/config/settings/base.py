@@ -120,12 +120,18 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.UserRateThrottle",
         "rest_framework.throttling.ScopedRateThrottle",
     ],
+    # سقف ورود/ثبت‌نام به‌ازای «IP + حساب» است (apps.accounts.views._SubjectThrottle)؛
+    # سقف‌های `*_ip` فقط دیوارِ سوءاستفاده برای هر IP مشترک‌اند و عمداً باز هستند،
+    # وگرنه یک خروجیِ VPN/NAT ده‌ها کاربر را از ورود محروم می‌کرد.
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/min",
+        "anon": "120/min",
         "user": "240/min",
         "login": "10/min",
+        "login_ip": "120/min",
         "register": "6/hour",
+        "register_ip": "60/hour",
         "password_reset": "5/hour",
+        "password_reset_ip": "30/hour",
         "state_write": "90/min",
         "ai": "30/min",
         "arman": "30/min",
@@ -136,6 +142,12 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 50,
     "EXCEPTION_HANDLER": "apps.core.exceptions.fa_exception_handler",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
+    # nginx تنها پروکسیِ جلوی Gunicorn است و `X-Forwarded-For` را با
+    # `$proxy_add_x_forwarded_for` می‌سازد؛ یعنی آخرین عضو زنجیره همیشه IP واقعیِ
+    # دیده‌شده توسط nginx است. بدون این عدد DRF کل رشتهٔ XFF را (که کلاینت هم
+    # می‌تواند در آن بنویسد) به‌عنوان شناسه برمی‌داشت و محدودیت نرخ با یک هدرِ
+    # ساختگی قابل دور زدن بود.
+    "NUM_PROXIES": 1,
 }
 
 CACHES = {
