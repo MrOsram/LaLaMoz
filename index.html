@@ -5,7 +5,7 @@
     <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
          Harden/redirect policy: docs/reports/security-hardening.md.
          Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-OT9RmcpDEOmiCYFrxxq8hf7HkwNGXo+FuYu+5gtINLg=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-OT9RmcpDEOmiCYFrxxq8hf7HkwNGXo+FuYu+5gtINLg=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -85,13 +85,14 @@
     <link rel="stylesheet" href="./assets/css/app.css?v=90" />
     <link rel="stylesheet" href="./assets/css/responsive-ux.css?v=22" />
     <link rel="stylesheet" href="./assets/css/workout.css?v=46" />
-    <link rel="stylesheet" href="./assets/css/voice-control.css?v=11" />
+    <link rel="stylesheet" href="./assets/css/voice-control.css?v=12" />
     <link rel="stylesheet" href="./assets/css/commitment.css?v=2" />
 <link rel="stylesheet" href="./assets/css/arman.css?v=1" />
 
     <link rel="preload" as="script" href="./assets/js/app.js?v=92" fetchpriority="high" />
-    <link rel="preload" as="script" href="./assets/js/aop-workout.js?v=51" />
-    <link rel="modulepreload" href="./assets/js/voice-control.js?v=30" />
+    <link rel="preload" as="script" href="./assets/js/aop-workout.js?v=52" />
+    <link rel="modulepreload" href="./assets/js/voice-control.js?v=31" />
+    <link rel="modulepreload" href="./assets/js/voice-stt.js?v=1" />
     <link rel="modulepreload" href="./assets/js/voice-commands.js?v=12" />
     <link rel="modulepreload" href="./assets/js/voice-targets.js?v=10" />
 
@@ -109,14 +110,14 @@
     <script src="./assets/js/app.js?v=92" defer fetchpriority="high"></script>
     <script src="./assets/js/dialog-accessibility.js?v=16" defer></script>
     <script id="aop-hljs-inline-js" src="./assets/js/highlight.js?v=15" async fetchpriority="low"></script>
-    <script src="./assets/js/aop-workout.js?v=51" defer></script>
+    <script src="./assets/js/aop-workout.js?v=52" defer></script>
     <script src="./assets/js/arman.js?v=6" defer></script>
     <script src="./assets/js/auth-ui.js?v=2" defer></script>
-    <script type="module" src="./assets/js/voice-control.js?v=30"></script>
+    <script type="module" src="./assets/js/voice-control.js?v=31"></script>
     <script id="aop-chat-fx" src="./assets/js/chat-copy.js?v=16" defer></script>
     <script src="./assets/js/aop-workout-integration.js?v=15" defer></script>
     <script src="./assets/js/aop-chat-tts-patch.js?v=16" defer></script>
-    <script src="./assets/js/ai-fast-chat.js?v=8" defer></script>
+    <script src="./assets/js/ai-fast-chat.js?v=9" defer></script>
   <link rel="stylesheet" href="./assets/css/browser-guidance.css?v=1" />
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
