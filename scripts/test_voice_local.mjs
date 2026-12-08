@@ -16,7 +16,9 @@ assert(fastChat.includes('صرفِ انگلیسی‌بودن پیام درخوا
 assert(voice.includes('Whisper محلی'));
 assert(voice.includes('role="dialog" aria-modal="true"'));
 assert(voice.includes('vc-toast-transcript'));
-assert(voice.includes('به API هوش مصنوعی نیاز ندارند'));
+assert(voice.includes('فرمان‌های شناخته‌شده در مرورگر تفسیر می‌شوند'));
+assert(voice.includes('فقط متن تشخیص‌داده‌شده'));
+assert(voice.includes('کلیدهای پیش‌فرض ارائه‌دهندگان فقط روی سرور می‌مانند'));
 assert(stt.includes("'/api/v1/ai/transcribe/'"));
 assert(stt.includes("'X-CSRFToken': csrf"));
 assert(stt.includes("credentials: 'same-origin'"));
