@@ -122,6 +122,10 @@ function openSubtitle(){
   const el=$('.vc-toast');
   if(!el)return;
   const opening=el.hidden;
+  /* During dictation the subtitle is informational, not a modal: the shared
+     dialog focus manager must leave the text field focused. */
+  const card=$('.vc-toast-card');
+  if(card)card.setAttribute('aria-modal',dictation?'false':'true');
   if(opening){
     subtitleReturnFocus=document.activeElement;
     el.hidden=false;
