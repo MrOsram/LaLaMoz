@@ -901,7 +901,7 @@ def speech_synthesis(request):
     from apps.arman import speech
 
     try:
-        wav, engine = speech.synthesize(text)
+        wav = speech.synthesize(text)
     except speech.SpeechBusy:
         return JsonResponse(
             {"detail": "موتور صدای محلی مشغول است؛ چند لحظه بعد دوباره تلاش کن.", "code": "speech_busy"},
@@ -920,6 +920,5 @@ def speech_synthesis(request):
 
     response = HttpResponse(wav, content_type="audio/wav")
     response["Cache-Control"] = "private, no-store"
-    response["X-TTS-Engine"] = engine
     response["X-TTS-Mode"] = "local-vps"
     return response
