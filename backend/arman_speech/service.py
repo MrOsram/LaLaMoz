@@ -45,6 +45,12 @@ DEFAULT_STT_DIR = os.path.join(BASE_DIR, ".cache", "models", "faster-whisper-sma
 DEFAULT_GGML = os.path.join(BASE_DIR, ".cache", "models", "ggml-base.bin")
 
 STT_MODEL_DIR = os.environ.get("ARMAN_STT_MODEL_DIR", DEFAULT_STT_DIR)
+# Keep the previous multilingual Whisper small model as a safety net if the
+# Persian fine-tune is missing or cannot fit within the speech service limit.
+STT_FALLBACK_MODEL_DIR = os.environ.get(
+    "ARMAN_STT_FALLBACK_MODEL_DIR",
+    os.path.join(os.path.dirname(STT_MODEL_DIR), "faster-whisper-small"),
+)
 STT_GGML = os.environ.get("ARMAN_STT_GGML", DEFAULT_GGML)
 TTS_VOICE = os.environ.get("ARMAN_TTS_VOICE", "")  # مسیر onnx صدای فارسی piper
 
@@ -67,26 +73,29 @@ def _load_stt():
     with _engine_lock:
         if _stt["model"] is not None or _stt["error"]:
             return _stt
-        # ۱) انتخاب اصلی: faster-whisper (مدل CT2 محلی)
-        if os.path.isdir(STT_MODEL_DIR) and os.path.exists(os.path.join(STT_MODEL_DIR, "model.bin")):
+        # ۱) Persian fine-tune first, then keep the proven small model as a
+        # memory/compatibility fallback (both are local CTranslate2 models).
+        candidates = list(dict.fromkeys((STT_MODEL_DIR, STT_FALLBACK_MODEL_DIR)))
+        for model_dir in candidates:
+            if not (os.path.isdir(model_dir) and os.path.exists(os.path.join(model_dir, "model.bin"))):
+                continue
             try:
                 from faster_whisper import WhisperModel
 
-                logger.info("loading faster-whisper from %s", STT_MODEL_DIR)
+                logger.info("loading faster-whisper from %s", model_dir)
                 t0 = time.time()
-                # Use as many cores as the box has (capped) so a single clip decodes faster;
-                # the STT semaphore already limits concurrent transcriptions to one.
                 _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
                 model = WhisperModel(
-                    STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
+                    model_dir, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
                 )
-                _stt.update(engine="faster-whisper", model_name=os.path.basename(STT_MODEL_DIR))
+                _stt.update(engine="faster-whisper", model_name=os.path.basename(model_dir))
                 _stt["model"] = model
+                _stt["error"] = None
                 logger.info("faster-whisper ready in %.1fs", time.time() - t0)
                 return _stt
-            except Exception as exc:  # noqa: BLE001 — گزارش صادقانه و تلاش بعدی
+            except Exception as exc:  # noqa: BLE001 — report honestly and try fallback
                 _stt["error"] = f"faster-whisper: {type(exc).__name__}: {str(exc)[:300]}"
-                logger.exception("faster-whisper load failed")
+                logger.exception("faster-whisper load failed from %s", model_dir)
         # ۲) جایگزین: whisper.cpp (ggml از releaseهای github)
         if os.path.exists(STT_GGML):
             try:

@@ -34,7 +34,14 @@ assert.match(body, /add_header\s+Cache-Control\s+\$aop_asset_cache\s+always;/,
 assert.match(conf, /location\s+~\*\s*\\\.html\$?\s*\{\s*expires\s+-1;/, 'html must stay no-cache');
 assert.match(conf, /location\s+=\s+\/\s*\{\s*expires\s+-1;/, 'the root document must stay no-cache');
 
-/* 5) update.sh باید این فایل را روی سرور اعمال کند، وگرنه تغییر بی‌اثر است */
+/* 5) Django admin is restricted at the edge to the explicitly authorized IPv4. */
+const admin = conf.match(/location\s+\/admin\/\s*\{([^}]*)\}/);
+assert.ok(admin, 'location /admin/ not found in deploy/nginx/aop.conf');
+assert.match(admin[1], /allow\s+113\.203\.86\.167\/32;/,
+  'admin must allow only the user-authorized IPv4 address');
+assert.match(admin[1], /deny\s+all;/, 'all other admin requests must be denied');
+
+/* 6) update.sh باید این فایل را روی سرور اعمال کند، وگرنه تغییر بی‌اثر است */
 const update = await readFile(new URL('../deploy/update.sh', import.meta.url), 'utf8');
 assert.match(update, /NGX_SRC="\$REL\/deploy\/nginx\/aop\.conf"/, 'update.sh does not ship aop.conf');
 assert.match(update, /nginx -t/, 'update.sh does not validate the config before reloading');
