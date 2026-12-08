@@ -46,47 +46,6 @@ def _brain_json(payload: dict):
     return json.dumps(payload, ensure_ascii=False)
 
 
-@override_settings(ARMAN_ADMIN_UNLOCK_CODE="12A78")
-class ArmanChatAdminUnlockTests(APITestCase):
-    def setUp(self):
-        from django.contrib.auth import get_user_model
-        self.user = get_user_model().objects.create_user(
-            username="staff_chat", password="Strong-pass-99", is_staff=True
-        )
-        self.client.force_authenticate(self.user)
-
-    @mock.patch("apps.arman.views.brain.complete")
-    def test_admin_unlock_requires_ordered_phrases_and_configured_secret(self, complete):
-        first = self.client.post("/api/v1/arman/message/", {"text": "موز ویژه روشن"}, format="json")
-        second = self.client.post("/api/v1/arman/message/", {"text": "آرمان یه موز برام بیار"}, format="json")
-        self.assertEqual(first.data["reply"], "باشه.")
-        self.assertEqual(second.data["reply"], "رمز؟")
-        unlocked = self.client.post("/api/v1/arman/message/", {"text": "12A78"}, format="json")
-        self.assertEqual(unlocked.data["ui_action"], "admin-open")
-        self.assertEqual(unlocked.data["admin_url"], "/admin/")
-        self.assertFalse(ArmanMessage.objects.filter(content="12A78").exists())
-        complete.assert_not_called()
-
-    @mock.patch("apps.arman.views.brain.complete")
-    def test_nonstaff_cannot_start_or_complete_flow_and_never_calls_ai(self, complete):
-        from django.contrib.auth import get_user_model
-        regular = get_user_model().objects.create_user(username="regular_chat", password="Strong-pass-99")
-        self.client.force_authenticate(regular)
-        first = self.client.post("/api/v1/arman/message/", {"text": "موز ویژه روشن"}, format="json")
-        second = self.client.post("/api/v1/arman/message/", {"text": "آرمان یه موز برام بیار"}, format="json")
-        self.assertNotEqual(first.data.get("ui_action"), "admin-open")
-        self.assertNotEqual(second.data.get("ui_action"), "admin-open")
-        complete.assert_not_called()
-
-    @mock.patch("apps.arman.views.brain.complete")
-    def test_wrong_password_does_not_unlock(self, complete):
-        self.client.post("/api/v1/arman/message/", {"text": "موز ویژه روشن"}, format="json")
-        self.client.post("/api/v1/arman/message/", {"text": "آرمان یه موز برام بیار"}, format="json")
-        result = self.client.post("/api/v1/arman/message/", {"text": "bad-code"}, format="json")
-        self.assertNotEqual(result.data.get("ui_action"), "admin-open")
-        complete.assert_not_called()
-
-
 class ArmanContextPolicyTests(SimpleTestCase):
     def test_persona_calibrates_uncertainty_without_hedging_known_facts(self):
         prompt = context.system_prompt()

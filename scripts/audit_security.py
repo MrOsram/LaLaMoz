@@ -144,10 +144,6 @@ NAV_ALLOW = {
         (r"location\.replace\(url\.href\)",
          "release reload of the current document +?_aop_release= — same origin"),
     ],
-    "assets/js/arman.js": [
-        (r"adminUrl\.origin\s*===\s*window\.location\.origin[\s\S]{0,180}location\.assign\(adminUrl\.href\)",
-         "staff-only admin handoff uses a server-reversed same-origin URL after HTTPSession challenge"),
-    ],
 }
 
 SCRIPT_TAG = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)

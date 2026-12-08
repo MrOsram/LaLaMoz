@@ -14,8 +14,6 @@ if len(SECRET_KEY) < 50 or SECRET_KEY in {"dev-insecure-key-change-me", "__GENER
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a unique, random value of at least 50 characters.")
 if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must contain explicit hostnames; wildcards are unsafe in production.")
-if ARMAN_ADMIN_UNLOCK_CODE and len(ARMAN_ADMIN_UNLOCK_CODE) < 5:
-    raise ImproperlyConfigured("ARMAN_ADMIN_UNLOCK_CODE must be at least 5 characters; leave it unset to disable chat unlock.")
 
 # Nginx TLS را خاتمه می‌دهد و X-Forwarded-Proto می‌فرستد
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
