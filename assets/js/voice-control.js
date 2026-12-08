@@ -44,7 +44,7 @@ root.innerHTML=`
       <p class="vc-toast-text" role="status" aria-live="polite"></p>
     </section>
   </div>
-  <section class="vc-panel" role="dialog" aria-modal="true" aria-labelledby="vc-panel-title" aria-label="کنترل صوتی" hidden>
+  <dialog class="vc-panel" role="dialog" aria-modal="true" aria-labelledby="vc-panel-title" aria-label="کنترل صوتی" hidden>
     <header class="vc-head"><div><span class="vc-kicker">VOICE CONTROL</span><h2 id="vc-panel-title">کنترل با فرمان صوتی</h2></div><button type="button" class="vc-close" aria-label="بستن پنل صوتی">✕</button></header>
     <p>با اجازهٔ تو میکروفون فعال می‌شود. صدا فقط از راه HTTPS به سرور LaLaMoz می‌رود و Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ سرویس گفتار مرورگر یا سرویس ثالث استفاده نمی‌شود.</p>
     <div class="vc-status" role="status" aria-live="polite">میکروفون خاموش است.</div>
@@ -60,9 +60,9 @@ root.innerHTML=`
     <p class="vc-note">فرمان‌ها پس از شناسایی نهایی اجرا می‌شوند؛ ثبت ماموریت نیاز به بررسی و تأیید جداگانه دارد؛ نام دکمه یا پیوند صفحه را نیز می‌توانید بگویید؛ برای عملیات حساس تأیید لازم است. برای توقف بگویید «توقف شنیدن» یا از دکمه استفاده کنید.</p>
     <details><summary>فرمان‌های فارسی</summary><p><a href="./docs/voice-vocabulary.md" target="_blank" rel="noopener noreferrer">فرهنگ کامل بخش‌ها، دکمه‌ها و راهنمای توسعه</a> · <a href="./assets/data/voice-inventory.json" target="_blank" rel="noopener noreferrer">فهرست ماشینی</a></p><p>مثلاً «برو به سلامت سپس ثبت خوراک را بزن». عبارت‌های ترکیبی فقط یک بخش و یک دکمه را انتخاب می‌کنند؛ ثبت یا حذف تأیید جداگانه می‌خواهد.</p><ul><li>«برو به خانه»، «میخوام برم به صفحه سلامت»، «برو به تمرین»</li><li>«برو به اهداف»، «برو به نقشه ذهنی»، «برو به ماموریت‌ها»</li><li>«برو به بازیکن»، «برو به مهارت‌ها»، «برو به انبار»، «برو به آمار»، «برو به تنظیمات»، «برو به هوش مصنوعی»</li><li>«اسکرول پایین»، «اسکرول بالا»، «اسکرول چپ»، «اسکرول راست»</li><li>برای نوشتن، کادر را انتخاب و «شروع دیکته» بگویید؛ برای پایان «پایان دیکته» بگویید. در فهرست انتخاب‌شده بگویید «گزینه» و نام گزینه را بگویید. متن پیش از ثبت باید بازبینی شود.</li><li>«ابتدای صفحه»، «انتهای صفحه»، «توقف شنیدن»</li><li>«یک ماموریت جدید ثبت کن»؛ یا «ماموریت با عنوان مطالعه ثبت کن»</li><li>در پیش‌نویس: «عنوان مطالعه»، «توضیح نیم ساعت مطالعه»، «سختی آسان»، «مهلت فردا»، سپس «تأیید ثبت ماموریت» یا «انصراف از ماموریت»</li><li>«برو به سلامت و دیروز»، «برو به ماموریت‌ها و فیلتر در انتظار»</li><li>در سلامت: «امروز»، «دیروز»</li><li>در مأموریت‌ها: «فیلتر همه»، «ماموریت‌های در انتظار»، «ماموریت‌های تکمیل‌شده»، «ماموریت‌های ناموفق»، «ماموریت‌های سخت»</li><li>«راهنمای صوتی»، «بستن پنل صوتی»؛ یا میان‌بر توقف Ctrl + Shift + M</li></ul></details>
     <p class="vc-note">لب‌خوانی فارسی در این نسخه فعال نیست؛ تشخیص گفتار از میکروفون، لب‌خوانی نیست. برای لب‌خوانی واقعی به مدل فارسی و ارزیابی جداگانه نیاز است.</p>
-  </section>`;
-/* Keep fixed voice dialogs outside any transformed/scrolled body containing block. */
-document.documentElement.append(root);
+  </dialog>`;
+/* Native modal dialogs enter the browser top layer, independent of body transforms. */
+document.body.append(root);
 // Read-only discovery for agents and the guide; never exposes click/execute hooks.
 window.AOPVoiceVocabulary=Object.freeze({
   catalog:vocabulary,
@@ -81,13 +81,25 @@ liveGuide.addEventListener('toggle',()=>{
   if(!liveList.children.length){const li=document.createElement('li');li.textContent='در این صفحه هدف قابل گفتن پیدا نشد.';liveList.append(li);}
 });
 const $=s=>root.querySelector(s),panel=$('.vc-panel'),status=$('.vc-status'),lastText=$('.vc-result span'),startButton=$('.vc-start'),stopButton=$('.vc-stop');
+function openVoicePanel(){
+  openVoicePanel();
+  if(typeof panel.showModal==='function'){
+    if(!panel.open)panel.showModal();
+  }else panel.setAttribute('open','');
+}
+function closeVoicePanel(){
+  if(typeof panel.close==='function'&&panel.open)panel.close();
+  closeVoicePanel();
+  panel.removeAttribute('open');
+}
+function voicePanelIsOpen(){return panel.open===true||(!panel.hidden&&panel.hasAttribute('open'));}
 let localRecognizer=null, active=false, manualMode=false, generation=0, startupTimer=0, heartbeatTimer=0, lastActivity=0, lastCommand='', lastAt=0;
 let pendingNavigation=0;
 let targetState=null, tutorialStep='', tutorialObserver=null, tutorialTimer=0, dictation=null, dictationArmTimer=0;
 const TUTORIAL_KEY='aop.voice.tutorial.completed.v1';
 function setStatus(message){
   if(status.textContent===message)return;
-  status.textContent=message;$('.vc-live').textContent=panel.hidden?message:'';
+  status.textContent=message;$('.vc-live').textContent=voicePanelIsOpen()?'':message;
   window.AOPControlState=window.AOPControlState||{};window.AOPControlState.voiceMessage=message;
   window.dispatchEvent(new Event('aop:control-feedback'));
 }
@@ -135,7 +147,7 @@ $('.vc-toast-close').addEventListener('click',closeSubtitle);
 root.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(!$('.vc-toast').hidden){event.preventDefault();closeSubtitle();return;}
-  if(!panel.hidden){event.preventDefault();panel.hidden=true;restoreFocus();}
+  if(!panel.hidden){event.preventDefault();closeVoicePanel();restoreFocus();}
 });
 function feedback(message){setStatus(message);toast(message);const draft=document.querySelector('[data-voice-quest] .aop-voice-draft-feedback');if(draft)draft.textContent=message;}
 /* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
@@ -281,7 +293,7 @@ function tryTargets(phrase){
 }
 $('.vc-target-cancel').addEventListener('click',()=>{closeTarget();feedback('انتخاب فرمان لغو شد.');});
 function finishTutorial(){try{localStorage.setItem(TUTORIAL_KEY,'1')}catch(_){}tutorialStep='';$('.vc-tutorial-layer').hidden=true;}
-function showTutorial(){if(!active){feedback('برای آزمون، ابتدا میکروفون را فعال کنید.');return;}closeTarget();panel.hidden=true;tutorialStep='intro';$('.vc-tutorial-status').textContent='در این تمرین چیزی در سایت تغییر نمی‌کند.';$('.vc-tutorial-start').disabled=false;$('.vc-tutorial-finish').disabled=true;$('.vc-tutorial-layer').hidden=false;}
+function showTutorial(){if(!active){feedback('برای آزمون، ابتدا میکروفون را فعال کنید.');return;}closeTarget();closeVoicePanel();tutorialStep='intro';$('.vc-tutorial-status').textContent='در این تمرین چیزی در سایت تغییر نمی‌کند.';$('.vc-tutorial-start').disabled=false;$('.vc-tutorial-finish').disabled=true;$('.vc-tutorial-layer').hidden=false;}
 /* آموزش فقط با کلیک صریح کاربر باز می‌شود (دکمهٔ «آموزش» در پنل).
    هیچ مسیر خودکاری نباید این را صدا بزند؛ کاربر گفته «مودال دیگه‌ای باز نشه». */
 function offerTutorial(){
@@ -380,8 +392,8 @@ function execute(command){
     setTimeout(()=>{if(window.AOPVoiceQuestDraft===request){delete window.AOPVoiceQuestDraft;feedback('فرم ماموریت باز نشد؛ دوباره تلاش کنید.');}},5000);
     return 'پیش‌نویس ماموریت باز می‌شود؛ عنوان را بررسی و ثبت را تأیید کنید.';
   }
-  if(command.type==='guide'){panel.hidden=false;panel.querySelector('details').open=true;return 'راهنمای فرمان صوتی باز شد.';}
-  if(command.type==='close-panel'){panel.hidden=true;return 'پنل صوتی بسته شد.';}
+  if(command.type==='guide'){openVoicePanel();panel.querySelector('details').open=true;return 'راهنمای فرمان صوتی باز شد.';}
+  if(command.type==='close-panel'){closeVoicePanel();return 'پنل صوتی بسته شد.';}
   if(command.type==='today'||command.type==='yesterday'){
     if(!/^#\/?health(?:$|[/?])/.test(location.hash))return 'انتخاب روز فقط در بخش سلامت قابل اجراست.';
     const days=document.querySelectorAll('.aop-day-strip .aop-day'),button=days[days.length-(command.type==='today'?1:2)];
@@ -551,7 +563,7 @@ function closePromptAndRestoreFocus(){
 /* هیچ شمارنده/ناظری برای بازکردن خودکار رضایت‌نامه وجود ندارد (بند ۲ گزارش QA). */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPrompt();});
 $('.vc-consent-dismiss').addEventListener('click',()=>{writeConsent('dismissed');closePromptAndRestoreFocus();});
-$('.vc-consent-accept').addEventListener('click',()=>{writeConsent('accepted');finishPrompt();panel.hidden=false;start();const s=$('.vc-start');if(s&&typeof s.focus==='function'){try{s.focus({preventScroll:true});}catch(_){}}});
+$('.vc-consent-accept').addEventListener('click',()=>{writeConsent('accepted');finishPrompt();openVoicePanel();start();const s=$('.vc-start');if(s&&typeof s.focus==='function'){try{s.focus({preventScroll:true});}catch(_){}}});
 /* دکمهٔ «فرمان صوتی» در هدر یک کلید دوحالته است: یک بار زدن = روشن، دفعهٔ بعد = خاموش.
    کاربرها اینجا هیچ مودالی نباید ببینند — نه رضایت‌نامهٔ قبلی، نه پنل کنترل.
    (پنل و رضایت‌نامه فقط از مسیرهای صریح قبلی مثل دکمه‌های منو باز می‌شوند.) */
@@ -570,7 +582,7 @@ function askConsentForTap(){
   if(accept&&typeof accept.focus==='function'){try{accept.focus({preventScroll:true});}catch(_){}}
 }
 window.addEventListener('aop:voice-open',()=>{
-  if(active){stop('میکروفون خاموش شد.');panel.hidden=true;restoreFocus();return;}
+  if(active){stop('میکروفون خاموش شد.');closeVoicePanel();restoreFocus();return;}
   finishPrompt();               // رضایت پیشین را ببند
   if(needsConsent()){           // اولین بار: فقط حالا و فقط به‌خاطر این لمس بپرس
     consent.hidden=true;
@@ -578,12 +590,12 @@ window.addEventListener('aop:voice-open',()=>{
     return;
   }
   consent.hidden=true;
-  panel.hidden=false;           // پنجرهٔ کنترل در مرکز صفحه هنگام فعال‌سازی
+  openVoicePanel();           // پنجرهٔ کنترل در مرکز صفحه هنگام فعال‌سازی
   start();
   const close=$('.vc-close');
   if(close)try{close.focus({preventScroll:true});}catch(_){}
 });
-$('.vc-close').addEventListener('click',()=>{panel.hidden=true;restoreFocus();});
+$('.vc-close').addEventListener('click',()=>{closeVoicePanel();restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());
 window.addEventListener('aop:voice-stop',()=>stop('شنیدن فرمان‌ها متوقف شد.'));
 window.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.code==='KeyM'&&active){e.preventDefault();stop('شنیدن فرمان‌ها متوقف شد.');}});
