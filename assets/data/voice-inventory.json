@@ -784,12 +784,6 @@
       ]
     },
     {
-      "text": "اتصال سرویس تشخیص گفتار برقرار نشد؛ اینترنت و پشتیبانی مرورگر را بررسی کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "اتصال مستقیم",
       "sources": [
         "assets/js/app.js"
@@ -845,12 +839,6 @@
     },
     {
       "text": "ارتباط داخلی آرمان برقرار نشد؛ صفحه را تازه‌سازی کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "ارتباط سرویس گفتار برقرار نماند؛ دوباره فعال کنید یا مجوز مرورگر را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -1527,12 +1515,6 @@
     },
     {
       "text": "این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کن.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -2968,25 +2950,7 @@
       ]
     },
     {
-      "text": "تشخیص گفتار در این مرورگر در دسترس نیست. فرمان را بنویسید یا مرورگر پشتیبانی‌شده را امتحان کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "تشخیص گفتار فارسی در این مرورگر یا سرویس پشتیبانی نمی‌شود.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "تشخیص گفتار متوقف شد؛ مجوز میکروفون و پشتیبانی مرورگر را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -3020,12 +2984,6 @@
       "sources": [
         "assets/js/commitment-daily.js",
         "assets/js/quick-access.js"
-      ]
-    },
-    {
-      "text": "تعهد روزانه باز شد.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4313,18 +4271,6 @@
       ]
     },
     {
-      "text": "در حال اتصال دوبارهٔ میکروفون…",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "در حال اجرا: «",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "در حال انجام…",
       "sources": [
         "assets/js/app.js",
@@ -4407,7 +4353,6 @@
     {
       "text": "در حال شنیدن فرمان فارسی…",
       "sources": [
-        "assets/js/voice-control.js",
         "assets/js/voice-stt.js"
       ]
     },
@@ -4451,12 +4396,6 @@
       "text": "درخواست زیاده؛ کمی بعد دوباره امتحان کن.",
       "sources": [
         "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "درخواست مجوز میکروفون ارسال شد؛ پیام مرورگر را تأیید کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4931,12 +4870,6 @@
       "text": "راهنمای مرورگر مناسب",
       "sources": [
         "assets/js/browser-guidance.js"
-      ]
-    },
-    {
-      "text": "راه‌اندازی تشخیص گفتار ممکن نشد؛ دوباره تلاش کنید.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -5988,12 +5921,6 @@
       ]
     },
     {
-      "text": "شنیدم: «",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "شنیدن فرمان‌ها متوقف شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -6584,12 +6511,6 @@
       "text": "فعالیت‌های ثبت‌شده",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "فعال‌سازی میکروفون به HTTPS یا localhost نیاز دارد.",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -7732,12 +7653,6 @@
     },
     {
       "text": "میکروفون خاموش شد.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "میکروفون در دسترس نیست؛ تنظیمات و برنامه‌های دیگر را بررسی کنید.",
       "sources": [
         "assets/js/voice-control.js"
       ]
