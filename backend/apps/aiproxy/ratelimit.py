@@ -1,9 +1,11 @@
 """سهمیه‌های سمت سرور برای پروکسی AI — همهٔ کنترل‌ها اینجا اعمال می‌شوند.
 
 سه لایهٔ مستقل (هیچ‌کدام به فرانت‌اند وابسته نیست):
-  ۱. حساب:     دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۲۰) و روز ثابت
+  ۱. حساب/بازدیدکننده:
+               دقیقهٔ لغزان (`AI_RATE_LIMIT_PER_MINUTE`، پیش‌فرض ۲۰) و روز ثابت
                (`AI_RATE_LIMIT_PER_DAY`، پیش‌فرض ۱۰۰). شناسه = **کاربرِ نشست‌دار**
-               (`u:<pk>`) و فقط برای ترافیک ناشناس IP کلاینت (`ip:<ip>`).
+               (`u:<pk>`)، بعد **کوکیِ بازدیدکننده** (`v:<16B>`)، و فقط اگر هیچ‌کدام
+               نبود IP کلاینت (`ip:<ip>`).
   ۲. سراسری:   `AI_GLOBAL_MINUTE_LIMIT`/`AI_GLOBAL_DAILY_LIMIT` — فقط روی
                درخواست‌هایی که کلید سرور مصرف می‌کنند تا چند حساب نتوانند اعتبار
                API را تخلیه کنند.
@@ -20,6 +22,13 @@
 تشخیص تکرار استفاده می‌شود. سقف سراسری، مصرف کلید سرور را همچنان محدود
 می‌کند تا سوءاستفاده از طریق چند حساب گران نشود.
 
+همین دلیل برای ترافیک **ناشناس** هم هست: بازدیدکنندهٔ بدون حساب شناسهٔ کوکیِ
+`aop_vid` می‌گیرد (نه IP)، پس چند نفر که از یک خروجیِ VPN می‌آیند سهمیهٔ
+یکدیگر را نمی‌خورند. برای اینکه پاک‌کردن کوکی «سهمیهٔ بی‌نهایت» نسازد، یک
+**سقفِ شبکه** روی همان IP هم هست (`AI_IP_MINUTE_LIMIT` / `AI_IP_DAILY_LIMIT`،
+پیش‌فرض ۹۰ در دقیقه و ۶۰۰ در روز) — عمداً بسیار بازتر از سهمیهٔ یک نفر و
+فقط برای جلوگیری از سوءاستفادهٔ انبوه، نه برای محدودکردن کاربر واقعی.
+
 شمارنده‌ها در دیتابیس‌اند (مشترک بین workerها)؛ تشخیص تکرار best-effort در
 کش محلی هر worker است (در بدترین حالت یک درخواست اضافه به بالادست می‌رود).
 """
@@ -29,6 +38,7 @@ import hashlib
 import ipaddress
 import logging
 import random
+import re
 import time
 from datetime import timedelta
 
@@ -101,20 +111,41 @@ def session_user(request):
     return user
 
 
-def quota_identity(request) -> str:
-    """شناسهٔ سهمیه: حساب کاربر، و برای ترافیک ناشناس IP کلاینت.
+VISITOR_COOKIE = "aop_vid"
+_VISITOR_ID_RE = re.compile(r"^[a-f0-9]{32}$")
 
-    کلید عمداً با پیشوند ذخیره می‌شود تا ردیف‌های قدیمیِ `min:<ip>` هرگز با
-    ردیف‌های حسابی قاطی نشوند و شمارنده‌های موجود در دیپلوی بی‌اثر نشوند.
+
+def visitor_id(request) -> str:
+    """شناسهٔ کوکیِ بازدیدکنندهٔ ناشناس (اگر مرورگر آن را گرفته باشد).
+
+    مقدار از `/api/v1/health/` ست می‌شود (`apps.core.views.ensure_visitor_cookie`).
+    فقط قالب دقیق ۳۲ کاراکتر هگز پذیرفته می‌شود تا هیچ مقدار دلخواهی کلید
+    شمارنده نشود.
+    """
+    try:
+        raw = str(request.COOKIES.get(VISITOR_COOKIE, "") or "").strip().lower()
+    except AttributeError:      # درخواستِ بدون کوکی (تست/ابزار داخلی)
+        return ""
+    return raw if _VISITOR_ID_RE.match(raw) else ""
+
+
+def quota_identity(request) -> str:
+    """شناسهٔ سهمیه، به ترتیب اولویت: حساب ← کوکیِ بازدیدکننده ← IP.
+
+    کلید با پیشوند ذخیره می‌شود تا ردیف‌های قدیمیِ `min:<ip>` هرگز با ردیف‌های
+    حسابی/بازدیدکننده قاطی نشوند و شمارنده‌های موجود در دیپلوی بی‌اثر نشوند.
     """
     user = session_user(request)
     if user is not None:
         return f"u:{user.pk}"
+    vid = visitor_id(request)
+    if vid:
+        return f"v:{vid}"
     return f"ip:{client_ip(request)}"
 
 
 def is_anonymous_visitor(request) -> bool:
-    """آیا این درخواست ناشناس است (سهمیه‌اش به IP مشترک بسته است)؟
+    """آیا این درخواست ناشناس است (سهمیه‌اش حسابی نیست)؟
 
     فقط برای متن پیام استفاده می‌شود: کاربرِ ناشناس پشت IP مشترک باید بداند
     که ساختن حساب، مشکل را حل می‌کند.
@@ -123,9 +154,9 @@ def is_anonymous_visitor(request) -> bool:
 
 
 _ANON_DAY_DETAIL = (
-    "سهمیهٔ رایگانِ این آدرس اینترنتی تمام شده است. اگر از فیلترشکن یا شبکهٔ "
-    "مشترک استفاده می‌کنی، این سهمیه بین همهٔ کاربران آن آدرس تقسیم می‌شود؛ "
-    "وارد حساب خودت شو تا سهمیهٔ روزانهٔ مخصوص خودت را داشته باشی."
+    "سهمیهٔ رایگان امروزِ این مرورگر تمام شده است. با ساخت حساب (نام + شماره، "
+    "بدون رمز) سهمیهٔ روزانهٔ مخصوص خودت را داری؛ سهمیهٔ بقیهٔ کاربران روی "
+    "فیلترشکن یا شبکهٔ مشترک، سهمیهٔ تو را مصرف نمی‌کند."
 )
 _ACCOUNT_DAY_DETAIL = (
     "سهمیهٔ روزانهٔ این حساب به پایان رسیده؛ تا فردا دوباره تلاش کن."
@@ -193,8 +224,35 @@ def _day_check(
     return None
 
 
+def check_network_ceiling(request) -> JsonResponse | None:
+    """سقفِ کلِ یک شبکه (IP) — فقط وقتی شناسهٔ سهمیه «بازدیدکننده» است.
+
+    سهمیهٔ محصول به حساب/بازدیدکننده است؛ این سقف فقط جلوی سوءاستفادهٔ انبوه را
+    می‌گیرد (کسی که کوکی را پاک می‌کند تا سهمیهٔ تازه بگیرد). عددها عمداً
+    چند برابر سهمیهٔ یک نفر و کاملاً قابل تنظیم‌اند (`AI_IP_MINUTE_LIMIT` /
+    `AI_IP_DAILY_LIMIT`) تا یک خروجیِ VPN با چند کاربر واقعی هرگز به آن نخورد.
+    """
+    ip = client_ip(request)
+    resp = _minute_check(
+        f"aip:min:{ip}",
+        int(getattr(settings, "AI_IP_MINUTE_LIMIT", 90)),
+        ip,
+        code="rate_limited",
+        detail="درخواست‌های این شبکه در این دقیقه زیاد شده؛ چند لحظه بعد دوباره تلاش کن.",
+    )
+    if resp:
+        return resp
+    return _day_check(
+        f"aip:day:{ip}",
+        int(getattr(settings, "AI_IP_DAILY_LIMIT", 600)),
+        ip,
+        code="daily_limit",
+        detail="سهمیهٔ روزانهٔ این شبکه به پایان رسیده؛ فردا دوباره تلاش کن.",
+    )
+
+
 def check_ip(request) -> JsonResponse | None:
-    """سقف‌های سهمیه (دقیقه لغزان + روز ثابت) — روی حساب، نه روی IP.
+    """سقف‌های سهمیه (دقیقه لغزان + روز ثابت) — روی حساب/بازدیدکننده، نه روی IP.
 
     نام تابع برای سازگاری با فراخوان‌های موجود (`views.py`، `arman/`) حفظ شده؛
     «ip» دیگر شناسهٔ سهمیه نیست: `quota_identity` آن را تعیین می‌کند.
@@ -205,9 +263,19 @@ def check_ip(request) -> JsonResponse | None:
     resp = _minute_check(f"min:{ident}", int(getattr(settings, "AI_RATE_LIMIT_PER_MINUTE", 20)), ident)
     if resp:
         return resp
-    return _day_check(
-        f"day:{ident}", int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)), detail=detail
+    denied = _day_check(
+        f"day:{ident}",
+        int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)),
+        ident,
+        detail=detail,
     )
+    if denied:
+        return denied
+    # سقف شبکه فقط بعد از قبول‌شدن سهمیهٔ خودِ بازدیدکننده شمرده می‌شود؛ وگرنه
+    # چند بازدیدکنندهٔ «تمام‌شده» می‌توانستند سهمیهٔ شبکه را برای بقیه بسوزانند.
+    if ident.startswith("v:"):
+        return check_network_ceiling(request)
+    return None
 
 
 def check_tts_ip(request) -> JsonResponse | None:

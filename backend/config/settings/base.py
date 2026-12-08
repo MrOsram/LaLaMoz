@@ -124,14 +124,14 @@ REST_FRAMEWORK = {
     # سقف‌های `*_ip` فقط دیوارِ سوءاستفاده برای هر IP مشترک‌اند و عمداً باز هستند،
     # وگرنه یک خروجیِ VPN/NAT ده‌ها کاربر را از ورود محروم می‌کرد.
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "120/min",
+        "anon": "300/min",
         "user": "240/min",
         "login": "10/min",
-        "login_ip": "120/min",
+        "login_ip": "240/min",
         "register": "6/hour",
-        "register_ip": "60/hour",
+        "register_ip": "120/hour",
         "password_reset": "5/hour",
-        "password_reset_ip": "30/hour",
+        "password_reset_ip": "60/hour",
         "state_write": "90/min",
         "ai": "30/min",
         "arman": "30/min",
@@ -267,11 +267,18 @@ AI_KEY_ROTATE_SECONDS = env.int("AI_KEY_ROTATE_SECONDS", default=30)
 AI_CHAT_MAX_ATTEMPTS = env.int("AI_CHAT_MAX_ATTEMPTS", default=4)
 AI_PROXY_MAX_BODY = 1_000_000                   # ~1MB
 # ── سهمیه‌های سمت سرور (هیچ‌کدام در فرانت‌اند پیاده نمی‌شوند) ──
-# per-IP: دقیقهٔ لغزان و روز ثابت — شناسه از X-Real-IP (nginx).
+# سهمیهٔ هر **حساب** (و برای بازدیدکنندهٔ ناشناس، هر مرورگر با کوکی `aop_vid`).
 # ۲۰ در دقیقه: گفت‌وگوی پیوسته (چت) نباید بعد از ۷ پیام 429 بگیرد؛ سقف روزانه
 # (۱۰۰) و سقف سراسری همچنان تخلیهٔ اعتبار را می‌بندند.
 AI_RATE_LIMIT_PER_MINUTE = env.int("AI_RATE_LIMIT_PER_MINUTE", default=20)
 AI_RATE_LIMIT_PER_DAY = env.int("AI_RATE_LIMIT_PER_DAY", default=100)
+# سقفِ شبکه (روی همان IP) — فقط برای بازدیدکنندهٔ کوکی‌دار، تا پاک‌کردن کوکی
+# «سهمیهٔ بی‌نهایت» نسازد. اکثریت کاربران ایرانی از فیلترشکن می‌آیند و یک IP
+# خروجی بین صدها نفر مشترک است؛ پس این سقف عمداً چند برابر سهمیهٔ یک نفر است
+# و نقشش «دیوار سوءاستفاده» است، نه محدودکردن کاربر واقعی. با سقف‌های سراسری
+# (۱۲۰/دقیقه و ۱۰۰۰/روز) هم‌پوشانی دارد و در عمل سراسری زودتر می‌بندد.
+AI_IP_MINUTE_LIMIT = env.int("AI_IP_MINUTE_LIMIT", default=90)
+AI_IP_DAILY_LIMIT = env.int("AI_IP_DAILY_LIMIT", default=600)
 # سراسری (فقط مصرف‌کنندهٔ کلید سرور): تخلیهٔ اعتبار از IPهای متعدد را می‌بندد.
 AI_GLOBAL_MINUTE_LIMIT = env.int("AI_GLOBAL_MINUTE_LIMIT", default=120)
 AI_GLOBAL_DAILY_LIMIT = env.int("AI_GLOBAL_DAILY_LIMIT", default=1000)

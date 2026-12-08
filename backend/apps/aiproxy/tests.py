@@ -770,8 +770,8 @@ class SharedEgressQuotaTests(TestCase):
             ok = self._post(bob, "b0")
             self.assertEqual(ok.status_code, 200)
 
-    def test_anonymous_visitors_still_share_the_ip_quota(self):
-        """ترافیک ناشناس (بدون حساب) عمداً همچنان به IP بسته است."""
+    def test_anonymous_client_without_cookie_falls_back_to_ip_bucket(self):
+        """کلاینتی که کوکی ندارد (ربات/ابزار) همان رفتار قبلی را دارد: سهمیهٔ IP."""
         with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=1):
             first = self._post(APIClient(), "anon-1")
             self.assertEqual(first.status_code, 200)
@@ -780,6 +780,58 @@ class SharedEgressQuotaTests(TestCase):
             self.assertEqual(second.json()["code"], "daily_limit")
             # پیام باید راهِ حل را بگوید، نه فقط «تمام شد»
             self.assertIn("حساب", second.json()["detail"])
+
+    def test_health_sets_the_visitor_cookie(self):
+        from apps.core.views import VISITOR_COOKIE
+
+        resp = APIClient().get("/api/v1/health/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(VISITOR_COOKIE, resp.cookies)
+        value = resp.cookies[VISITOR_COOKIE].value
+        self.assertRegex(value, r"^[a-f0-9]{32}$")
+        self.assertTrue(resp.cookies[VISITOR_COOKIE]["httponly"])
+
+    def test_two_anonymous_visitors_behind_one_ip_have_separate_quota(self):
+        """بازدیدکنندهٔ بدون حساب هم هویت کوکی دارد، نه IP مشترکِ فیلترشکن."""
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=2):
+            alice = APIClient()
+            self.assertEqual(alice.get("/api/v1/health/").status_code, 200)
+            for i in range(2):
+                self.assertEqual(self._post(alice, f"a{i}").status_code, 200)
+            self.assertEqual(self._post(alice, "a-last").status_code, 429)
+
+            # مرورگر دیگر، همان IP خروجی VPN: سهمیهٔ خودش
+            bob = APIClient()
+            self.assertEqual(bob.get("/api/v1/health/").status_code, 200)
+            self.assertEqual(self._post(bob, "b0").status_code, 200)
+
+    def test_network_ceiling_bounds_a_cookie_rotating_client(self):
+        """پاک‌کردن/چرخاندن کوکی سهمیهٔ بی‌نهایت نمی‌سازد؛ سقفِ شبکه می‌بندد."""
+        with self._settings(
+            AI_RATE_LIMIT_PER_MINUTE=0,
+            AI_RATE_LIMIT_PER_DAY=0,
+            AI_IP_MINUTE_LIMIT=2,
+            AI_IP_DAILY_LIMIT=0,
+        ):
+            for i in range(2):
+                client = APIClient()
+                resp = client.post(
+                    self.url,
+                    {"messages": [{"role": "user", "content": f"rot{i}"}]},
+                    format="json",
+                    HTTP_X_REAL_IP=self.VPN_IP,
+                    HTTP_COOKIE=f"aop_vid={i:032x}",
+                )
+                self.assertEqual(resp.status_code, 200, i)
+            denied = APIClient().post(
+                self.url,
+                {"messages": [{"role": "user", "content": "rot-last"}]},
+                format="json",
+                HTTP_X_REAL_IP=self.VPN_IP,
+                HTTP_COOKIE="aop_vid=" + "f" * 32,
+            )
+            self.assertEqual(denied.status_code, 429)
+            self.assertEqual(denied.json()["code"], "rate_limited")
 
     def test_duplicate_guard_does_not_collide_across_accounts_on_one_ip(self):
         with self._settings(

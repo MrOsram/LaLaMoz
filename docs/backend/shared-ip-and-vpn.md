@@ -44,11 +44,29 @@ ai:dup:<sha256(ip + body)>            → تشخیص «درخواست تکرار
 
 | فایل | تغییر |
 | --- | --- |
-| `backend/apps/aiproxy/ratelimit.py` | `quota_identity()` اضافه شد: **`u:<user.pk>` برای کاربر نشست‌دار**، و `ip:<ip>` فقط برای ترافیک ناشناس. `check_ip` / `check_tts_ip` / `check_stt_ip` / `check_duplicate` / `clear_duplicate` همه از همین شناسه استفاده می‌کنند. پیام سهمیه برای کاربر ناشناس حالا راهِ حل را می‌گوید («وارد حساب خودت شو…»). |
+| `backend/apps/aiproxy/ratelimit.py` | `quota_identity()` اضافه شد: **`u:<user.pk>` برای کاربر نشست‌دار**، **`v:<16B>` برای بازدیدکنندهٔ ناشناس (کوکی `aop_vid`)** و `ip:<ip>` فقط اگر کوکی نباشد. `check_ip` / `check_tts_ip` / `check_stt_ip` / `check_duplicate` / `clear_duplicate` همه از همین شناسه استفاده می‌کنند. سقفِ شبکه روی همان IP (`AI_IP_MINUTE_LIMIT` / `AI_IP_DAILY_LIMIT`) فقط «دیوار سوءاستفاده» است. |
+| `backend/apps/core/views.py` | `/api/v1/health/` برای هر مرورگرِ بدون شناسه، کوکی `aop_vid` (۳۲ کاراکتر هگزا، ۱۶ بایت تصادفی، HttpOnly، SameSite=Lax، یک‌ساله) می‌نشاند. بدون هیچ دادهٔ شخصی. |
 | `backend/apps/accounts/views.py` | `_SubjectThrottle`: کلید ورود/ثبت‌نام/بازیابی رمز = **IP + حساب هدف** (`phone_number`/`username`/`email`). سقف کلی هر IP جدا و بسیار بازتر شد: `login_ip: 120/min`، `register_ip: 60/hour`، `password_reset_ip: 30/hour`. |
 | `backend/apps/arman/views.py` | `_AccountScopedThrottle`: سهمیهٔ آرمان (چت/صدا/گفتار) هم روی حساب کلید می‌خورد. |
 | `backend/config/settings/base.py` | نرخ‌های `login_ip`/`register_ip`/`password_reset_ip` اضافه شد، `anon` از ۶۰ به ۱۲۰ در دقیقه رسید، و `NUM_PROXIES = 1` ست شد تا DRF به‌جای کل رشتهٔ `X-Forwarded-For` (که کلاینت هم می‌تواند در آن بنویسد) آخرین عضو زنجیره — یعنی همان IP واقعیِ دیده‌شده توسط nginx — را شناسه بگیرد. |
 | `backend/config/settings/test.py` | scopeهای تازه در نرخ‌های تست اضافه شد. |
+
+### اعداد (باز، برای کاربرانی که از فیلترشکن می‌آیند)
+
+| سهمیه | قبل | حالا |
+| --- | --- | --- |
+| AI روزانهٔ هر نفر | ۱۰۰ (روی **IP** مشترک) | ۱۰۰ روی **حساب** یا **کوکی بازدیدکننده** |
+| AI دقیقه‌ای هر نفر | ۲۰ (روی IP مشترک) | ۲۰ روی حساب/بازدیدکننده |
+| سقفِ شبکه (همان IP) | — | ۹۰ در دقیقه، ۶۰۰ در روز (فقط بازدیدکنندهٔ کوکی‌دار) |
+| ورود، هر IP | ۱۰ در دقیقه برای **کل** IP | ۱۰ در دقیقه برای «IP + حساب»، و ۲۴۰ در دقیقه برای کل IP |
+| ثبت‌نام، هر IP | ۶ در ساعت برای **کل** IP | ۶ در ساعت برای «IP + حساب»، و ۱۲۰ در ساعت برای کل IP |
+| بازیابی رمز، هر IP | ۵ در ساعت برای **کل** IP | ۵ در ساعت برای «IP + ایمیل»، و ۶۰ در ساعت برای کل IP |
+| درخواست ناشناس (DRF) | ۶۰ در دقیقه | ۳۰۰ در دقیقه |
+| آرمان (چت/صدا) | ۳۰/۸/۳۰ روی IP | ۳۰/۸/۳۰ روی **حساب** |
+
+همهٔ این‌ها با env قابل تغییرند (`AI_RATE_LIMIT_PER_DAY`، `AI_IP_DAILY_LIMIT`،
+`AI_GLOBAL_DAILY_LIMIT`، …). اگر باز هم سخت‌گیری حس شد، اول
+`AI_IP_MINUTE_LIMIT`/`AI_IP_DAILY_LIMIT` را بالا ببرید، نه سهمیهٔ هر حساب را.
 
 ### چرا این کار امن است
 
@@ -57,7 +75,8 @@ ai:dup:<sha256(ip + body)>            → تشخیص «درخواست تکرار
 - **سوءاستفاده از کلید سرور** همچنان دو دیوار دارد: سقف هر حساب
   (`AI_RATE_LIMIT_PER_DAY`) و سقف **سراسری** (`AI_GLOBAL_MINUTE_LIMIT` /
   `AI_GLOBAL_DAILY_LIMIT`) که اصلاً به IP یا حساب وابسته نیست.
-- **ترافیک ناشناس** (بدون حساب) رفتار قبلی را دارد: به IP بسته است.
+- **ترافیک ناشناس** (بدون حساب) هم سهمیهٔ خودش را دارد (کوکی `aop_vid`)، ولی با
+  پاک‌کردن کوکی سهمیهٔ تازه نمی‌شود ساخت: سقفِ شبکه روی همان IP می‌بندد.
 
 ### تست‌ها
 
@@ -98,6 +117,7 @@ cd backend && DJANGO_ENV=test python manage.py test apps.accounts.tests.Throttle
 sudo -u postgres psql aop -c "select key, count, window_start from aiproxy_aiusage order by updated_at desc limit 10;"
 ```
 
-انتظار: ردیف‌هایی مثل `u:12` برای کاربران واردشده. ردیف‌های قدیمیِ `min:<ip>` / `day:<ip>`
+انتظار: ردیف‌هایی مثل `u:12` برای کاربران واردشده و `v:<32hex>` برای بازدیدکنندهٔ
+ناشناس. ردیف‌های قدیمیِ `min:<ip>` / `day:<ip>`
 بی‌اثر می‌مانند و با پاک‌سازی خودکار دو روزه حذف می‌شوند؛ نیازی به migration نیست
 (هیچ تغییری در مدل‌ها نبود).
