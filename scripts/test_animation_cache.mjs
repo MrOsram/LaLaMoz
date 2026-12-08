@@ -30,10 +30,13 @@ let puppeteer;
 try{puppeteer=(await import('puppeteer')).default;}catch{try{puppeteer=createRequire('/tmp/package.json')('puppeteer');}catch{console.log('SKIP animation cache browser: puppeteer unavailable; content-version check passed');process.exit(0);}}
 const root=resolve('.'),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp'};
 let mapRequests=0;
+/* Which files were actually requested, in order: counting alone can not tell a
+   cache miss from a second idempotent read of the same shard. */
+const requested=[];
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://example.test');
-  if(url.pathname.endsWith('/workout-lottie.js')||url.pathname.includes('/workout-lottie/'))mapRequests++;
+  if(url.pathname.endsWith('/workout-lottie.js')||url.pathname.includes('/workout-lottie/')){mapRequests++;requested.push(url.pathname.split('/').pop());}
   const path=resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!path.startsWith(root+sep)){res.writeHead(403).end();return;}
   const body=await readFile(path);
@@ -45,6 +48,7 @@ let browser;
 const profile=await mkdtemp(join(tmpdir(),'aop-animation-profile-'));
 const launchOptions={headless:'shell',userDataDir:profile,executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']};
 const expectedFiles=1+shardCount;   /* index + shards */
+let failed=false;
 try{
  browser=await puppeteer.launch(launchOptions);
  let page;
@@ -55,6 +59,8 @@ try{
  const base=`http://127.0.0.1:${server.address().port}`;
  const instrumented=source.replace('views: { FocusWizard','__cacheTest: {ensureLottie, ensureAnimations, lottieCache}, views: { FocusWizard');
  assert.notEqual(instrumented,source);
+ /* New document. Animation data is only requested by the calls below: the page's
+    own idle warm-up covers just the workout dataset, which is not counted here. */
  async function mount(){
   await page.goto(base+'/index.html?skip-entry=1',{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>window.React&&window.ReactDOM);
@@ -63,10 +69,10 @@ try{
  await mount();
  /* One exercise only needs the index plus the shard that holds it. */
  const firstId=await page.evaluate(async()=>{
-  const index=await new Promise((resolve,reject)=>{
-   const el=document.createElement('script');el.src='./assets/data/workout-lottie/index.js';
-   el.onload=()=>resolve(window.AopWorkoutLottieIndex);el.onerror=reject;document.head.appendChild(el);
-  });
+  /* Read the index as text: a <script> here would make the index request appear
+     outside the loader under test and double-count it. */
+  const raw=await (await fetch('./assets/data/workout-lottie/index.js')).text();
+  const index=JSON.parse(raw.replace(/^window\.AopWorkoutLottieIndex=/,'').replace(/;\s*$/,''));
   const id=String(index[0][0]);
   const before=window.__shardRequests||0;
   const map=await AopWorkout.__cacheTest.ensureAnimations([id]);
@@ -115,4 +121,11 @@ try{
  assert.equal(await page.evaluate(async()=>Object.keys(await AopWorkout.__cacheTest.ensureLottie()).length),first.count);
  assert.equal(mapRequests,expectedFiles*2+2,'blocked storage must preserve the network fallback');
  console.log('PASS real sharded animation map: one exercise = 1 index + 1 shard; reload and Chrome restart +0; stale records +2; denied IndexedDB falls back successfully');
-}finally{await browser?.close();await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true});}
+}catch(err){
+ failed=true;
+ throw err;
+}finally{
+ /* On failure, say exactly which animation URLs were asked for: the counts alone
+    can not tell a cache miss from a duplicate-but-idempotent read. */
+ if(failed)console.error('animation requests:',JSON.stringify(requested));
+ await browser?.close();await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true});}
