@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import io
 import json
 import logging
@@ -493,6 +494,110 @@ class Handler(BaseHTTPRequestHandler):
             _tts_sem.release()
 
 
+# ── جریان جزئی STT از طریق WebSocket (آزمایشی، پشت پرچم) ──
+# فقط وقتی ARMAN_STT_WS=1 باشد و کتابخانهٔ websockets نصب شده باشد اجرا می‌شود؛
+# در غیر این صورت سرویس دقیقاً مثل قبل (فقط HTTP) رفتار می‌کند و کلاینت نیز در
+# صورت عدم اتصال به همان ترنسکریپت دسته‌ای (POST /stt) بازمی‌گردد. این مسیر برای
+# نمایش متنِ زندهٔ جاری (partial) در حین صحبت است؛ همچنان از همان Whisper محلی
+# استفاده می‌کند و صدا از سرور خارج نمی‌شود.
+WS_HOST = os.environ.get("ARMAN_STT_WS_HOST", HOST)
+WS_PORT = int(os.environ.get("ARMAN_STT_WS_PORT", "8766"))
+_WS_ROLLING_SECONDS = 6.0
+_WS_PARTIAL_EVERY = 0.7
+_WS_BYTES_PER_SEC = 32000  # تقریب ظرفیت opus/webm در bitrate متوسط
+
+
+def _ws_emit(state, msg):
+    try:
+        asyncio.run_coroutine_threadsafe(state["conn"].send(json.dumps(msg)), state["loop"])
+    except Exception:  # noqa: BLE001 — اتصال بسته‌شده یا حلقه متوقف
+        pass
+
+
+def _ws_partial_loop(state):
+    """هر چند دهم ثانیه یک‌بار پنجرهٔ لغزان را رونویسی می‌کند و فرضیهٔ زنده می‌فرستد."""
+    import time as _time
+    last = 0.0
+    while state["running"]:
+        _time.sleep(0.15)
+        now = _time.time()
+        if now - last < _WS_PARTIAL_EVERY:
+            continue
+        buf = state["buffer"]
+        if len(buf) < 4096:
+            continue
+        # اجازه نده با درخواست‌های دسته‌ای تداخل کند؛ اگر مشغول بود، این دور را رد کن
+        if not _stt_sem.acquire(blocking=False):
+            continue
+        try:
+            last = now
+            text = stt_transcribe(bytes(buf), "audio/webm")
+        except Exception:  # noqa: BLE001
+            continue
+        finally:
+            _stt_sem.release()
+        if text:
+            state["last_partial"] = text
+            _ws_emit(state, {"type": "partial", "text": text})
+
+
+async def _ws_handler(conn):
+    loop = asyncio.get_event_loop()
+    state = {"buffer": bytearray(), "running": True, "conn": conn, "loop": loop, "last_partial": ""}
+    threading.Thread(target=_ws_partial_loop, args=(state,), daemon=True).start()
+    try:
+        await conn.send(json.dumps({"type": "ready"}))
+        async for message in conn:
+            if isinstance(message, (bytes, bytearray)):
+                state["buffer"].extend(message)
+                cap = int(_WS_ROLLING_SECONDS * _WS_BYTES_PER_SEC)
+                if len(state["buffer"]) > cap:
+                    del state["buffer"][: len(state["buffer"]) - cap]
+            elif isinstance(message, str):
+                try:
+                    cmd = json.loads(message)
+                except Exception:
+                    continue
+                if cmd.get("action") == "commit":
+                    audio = bytes(state["buffer"])
+                    state["buffer"] = bytearray()
+                    text = ""
+                    if len(audio) >= 4096 and _stt_sem.acquire(blocking=False):
+                        try:
+                            text = stt_transcribe(audio, "audio/webm")
+                        except Exception:  # noqa: BLE001
+                            text = ""
+                        finally:
+                            _stt_sem.release()
+                    _ws_emit(state, {"type": "final", "text": text or state["last_partial"]})
+    finally:
+        state["running"] = False
+
+
+def start_ws_server():
+    if str(os.environ.get("ARMAN_STT_WS", "")).strip() not in ("1", "true", "yes"):
+        return False
+    try:
+        import websockets  # noqa: F401
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("ARMAN_STT_WS فعال بود ولی کتابخانهٔ websockets یافت نشد: %s", exc)
+        return False
+
+    def run():
+        try:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            serve = websockets.serve(_ws_handler, WS_HOST, WS_PORT)
+            loop.run_until_complete(serve)
+            logger.info("arman streaming STT (ws) on ws://%s:%s", WS_HOST, WS_PORT)
+            loop.run_forever()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("streaming STT ws start failed: %s", exc)
+
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="ARMAN speech service")
     parser.add_argument("--host", default=HOST)
@@ -506,6 +611,7 @@ def main() -> int:
             _stt_loading.clear()
 
     threading.Thread(target=_preload, daemon=True).start()
+    start_ws_server()  # پشت پرچم ARMAN_STT_WS؛ وقتی خاموش باشد بی‌اثر است
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.daemon_threads = True
     logger.info("arman speech service on http://%s:%s", args.host, args.port)
