@@ -152,7 +152,7 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
         )
         lease_token = pool.reserve(
             key,
-            max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+            max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
             lease_seconds=request_timeout + 10.0,
         )
         if lease_token is None:
