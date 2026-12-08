@@ -3,11 +3,23 @@
    must still replace it on mount. Uses jsdom only if it happens to be available. */
 const fs=require('fs'),assert=require('assert/strict'),path=require('path');
 let JSDOM;
-try { ({JSDOM}=require('/tmp/jsd/pkg/package/lib/api.js')); }
-catch (e) {
-  /* The repo's own harness location first, then the /tmp helper used by older runs. */
-  try { ({JSDOM}=require('/tmp/jsd/node_modules/jsdom')); }
-  catch (e2) { console.log('boot placeholder: SKIPPED (jsdom not available)'); process.exit(0); }
+{
+  /* Resolve jsdom wherever it is installed (repo, a helper dir, or NODE_PATH).
+     When it genuinely cannot be found the test skips instead of failing, since
+     installing it is a CI concern and jsdom is not a runtime dependency. */
+  const { createRequire } = require('module');
+  const bases = [__dirname, path.join(__dirname, '..'), process.env.AOP_JSDOM_DIR || '/tmp/jsd'];
+  let lastErr = null;
+  for (const base of bases) {
+    try {
+      ({ JSDOM } = createRequire(path.join(base, 'noop.js'))('jsdom'));
+      break;
+    } catch (e) { lastErr = e; }
+  }
+  if (!JSDOM) {
+    console.log('boot placeholder: SKIPPED (jsdom not available' + (lastErr ? ': ' + lastErr.code : '') + ')');
+    process.exit(0);
+  }
 }
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/index.html',
@@ -26,7 +38,7 @@ assert.equal(boot.querySelector('.aop-boot-slow').getAttribute('aria-hidden'),'t
 const scripts=[...d.querySelectorAll('head script[src]')];
 /* A deliberate change detector: adding a script to the shell must be a conscious
    edit (the count is the list of static shell scripts as of this change). */
-assert.equal(scripts.length,29,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
+assert.equal(scripts.length,31,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
 const blocking=scripts.filter(s=>!s.hasAttribute('defer')&&!s.hasAttribute('async')&&s.type!=='module').map(s=>s.getAttribute('src'));
 /* Two scripts block on purpose: the security guard (must run before any app code)
    and the fullscreen gate (must exist before the shell starts). Nothing else may. */

@@ -47,12 +47,12 @@ assert.match(body, /add_header\s+Cache-Control\s+\$aop_asset_cache\s+always;/,
 /* 5) تصویر و رسانه: کش کوتاه، بدون تأخیر اعتبارسنجی در هر بازدید */
 assert.match(conf, /location\s+\/assets\/images\/\s*\{[^}]*add_header\s+Cache-Control\s+\$aop_media_cache\s+always;/,
   'still images should be served with the media cache policy');
-assert.match(conf, /location\s+~\*\s*\\\.\(mp4\|webm\)\$\s*\{[^}]*add_header\s+Cache-Control\s+\$aop_media_cache\s+always;/,
-  'video files should be served with the media cache policy');
+assert.match(conf, /location\s+~\*\s*\\\.\(mp4\|webm\|opus\|mp3\)\$\s*\{[^}]*add_header\s+Cache-Control\s+\$aop_media_cache\s+always;/,
+  'video and audio files should be served with the media cache policy');
 assert.match(conf, /set\s+\$aop_media_cache\s+"public, max-age=2592000"/,
   'the media cache must be a plain max-age (no revalidate on every visit)');
-assert.doesNotMatch(conf, /location\s+~\*\s*\\\.\(mp4\|webm\)\$\s*\{[^}]*expires\s+7d/,
-  'the old 7-day expires on video must not come back');
+assert.doesNotMatch(conf, /location\s+~\*\s*\\\.\(mp4\|webm\|opus\|mp3\)\$\s*\{[^}]*expires\s+7d/,
+  'the old 7-day expires on media must not come back');
 
 /* 6) HTML و ریشه همچنان no-cache باشند (پوستهٔ اپ باید فوراً تازه شود) */
 assert.match(conf, /location\s+~\*\s*\\\.html\$?\s*\{\s*expires\s+-1;/, 'html must stay no-cache');
@@ -62,14 +62,21 @@ assert.match(conf, /location\s+=\s+\/\s*\{\s*expires\s+-1;/, 'the root document 
 assert.match(conf, /location\s+\/assets\/data\/\s*\{[^}]*max-age=3600/,
   '/assets/data/ must use a short cache');
 
-/* 8) update.sh باید این فایل را روی سرور اعمال کند، وگرنه تغییر بی‌اثر است */
+/* 8) Django admin is restricted at the edge to the explicitly authorized IPv4. */
+const admin = conf.match(/location\s+\/admin\/\s*\{([^}]*)\}/);
+assert.ok(admin, 'location /admin/ not found in deploy/nginx/aop.conf');
+assert.match(admin[1], /allow\s+113\.203\.86\.167\/32;/,
+  'admin must allow only the user-authorized IPv4 address');
+assert.match(admin[1], /deny\s+all;/, 'all other admin requests must be denied');
+
+/* 9) update.sh باید این فایل را روی سرور اعمال کند، وگرنه تغییر بی‌اثر است */
 const update = await readFile(new URL('../deploy/update.sh', import.meta.url), 'utf8');
 assert.match(update, /NGX_SRC="\$REL\/deploy\/nginx\/aop\.conf"/, 'update.sh does not ship aop.conf');
 assert.match(update, /nginx -t/, 'update.sh does not validate the config before reloading');
 assert.match(update, /systemctl reload nginx/, 'update.sh does not reload nginx');
 
 /* 9) برای اطمینان: هیچ location تکراری برای mp4 نمانَد (nginx فقط اولی را می‌گیرد) */
-const mp4Locations = [...conf.matchAll(/location\s+~\*\s*\\\.\(mp4\|webm\)\$/g)].length;
+const mp4Locations = [...conf.matchAll(/location\s+~\*\s*\\\.\(mp4\|webm\|opus\|mp3\)\$/g)].length;
 assert.equal(mp4Locations, 1, `expected exactly one video/mp4 location, found ${mp4Locations}`);
 
 console.log('PASS — nginx: versioned assets immutable, un-versioned revalidate, images/media cached without revalidation, html always fresh');

@@ -125,6 +125,7 @@ def _message_payload(msg: ArmanMessage, *, extra: dict | None = None) -> dict:
     return payload
 
 
+
 # ── پاسخ کوتاه‌رویداد بدون مغز (عبارت‌های allow-list صوتی) ────────────
 
 COMMITMENT_REPLY = (

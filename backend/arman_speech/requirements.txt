@@ -2,7 +2,7 @@
 # نصب:
 #   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # مدل STT (در sandbox از npm بازسازی شد؛ روی VPS از HuggingFace قابل دانلود است):
-#   faster-whisper: Systran/faster-whisper-small  (یا base با منابع کافی)
+#   faster-whisper: Persian fine-tuned large-v3-turbo-int8 (preferred), small fallback
 # صدای TTS فارسی (Piper):
 #   rhasspy/piper-voices → fa/fa_IR/gyro/medium یا MahtaFetrat/Mana-Persian-Piper
 faster-whisper==1.2.1

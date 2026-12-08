@@ -1,7 +1,9 @@
 /*!
  * AOP chat voice patch (v2)
  * - speaks each new AI reply of the main chat (app.js emits "aop:ai-reply")
- * - respects the store settings ttsEnabled / ttsAutoPlay / ttsLang
+ * - respects the store settings ttsEnabled / ttsAutoPlay
+ * - language comes from the shared Persian-first policy (assets/js/reply-lang.js):
+ *   Persian by default, another language only on the user's explicit request
  * - exposes window.AOP.TTS for other modules
  */
 (function () {
@@ -100,6 +102,19 @@
         Object.assign(s.settings, p);
       });
 
+    /* قانون زبان: پیش‌فرض فارسی؛ فقط درخواست صریح کاربر زبان پاسخ را عوض می‌کند.
+       زبانِ واقعیِ متن هم بررسی می‌شود تا پاسخ انگلیسی‌مانده با صدای فارسی خوانده نشود. */
+    const langOf = (text, requested) => {
+      const api = window.AopReplyLang || window.AopLang;
+      const want = api && typeof api.normalize === 'function' ? api.normalize(requested) : 'fa';
+      if (want !== 'fa') return want;
+      if (api && typeof api.languageOf === 'function') {
+        const actual = api.normalize(api.languageOf(text));
+        if (actual !== 'fa') return actual;
+      }
+      return 'fa';
+    };
+
     window.addEventListener('aop:ai-reply', (event) => {
       const text = event.detail && event.detail.text;
       const settings = cfg();
@@ -107,14 +122,18 @@
       const requested = String(event.detail && event.detail.lang || 'fa').trim().toLowerCase();
       const lang = /^[a-z]{2}(?:-[a-z]{2})?$/.test(requested) ? requested.split('-')[0] : 'fa';
       // پاسخ فارسی پیش‌فرض است؛ زبان دیگر فقط از درخواست صریح همراه همان پاسخ می‌آید.
-      setTimeout(() => tts.say(text, { lang }), 300);
+      setTimeout(() => tts.say(text, { lang: langOf(text, lang) }), 300);
     });
 
     window.AOP = window.AOP || {};
     window.AOP.TTS = {
-      speak: (text, lang) => tts.say(text, { lang: lang || 'fa' }),
+      speak: (text, lang) => tts.say(text, { lang: langOf(text, lang) }),
       /* Only voice-control invokes this after the user has explicitly turned on the mic. */
-      speakVoiceReply: (text, lang) => tts.say(text, { lang: lang || 'fa', forceAudio: true }),
+      speakVoiceReply: (text, lang) => {
+        // Voice conversation replies are immediate and must not queue behind stale chat audio.
+        tts.stop();
+        return tts.say(text, { lang: langOf(text, lang), forceAudio: true });
+      },
       pause: () => tts.pause(),
       resume: () => tts.resume(),
       stop: () => tts.stop(),

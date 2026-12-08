@@ -338,6 +338,12 @@
       ]
     },
     {
+      "text": "» را خواسته است؛ متنِ طبیعی پاسخ را به همان زبان بنویس و ساختار JSON/ابزار را دست نزن.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "،",
       "sources": [
         "aop-entry.html",
@@ -2482,12 +2488,6 @@
       ]
     },
     {
-      "text": "بستن زیرنویس",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "بستن فهرست",
       "sources": [
         "assets/js/app.js"
@@ -2497,6 +2497,12 @@
       "text": "بستن فهرست فعالیت‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "بستن پاسخ",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -7256,12 +7262,6 @@
       ]
     },
     {
-      "text": "متن تشخیص داده‌شده",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "متن تعهد هنوز از سرور نرسیده؛ کمی بعد دوباره تلاش کن.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -8969,6 +8969,12 @@
       ]
     },
     {
+      "text": "پاسخ گفتاری آرمان",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد.",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -9640,6 +9646,12 @@
       ]
     },
     {
+      "text": "چند گفتار پشت سر هم رسید؛ کمی مکث کن تا Whisper محلی آن‌ها را پردازش کند.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "چه تجهیزاتی در دسترس داری؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -9732,6 +9744,12 @@
       "text": "کادر «",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "کاربر صریحاً پاسخ به زبان «",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {

@@ -215,14 +215,17 @@ test("فرمان صوتی: هیچ مودالی با روشن‌شدن باز ن�
   assert.match(src, /function offerTutorial\(\)\{\s*if\(!active\)return;showTutorial\(\);\s*\}/, "offerTutorial باید بی‌قید و شرط آموزش را باز نکند");
 });
 
-test("فرمان صوتی: بازخورد بیرون پنل دیده می‌شود", () => {
+test("فرمان صوتی: فقط پاسخ آرمان در زیرنویس غیرمودال دیده می‌شود", () => {
   const src = readFileSync(new URL("../assets/js/voice-control.js", import.meta.url), "utf8");
   const css = readFileSync(new URL("../assets/css/voice-control.css", import.meta.url), "utf8");
-  assert.match(src, /<div class="vc-toast" hidden>[\s\S]*vc-toast-card[\s\S]*vc-toast-transcript/, "مودال زیرنویس باید در DOM باشد");
-  assert.match(src, /role="dialog" aria-modal="true"/, "زیرنویس باید یک دیالوگ modal باشد");
-  assert.match(src, /function toast\(message\)/, "تابع بازخورد باید باشد");
-  assert.match(src, /function feedback\(message\)\{setStatus\(message\);toast\(message\)/, "feedback باید toast را صدا بزند");
-  assert.match(css, /\.vc-toast\{[^}]*position:fixed/, "toast باید ثابت و روی صفحه باشد");
+  assert.match(src, /<div class="vc-toast" hidden>[\s\S]*vc-toast-card[\s\S]*پاسخ گفتاری آرمان/, "جایگاه پاسخ آرمان باید در DOM باشد");
+  assert.doesNotMatch(src, /vc-toast-transcript|showSubtitle\(phrase\)/, "متن فرمان شنیده‌شده نباید در جایگاه پاسخ نمایش داده شود");
+  assert.match(src, /role="region" aria-label="پاسخ گفتاری آرمان"/, "پاسخ نباید modal باشد");
+  assert.match(src, /function showAssistantReply\(text\)/, "تابع پاسخ آرمان باید باشد");
+  assert.match(src, /showAssistantReply\(data\.reply\)/, "پاسخ AI باید در جایگاه پاسخ نمایش داده شود");
+  assert.match(src, /function feedback\(message\)\{setStatus\(message\)/, "بازخورد فرمان باید فقط به وضعیت زنده برود");
+  assert.match(css, /\.vc-toast\{[^}]*position:fixed/, "جایگاه پاسخ باید ثابت باشد");
+  assert.match(css, /pointer-events:none/, "جایگاه پاسخ نباید جلوی صفحه را بگیرد");
 });
 
 test("ریسپانسیو: نوار بالا در عرض گوشی سرریز نمی‌کند", () => {
@@ -313,7 +316,7 @@ test("دکمهٔ فرمان صوتی: برچسب همیشه دیده می‌شو
   assert.match(css, /aop-voice-header-label\{display:inline/);
 });
 
-test("دکمهٔ فرمان صوتی: کلید دوحالته با مودال مرکزی", () => {
+test("دکمهٔ فرمان صوتی: کلید دوحالته بدون بازکردن پنلِ کنترل در حالت عادی", () => {
   const src = readFileSync(new URL("../assets/js/voice-control.js", import.meta.url), "utf8");
   const css = readFileSync(new URL("../assets/css/voice-control.css", import.meta.url), "utf8");
   const start = src.indexOf("window.addEventListener('aop:voice-open'");
@@ -323,11 +326,11 @@ test("دکمهٔ فرمان صوتی: کلید دوحالته با مودال م
   assert.match(body, /stop\(/, "کلیک دوم باید شنیدن را خاموش کند");
   assert.match(body, /start\(\)/, "کلیک اول باید شنیدن را روشن کند");
   assert.match(body, /consent\.hidden\s*=\s*true/, "رضایت‌نامهٔ قبلی باید بسته شود");
-  assert.match(body, /openVoicePanel\(\)/, "پس از فعال‌سازی باید مودال بومی باز شود");
-  assert.match(src, /function openVoicePanel\(\)[\s\S]*?panel\.showModal\(\)/, "مودال باید از top layer مرورگر باز شود");
-  assert.match(src, /function closeVoicePanel\(\)[\s\S]*?panel\.close\(\)/, "مودال باید با API بومی بسته شود");
+  assert.doesNotMatch(body, /openVoicePanel\(\)/, "فعال‌سازی عادی نباید پنل کنترل را باز کند");
+  assert.match(src, /function openVoicePanel\(\)[\s\S]*?panel\.showModal\(\)/, "پنل صریح کنترل باید در top layer باشد");
+  assert.match(src, /function closeVoicePanel\(\)[\s\S]*?panel\.close\(\)/, "پنل باید با API بومی بسته شود");
   assert.doesNotMatch(body, /consent\.hidden\s*=\s*false/, "رضایت میکروفون فقط از مسیر مجوز صریح باز می‌شود");
-  assert.match(src, /role="dialog" aria-modal="true" aria-labelledby="vc-panel-title"/, "پنل باید معنای دیالوگ modal داشته باشد");
-  assert.match(css, /\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/, "پنل باید با اندازهٔ محتوا و margin خودکار در مرکز viewport قرار بگیرد");
-  assert.match(css, /max-height:min\(82dvh,720px\)/, "مودال نباید تمام‌قد شود");
+  assert.match(src, /role="dialog" aria-modal="true" aria-labelledby="vc-panel-title"/, "پنل fallback باید معنای دیالوگ داشته باشد");
+  assert.match(css, /\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/, "پنل fallback با اندازهٔ محتوا وسط viewport قرار می‌گیرد");
+  assert.match(css, /max-height:min\(82dvh,720px\)/, "پنل کنترل نباید تمام‌قد شود");
 });

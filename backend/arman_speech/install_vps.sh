@@ -12,11 +12,69 @@ set -u
 SHARED="${ARMAN_SHARED_DIR:-/opt/aop/shared}"
 MODELS="$SHARED/arman-models"
 STT_DIR="$MODELS/faster-whisper-small"
+PERSIAN_STT_DIR="$MODELS/faster-whisper-persian-turbo-int8"
+PERSIAN_REV="a965a9c36c1d65eedc5d51e14dac7bc14042e02e"
+PERSIAN_MODEL_SHA256="25747b0e013cf40937937461ff6ac3f876ee39b29c33ecb4930976bf039d995c"
 mkdir -p "$MODELS"
 
 log() { printf '[arman-install] %s\n' "$*"; }
 
-# ── 1) مدل STT (faster-whisper-small CT2) ────────────────────────────────
+# ── 1) Persian fine-tuned Whisper large-v3-turbo (CT2 int8, pinned revision) ──
+persian_stt_ok() {
+  [ -f "$PERSIAN_STT_DIR/model.bin" ] \
+    && [ -f "$PERSIAN_STT_DIR/config.json" ] \
+    && [ -f "$PERSIAN_STT_DIR/preprocessor_config.json" ] \
+    && [ -f "$PERSIAN_STT_DIR/tokenizer.json" ] \
+    && [ -f "$PERSIAN_STT_DIR/vocabulary.json" ] || return 1
+  local got
+  got=$(sha256sum "$PERSIAN_STT_DIR/model.bin" | awk '{print $1}')
+  [ "$got" = "$PERSIAN_MODEL_SHA256" ]
+}
+
+install_persian_stt() {
+  if persian_stt_ok; then
+    log "STT Persian: pinned model already verified ($(du -sh "$PERSIAN_STT_DIR" | cut -f1))"
+    return 0
+  fi
+  local stage="$MODELS/.persian-stt-download-$$"
+  local base="https://huggingface.co/MohammadBeigi/faster-whisper-large-v3-turbo-persian-int8/resolve/$PERSIAN_REV"
+  rm -rf "$stage"; mkdir -p "$stage"
+  log "STT Persian: downloading pinned int8 model revision $PERSIAN_REV (about 814 MB)…"
+  local f expected actual
+  for f in config.json preprocessor_config.json tokenizer.json vocabulary.json; do
+    case "$f" in
+      config.json) expected=2263 ;;
+      preprocessor_config.json) expected=340 ;;
+      tokenizer.json) expected=3931381 ;;
+      vocabulary.json) expected=1068114 ;;
+    esac
+    if ! curl -fL --retry 3 --connect-timeout 10 --max-time 300 -o "$stage/$f" "$base/$f"; then
+      log "STT Persian: download failed for $f"; rm -rf "$stage"; return 1
+    fi
+    actual=$(stat -c%s "$stage/$f" 2>/dev/null || echo 0)
+    if [ "$actual" != "$expected" ]; then
+      log "STT Persian: unexpected size for $f (got=$actual expected=$expected)"; rm -rf "$stage"; return 1
+    fi
+  done
+  if ! curl -fL --retry 3 --connect-timeout 10 --max-time 1800 -o "$stage/model.bin" "$base/model.bin"; then
+    log "STT Persian: model download failed"; rm -rf "$stage"; return 1
+  fi
+  local got
+  got=$(sha256sum "$stage/model.bin" | awk '{print $1}')
+  if [ "$got" != "$PERSIAN_MODEL_SHA256" ]; then
+    log "STT Persian: model SHA-256 mismatch"; rm -rf "$stage"; return 1
+  fi
+  rm -rf "$PERSIAN_STT_DIR"
+  mv "$stage" "$PERSIAN_STT_DIR"
+  if stt_loads "$PERSIAN_STT_DIR"; then
+    log "STT Persian: installed and load-tested ($(du -sh "$PERSIAN_STT_DIR" | cut -f1))"
+    return 0
+  fi
+  log "STT Persian: load test failed; keep old model as active fallback"
+  return 1
+}
+
+# ── 1b) multilingual Whisper small fallback ────────────────────────────────
 stt_ok() {
   [ -f "$STT_DIR/model.bin" ] && [ -f "$STT_DIR/config.json" ] || return 1
   local sz; sz=$(stat -c%s "$STT_DIR/model.bin" 2>/dev/null || echo 0)
@@ -27,7 +85,8 @@ stt_ok() {
 stt_loads() {
   # معتبرترین آزمون: لود واقعی مدل (کوتاه، تک‌نخست)
   local pkgs="${ARMAN_PKGS_DIR:-$SHARED/arman-pkgs}"
-  PYTHONPATH="$pkgs" python3 - "$STT_DIR" <<'PY' 2>/dev/null
+  local model_dir="${1:-$STT_DIR}"
+  PYTHONPATH="$pkgs" python3 - "$model_dir" <<'PY' 2>/dev/null
 import sys
 from faster_whisper import WhisperModel
 WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=1)
@@ -158,6 +217,8 @@ PY
 
 log "هدف: $MODELS"
 rc=0
+# Persian model is preferred; small remains installed for automatic memory/load fallback.
+install_persian_stt || { log "STT Persian unavailable — using multilingual small fallback"; rc=1; }
 install_stt || rc=1
 install_tts || rc=1
 if [ "$rc" -eq 0 ]; then

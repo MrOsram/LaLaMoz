@@ -11,6 +11,11 @@
  *   - درخواست کاری (ماموریت/هدف/ثبت/تحلیل/…) → مسیر ابزار مثل قبل، فقط با
  *     snapshot سبک‌تر و تاریخچهٔ کوتاه‌تر تا ورودی کمتر و پاسخ سریع‌تر شود.
  * حالت دستی هم هست (خودکار/گفت‌وگو/ابزار) با دکمه‌ای بالای کادر پیام.
+ *
+ * زبان: قاعدهٔ مشترک `assets/js/reply-lang.js` (هم‌راستا با
+ * `backend/apps/core/fa_policy.py`). پاسخ پیش‌فرض فارسی است؛ فقط وقتی خودِ کاربر
+ * صریحاً «به زبان دیگر جواب بده» را خواسته باشد، زبان پاسخ و صدای خوانده‌شده
+ * عوض می‌شود. زبانِ پیام یا واژهٔ انگلیسی درخواست تغییر زبان نیست.
  * تست: scripts/test_ai_fast_chat.mjs
  */
 (function (root) {
@@ -49,6 +54,16 @@
   function hasAny(s, phrases) {
     for (var i = 0; i < phrases.length; i++) if (s.indexOf(phrases[i]) >= 0) return true;
     return false;
+  }
+
+  /* ── زبان پاسخ (قانون مشترک) ── */
+  function langApi() { return root.AopReplyLang || root.AopLang || null; }
+  function replyLang(text) {
+    var api = langApi();
+    if (api && typeof api.forReply === 'function') {
+      try { return api.normalize(api.forReply(text)); } catch (_) { return 'fa'; }
+    }
+    return 'fa';
   }
 
   /* ── سیگنال‌های «کار با سیستم» (اولویت با این‌هاست؛ سوگیری به سمت ابزار) ── */
@@ -243,6 +258,38 @@
       }
       return m;
     });
+  }
+
+  /* زبان درخواست‌شده، در صورت تفاوت، به پرامپت سیستمی اضافه می‌شود.
+   * فارسی (پیش‌فرض) چیزی اضافه نمی‌کند: سرور خودش قانون فارسی را تحمیل می‌کند
+   * (`backend/apps/aiproxy/views.py`) و پرامپت هسته هم فارسی است. فقط درخواست
+   * صریحِ زبان دیگر یک خط دستور اضافه می‌گیرد تا مدل آن را رعایت کند. */
+  function enforceReplyLanguage(payload, userText, decision) {
+    var lang = replyLang(userText);
+    if (decision) decision.lang = lang;
+    if (lang === 'fa') return payload;
+    /* ساختارِ ماشینی (JSON، ابزارها، snapshot) زبانِ طبیعی ندارد؛ تغییر نمی‌شود. */
+    if (Array.isArray(payload.tools) && payload.tools.length) return payload;
+    if (payload.tool_choice != null) return payload;
+    /* بدنه فقط وقتی بازنویسی می‌شود که واقعاً لازم است؛ وگرنه همان شیء سالم
+       (از جمله messages) دست‌نخورده به fetch سپرده می‌شود. */
+    var source = Array.isArray(payload.messages) ? payload.messages : [];
+    var messages = source.slice();
+    var index = -1;
+    for (var i = messages.length - 1; i >= 0; i--) {
+      if (messages[i] && messages[i].role === 'system') { index = i; break; }
+    }
+    var line = 'کاربر صریحاً پاسخ به زبان «' + lang + '» را خواسته است؛ متنِ طبیعی پاسخ را به همان زبان بنویس و ساختار JSON/ابزار را دست نزن.';
+    if (index >= 0) {
+      var msg = messages[index];
+      var content = typeof msg.content === 'string' ? msg.content : '';
+      if (content.indexOf(line) >= 0) return payload;
+      messages[index] = Object.assign({}, msg, { content: (content + '\n\n' + line).trim() });
+    } else {
+      messages.unshift({ role: 'system', content: line });
+    }
+    payload.messages = messages;
+    return payload;
   }
 
   /* تبدیل بدنهٔ درخواست: chat = بدون ابزار + پرامپت کوتاه؛ tool = snapshot سبک */
@@ -644,7 +691,8 @@
           try { payload = JSON.parse(body); } catch (_) { payload = null; }
           /* فقط چت اصلیِ هسته؛ ابزارهای ساختاری (جعبهٔ جادویی و…) دست‌نخورده می‌مانند */
           if (payload && typeof payload === 'object' && isCoreChat(payload)) {
-            var decision = classify(lastUserText(payload));
+            var userText = lastUserText(payload);
+            var decision = classify(userText);
             if (decision.kind === 'instant') {
               if (decision.mode) setMode(decision.mode);
               return Promise.resolve(syntheticResponse(decision.reply));
@@ -659,6 +707,10 @@
             }
             function runLegacyCore() {
             var next = transformPayload(payload, decision.kind);
+            /* زبان پاسخ فقط از درخواست صریح کاربر می‌آید؛ پیش‌فرض فارسی است.
+               بعد از transformPayload اعمال می‌شود چون مسیر گفت‌وگو پرامپت
+               سیستمی را از نو می‌سازد. */
+            enforceReplyLanguage(next, userText);
             var opts = {};
             for (var k in init) opts[k] = init[k];
             opts.body = JSON.stringify(next);
@@ -789,6 +841,8 @@
     shrinkSnapshot: shrinkSnapshot,
     chatSystemPrompt: chatSystemPrompt,
     isCoreChat: isCoreChat,
+    replyLang: replyLang,
+    enforceReplyLanguage: enforceReplyLanguage,
     streamChat: streamChat,
     assembleResponse: assembleResponse,
     _internals: { normalize: normalize, stripPunct: stripPunct, lastUserText: lastUserText, syntheticResponse: syntheticResponse }
