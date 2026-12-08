@@ -121,6 +121,10 @@ jobs:
           fi
           if command -v fail2ban-client >/dev/null 2>&1; then echo "f2b=present"; else echo "f2b=absent"; fi
           echo "==13 access aggregates =="
+          echo "alog_exists=$(test -e /var/log/nginx/aop.access.log && echo yes || echo no)"
+          echo "alog_readable=$(test -r /var/log/nginx/aop.access.log && echo yes || echo no)"
+          ls -la /var/log/nginx/ 2>&1 | head -10
+          grep -rs 'access_log\|error_log' /etc/nginx/nginx.conf /etc/nginx/sites-available/ /etc/nginx/conf.d/ 2>/dev/null | head -8
           awk '{print $9}' /var/log/nginx/aop.access.log 2>/dev/null | sort | uniq -c | sort -rn | head -6 | tr -s ' ' | tr '\n' ';' | sed 's/^/hist=/'
           echo "recent_statuses=$(tail -30 /var/log/nginx/aop.access.log 2>/dev/null | awk '{print $9}' | tr '\n' ',')"
           echo "distinct_ips_last30=$(tail -30 /var/log/nginx/aop.access.log 2>/dev/null | awk '{print $1}' | sort -u | wc -l)"
@@ -135,6 +139,7 @@ jobs:
           echo "::notice title=diag-vps-firewall::$(if [ "$SUDO_N" = yes ]; then sudo -n ufw status 2>/dev/null | head -1; else echo no_sudo; fi | tr '\n' ' ') allows=$( [ "$SUDO_N" = yes ] && sudo -n ufw status 2>/dev/null | grep -c ALLOW || echo na)"
           echo "::notice title=diag-vps-access::hist=$(awk '{print $9}' /var/log/nginx/aop.access.log 2>/dev/null | sort | uniq -c | sort -rn | head -6 | tr '\n' ',') recent=$(tail -30 /var/log/nginx/aop.access.log 2>/dev/null | awk '{print $9}' | tr '\n' ',') distinct=$(tail -30 /var/log/nginx/aop.access.log 2>/dev/null | awk '{print $1}' | sort -u | wc -l) last=$(tail -1 /var/log/nginx/aop.access.log 2>/dev/null | grep -oE '\[[^]]+\]' | head -1)"
           echo "::notice title=diag-vps-errors::tls_errs=${HSEC:-na} $(echo "$ERRF" | sed -E 's/client [0-9]{1,3}(\.[0-9]{1,3}){3}/IP/g' | tr '\n' '~' | cut -c1-350)"
+          echo "::notice title=diag-vps-alog::exists=$(test -e /var/log/nginx/aop.access.log && echo yes || echo no) readable=$(test -r /var/log/nginx/aop.access.log && echo yes || echo no) files=$(ls /var/log/nginx/ 2>/dev/null | tr '\n' ',') conf=$(grep -rs 'access_log' /etc/nginx/nginx.conf /etc/nginx/sites-available/ /etc/nginx/conf.d/ 2>/dev/null | head -3 | tr '\n' '~' | cut -c1-300)"
           exit 0
           REMOTE
           )
@@ -211,4 +216,36 @@ jobs:
             echo "$v: ${vo:-no_output}"
           done
           echo "::notice title=diag-connectivity::dns_apex=[${A8:-none}] dns_www=[${W8:-none}] apex=$AX www=$WX http=$HT ip=$IPX cert=${CERT:-FAILED} auth_ns=$(echo "${NSIP:-unk}" | tr '.' '_') auth_ans=[${AUTH:-na}]"
+          exit 0
+
+      - name: Iran vantage (Iranian resolvers + multi-node check)
+        run: |
+          set +e
+          echo "== Iranian recursive resolvers (runner → IR, UDP53) =="
+          # کنترل با google.com: پاسخ کنترل ≠ پاسخ lalamoz.ir → شواهد فیلترینگ DNS
+          IRDNS="91.99.101.12 37.156.145.229 91.239.100.100 80.191.40.41 217.218.155.155 213.176.123.5 185.51.200.10"
+          RES=""
+          for d in $IRDNS; do
+            dn=$(echo "$d" | tr '.' '_')
+            ctrl=$(dig +time=3 +tries=1 +short @"$d" google.com A 2>/dev/null | head -1 | tr '.' '_')
+            ans=$(dig +time=3 +tries=1 +short @"$d" lalamoz.ir A 2>/dev/null | head -3 | tr '.' '_' | tr '\n' ',')
+            www=$(dig +time=3 +tries=1 +short @"$d" www.lalamoz.ir A 2>/dev/null | head -2 | tr '.' '_' | tr '\n' ',')
+            echo "$dn ctrl=[${ctrl:-none}] apex=[${ans:-none}] www=[${www:-none}]"
+            RES="$RES $dn:ctrl=${ctrl:-x}/apex=${ans:-x}/www=${www:-x};"
+          done
+          echo "::notice title=diag-iran-dns::$RES"
+          echo "== check-host.net multi-node HTTP =="
+          CH=$(curl -sS --max-time 15 -H 'Accept: application/json' 'https://check-host.net/check-http?host=https%3A%2F%2Flalamoz.ir%2F&max_nodes=10' 2>/dev/null)
+          RID=$(echo "$CH" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("request_id",""))' 2>/dev/null)
+          echo "rid=${RID:-none}"
+          if [ -n "$RID" ]; then
+            echo "$CH" | python3 -c 'import json,sys; d=json.load(sys.stdin).get("nodes",{}); print("node_countries=" + ",".join(sorted({(v.get("country") or "?") for v in d.values()})))' 2>/dev/null
+            sleep 15
+            CHRES=$(curl -sS --max-time 15 -H 'Accept: application/json' "https://check-host.net/check-result/$RID" 2>/dev/null)
+            SUMMARY=$(echo "$CHRES" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(", ".join((nid + "=pending" if not vals else (nid + "=err" if (vals[0] or {}).get("error") else nid + "=" + str((vals[0] or {}).get("status_code") or (vals[0] or {}).get("status") or "?"))) for nid, vals in d.items())[:900])' 2>/dev/null)
+            echo "CH: $SUMMARY"
+            echo "::notice title=diag-checkhost::$SUMMARY"
+          else
+            echo "::notice title=diag-checkhost::request_failed"
+          fi
           exit 0
