@@ -13,6 +13,12 @@
      theme; redeclaring them here would shadow the theme values. */
   --cyan:var(--system-blue);--blue:var(--system-blue);--blue-rgb:var(--accent-rgb);
   --shadow-violet:#a99be8;--control-line:var(--t-line-strong);
+  /* Primary-action fill. The default (dark) shell keeps its calm, muted
+     accent-tinted button; the three themes override these two tokens with a
+     solid accent fill in appearance.css. */
+  --primary-fill:color-mix(in srgb, var(--accent) 22%, var(--t-s2));
+  --primary-ink:var(--t-ink);
+  --primary-line:var(--t-line-strong);
   --line-deep-rgb:var(--t-line-rgb);
   --color-void:var(--t-s0);--color-abyss:var(--t-s1);--color-panel:var(--t-s2);--color-panel2:var(--t-s3);
   --color-line:var(--t-line);--color-line2:var(--t-line2);--color-ink:var(--t-ink);--color-mute:var(--t-mute);
@@ -24,8 +30,8 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 .frame::before,.frame::after{box-shadow:none}
 /* No global brightness/opacity filters: labels and warnings keep their contrast. */
 .btn,.aw-btn{background:var(--t-s2)!important;color:var(--t-ink)!important;border-color:var(--t-line-strong)!important;clip-path:none!important;text-shadow:none!important}
-.btn-primary,.aw-btn-primary{background:var(--accent)!important;color:var(--t-on-accent)!important;border-color:var(--accent)!important}
-.btn-primary:hover:not(:disabled),.aw-btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn-primary,.aw-btn-primary{background:var(--primary-fill)!important;color:var(--primary-ink)!important;border-color:var(--primary-line)!important}
+.btn-primary:hover:not(:disabled),.aw-btn-primary:hover:not(:disabled){filter:brightness(1.12)}
 .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):hover:not(:disabled){background:var(--t-s4)!important;border-color:var(--accent)!important}
 .btn-ghost{background:transparent!important;color:var(--t-mute)!important}
 .btn-ghost:hover:not(:disabled){background:var(--t-s4)!important;color:var(--t-ink)!important}
@@ -36,7 +42,7 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 :is(input,textarea)::placeholder{color:var(--t-faint);opacity:1}
 :is(.inp,.aop-meal-input,.aop-fs-prompt):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Primary actions are readable filled controls, not flashing neon outlines. */
-.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--t-on-accent)!important}
+.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--primary-fill)!important;border-color:var(--primary-line)!important;color:var(--primary-ink)!important}
 .aop-meal-submit:hover:not(:disabled),.aop-activity-submit:hover:not(:disabled){filter:brightness(1.08)}
 .aop-meal-card,.aop-daily-activity,.aop-smart-activity{background:var(--t-s2)!important;border-color:var(--t-line)!important}
 .aop-meal-heading-icon,.aop-meal-total-card,.aop-meal-form,.aop-meal-macro-card{background:var(--t-s3)!important;border-color:var(--t-line)!important}

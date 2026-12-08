@@ -121,6 +121,9 @@ html[data-theme="sage"] {
 
   --shadow-violet: #6b5aa6;
   --accent: #43603f !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
   --accent-rgb: 67, 96, 63 !important;
   --color-cyan: #43603f !important;
 
@@ -187,6 +190,9 @@ html[data-theme="navy"] {
   --t-grad-to: #1b2740;
 
   --accent: #fcf3b2 !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
   --accent-rgb: 252, 243, 178 !important;
   --color-cyan: #fcf3b2 !important;
 
@@ -261,6 +267,9 @@ html[data-theme="dawn"] {
 
   --shadow-violet: #6b4f9e;
   --accent: #0f5f5c !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
   --accent-rgb: 15, 95, 92 !important;
   --color-cyan: #0f5f5c !important;
 
@@ -359,11 +368,13 @@ html[data-theme] .aw-btn:hover:not(:disabled) {
   border-color: var(--accent) !important;
   color: var(--t-ink) !important;
 }
+/* --primary-fill is the solid accent in the three presets and the calm
+   accent-tinted shell on the default dark theme (system-shadow.css). */
 html[data-theme] .btn-primary,
 html[data-theme] .aw-btn-primary {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: var(--t-on-accent) !important;
+  background: var(--primary-fill) !important;
+  border-color: var(--primary-line) !important;
+  color: var(--primary-ink) !important;
 }
 /* «امروز» is an accent-tinted chip: the accent used *on* the tint must be the
    deeper one, otherwise it sits at ~4.3:1 */
@@ -381,9 +392,14 @@ html[data-theme] .aop-day-today:focus-visible {
 
 html[data-theme] .btn-primary:hover:not(:disabled),
 html[data-theme] .aw-btn-primary:hover:not(:disabled) {
-  background: var(--accent) !important;
-  color: var(--t-on-accent) !important;
-  filter: brightness(1.08);
+  background: var(--primary-fill) !important;
+  color: var(--primary-ink) !important;
+  filter: brightness(1.12);
+}
+html[data-theme] :is(.aop-meal-submit, .aop-activity-submit, .aop-fs-submit, .aop-site-tour-actions [data-action="next"]) {
+  background: var(--primary-fill) !important;
+  border-color: var(--primary-line) !important;
+  color: var(--primary-ink) !important;
 }
 html[data-theme] .btn-ghost { background: transparent !important; color: var(--t-mute) !important; border-color: var(--t-line) !important; }
 html[data-theme] .btn-ghost:hover:not(:disabled) { background: var(--t-s4) !important; color: var(--t-ink) !important; }
