@@ -35,3 +35,5 @@ assert(voice.includes('requestedReplyVoiceLanguage(phrase)'));
 assert(voice.includes('tts.speak(data.reply,speechLanguage)'));
 await assert.rejects(access(new URL('assets/js/voice-plan.js',root)),{code:'ENOENT'});
 console.log('voice interpretation is local; audio uses same-origin Whisper with CSRF and no external STT: OK');
+
+// CI trigger for local Whisper-only speech regressions.
