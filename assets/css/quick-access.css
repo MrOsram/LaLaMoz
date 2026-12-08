@@ -224,6 +224,16 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
 }
 .aop-qa-chip svg { flex: 0 0 auto; opacity: .8; }
+/* «نصب برنامه» در نوار وضعیت: دکمه، با هدف لمسی ۴۴px و ظاهر آرام نوار */
+.aop-qa-chip--install {
+  cursor: pointer; font: inherit; font-size: .75rem; min-height: 44px;
+  color: var(--accent, #3be8ff); border-color: rgba(59, 232, 255, .5);
+  background: rgba(59, 232, 255, .08);
+}
+.aop-qa-chip--install:hover, .aop-qa-chip--install:focus-visible {
+  color: #eafdff; border-color: var(--accent, #3be8ff); background: rgba(59, 232, 255, .18);
+}
+.aop-qa-chip--install:focus-visible { outline: 2px solid #a3f0ff; outline-offset: 2px; }
 
 /* ── گوشی‌های کوتاه: فقط تایپوگرافی/فاصله فشرده می‌شود، چیدمان عوض نمی‌شود ── */
 @media (max-width: 480px) {

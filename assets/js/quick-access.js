@@ -137,6 +137,18 @@
     commitment: 'pledge', install: 'install'
   };
 
+  /* «نصب برنامه» فقط وقتی پیشنهادِ بومی مرورگر در دست است (قبل از آن، پیشنهاد
+     خودکار ۳۰ ثانیه پس از ثبت‌نام می‌آید) و هرگز روی نسخهٔ نصب‌شده. */
+  function installChip() {
+    var install = root.AOPInstall;
+    if (!install || typeof install.state !== 'function') return '';
+    var st = null;
+    try { st = install.state(); } catch (_) { return ''; }
+    if (!st || st.installed || st.optedOut || !st.canPrompt) return '';
+    return '<button type="button" class="aop-qa-chip aop-qa-chip--install" data-aop-install aria-label="نصب برنامه">' +
+      svg('install', 13) + 'نصب برنامه</button>';
+  }
+
   var el = null, lastFocus = null, onKey = null;
 
   function questCount() {
@@ -225,6 +237,7 @@
         '<footer class="aop-qa-foot">' +
           '<span class="aop-qa-chip">' + svg('sync', 13) + 'همگام‌سازی: محلی</span>' +
           '<span class="aop-qa-chip">' + svg('bell', 13) + (q.open ? q.open + ' ماموریت باز' : 'همه‌چیز مرتب') + '</span>' +
+          installChip() +
         '</footer>' +
       '</div>';
 
@@ -335,7 +348,11 @@
   }
 
   function open() {
-    if (!el) build();
+    /* هر بار از صفر ساخته می‌شود: وضعیت نصب/ماموریت‌ها تازه باشد و ورودی
+       «نصب برنامه» فقط وقتی مرورگر واقعاً پیشنهاد نصب دارد ظاهر شود. */
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    el = null;
+    build();
     /* پخش زنده فقط همین‌قدر که منو باز است زنده می‌ماند */
     mountLive();
     lastFocus = doc.activeElement;
@@ -382,6 +399,17 @@
   }
   /* فاز capture تا قبل از هندلر React اجرا شویم */
   doc.addEventListener('click', hijack, true);
+
+  /* آماده شدن پیشنهاد نصب یا نصب شدن برنامه: پنلِ باز باید فوراً هماهنگ شود. */
+  doc.addEventListener('aop:install-state', function () {
+    if (!isOpen()) return;
+    var was = doc.activeElement;
+    close(true);
+    open();
+    if (was && was.isConnected && was.closest('#aopQuickAccess')) {
+      try { was.focus({ preventScroll: true }); } catch (_) {}
+    }
+  });
 
   root.AOPQuickAccess = { open: open, close: close, toggle: toggle, isOpen: isOpen };
 })();

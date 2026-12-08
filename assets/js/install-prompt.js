@@ -337,6 +337,7 @@
     event.preventDefault();
     deferred = event;
     render();
+    announce();
   });
 
   window.addEventListener('appinstalled', function () {
@@ -344,6 +345,7 @@
     deferred = null;
     writeLocal(DEFERRED_KEY, '1');
     if (dialog) close(false);
+    announce();
   });
 
   /* ثبت‌نام (نام + شماره) در هر دو مسیر: آنبوردینگ و کارت ورود. */
@@ -373,6 +375,11 @@
      قبلاً در همین نشست نشان داده شده باشد. */
   function openManual() {
     return present({ manual: true, force: true });
+  }
+
+  /* آماده شدن/نشدن قابلیت نصب: پنل‌هایی که ورودی نصب دارند خودشان را تازه کنند. */
+  function announce() {
+    try { document.dispatchEvent(new Event('aop:install-state')); } catch (e) { /* ignore */ }
   }
 
   document.addEventListener('click', function (event) {
