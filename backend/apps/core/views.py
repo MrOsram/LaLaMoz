@@ -91,6 +91,16 @@ def health(request):
         ),
         # تعداد کلیدهای استخر و چندتا «گرم» هستند (فقط عدد و ۴ کاراکتر آخر، هرگز کلید کامل)
         "ai_keys": _ai_key_health(),
+        "ai_provider": {
+            "configured": bool(
+                getattr(settings, "AI_API_KEY", "")
+                and getattr(settings, "AI_BASE_URL", "")
+                and getattr(settings, "AI_MODEL", "")
+            ),
+            "base_url": getattr(settings, "AI_BASE_URL", ""),
+            "model": getattr(settings, "AI_MODEL", ""),
+            "auth_scheme": getattr(settings, "AI_AUTH_SCHEME", "bearer"),
+        },
         # زنجیرهٔ مدل‌هایی که به‌ترتیب امتحان می‌شوند (برای بازبینی و پشتیبانی)
         "ai_models": _ai_model_chain(),
         # دروازهٔ ورود روی این مقدار تصمیم می‌گیرد (تب «ساخت حساب» وقتی بسته است پنهان شود)
