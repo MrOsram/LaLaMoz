@@ -152,6 +152,10 @@ try{
  console.log('PASS real sharded animation map: one exercise = 1 index + 1 shard; reload and Chrome restart +0; stale records +2; denied IndexedDB falls back successfully');
 }catch(err){
  failed=true;
+ /* A failing browser test must say *why* in the CI summary: the annotation is
+    readable through the checks API even when the raw log is not retrievable. */
+ const note=String(err&&err.message||err).replace(/\n/g,' ').slice(0,900);
+ console.error(`::error title=animation-cache::${note} | requests=${JSON.stringify(requested)}`);
  throw err;
 }finally{
  /* On failure, say exactly which animation URLs were asked for: the counts alone
