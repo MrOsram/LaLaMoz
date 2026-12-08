@@ -235,6 +235,26 @@ function $1({go:t}){
   xe.useEffect(()=>{if(!dw)return;const h=ev=>{ev.key==="Escape"&&sdw(!1)};window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[dw]);
   xe.useEffect(()=>{r===""&&grow()},[r]);
 
+  function requestedReplyVoiceLanguage(value){
+    const text=String(value||'');
+    const rules=[
+      [/\b(?:in|speak|reply|answer)\s+english\b|please\s+speak\s+english|به انگلیسی|به زبان انگلیسی|انگلیسی صحبت کن|انگلیسی جواب بده|پاسخ انگلیسی بده/i,'en'],
+      [/\b(?:in|speak|reply|answer)\s+german\b|به آلمانی|به زبان آلمانی|آلمانی جواب بده/i,'de'],
+      [/\b(?:in|speak|reply|answer)\s+french\b|به فرانسوی|به فرانسه|به زبان فرانسوی|فرانسوی جواب بده/i,'fr'],
+      [/\b(?:in|speak|reply|answer)\s+spanish\b|به اسپانیایی|به زبان اسپانیایی|اسپانیایی جواب بده/i,'es'],
+      [/\b(?:in|speak|reply|answer)\s+arabic\b|به عربی|به زبان عربی|عربی جواب بده/i,'ar'],
+      [/\b(?:in|speak|reply|answer)\s+russian\b|به روسی|به زبان روسی|روسی جواب بده/i,'ru'],
+      [/\b(?:in|speak|reply|answer)\s+turkish\b|به ترکی|به زبان ترکی|ترکی جواب بده/i,'tr'],
+      [/\b(?:in|speak|reply|answer)\s+chinese\b|به چینی|به زبان چینی|چینی جواب بده/i,'zh'],
+      [/\b(?:in|speak|reply|answer)\s+japanese\b|به ژاپنی|به زبان ژاپنی|ژاپنی جواب بده/i,'ja'],
+      [/\b(?:in|speak|reply|answer)\s+italian\b|به ایتالیایی|به زبان ایتالیایی|ایتالیایی جواب بده/i,'it'],
+      [/\b(?:in|speak|reply|answer)\s+portuguese\b|به پرتغالی|به زبان پرتغالی|پرتغالی جواب بده/i,'pt'],
+      [/\b(?:in|speak|reply|answer)\s+hindi\b|به هندی|به زبان هندی|هندی جواب بده/i,'hi'],
+    ];
+    const match=rules.find(([pattern])=>pattern.test(text));
+    return match?match[1]:'fa';
+  }
+
   async function g(L){
     const M=L.trim();if(!M||i)return;
     n(!0);l(null);e("");stick.current=!0;
@@ -242,7 +262,7 @@ function $1({go:t}){
     _.update(f=>{f.chat.push({id:Ct("m"),role:"user",content:M,at:Date.now()});f.chat=f.chat.slice(-60)});
     const h=_.get().chat.slice(0,-1).slice(-12).map(f=>({role:f.role,content:f.content})),u=await Ga(M,h);
     if(u.error){l(u.error);z(u.error,"err");return}
-    _.update(f=>{f.chat.push({id:Ct("m"),role:"assistant",content:u.reply,at:Date.now(),tools:u.events.map(x=>({name:x.name,label:x.label,ok:x.type==="run"?x.ok:!0,detail:x.type==="run"?x.detail:void 0}))});f.chat=f.chat.slice(-60)});window.dispatchEvent(new CustomEvent("aop:ai-reply",{detail:{text:u.reply}}))
+    _.update(f=>{f.chat.push({id:Ct("m"),role:"assistant",content:u.reply,at:Date.now(),tools:u.events.map(x=>({name:x.name,label:x.label,ok:x.type==="run"?x.ok:!0,detail:x.type==="run"?x.detail:void 0}))});f.chat=f.chat.slice(-60)});window.dispatchEvent(new CustomEvent("aop:ai-reply",{detail:{text:u.reply,lang:requestedReplyVoiceLanguage(M)}}))
     }catch(err){const msg=S1(err)?.message||"به هسته وصل نشدم؛ دوباره امتحان کن.";l(msg);z(msg,"err")}finally{n(!1)}
   }
 
