@@ -2,7 +2,7 @@
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APIClient
 
 from .keys import KeyPool
@@ -67,7 +67,7 @@ class KeyPoolTests(TestCase):
         self.assertLessEqual(p.snapshot(["k"])["items"][0]["cooldown_s"], 100)
 
 
-class FailoverTests(TestCase):
+class FailoverTests(TransactionTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -289,7 +289,7 @@ class AttemptBudgetTests(TestCase):
         self.assertEqual(len({m for _, m in plan}), len(plan), "models must not repeat")
 
 
-class RaceSpeedTests(TestCase):
+class RaceSpeedTests(TransactionTestCase):
     """سرعت: کلید کند نباید کاربر را معطل کند (مسابقهٔ موازی، نه صف)."""
 
     @classmethod
