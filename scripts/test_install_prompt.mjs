@@ -122,11 +122,31 @@ async function fixture({standalone=false,shell='main',session={},local={}}={}){
  await page.waitForSelector('dialog[open]');
  assert.equal(await page.$eval('[data-never]',e=>e.hidden),true,'no «never» on a manual open');
  assert.equal(await page.$eval('dialog',d=>d.dir),'rtl');
+ await page.click('[data-later]');
+ await page.waitForFunction(()=>!document.querySelector('dialog'));
+ /* The opt-out is per release: a fresh load with that marker never auto-offers again. */
+ const guarded=await fixture({local:{'aop.install.never.v1':'test-release'}});
+ await guarded.signup();await guarded.tick(60000);
+ assert.equal(await guarded.page.$('dialog'),null,'an opted-out release is not offered again');
+ await guarded.page.close();
+ /* The explicit quick-access entry keeps working: it is the user's own action. */
+ await page.click('#manual');
+ await page.waitForSelector('dialog[open]');
+ await page.close();
+}
+
+/* ── 5b) «دیگر نشانم نده» on the automatic card stops later offers ── */
+{
+ const {page,tick,signup}=await fixture();
+ await signup();await tick(30001);
+ await page.waitForSelector('dialog[open]');
  await page.click('[data-never]');
  await page.waitForFunction(()=>!document.querySelector('dialog'));
- await page.click('#manual');
- await new Promise(r=>setTimeout(r,50));
- assert.equal(await page.$('dialog'),null,'opt-out also silences the manual entry');
+ await page.evaluate(()=>{window.__now+=600000;window.__tick&&window.__tick();});
+ await page.evaluate(()=>dispatchEvent(new Event('aop:auth-signed-in')));
+ await page.evaluate(()=>{window.__now+=31000;window.__tick();});
+ await new Promise(r=>setTimeout(r,100));
+ assert.equal(await page.$('dialog'),null,'«دیگر نشانم نده» is remembered');
  await page.close();
 }
 
