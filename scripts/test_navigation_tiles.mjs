@@ -15,7 +15,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
 let puppeteer;
-try{puppeteer=(await import('puppeteer')).default;}catch{try{puppeteer=createRequire('/tmp/package.json')('puppeteer');}catch{console.log('SKIP navigation tiles: puppeteer unavailable');process.exit(0);}}
+try{puppeteer=(await import('puppeteer')).default;}catch{try{puppeteer=createRequire('/tmp/package.json')('puppeteer');}catch{try{puppeteer=process.env.CHROME_PATH?(await import('puppeteer-core')).default:null;}catch{try{puppeteer=process.env.CHROME_PATH?createRequire('/tmp/chrometest/package.json')('puppeteer-core'):null;}catch{puppeteer=null;}}if(!puppeteer){console.log('SKIP navigation tiles: puppeteer unavailable');process.exit(0);}}}
 const before=process.argv.includes('--capture-before'),root=resolve('.');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://example.test'),path=resolve(root,'.'+decodeURIComponent(u.pathname));if(!path.startsWith(root+sep)){res.writeHead(403).end();return;}const body=await readFile(path);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(body);}catch{res.writeHead(404).end();}});
