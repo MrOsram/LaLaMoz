@@ -79,12 +79,15 @@ for (const id of THEMES) {
 for (const id of ['sage', 'navy', 'dawn']) {
   assert.ok(appearance.includes(`html[data-theme="${id}"]`), `theme ${id} missing`);
 }
+/* The ?v= number must be free to move: pinning it here once let a real
+   cache-busting miss ship (users kept the old appearance.js and the theme
+   picker never appeared). Assert the file is loaded, not its version. */
 for (const file of ['index.html', 'aop-entry.html']) {
   const html = await readFile(file, 'utf8');
-  assert.ok(html.includes('./assets/css/system-shadow.css?v=1'), `${file} must load system-shadow.css`);
+  assert.match(html, /assets\/css\/system-shadow\.css\?v=\d+/, `${file} must load system-shadow.css`);
   /* the entry page is the pre-app shell and keeps its own palette */
   if (file === 'index.html') {
-    assert.ok(html.includes('./assets/css/appearance.css?v=1'), `${file} must load appearance.css`);
+    assert.match(html, /assets\/css\/appearance\.css\?v=\d+/, `${file} must load appearance.css`);
   }
 }
 
