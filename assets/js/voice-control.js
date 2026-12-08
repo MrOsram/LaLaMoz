@@ -327,7 +327,7 @@ function stop(message='میکروفون خاموش است.'){
   if(recognizer)try{recognizer.stop();}catch(_){}
   toggleFullscreen(false);startButton.disabled=false;stopButton.disabled=true;feedback(message);
 }
-function visibleModal(){return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(e=>!e.closest('.vc-toast')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
+function visibleModal(){return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(e=>!e.closest('.vc-toast')&&!e.closest('.vc-panel')&&!e.closest('[hidden],[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');}
 function scrollTarget(axis){
   const target=document.elementsFromPoint(innerWidth/2,innerHeight/2).find(e=>!e.closest('#aop-voice-control'));
   for(let e=target;e&&e!==document.body;e=e.parentElement){const st=getComputedStyle(e),value=axis==='x'?st.overflowX:st.overflowY;if(/auto|scroll/.test(value)&&(axis==='x'?e.scrollWidth>e.clientWidth+1:e.scrollHeight>e.clientHeight+1))return e;}
