@@ -117,3 +117,25 @@ html.aop-fullscreen-required #aop-voice-control{visibility:hidden}
 
 .vc-manual{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #385275;background:#0b1725}
 .vc-manual label{font-size:13px;font-weight:700}.vc-manual p{font-size:12px;color:#d6e7f5}.vc-manual input{width:100%;min-height:44px;padding:8px 10px;color:#e6f1ff;background:#080f1c;border:1px solid #385275;font:inherit;font-size:16px}.vc-manual button{min-height:44px}.vc-manual input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Conversation mode: the spoken reply lives inside the controller dialog, never in a second fullscreen overlay. */
+.vc-consent-guide{padding:12px;border:1px solid #385275;background:#0b1725;display:flex;flex-direction:column;gap:6px}
+.vc-consent-guide strong{color:#7cc7ee;font-size:13px}
+.vc-consent-guide p{margin:0}
+.vc-consent{width:min(100%,520px)}
+.vc-consent h2{font-size:clamp(18px,3.4vw,22px)}
+.vc-consent-actions .vc-consent-accept{flex:2 1 240px}
+.vc-panel{width:min(620px,calc(100vw - 24px));max-height:min(82dvh,760px);gap:14px}
+.vc-panel .vc-note{margin-top:-4px}
+.vc-panel .vc-toast{position:relative;inset:auto;z-index:auto;display:block;width:100%;padding:0;margin:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vc-panel .vc-toast-card{width:100%;max-height:min(48dvh,420px);min-height:180px;overflow:auto;padding:clamp(16px,3vw,24px);border:1px solid rgba(124,199,238,.35);border-radius:16px;background:#0b1725;color:#e6f1ff;box-shadow:none;text-align:start}
+.vc-panel .vc-toast-head{margin-bottom:16px}
+.vc-panel .vc-toast-head .vc-kicker{color:#7cc7ee}
+.vc-panel .vc-toast-close{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px}
+.vc-panel .vc-toast-transcript[hidden]{display:none!important}
+.vc-panel .vc-toast-text{min-height:110px;margin:0;color:#f0f6ff;font-size:clamp(20px,3.4vw,25px);font-weight:650;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.vc-panel .vc-toast-text:empty::before{content:"پاسخ صوتی آرمان پس از پرسش اینجا نمایش داده می‌شود.";color:#8193aa;font-size:14px;font-weight:400}
+.vc-panel .vc-status{border-radius:10px}
+.vc-panel .vc-actions{position:sticky;bottom:-2px;background:#080f1c;padding-top:8px}
+.vc-panel .vc-actions .vc-start{border-color:#7cc7ee;color:#7cc7ee}
+@media(max-height:600px){.vc-panel{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px)}.vc-panel .vc-toast-card{max-height:38dvh;min-height:130px;padding:12px}.vc-panel .vc-toast-text{min-height:70px}}
