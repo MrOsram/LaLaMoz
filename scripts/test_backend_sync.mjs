@@ -302,7 +302,7 @@ test('AI fetch is redirected to same-origin proxy without embedded key', async (
   assert.equal(calls[0].opts.credentials, 'same-origin');
   assert.equal(calls[0].opts.headers.get('Authorization'), null);
   assert.equal(calls[0].opts.headers.get('X-CSRFToken'), 'csrf-tok');
-  // کلید شخصی کاربر → درخواست مستقیم (بدون پروکسی) با کلید خودش
+  // کلید شخصی کاربر فقط از مسیر هم‌مبدأ عبور می‌کند، نه درخواست مستقیم.
   globalThis.AOPAiKey.set('my-own-key');
   assert.equal(globalThis.AOPAiKey.has(), true);
   await globalThis.fetch('https://coarena.ai/api/v1/chat/completions', {
