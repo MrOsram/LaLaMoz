@@ -125,6 +125,79 @@ test('local write marks dirty; push sends base revision; unchanged push is a no-
   assert.equal(puts.length, 1); // بدون تغییر → درخواست تکراری نمی‌رود
 });
 
+test('write made during an in-flight push stays dirty and is sent afterward', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 3, updated_at: 'now', data: { chat: [] } });
+  await sync.start({ username: 'arman' });
+
+  let finishFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((resolve) => { finishFirst = resolve; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'first' }] }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'first' }, { content: 'new during request' }] }));
+  await sync.push(); // mimics the debounce firing while the first request is busy
+  finishFirst({ revision: 4, updated_at: 'first saved' });
+  await firstPush;
+
+  assert.equal(sync.status().dirty, true, 'the newer local snapshot must not be marked saved');
+  await sync.push();
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].base, 4);
+  assert.equal(puts[1].data.chat[1].content, 'new during request');
+  assert.equal(sync.status().dirty, false);
+});
+
+test('invalid old payload does not clear a newer write made in flight', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 2, updated_at: 'now', data: { chat: [] } });
+  await sync.start({ username: 'arman' });
+
+  let rejectFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((_, reject) => { rejectFirst = reject; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'old payload' }] }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'corrected payload' }] }));
+  rejectFirst(Object.assign(new Error('payload too large'), { status: 413 }));
+  await firstPush;
+
+  assert.equal(sync.status().dirty, true);
+  await sync.push();
+  assert.equal(puts[1].data.chat[0].content, 'corrected payload');
+  assert.equal(sync.status().dirty, false);
+});
+
+test('409 retry merges edits made while the first request was in flight', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 1, updated_at: 'now', data: { chat: [], economy: { xp: 1 } } });
+  await sync.start({ username: 'arman' });
+
+  let rejectFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((_, reject) => { rejectFirst = reject; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'sent snapshot' }], economy: { xp: 1 } }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'sent snapshot' }, { content: 'changed while saving' }], economy: { xp: 1 } }));
+  rejectFirst(Object.assign(new Error('conflict'), {
+    status: 409,
+    data: { revision: 5, data: { chat: [{ content: 'remote' }], economy: { xp: 99 } } },
+  }));
+  await firstPush;
+
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].base, 5);
+  assert.equal(puts[1].data.chat[1].content, 'changed while saving');
+  assert.equal(puts[1].data.economy.xp, 99, 'unchanged local fields still accept the server value');
+});
+
 test('409 conflict merges server data and retries once', async (t) => {
   const { sync, puts, ls, setState, setPut } = setup(t);
   setState({ revision: 1, updated_at: 'now', data: { chat: [], economy: { xp: 1 } } });
