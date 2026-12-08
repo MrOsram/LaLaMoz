@@ -161,6 +161,8 @@ try {
   await page.evaluate(()=>sessionStorage.setItem('aop.coarena.key.v2','test-key'));
   await page.reload({waitUntil:'networkidle2',timeout:45000}).catch(()=>{});
   await new Promise(r=>setTimeout(r,800));
+  // The static test server has no /health endpoint; enable the same-origin proxy explicitly.
+  await page.evaluate(()=>window.AOPSync?.configure({backend:false,aiProxy:true}));
   await dismissOverlays();
   await page.evaluate(()=>{if(window.AOP&&typeof window.AOP.go==='function')window.AOP.go('magicbox');else location.hash='#/magicbox';});
   await new Promise(r=>setTimeout(r,1500));
