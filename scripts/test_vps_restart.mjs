@@ -12,7 +12,7 @@ assert.match(script, /status.*ok/s);
 assert.match(script, /db.*true/s);
 assert.doesNotMatch(script, /systemctl\s+restart\s+gunicorn\.service/);
 
-const plan = execFileSync('bash', [scriptPath, '--dry-run'], { encoding: 'utf8' });
+const plan = execFileSync('bash', [scriptPath.pathname, '--dry-run'], { encoding: 'utf8' });
 assert.match(plan, /aop-gunicorn\.service/);
 assert.match(plan, /nginx -t/);
 assert.match(plan, /reload-or-start Nginx|Reload or start Nginx/);
