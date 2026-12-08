@@ -42,7 +42,7 @@ assert(tts.includes('this.muted && !item.forceAudio'));
 assert(tts.includes('decodeAudioData') && tts.includes('createBufferSource'),'Piper audio should use the unlocked Web Audio context');
 assert(chatTts.includes('speakVoiceReply:') && chatTts.includes('forceAudio: true'));
 assert.match(voiceCss,/\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/,'voice modal must use centered intrinsic-size geometry');
-assert(voice.includes("if(!forDictation)openVoicePanel()"),'dictation launch must keep focus on the input');
+assert(voice.includes("if(forDictation)closeVoicePanel()"),'dictation launch must close the controller modal to keep input focus');
 assert(voice.includes('if(close&&!dictation)'),'subtitle must not steal focus during dictation');
 assert(voice.includes("!e.closest('#aop-voice-control')"),'active voice modal must not block voice commands');
 assert.match(voiceCss,/max-height:min\(82dvh,720px\)/);
