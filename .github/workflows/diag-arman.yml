@@ -58,7 +58,7 @@ jobs:
                 out = brain.complete('فقط کلمه سلام را برگردان.', [{'role':'user','content':'سلام'}], temperature=0)
                 print('brain_call OK', len(out))
             except Exception as e:
-                print('brain_call FAIL', type(e).__name__, str(e)[:100])" 2>&1 | tail -3
+                print('brain_call FAIL', type(e).__name__)" 2>&1 | tail -3
           else
             echo "env_readable=no (expected: .env is 600 root)"
             echo "-- brain status from root-written diag (arman-diag.log) --"
@@ -97,10 +97,12 @@ jobs:
           REMOTE
           )
           RC=$?
-          FLAT=$(printf '%s' "$OUT" | tr '\n' '|' | tr -s '|' | cut -c1-1700)
           echo "diag_rc=$RC"
-          echo "$FLAT"
-          echo "::notice title=diag-armans::rc=$RC | $FLAT"
+          printf '%s\n' "$OUT"
+          # notice عمومی فقط بخش‌های امن: forensics/کدها/brain/health —
+          # لاگ خام journalctl و access.log (بخش‌های5-7) فقط در step log می‌ماند.
+          SAFE=$(printf '%s\n' "$OUT" | awk '/^==5 /{skip=1} /^==8 /{skip=0} !skip' | tr '\n' '|' | tr -s '|' | cut -c1-1500)
+          echo "::notice title=diag-armans::rc=$RC | $SAFE"
           exit 0
 
       - name: Probe public endpoint from runner
