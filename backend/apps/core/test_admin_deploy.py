@@ -17,6 +17,7 @@ from django.urls import reverse
 from apps.core import deploy
 
 ADMIN_DEPLOY_SETTINGS = dict(
+    DEPLOY_MODE="dispatch",   # این کلاس حالت GitHub Actions را می‌سنجد
     DEPLOY_GITHUB_REPO="MrOsram/LaLaMoz",
     DEPLOY_GITHUB_WORKFLOW="deploy-vps.yml",
     DEPLOY_GITHUB_REF="main",
@@ -82,7 +83,7 @@ class AdminDeployButtonTests(TestCase):
         self.assertEqual(resp.status_code, 403)
 
     # ── رفتار بدون تنظیمات ───────────────────────────────────────────────
-    @override_settings(DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
+    @override_settings(DEPLOY_MODE="dispatch", DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
     def test_unconfigured_makes_no_network_call(self):
         self.client.force_login(self.superuser)
         with mock.patch("apps.core.deploy.httpx.post") as post, \
@@ -194,7 +195,7 @@ class AdminDeployButtonTests(TestCase):
         self.assertEqual(body["head_sha"], "0c7ab0da")
         self.assertNotIn("ghp_test_token_do_not_leak", resp.content.decode())
 
-    @override_settings(DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
+    @override_settings(DEPLOY_MODE="dispatch", DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
     def test_status_endpoint_when_unconfigured(self):
         self.client.force_login(self.superuser)
         body = self.client.get(self.status_url).json()
@@ -237,9 +238,9 @@ class DeployApiBaseTests(TestCase):
     def test_ref_and_repo_from_settings_only(self):
         from django.test import override_settings
         # مقدار مخرب در تنظیمات، غیرفعال می‌شود (اعتبارسنجی الگو)
-        with override_settings(DEPLOY_GITHUB_TOKEN="t", DEPLOY_GITHUB_REPO="owner/repo; rm -rf /"):
+        with override_settings(DEPLOY_MODE="dispatch", DEPLOY_GITHUB_TOKEN="t", DEPLOY_GITHUB_REPO="owner/repo; rm -rf /"):
             self.assertFalse(deploy.is_configured())
-        with override_settings(DEPLOY_GITHUB_TOKEN="t", DEPLOY_GITHUB_REPO="owner/repo",
+        with override_settings(DEPLOY_MODE="dispatch", DEPLOY_GITHUB_TOKEN="t", DEPLOY_GITHUB_REPO="owner/repo",
                                DEPLOY_GITHUB_REF="../../etc/passwd"):
             self.assertFalse(deploy.is_configured())
 
@@ -265,7 +266,7 @@ class AdminDashboardUnchangedTests(TestCase):
         self.assertContains(resp, reverse("admin-deploy-trigger"))
         self.assertEqual(resp.context["app_list"], [])
 
-    @override_settings(DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
+    @override_settings(DEPLOY_MODE="dispatch", DEPLOY_ENABLED=True, DEPLOY_GITHUB_TOKEN="", DEPLOY_GITHUB_REPO="")
     def test_dashboard_explains_setup_when_unconfigured(self):
         resp = self.client.get(reverse("admin:index"))
         self.assertContains(resp, "دکمهٔ بروزرسانی روی این سرور فعال نیست")

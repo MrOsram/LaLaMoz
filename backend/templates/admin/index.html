@@ -24,7 +24,7 @@
     <p style="margin: 1rem; line-height: 1.9;">
       آخرین تغییرات شاخهٔ <code dir="ltr">{{ deploy_branch }}</code> از مخزن
       <code dir="ltr">{{ deploy_repository }}</code> روی VPS منتشر می‌شود.
-      جریان کار همان مسیر امن همیشگی است: تست‌ها → پشتیبان‌گیری → مهاجرت پایگاه‌داده →
+      جریان کار همان مسیر امن همیشگی است: پشتیبان‌گیری → استقرار → مهاجرت پایگاه‌داده →
       راه‌اندازی دوباره → بررسی سلامت → بازگشت خودکار در صورت خطا.
     </p>
 
@@ -56,6 +56,7 @@
 
         var FA = {
           queued: "در صف اجرا",
+          stale: "بی‌پاسخ (احتمالاً متوقف شده)",
           in_progress: "در حال اجرا",
           completed: "پایان‌یافته",
           waiting: "در انتظار",
@@ -90,10 +91,12 @@
             return;
           }
           var state = FA[data.status] || data.status || "نامشخص";
-          var detail = data.conclusion ? (FA_CONCLUSION[data.conclusion] || data.conclusion) : "…";
+          var detail = data.conclusion
+            ? (FA_CONCLUSION[data.conclusion] || data.conclusion)
+            : (data.message || "…");
           var link = data.html_url
             ? ' — <a href="' + esc(data.html_url) + '" target="_blank" rel="noopener">مشاهدهٔ گزارش اجرا</a>'
-            : "";
+            : (data.log ? ' — <code dir="ltr">' + esc(data.log) + '</code>' : "");
           var meta = [];
           if (data.head_branch) meta.push("شاخه: " + data.head_branch);
           if (data.head_sha) meta.push("نسخه: " + data.head_sha);
@@ -125,15 +128,13 @@
     </script>
     {% else %}
     <p style="margin: 1rem; line-height: 1.9;">
-      دکمهٔ بروزرسانی روی این سرور فعال نیست. برای فعال‌کردن، این دو مقدار را در
-      <code dir="ltr">/opt/aop/shared/.env</code> بگذارید و سرویس را راه‌اندازی دوباره کنید:
+      دکمهٔ بروزرسانی روی این سرور فعال نیست. یک‌بار این دستور را روی سرور اجرا کنید
+      (هیچ توکنی لازم نیست):
     </p>
-    <ul style="margin: 1rem 2rem; line-height: 2;">
-      <li><code dir="ltr">DEPLOY_GITHUB_REPO=owner/repo</code></li>
-      <li><code dir="ltr">DEPLOY_GITHUB_TOKEN=…</code> (توکن ریزدقت با دسترسی Actions: read and write)</li>
-    </ul>
+    <pre dir="ltr" style="margin: 1rem; padding: .75rem 1rem; background: #1f2937; color: #e5e7eb;
+         border-radius: .4rem; overflow-x: auto; direction: ltr; text-align: left;">sudo bash /opt/aop/current/deploy/setup-auto-pull.sh</pre>
     <p style="margin: 1rem; font-size: .85rem; opacity: .8;">
-      راهنمای کامل: <code dir="ltr">docs/backend/ci-cd.md</code>
+      راهنمای کامل: <code dir="ltr">docs/backend/ci-cd.md</code> بخش ۷
     </p>
     {% endif %}
   </section>

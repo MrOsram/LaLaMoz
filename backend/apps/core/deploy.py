@@ -19,9 +19,12 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
+import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import httpx
 from django.conf import settings
@@ -31,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_API = "https://api.github.com"
 _LOCK_KEY = "deploy-trigger-lock"
+_REQUEST_NAME = "update.request"
 _LOCK_TTL_SECONDS = 120  # قفل ضد کلیکِ دوباره؛ پس از ۲ دقیقه خودکار آزاد می‌شود
 
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -57,10 +61,28 @@ def _cfg() -> tuple[str, str, str, str]:
     return token, repo, workflow, ref
 
 
+def deploy_mode() -> str:
+    """"pull" (بدون توکن، پیش‌فرض) یا "dispatch" (روشن‌کردن GitHub Actions)."""
+    mode = str(getattr(settings, "DEPLOY_MODE", "pull") or "pull").strip().lower()
+    return mode if mode in {"pull", "dispatch"} else "pull"
+
+
+def _request_dir() -> Path:
+    return Path(str(getattr(settings, "DEPLOY_REQUEST_DIR", "/opt/aop/shared/requests")))
+
+
+def _status_file() -> Path:
+    return Path(str(getattr(settings, "DEPLOY_STATUS_FILE", "/opt/aop/shared/update-status.json")))
+
+
 def is_configured() -> bool:
     """آیا دکمهٔ بروزرسانی روی این سرور فعال است؟"""
     if not bool(getattr(settings, "DEPLOY_ENABLED", True)):
         return False
+    if deploy_mode() == "pull":
+        # حالت بی‌توکن: کافی است قابلیت روشن باشد و پوشهٔ درخواست‌ها قابل نوشتن
+        # (یا از قبل وجود داشته) باشد. اولین کلیک، خودش پوشه را می‌سازد.
+        return bool(getattr(settings, "DEPLOY_AUTO_PULL", True))
     token, repo, workflow, ref = _cfg()
     return bool(token and _REPO_RE.match(repo) and _WORKFLOW_RE.match(workflow) and _REF_RE.match(ref) and ".." not in ref)
 
@@ -119,6 +141,8 @@ def _actions_url(repo: str, workflow: str) -> str:
 
 
 def trigger_deploy() -> DeployResult:
+    if deploy_mode() == "pull":
+        return trigger_pull_deploy()
     """روشن‌کردن workflow دیپلوی روی شاخهٔ تنظیم‌شده.
 
     خروجی همیشه فارسی و بدون توکن است؛ فراخواننده (ویو) فقط همین را
@@ -205,6 +229,8 @@ def trigger_deploy() -> DeployResult:
 
 def latest_run_status() -> dict:
     """وضعیت آخرین اجرا برای نمایش زنده در پنل (بدون توکن در خروجی)."""
+    if deploy_mode() == "pull":
+        return pull_status()
     if not is_configured():
         return {"configured": False}
     token, repo, workflow, ref = _cfg()
@@ -231,3 +257,121 @@ def latest_run_status() -> dict:
         "event": str(run.get("event") or ""),
         "created_at": str(run.get("created_at") or ""),
     }
+
+
+# ───────────────────────── حالت pull (بدون توکن) ─────────────────────────
+
+
+def _read_status_file() -> dict:
+    """خواندن وضعیت نوشته‌شده توسط pull-latest.sh (بدون تماس شبکه)."""
+    path = _status_file()
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {"configured": True, "status": "no_runs",
+                "message": "هنوز هیچ بروزرسانی‌ای از پنل اجرا نشده است."}
+    except OSError:
+        return {"configured": True, "status": "unknown",
+                "message": "وضعیت خوانده نشد (دسترسی فایل)."}
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return {"configured": True, "status": "unknown", "message": "وضعیت قابل خواندن نیست."}
+
+    finished = bool(data.get("finished"))
+    state = str(data.get("state") or "unknown")
+    updated = str(data.get("updated_at") or "")
+    stale_after = int(getattr(settings, "DEPLOY_STALE_SECONDS", 45 * 60))
+
+    # اجرایی که تمام نشده و خیلی وقت است بی‌خبر است = گیرکرده (سرویس کرش/ری‌استارت)
+    if not finished and updated:
+        try:
+            from datetime import datetime, timezone
+            stamp = datetime.strptime(updated, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if (datetime.now(timezone.utc) - stamp).total_seconds() > stale_after:
+                state = "stale"
+        except (ValueError, TypeError):
+            pass
+
+    return {
+        "configured": True,
+        "status": "completed" if finished else ("in_progress" if state == "running" else state),
+        "conclusion": "success" if (finished and state == "done") else ("failure" if state == "failed" else None),
+        "message": str(data.get("message") or ""),
+        "head_sha": str(data.get("sha") or ""),
+        "head_branch": str(data.get("branch") or ""),
+        "repo": str(data.get("repo") or ""),
+        "started_at": str(data.get("started_at") or ""),
+        "updated_at": updated,
+        "log": str(data.get("log") or ""),
+        "mode": "pull",
+    }
+
+
+def _request_running() -> bool:
+    """درخواست ثبت‌شده اما هنوز پردازش‌نشده = اجرا در شرف شروع."""
+    return (_request_dir() / _REQUEST_NAME).exists()
+
+
+def trigger_pull_deploy() -> DeployResult:
+    """ثبت درخواست بروزرسانی برای systemd — بدون هیچ توکنی.
+
+    وب فقط یک فایل نشانه می‌سازد؛ اجرای واقعی با root و توسط
+    `aop-pull-latest.service` انجام می‌شود. امنیت: نام فایل ثابت است و
+    هیچ ورودی کاربر در آن نمی‌نشیند.
+    """
+    if not is_configured():
+        return DeployResult(False, "دکمهٔ بروزرسانی روی این سرور غیرفعال است.")
+
+    status = _read_status_file()
+    if status.get("status") == "in_progress":
+        return DeployResult(False, "یک بروزرسانی همین حالا در جریان است؛ تا تمام‌شدن آن صبر کنید.")
+    if _request_running():
+        return DeployResult(False, "درخواست بروزرسانی ثبت شده و در صف اجرا است.")
+
+    directory = _request_dir()
+    request = directory / _REQUEST_NAME
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        try:
+            directory.chmod(0o1777)   # نوشتن برای کاربر aop، بدون امکان پاک‌کردن فایل دیگران
+        except OSError:
+            pass
+        # محتوا فقط یک برچسب زمانی است؛ هیچ ورودی کاربر در آن نیست.
+        request.write_text(f"requested_at={int(time.time())}\n", encoding="utf-8")
+        try:
+            request.chmod(0o666)
+        except OSError:
+            pass
+    except OSError as exc:
+        logger.warning("deploy: request write failed (%s)", type(exc).__name__)
+        return DeployResult(
+            False,
+            "ثبت درخواست ممکن نشد (دسترسی نوشتن در پوشهٔ درخواست‌ها). "
+            "روی سرور یک‌بار `sudo bash /opt/aop/current/deploy/setup-auto-pull.sh` را اجرا کنید.",
+        )
+
+    logger.info("deploy: pull request queued (mode=pull)")
+    return DeployResult(
+        True,
+        "بروزرسانی در صف اجرا قرار گرفت؛ وضعیت چند ثانیه بعد تازه می‌شود.",
+        None,
+    )
+
+
+def pull_status() -> dict:
+    """وضعیت حالت pull برای نمایش در پنل."""
+    if not bool(getattr(settings, "DEPLOY_ENABLED", True)):
+        return {"configured": False}
+    if not bool(getattr(settings, "DEPLOY_AUTO_PULL", True)):
+        return {"configured": False}
+    data = _read_status_file()
+    # درخواست تازه‌تر از وضعیت قبلی است: تا systemd شروع نکرده، «در صف» نشان بده.
+    if _request_running() and data.get("status") != "in_progress":
+        data = dict(data)
+        data.update({
+            "status": "queued",
+            "conclusion": None,
+            "message": "درخواست ثبت شد؛ در انتظار شروع توسط systemd…",
+        })
+    return data
