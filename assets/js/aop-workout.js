@@ -563,12 +563,13 @@
         if (opts.onStart) opts.onStart();
         return;
       }
+      /* `opts.segments` = [{text, lang}] → هر بازه با صدای زبان خودش خوانده
+         می‌شود (جملهٔ فارسی + نام انگلیسی حرکت). */
+      const segments = this.cleanSegments(opts.segments);
       this.queue.push({
         text: clean,
-        lang: (() => {
-          const code = String(opts.lang || 'fa').trim().toLowerCase().split('-')[0];
-          return /^[a-z]{2}$/.test(code) ? code : 'fa';
-        })(),
+        lang: segments.length ? segments[0].lang : this.langCode(opts.lang),
+        segments,
         onStart: opts.onStart || null,
         forceAudio: opts.forceAudio === true,
         started: false,
@@ -577,18 +578,33 @@
       return true;
     }
 
+    langCode(value) {
+      const code = String(value || 'fa').trim().toLowerCase().split('-')[0];
+      return /^[a-z]{2}$/.test(code) ? code : 'fa';
+    }
+
+    cleanSegments(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((run) => ({ text: cleanForSpeech(run && run.text), lang: this.langCode(run && run.lang) }))
+        .filter((run) => run.text);
+    }
+
     async pump() {
       if (this.busy || this.paused) return;
       this.busy = true;
       const gen = this.gen;
       while (this.queue.length && gen === this.gen) {
         const item = this.queue.shift();
-        const chunks = splitForTts(item.text);
-        for (let i = 0; i < chunks.length && gen === this.gen; i += 1) {
-          if (this.paused) await this.waitResume(gen);
-          if (gen !== this.gen) break;
-          // eslint-disable-next-line no-await-in-loop
-          await this.speakChunk(chunks[i], item, gen);
+        const runs = item.segments && item.segments.length ? item.segments : [{ text: item.text, lang: item.lang }];
+        for (let r = 0; r < runs.length && gen === this.gen; r += 1) {
+          const chunks = splitForTts(runs[r].text);
+          for (let i = 0; i < chunks.length && gen === this.gen; i += 1) {
+            if (this.paused) await this.waitResume(gen);
+            if (gen !== this.gen) break;
+            // eslint-disable-next-line no-await-in-loop
+            await this.speakChunk(chunks[i], item, gen, runs[r].lang);
+          }
         }
       }
       if (gen === this.gen) this.busy = false;
@@ -604,22 +620,24 @@
       });
     }
 
-    async speakChunk(text, item, gen) {
+    async speakChunk(text, item, gen, runLang) {
       if (this.muted && !item.forceAudio) return false;
       let ok = false;
+      /* زبان هر بازه جداگانه است؛ item.lang فقط زبان کل جمله را نگه می‌دارد. */
+      const lang = runLang || item.lang;
 
       /* فارسی: اولویت اول Piper خودمیزبان LaLaMoz روی VPS است. */
-      if (item.lang === 'fa') {
+      if (lang === 'fa') {
         ok = await this.speakServerLocal(text, item, gen);
       }
 
-      /* اگر Piper در دسترس نبود، صدای فارسی خود دستگاه را امتحان کن. */
-      if (!ok && gen === this.gen && this.canUseDevice(item.lang)) {
-        ok = await this.speakDevice(text, item, gen);
+      /* اگر Piper در دسترس نبود، صدای همان زبان را از دستگاه بخواه. */
+      if (!ok && gen === this.gen && this.canUseDevice(lang)) {
+        ok = await this.speakDevice(text, item, gen, lang);
         /* برخی موتورهای گویا اولین utterance بعد از cancel را بی‌صدا می‌اندازند؛ یک‌بار دیگر */
         if (!ok && gen === this.gen && this._fastFail) {
           await new Promise((r) => setTimeout(r, 150));
-          if (gen === this.gen) ok = await this.speakDevice(text, item, gen);
+          if (gen === this.gen) ok = await this.speakDevice(text, item, gen, lang);
         }
       }
 
@@ -628,7 +646,7 @@
         this.unavailableNotified = true;
         try {
           if (typeof notify === 'function') notify(
-            item.lang === 'fa'
+            lang === 'fa'
               ? 'صدای فارسی دستگاه و موتور محلی در دسترس نبود؛ متن روی صفحه می‌ماند.'
               : 'Audio could not be played. Check the device voice or network.',
             'err'
@@ -644,9 +662,10 @@
       if (item.onStart) item.onStart();
     }
 
-    speakDevice(text, item) {
+    speakDevice(text, item, gen, runLang) {
       return new Promise((resolve) => {
         const synth = window.speechSynthesis;
+        const lang = runLang || item.lang;
         this._fastFail = false;
         /* فهرست صداها را همین حالا تازه کن — روی iOS/Chrome اولین getVoices خالی است */
         try {
@@ -654,9 +673,9 @@
           if (fresh && fresh.length) this.voices = fresh;
         } catch (e) { /* ignore */ }
         const utter = new window.SpeechSynthesisUtterance(text);
-        const voice = this.voiceFor(item.lang);
+        const voice = this.voiceFor(lang);
         const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
-        utter.lang = locales[item.lang] || item.lang;
+        utter.lang = locales[lang] || lang;
         if (voice) utter.voice = voice;
         utter.rate = this.rate;
         utter.volume = 1;
@@ -982,6 +1001,17 @@
   }
 
   /* ------------------------------------------------------- voice phrases */
+  /* Coach voice: always Persian sentences, but the NAME of the movement is spoken
+     in English (e.g. «شروع می‌کنیم. بخش اصلی. PLANK. ۳۰ ثانیه»). The user asked
+     for the English names explicitly. Three consequences are handled here:
+     1) a Latin name has no Persian pronunciation, so numbers and units inside a
+        cue become Persian WORDS (‎«سی ثانیه»«) and the whole cue is split into
+        runs (`coachRuns`) so the Latin run is pronounced by an English voice
+        while the Persian run keeps the Persian voice (`tts.say(text, {segments})`);
+     2) that split must not break the browser 44px/voice-start contract — the
+        animation still starts on the first `onstart` of the chain;
+     3) when the user picked the English coach (`ttsLang === 'en'`) the names do
+        not need the extra English run and the old behaviour stays. */
   const VOICE = {
     fa: {
       start: 'شروع می‌کنیم',
@@ -991,8 +1021,10 @@
       rest: 'استراحت کن',
       finish: 'جلسه تمرین کامل شد، خسته نباشی',
       sec: (n) => `${numFor(n, 'fa')} ثانیه`,
+      secWords: (n) => `${coachNumberWords(n)} ثانیه`,
       reps: (n) => `${numFor(n, 'fa')} تکرار`,
-      test: 'این یک تست صدا است. صدای راهنما به درستی کار می‌کند.',
+      repsWords: (n) => `${coachNumberWords(n)} تکرار`,
+      test: 'این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.',
     },
     en: {
       start: "Let's start",
@@ -1011,20 +1043,71 @@
     en: { 0: 'Main set', 1: 'Warm-up', 2: 'Cool-down' },
   };
 
-  function cueFor(kind, lang, info) {
+  /* ۰..۹۹۹ → واژهٔ فارسی، تا وقتی جمله با نام انگلیسی خوانده می‌شود «۳« به‌صورت
+     «سه» گفته شود، نه «three». فراتر از سقف، رقم‌ها فارسی می‌مانند. */
+  const COACH_ONES = ['صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const COACH_TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const COACH_TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const COACH_HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  function coachNumberWords(n) {
+    const value = Math.round(Number(n));
+    if (!Number.isFinite(value) || value < 0 || value > 999) return numFor(n, 'fa');
+    if (value < 10) return COACH_ONES[value];
+    if (value < 20) return COACH_TEENS[value - 10];
+    if (value < 100) {
+      const tens = COACH_TENS[Math.floor(value / 10)];
+      return value % 10 ? `${tens} و ${COACH_ONES[value % 10]}` : tens;
+    }
+    const hundreds = COACH_HUNDREDS[Math.floor(value / 100)];
+    const rest = value % 100;
+    if (!rest) return hundreds;
+    return `${hundreds} و ${coachNumberWords(rest)}`;
+  }
+
+  /* نام حرکت همیشه انگلیسی (همان انتخابی که در UI نمایش داده می‌شود). */
+  function exerciseVoiceName(ex) {
+    if (!ex) return '';
+    return String(ex.en || ex.fa || '');
+  }
+
+  /* `opts.voice` = همین متن برای خواندن ساخته می‌شود: در فارسی، عدد و واحد
+     واژه‌ای می‌شوند («سی ثانیه») چون جمله با نام انگلیسی خوانده می‌شود و «۳۰»
+     را نمی‌توان به فارسی خواند. متنِ نمایشی (بدون opts) دست‌نخورده می‌ماند. */
+  function cueFor(kind, lang, info, opts) {
     const V = VOICE[lang] || VOICE.fa;
     const P = PHASE_VOICE[lang] || PHASE_VOICE.fa;
-    const amount = info.isTime ? V.sec(info.count) : V.reps(info.count);
-    if (kind === 'start') return `${V.start}. ${P[info.phase] || ''}. ${exNameFor(info.ex, lang)}. ${amount}.`;
-    if (kind === 'next') return `${V.next}. ${P[info.phase] || ''}. ${exNameFor(info.ex, lang)}. ${amount}.`;
-    if (kind === 'rest') return `${V.praise}. ${V.rest}. ${V.sec(info.rest)}.`;
+    const voiced = !!(opts && opts.voice) && lang !== 'en' && V.secWords;
+    const sec = voiced ? V.secWords : V.sec;
+    const reps = voiced ? V.repsWords : V.reps;
+    const amount = info.isTime ? sec(info.count) : reps(info.count);
+    if (kind === 'start') return `${V.start}. ${P[info.phase] || ''}. ${exerciseVoiceName(info.ex)}. ${amount}.`;
+    if (kind === 'next') return `${V.next}. ${P[info.phase] || ''}. ${exerciseVoiceName(info.ex)}. ${amount}.`;
+    if (kind === 'rest') return `${V.praise}. ${V.rest}. ${sec(info.rest)}.`;
     if (kind === 'finish') return `${V.finish}.`;
     if (kind === 'resume') return `${V.resume}.`;
     return '';
   }
-  function exNameFor(ex, lang) {
-    if (!ex) return '';
-    return lang === 'en' ? ex.en || ex.fa || '' : ex.fa || ex.en || '';
+
+  /* جمله را به بازه‌های لاتین/غیرلاتین می‌شکند تا هر بازه با صدای خودش خوانده شود. */
+  function coachRuns(text) {
+    const value = String(text || '');
+    const runs = [];
+    const pattern = /[A-Za-z][A-Za-z0-9'&/\-]*(?:\s+[A-Za-z0-9][A-Za-z0-9'&/\-]*)*/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(value))) {
+      if (match.index > last) {
+        const before = value.slice(last, match.index);
+        if (before.trim()) runs.push({ text: before, lang: 'fa' });
+      }
+      runs.push({ text: match[0], lang: 'en' });
+      last = pattern.lastIndex;
+    }
+    if (last < value.length) {
+      const tail = value.slice(last);
+      if (tail.trim()) runs.push({ text: tail, lang: 'fa' });
+    }
+    return runs;
   }
 
   /* -------------------------------------------------------- UI primitives */
@@ -1544,12 +1627,18 @@
       return () => root.classList.remove('aw-session-live');
     }, [live]);
 
-    function speakCue(text, anim) {
+    /* Coach cue: Persian sentence, English movement name. `speech` is the readable
+       version (Persian number words) and `segments` splits it so the Latin name is
+       pronounced by an English voice; the animation still starts on the first
+       `onstart` of the chain. */
+    function speakCue(cue, anim) {
       const cfg = getState().settings || {};
       if (cfg.ttsEnabled === false || muted) {
         if (anim) dispatch({ type: 'animGo' });
         return;
       }
+      const text = cue && typeof cue === 'object' ? cue.speech : cue;
+      const segments = cue && typeof cue === 'object' ? coachRuns(text) : null;
       let kicked = false;
       let timer = null;
       const kick = () => {
@@ -1560,7 +1649,7 @@
       };
       // The exercise animation starts when the voice starts (onstart); fallback after 1.8s.
       if (anim) timer = setTimeout(kick, 1800);
-      tts.say(text, { lang, onStart: anim ? kick : null });
+      tts.say(text, { lang, segments, onStart: anim ? kick : null });
     }
 
     function isoLocal(d) {
@@ -1625,8 +1714,8 @@
         return;
       }
       const s = steps[c.idx] || {};
-      if (c.type === 'rest') speakCue(cueFor('rest', lang, { rest: s.rest }), false);
-      else speakCue(cueFor(c.type, lang, { ex: s.ex, isTime: s.isTime, count: s.count, phase: s.phase }), !!c.anim);
+      const info = { ex: s.ex, isTime: s.isTime, count: s.count, rest: s.rest, phase: s.phase };
+      speakCue(cueFor(c.type, lang, info, { voice: true }), !!c.anim);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [st.seq]);
 
@@ -2740,7 +2829,8 @@
     function simulate() {
       if (!sample) return;
       tts.unlock();
-      tts.say(cueFor('start', lang, sample), { lang });
+      const cue = cueFor('start', lang, sample, { voice: true });
+      tts.say(cue, { lang, segments: coachRuns(cue) });
     }
 
     return h(
@@ -2978,6 +3068,9 @@
     tts,
     VOICE,
     cueFor,
+    coachRuns,
+    coachNumberWords,
+    exerciseVoiceName,
     cleanForSpeech,
     splitForTts,
     sessionReduce,
