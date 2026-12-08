@@ -5,7 +5,7 @@ worker ۱ سهمیه‌اش تمام می‌شد تا ۱۰ دقیقه در worke
 بی‌هیچ سودی دوباره ۴۲۹ می‌گرفت. این تست‌ها همان سناریو را با دو نمونهٔ مستقل از
 KeyPool (معادل دو worker) بررسی می‌کنند.
 """
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from unittest import mock
 
 from .keys import DbSharedState, KeyPool, key_slot
@@ -145,7 +145,7 @@ class DegradedSharedStateTests(TestCase):
         self.assertTrue(AiPoolCursor.objects.filter(slot=1).exists())
 
 
-class NineKeyRotationTests(TestCase):
+class NineKeyRotationTests(TransactionTestCase):
     """۹ کلید واقعی‌نما روی مسیر HTTP: جابه‌جایی پیوسته، بی‌صدا، و بدون افشا."""
 
     @classmethod

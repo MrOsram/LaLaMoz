@@ -8,7 +8,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -54,7 +54,7 @@ class ArmanContextPolicyTests(SimpleTestCase):
         self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
 
 
-class ArmanBrainFailoverTests(SimpleTestCase):
+class ArmanBrainFailoverTests(TestCase):
     @override_settings(
         ARMAN_ENABLED=True,
         AI_PROXY_ENABLED=True,
