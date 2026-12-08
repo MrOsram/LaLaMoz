@@ -8823,6 +8823,12 @@
       ]
     },
     {
+      "text": "پاسخ نامعتبر سرور (",
+      "sources": [
+        "assets/js/api-client.js"
+      ]
+    },
+    {
       "text": "پاسخ هوش مصنوعی کامل نرسید؛ دوباره امتحان کن.",
       "sources": [
         "assets/js/app.js"
