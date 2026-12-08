@@ -21,6 +21,7 @@
   var tabLogin = null;
   var tabRegister = null;
   var tabs = null;
+  var gateShield = null; /* فقط وقتی سرور در دسترس است پوسته inert می‌شود */
   var mode = 'login';
   var busy = false;
   var retry = null;
@@ -257,12 +258,14 @@
 
   /* لایهٔ لازم برای «ورود به سایت فقط با حساب»: اگر سرور در دسترس است و نشست
      نداریم، کارت ورود را باز می‌کنیم و بعد از ورود callback را صدا می‌زنیم. */
-  function requireSession(cb) {
+  function requireSession(cb, onSkip) {
     var api = window.AOPApi;
-    if (!api || typeof api.me !== 'function') return; /* میزبان استاتیک: فقط محلی */
+    function skip() { if (typeof onSkip === 'function') onSkip(); }
+    if (!api || typeof api.me !== 'function') { skip(); return; } /* میزبان استاتیک: فقط محلی */
     var health = typeof api.health === 'function' ? api.health(4000) : Promise.resolve({ status: 'ok' });
     health.then(function (h) {
-      if (!h || h.status !== 'ok') return; /* بک‌اند نیست: چیزی برای ورود نیست */
+      /* بک‌اند نیست / سلامت نامعلوم: چیزی برای ورود نیست و کاربر نباید قفل شود. */
+      if (!h || h.status !== 'ok') { skip(); return; }
       return api.me().then(function (me) {
         if (me && me.user) { if (typeof cb === 'function') cb(me.user); return; }
         open(cb);
@@ -270,8 +273,9 @@
         /* 401 = نشست نیست → کارت ورود. خطای شبکه/5xx = «نمی‌دانیم»؛ قفل کردن
            کاربر پشت کارتی که نمی‌تواند کار کند بدتر از باز گذاشتن است. */
         if (err && (err.status === 401 || err.status === 403)) open(cb);
+        else skip();
       });
-    }, function () { /* آفلاین: صفحه محلی کار می‌کند */ });
+    }, function () { skip(); });
   }
 
   /* «ورود به سایت فقط با حساب»: تا نشست برقرار نشود، پوستهٔ اصلی دیده نمی‌شود.
@@ -297,8 +301,11 @@
     var visitor = false;
     try { visitor = sessionStorage.getItem('aop.visitor.v1') === '1'; } catch (e) { visitor = false; }
     if (!visitor) {
-      shield();
-      requireSession(function () { release(); });
+      /* پوسته فقط وقتی inert می‌شود که مطمئن باشیم کارت ورود واقعاً بالای آن
+         می‌آید (سرور در دسترس است). روی میزبان استاتیک/آفلاین هیچ‌چیز مسدود
+         نمی‌شود — وگرنه کاربرِ بدون بک‌اند یک پوستهٔ مرده می‌دید. */
+      gateShield = shield;
+      requireSession(function () { release(); }, function () { gateShield = null; release(); });
     }
     /* بازدیدکنندهٔ آگاه («ادامهٔ مهمان») از دفعهٔ بعد در همین تب پوسته را می‌بیند. */
     document.addEventListener('keydown', function (ev) {
@@ -315,6 +322,7 @@
   }
 
   function open(retryFn) {
+    if (typeof gateShield === 'function') { try { gateShield(); } catch (e) {} }
     build();
     retry = typeof retryFn === 'function' ? retryFn : null;
     showErr('');
