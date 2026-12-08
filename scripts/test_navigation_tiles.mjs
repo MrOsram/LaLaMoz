@@ -55,7 +55,8 @@ try{
     installMini:!!qa.querySelector('.aop-qa-mini[data-aop-install]'),
     focusOnFirst:document.activeElement===tiles[0],
     controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
-    tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
+    tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};}),
+    miniGeo:minis.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
   });
   measurements.push(geometry);
   if(!before){
@@ -78,6 +79,7 @@ try{
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
    for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}
    for(const g of geometry.miniGeo){assert(g.w>=44&&g.h>=44,`tool target too small: ${JSON.stringify(g)}`);}
+   if(width>=320)assert.ok(geometry.miniGeo.every(g=>g.w>=44&&g.h>=44),`narrow screen must keep every tool target: ${JSON.stringify(geometry.miniGeo)}`);
    // focus trap: Tab from last enabled control wraps to the first, Shift+Tab back
    await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];b[b.length-1].focus();});
    await page.keyboard.press('Tab');
@@ -85,6 +87,8 @@ try{
    await page.keyboard.down('Shift');await page.keyboard.press('Tab');await page.keyboard.up('Shift');
    assert.equal(await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];return document.activeElement===b[b.length-1];}),true,'Shift+Tab must wrap to last control');
   }
+  /* ابزارها دو ردیف نبودند، ولی همان نوار در ۳۲۰px باید هر ۵ هدف را ≥۴۴px نگه دارد. */
+  for(const m of geometry.miniGeo){assert(m.w>0&&m.h>0,`hidden tool target at ${width}: ${JSON.stringify(m)}`);}
   await page.screenshot({path:`.tmp-shots/navigation/${before?'before':'after'}-${width}.png`});
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
