@@ -313,7 +313,7 @@ function beginDictation(el){
      مسلح می‌کند. قبلاً کلیک اول فقط میکروفون را روشن می‌کرد و هر چه کاربر تا
      کلیک دوم می‌گفت به‌جای نوشتن در کادر، فرمان سایت حساب می‌شد. */
   dictationState(el,'میکروفون روشن می‌شود؛ دیکته به‌محض آماده‌شدن شنیدن، در همین کادر شروع می‌شود.');
-  window.dispatchEvent(new Event('aop:voice-open'));
+  window.dispatchEvent(new CustomEvent('aop:voice-open',{detail:{preserveFocus:true}}));
   if(active)return; /* روی «شنیدن» رفت؛ ادامه در onstart */
   clearTimeout(dictationArmTimer);dictationArmTimer=0;
   endDictation(manualMode?'تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.':'میکروفون فعال نشد؛ دوباره دکمهٔ دیکته را بزنید.');
@@ -581,8 +581,9 @@ function askConsentForTap(){
   const accept=$('.vc-consent-accept');
   if(accept&&typeof accept.focus==='function'){try{accept.focus({preventScroll:true});}catch(_){}}
 }
-window.addEventListener('aop:voice-open',()=>{
+window.addEventListener('aop:voice-open',(event)=>{
   if(active){stop('میکروفون خاموش شد.');closeVoicePanel();restoreFocus();return;}
+  const preserveFocus=event.detail?.preserveFocus===true;
   finishPrompt();               // رضایت پیشین را ببند
   if(needsConsent()){           // اولین بار: فقط حالا و فقط به‌خاطر این لمس بپرس
     consent.hidden=true;
@@ -590,10 +591,14 @@ window.addEventListener('aop:voice-open',()=>{
     return;
   }
   consent.hidden=true;
-  openVoicePanel();           // پنجرهٔ کنترل در مرکز صفحه هنگام فعال‌سازی
+  /* دیکته از یک کادر متنی آغاز شده است؛ مودال/فوکوس آن نباید کرسر را از کادر بگیرد.
+     برای فعال‌سازی معمولی، پنجرهٔ کنترل همچنان به‌شکل مودال مرکزی باز می‌شود. */
+  if(!preserveFocus)openVoicePanel();
   start();
-  const close=$('.vc-close');
-  if(close)try{close.focus({preventScroll:true});}catch(_){}
+  if(!preserveFocus){
+    const close=$('.vc-close');
+    if(close)try{close.focus({preventScroll:true});}catch(_){}
+  }
 });
 $('.vc-close').addEventListener('click',()=>{closeVoicePanel();restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());
