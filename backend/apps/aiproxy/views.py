@@ -535,6 +535,7 @@ def _proxy(request, path: str, method: str):
                 provider_status = provider_upstream.status_code
                 provider_ctype = provider_upstream.headers.get("content-type", "application/json")
                 if provider_content is None and provider_status < 400:
+                    pool.reward(provider_key)
                     def stream_primary_provider():
                         try:
                             for chunk in provider_upstream.iter_bytes(chunk_size=4096):
@@ -558,6 +559,7 @@ def _proxy(request, path: str, method: str):
                 # پاسخ‌های کامل، از جمله خطا، در این نقطه جایگاه هم‌زمانی را آزاد می‌کنند.
                 pool.release(provider_lease)
                 if provider_status < 400:
+                    pool.reward(provider_key)
                     provider_upstream.close()
                     response = HttpResponse(provider_content, status=provider_status,
                                              content_type=provider_ctype)
