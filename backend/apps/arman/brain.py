@@ -160,6 +160,8 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
             # بدون رزرو، هرگز درخواست را به بالادست نفرست.
             next_index = _next_same_model(plan, index)
             if next_index is None:
+                next_index = _next_model(plan, index)
+            if next_index is None:
                 break
             index = next_index
             continue
