@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 import httpx
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
+from django.views.decorators.csrf import csrf_protect
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
@@ -937,6 +938,7 @@ def chat_completions(request):
 def models(request):
     return _proxy(request, "models", "GET")
 
+@csrf_protect
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def speech_synthesis(request):
@@ -985,6 +987,7 @@ def speech_synthesis(request):
     return response
 
 
+@csrf_protect
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def speech_transcription(request):
