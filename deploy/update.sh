@@ -327,6 +327,23 @@ else
   echo "arman_speech=missing_in_release"
 fi
 
+# ── پاک‌سازی Qwen2.5-0.5B (به درخواست کاربر، ۲۰۲۶-۱۲) — idempotent، نان‌فیتال ──
+# اگر از نسخه‌های قبلی سرویس/مدلی مانده باشد حذف می‌شود؛ در حالت عادی فقط
+# پیام می‌دهد. هرگز سایت یا سرویس دیگر را دست نمی‌زند.
+QWEN_UNIT=absent
+QWEN_FILES=absent
+if [[ -f /etc/systemd/system/aop-llm.service ]]; then
+  systemctl disable --now aop-llm >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/aop-llm.service
+  systemctl daemon-reload || true
+  QWEN_UNIT=removed
+fi
+if [[ -d /opt/aop/shared/llm ]]; then
+  rm -rf /opt/aop/shared/llm && QWEN_FILES=removed
+fi
+echo "qwen_cleanup unit=$QWEN_UNIT files=$QWEN_FILES"
+echo "::notice title=qwen-cleanup::unit=$QWEN_UNIT files=$QWEN_FILES"
+
 # نگهداری ۵ ریلیز آخر — هرگز با شکست خارج نشو: دیپلوی همین حالا سالم و فعال است.
 set +e
 for old in $(ls -1dt "$BASE"/releases/* 2>/dev/null | tail -n +6); do
