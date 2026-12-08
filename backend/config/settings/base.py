@@ -212,6 +212,12 @@ ARMAN_MAX_TEXT = env.int("ARMAN_MAX_TEXT", default=2000)
 ARMAN_MAX_AUDIO_BYTES = env.int("ARMAN_MAX_AUDIO_BYTES", default=2_000_000)
 ARMAN_SPEECH_URL = env("ARMAN_SPEECH_URL", default="http://127.0.0.1:8765")
 ARMAN_STT_TIMEOUT = env.int("ARMAN_STT_TIMEOUT", default=45)
+# ── سهمیهٔ مستقل Whisper محلی (CPU VPS) ──
+AI_STT_MAX_AUDIO_BYTES = env.int("AI_STT_MAX_AUDIO_BYTES", default=1_500_000)
+AI_STT_RATE_LIMIT_PER_MINUTE = env.int("AI_STT_RATE_LIMIT_PER_MINUTE", default=12)
+AI_STT_RATE_LIMIT_PER_DAY = env.int("AI_STT_RATE_LIMIT_PER_DAY", default=100)
+AI_STT_GLOBAL_MINUTE_LIMIT = env.int("AI_STT_GLOBAL_MINUTE_LIMIT", default=30)
+AI_STT_GLOBAL_DAILY_LIMIT = env.int("AI_STT_GLOBAL_DAILY_LIMIT", default=250)
 ARMAN_TTS_TIMEOUT = env.int("ARMAN_TTS_TIMEOUT", default=30)
 # زنجیرهٔ پشتیبان: اگر خالی باشد، فهرست رسمی Coarena (۳۳ مدل) به‌ترتیب اولویت استفاده
 # می‌شود — از apps.aiproxy.keys.default_model_chain. اگر پر باشد، همان اولویت است.
