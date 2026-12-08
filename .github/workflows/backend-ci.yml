@@ -59,6 +59,7 @@ jobs:
         run: |
           printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
           node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs
+          node scripts/test_tiny_ava_tts.mjs
           rm -f package.json
 
       - name: Security audit (CSP hashes, navigation policy)
