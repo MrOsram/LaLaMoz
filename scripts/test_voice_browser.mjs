@@ -172,6 +172,7 @@ try {
     throw new Error('Voice control panel is not a centered compact modal: ' + JSON.stringify(panelMetrics));
   }
   await page.waitForFunction(() => !!window.__voiceMicStarted && !!window.AOPControlState?.voice);
+  await page.waitForFunction(() => document.querySelector('.vc-panel')?.open === true, { timeout: 3000 });
   const speak = async text => {
     const before = await page.evaluate(() => window.__voiceTranscribeCount);
     await page.evaluate(t => { window.__voiceTranscript=t; window.__voiceSpeechFrames=7; }, text);
@@ -211,6 +212,7 @@ try {
   await page.waitForSelector('.aop-fs-page');
   await speak('برو به خانه');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page'));
+  await page.waitForFunction(()=>location.hash.replace(/^#\\/?/,'')==='home'&&document.querySelector('.vc-panel')?.open===true, {timeout:8000});
   await speak('برو به سلامت سپس ثبت خوراک را بزن');
   await page.waitForFunction(() => location.hash==='#/health');
   await new Promise(r=>setTimeout(r,900));
