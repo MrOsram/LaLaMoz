@@ -2,17 +2,17 @@
  * هیچ Glow اضافه؛ سلسله‌مراتب تایپوگرافی و فاصله‌گذاری. با prefers-reduced-motion احترام. */
 
 :root {
-  --arman-fg: #F4F6FB;
-  --arman-sub: #C9D0E0;
-  --arman-muted: #8E97AC;
+  --arman-fg: var(--t-ink);
+  --arman-sub: var(--t-ink);
+  --arman-muted: var(--t-mute);
   --arman-border: rgba(148, 163, 184, 0.30);
-  --arman-panel: #0F1524;
-  --arman-card: #171F33;
-  --arman-in: #121A2C;
-  --arman-brand: #5B8CFF;
-  --arman-ok: #35C98A;
-  --arman-warn: #F5A524;
-  --arman-danger: #F31260;
+  --arman-panel: var(--t-on-accent);
+  --arman-card: var(--t-on-accent);
+  --arman-in: var(--t-on-accent);
+  --arman-brand: var(--accent);
+  --arman-ok: var(--success);
+  --arman-warn: var(--warning);
+  --arman-danger: var(--danger);
 }
 
 /* ── ریشه و پس‌زمینه ─────────────────────────────── */
@@ -21,7 +21,7 @@ html[data-arman-open] { overflow: hidden; }
 .arman-root { position: fixed; inset: 0; z-index: 90; direction: rtl; }
 .arman-root[hidden] { display: none !important; }
 
-.arman-scrim { position: absolute; inset: 0; background: rgba(4, 8, 18, 0.72); }
+.arman-scrim { position: absolute; inset: 0; background: rgba(var(--t-s0-rgb), 0.72); }
 
 .arman-panel {
   position: absolute; bottom: 0; left: 0; right: 0;
@@ -121,7 +121,7 @@ html[data-arman-open] { overflow: hidden; }
 }
 .arman-msg-user .arman-bubble { background: rgba(91, 140, 255, 0.16); border-color: rgba(91, 140, 255, 0.4); }
 .arman-msg-assistant .arman-bubble { background: var(--arman-in); }
-.arman-msg-error .arman-bubble { background: rgba(243, 18, 96, 0.12); border-color: rgba(243, 18, 96, 0.45); color: #FFC9DD; font-size: 13px; }
+.arman-msg-error .arman-bubble { background: rgba(243, 18, 96, 0.12); border-color: rgba(243, 18, 96, 0.45); color: var(--danger); font-size: 13px; }
 .arman-msg-system .arman-bubble { background: transparent; border: none; color: var(--arman-muted); font-size: 12px; text-align: center; max-width: 100%; }
 .arman-msg[data-meta] .arman-bubble::after {
   content: attr(data-meta); display: block; margin-top: 4px;
@@ -142,7 +142,7 @@ html[data-arman-open] { overflow: hidden; }
   min-height: 44px; min-width: 44px; padding: 0 16px;
   border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.arman-confirm-yes { background: var(--arman-ok); color: #06281B; border: none; }
+.arman-confirm-yes { background: var(--arman-ok); color: var(--success); border: none; }
 .arman-confirm-no { background: transparent; color: var(--arman-sub); border: 1px solid var(--arman-border); }
 .arman-confirm-yes:disabled, .arman-confirm-no:disabled { opacity: 0.55; cursor: wait; }
 
@@ -159,7 +159,7 @@ html[data-arman-open] { overflow: hidden; }
 }
 .arman-mic:hover, .arman-mic:focus-visible { background: rgba(91, 140, 255, 0.32); }
 .arman-mic[data-recording] {
-  background: rgba(243, 18, 96, 0.22); color: #FF8FB4;
+  background: rgba(243, 18, 96, 0.22); color: var(--danger);
   border-color: rgba(243, 18, 96, 0.6);
   animation: arman-pulse 1s ease-in-out infinite;
 }
@@ -178,7 +178,7 @@ html[data-arman-open] { overflow: hidden; }
 
 .arman-send {
   min-height: 44px; padding: 0 16px; border-radius: 10px;
-  background: var(--arman-brand); color: #071026;
+  background: var(--arman-brand); color: var(--t-on-accent);
   border: none; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .arman-send:hover, .arman-send:focus-visible { filter: brightness(1.08); }
@@ -195,5 +195,5 @@ html[data-arman-open] { overflow: hidden; }
   border: 1px solid var(--arman-border); font-size: 13px; cursor: pointer;
 }
 .arman-tool:hover, .arman-tool:focus-visible { background: rgba(148, 163, 184, 0.12); color: var(--arman-fg); }
-.arman-tool-warn { color: #FFC9DD; border-color: rgba(243, 18, 96, 0.4); }
+.arman-tool-warn { color: var(--danger); border-color: rgba(243, 18, 96, 0.4); }
 .arman-tool[hidden] { display: none; }

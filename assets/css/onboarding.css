@@ -2,38 +2,33 @@
    Scoped to the entry surface; the dashboard and the final-video screen keep
    their existing styles and behavior. */
 body[data-aop-shell="entry"] {
-  background: #090f1a;
+  background: var(--t-s0);
 }
 
 body[data-aop-shell="entry"] #app {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  background: #090f1a;
+  background: var(--t-s0);
 }
 
 body[data-aop-shell="entry"] #masthead,
 body[data-aop-shell="entry"] #topbar,
 body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) {
-  --void: #090f1a;
-  --abyss: #0d1522;
-  --panel: #121c2b;
-  --panel2: #172335;
-  --line: #304158;
-  --line2: #63829e;
-  --blue: #172335;
-  --blue-rgb: 23, 35, 53;
-  --cyan: #7cc7ee;
-  --accent: #7cc7ee;
-  --accent-rgb: 124, 199, 238;
-  --ink: #e6edf7;
-  --mute: #a8b6ca;
-  --purple: #a99be8;
-  --gold: #dfc184;
-  --gold-rgb: 223, 193, 132;
-  --success: #8ac8ac;
-  --warning: #dfc184;
-  --danger: #e9959e;
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line2);
+  --line2: var(--t-line-strong);
+  --blue: var(--accent);
+  --cyan: var(--accent);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --purple: var(--shadow-violet);
+  --success: #34d399;
+  --warning: var(--gold);
+  --danger: #ff4d6d;
   --font-fa: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-tech: "Chakra Petch", "Vazirmatn", ui-monospace, monospace;
   --edge-gap: clamp(12px, 2.4vh, 20px);
@@ -67,7 +62,7 @@ body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.s
   margin-block-start: auto;
   margin-block-end: 0;
   padding: 12px 0 calc(var(--edge-gap) + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, rgba(9, 15, 26, 0.72), #090f1a 28%);
+  background: linear-gradient(180deg, rgba(var(--t-s2-rgb), 0.72), var(--t-s0) 28%);
   border-block-start: 1px solid rgba(99, 130, 158, 0.28);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -189,11 +184,11 @@ body[data-aop-shell="entry"] .wlc::after {
 }
 
 body[data-aop-shell="entry"] .wlc-row .ic {
-  color: #7cc7ee;
+  color: var(--accent);
 }
 
 body[data-aop-shell="entry"] .wlc-brand .nm {
-  color: #7cc7ee;
+  color: var(--accent);
   text-shadow: none;
 }
 
@@ -273,7 +268,7 @@ body[data-aop-shell="entry"] .screen--welcome > .cta-area {
 
 /* Optional name field and inline save feedback. */
 body[data-aop-shell="entry"] .entry-save-status {
-  color: #e9959e;
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.8;
 }
@@ -288,13 +283,13 @@ body[data-aop-shell="entry"] .screen[data-screen="name"] .field + .field {
   margin-block-start: 10px;
 }
 body[data-aop-shell="entry"] .screen[data-screen="name"] .field label span {
-  color: #8aa0bf;
+  color: var(--t-mute);
   font-weight: 500;
 }
 
 body[data-aop-shell="entry"] .field-hint {
   margin-block-start: 6px;
-  color: #a8b6ca;
+  color: var(--t-mute);
   font-size: 12px;
   line-height: 1.7;
 }

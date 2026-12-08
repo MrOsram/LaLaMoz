@@ -12,7 +12,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa {
   position: fixed; inset: 0; z-index: 95;
   display: none; align-items: stretch; justify-content: center;
-  background: radial-gradient(120% 80% at 50% 0%, rgba(30,79,216,.16), transparent 60%), rgba(2,6,16,.94);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(var(--accent-rgb), .16), transparent 60%), rgba(var(--t-s0-rgb), .94);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
 }
@@ -29,9 +29,9 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   /* فضای اضافی بین بخش‌ها پخش می‌شود (نه یک تودهٔ خالی بالا/پایین و نه کشیدن کاشی‌ها) */
   justify-content: space-evenly;
   background:
-    linear-gradient(180deg, rgba(14,21,36,.94), rgba(7,11,20,.98)),
-    radial-gradient(90% 55% at 50% 0%, rgba(59,232,255,.06), transparent 70%);
-  border: 1px solid var(--line, #50648a);
+    linear-gradient(180deg, rgba(var(--t-s2-rgb), .94), rgba(var(--t-s0-rgb), .98)),
+    radial-gradient(90% 55% at 50% 0%, rgba(var(--accent-rgb), .06), transparent 70%);
+  border: 1px solid var(--line, var(--t-line2));
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   box-shadow: 0 30px 80px rgba(0,0,0,.55);
   overflow: hidden;
@@ -39,7 +39,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 /* خط نوری بالای قاب — همان زبان .frame پلتفرم */
 .aop-qa-sheet::before {
   content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(59,232,255,.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .55), transparent);
   pointer-events: none;
 }
 
@@ -52,18 +52,18 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa-title-wrap { display: flex; flex-direction: column; align-items: flex-start; text-align: right; gap: 2px; min-width: 0; }
 .aop-qa-eyebrow {
   font-family: var(--font-tech, "Chakra Petch", monospace); font-size: 12px; letter-spacing: .18em;
-  color: var(--accent, #3be8ff); opacity: .85;
+  color: var(--accent, var(--accent)); opacity: .85;
   direction: ltr; unicode-bidi: isolate; text-align: right; align-self: flex-start;
 }
-.aop-qa-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink, #e6f1ff); line-height: 1.25; }
+.aop-qa-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink, var(--t-ink)); line-height: 1.25; }
 .aop-qa-close {
   width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; padding: 0;
-  color: var(--mute, #8aa0bf); background: var(--panel, #0a0f1b);
-  border: 1px solid var(--line, #50648a); cursor: pointer;
+  color: var(--mute, var(--t-mute)); background: var(--panel, var(--t-s2));
+  border: 1px solid var(--line, var(--t-line2)); cursor: pointer;
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   transition: color .16s, border-color .16s, background .16s;
 }
-.aop-qa-close:hover { color: #fff; border-color: var(--accent, #3be8ff); background: rgba(59,232,255,.1); }
+.aop-qa-close:hover { color: var(--t-ink); border-color: var(--accent, var(--accent)); background: rgba(var(--accent-rgb), .1); }
 
 /* ── ۱. پخش زنده قلمرو (iframe بازی) + ۲. دکمهٔ تمام‌صفحه ── */
 .aop-qa-locked { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
@@ -74,41 +74,41 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   margin-inline: auto;
   aspect-ratio: 16 / 9;
   max-height: min(30dvh, 170px);
-  border: 1px solid rgba(59, 232, 255, .34);
-  background: #0a0f1b;
+  border: 1px solid rgba(var(--accent-rgb), .34);
+  background: var(--t-s2);
   overflow: hidden;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 }
-.aop-qa-live-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0a0f1b; }
+.aop-qa-live-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--t-s2); }
 /* Frame blocked by X-Frame-Options → hide the white box, show the note. */
 .aop-qa-live-stage.is-blocked {
   aspect-ratio: auto;
   min-height: 92px;
   display: grid;
   place-items: center;
-  background: rgba(10, 15, 27, .55);
+  background: rgba(var(--t-s2-rgb), .55);
 }
 .aop-qa-live-stage.is-blocked .aop-qa-live-frame { display: none; }
 .aop-qa-live-note {
   padding: 12px 14px; text-align: center;
-  font-size: 12px; color: var(--mute, #8aa0bf); line-height: 1.7;
+  font-size: 12px; color: var(--mute, var(--t-mute)); line-height: 1.7;
 }
 .aop-qa-fs.is-live {
   cursor: pointer; opacity: 1;
-  color: var(--ink, #e6f1ff);
-  background: linear-gradient(135deg, rgba(30, 79, 216, .38), rgba(59, 232, 255, .14));
-  border: 1px solid rgba(59, 232, 255, .55);
+  color: var(--ink, var(--t-ink));
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .38), rgba(var(--accent-rgb), .14));
+  border: 1px solid rgba(var(--accent-rgb), .55);
 }
 .aop-qa-fs.is-live svg { opacity: 1; }
 .aop-qa-fs.is-live:hover,
 .aop-qa-fs.is-live:focus-visible {
-  background: linear-gradient(135deg, rgba(30, 79, 216, .55), rgba(59, 232, 255, .24));
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .55), rgba(var(--accent-rgb), .24));
 }
 .aop-qa-fs {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 40px; width: 100%; padding: 0 12px; cursor: not-allowed;
   font: inherit; font-size: .8rem; font-weight: 700;
-  color: var(--mute, #8aa0bf); background: rgba(10,15,27,.7);
+  color: var(--mute, var(--t-mute)); background: rgba(var(--t-s2-rgb), .7);
   border: 1px dashed rgba(80,100,138,.85);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   opacity: .8;
@@ -124,8 +124,8 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 /* ── ۴. کادر اصلی: ۸ کاشی، ۲×۴ ── */
 .aop-qa-board {
   flex: 1 1 auto; min-height: 0; max-height: clamp(150px, 27dvh, 240px);
-  border: 1px solid var(--line, #50648a);
-  background: linear-gradient(180deg, rgba(14,21,36,.75), rgba(10,15,27,.9));
+  border: 1px solid var(--line, var(--t-line2));
+  background: linear-gradient(180deg, rgba(var(--t-s2-rgb), .75), rgba(var(--t-s2-rgb), .9));
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   padding: clamp(7px, 1.4dvh, 12px);
   display: flex;
@@ -138,27 +138,27 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 4px; min-width: 0; min-height: 0; padding: 6px 3px; cursor: pointer;
-  font: inherit; color: var(--ink, #e6f1ff);
-  background: linear-gradient(180deg, rgba(30,79,216,.13), rgba(10,15,27,.6));
+  font: inherit; color: var(--ink, var(--t-ink));
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .13), rgba(var(--t-s2-rgb), .6));
   border: 1px solid rgba(80,100,138,.9);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   transition: border-color .16s, background .16s, transform .12s;
 }
-.aop-qa-tile:hover, .aop-qa-tile:focus-visible { border-color: var(--accent, #3be8ff); background: linear-gradient(180deg, rgba(59,232,255,.16), rgba(10,15,27,.7)); }
+.aop-qa-tile:hover, .aop-qa-tile:focus-visible { border-color: var(--accent, var(--accent)); background: linear-gradient(180deg, rgba(var(--accent-rgb), .16), rgba(var(--t-s2-rgb), .7)); }
 .aop-qa-tile:active { transform: translateY(1px); }
-.aop-qa-glyph { position: relative; display: grid; place-items: center; width: 34px; height: 30px; color: var(--accent, #3be8ff); }
-.aop-qa-glyph.sm { color: var(--mute, #8aa0bf); }
+.aop-qa-glyph { position: relative; display: grid; place-items: center; width: 34px; height: 30px; color: var(--accent, var(--accent)); }
+.aop-qa-glyph.sm { color: var(--mute, var(--t-mute)); }
 .aop-qa-t { font-size: .75rem; font-weight: 700; line-height: 1.3; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.aop-qa-t.sm { font-size: .75rem; font-weight: 600; color: var(--mute, #8aa0bf); }
+.aop-qa-t.sm { font-size: .75rem; font-weight: 600; color: var(--mute, var(--t-mute)); }
 .aop-qa-en {
   font-family: var(--font-tech, "Chakra Petch", monospace); font-size: 12px; letter-spacing: .1em;
-  color: var(--faint, #7d90b0); direction: ltr; unicode-bidi: isolate; line-height: 1;
+  color: var(--faint, var(--t-faint)); direction: ltr; unicode-bidi: isolate; line-height: 1;
 }
 .aop-qa-badge {
   position: absolute; inset-block-start: -6px; inset-inline-end: -9px;
   min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
   display: grid; place-items: center; font-size: 12px; font-weight: 800; font-style: normal;
-  color: #08131c; background: var(--gold, #f2b33d); border: 1px solid rgba(5,7,14,.9);
+  color: var(--t-on-accent); background: var(--gold, var(--gold)); border: 1px solid rgba(var(--t-line-rgb), .9);
 }
 
 /* ── ۵. دو کارت تصویری ── */
@@ -170,22 +170,22 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
   gap: 1px; padding: 9px 10px; overflow: hidden; cursor: pointer; font: inherit; text-align: start;
   border: 1px solid rgba(80,100,138,.9);
-  background: linear-gradient(150deg, rgba(30,79,216,.28), rgba(7,11,20,.92));
+  background: linear-gradient(150deg, rgba(var(--accent-rgb), .28), rgba(var(--t-s0-rgb), .92));
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   transition: border-color .16s, filter .16s;
 }
-.aop-qa-card:hover, .aop-qa-card:focus-visible { border-color: var(--accent, #3be8ff); }
+.aop-qa-card:hover, .aop-qa-card:focus-visible { border-color: var(--accent, var(--accent)); }
 .aop-qa-card--locked {
   border-color: rgba(242, 179, 61, .58);
-  background: linear-gradient(150deg, rgba(100, 71, 16, .24), rgba(7,11,20,.94));
+  background: linear-gradient(150deg, rgba(100, 71, 16, .24), rgba(var(--t-s0-rgb), .94));
 }
-.aop-qa-card--locked:hover, .aop-qa-card--locked:focus-visible { border-color: var(--gold, #f2b33d); }
+.aop-qa-card--locked:hover, .aop-qa-card--locked:focus-visible { border-color: var(--gold, var(--gold)); }
 .aop-qa-card-lock {
   position: absolute; top: 7px; inset-inline-end: 8px; z-index: 1;
   display: grid; place-items: center; width: 28px; height: 28px;
-  color: var(--gold, #f2b33d);
+  color: var(--gold, var(--gold));
   border: 1px solid rgba(242, 179, 61, .38);
-  background: rgba(5, 7, 14, .58);
+  background: rgba(var(--t-s0-rgb), .58);
 }
 .aop-qa-card-lock svg { display: block; }
 .aop-qa-card--locked .aop-qa-card-t,
@@ -193,12 +193,12 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa-card-veil {
   position: absolute; inset: 0;
   background:
-    radial-gradient(70% 60% at 78% 22%, rgba(59,232,255,.16), transparent 70%),
+    radial-gradient(70% 60% at 78% 22%, rgba(var(--accent-rgb), .16), transparent 70%),
     repeating-linear-gradient(45deg, rgba(255,255,255,.028) 0 6px, transparent 6px 12px);
   filter: blur(1.2px); pointer-events: none;
 }
-.aop-qa-card-t { position: relative; font-size: .8rem; font-weight: 800; color: var(--ink, #e6f1ff); line-height: 1.4; }
-.aop-qa-card-s { position: relative; font-size: .75rem; color: var(--mute, #8aa0bf); line-height: 1.4; }
+.aop-qa-card-t { position: relative; font-size: .8rem; font-weight: 800; color: var(--ink, var(--t-ink)); line-height: 1.4; }
+.aop-qa-card-s { position: relative; font-size: .75rem; color: var(--mute, var(--t-mute)); line-height: 1.4; }
 
 /* ── ۶. ردیف دوم ── */
 .aop-qa-minis {
@@ -210,19 +210,19 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa-mini {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   padding: 4px 2px; cursor: pointer; font: inherit; min-width: 0; min-height: 0;
-  color: var(--mute, #8aa0bf); background: rgba(14,21,36,.6);
+  color: var(--mute, var(--t-mute)); background: rgba(var(--t-s2-rgb), .6);
   border: 1px solid rgba(80,100,138,.7);
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   transition: border-color .16s, color .16s, background .16s;
 }
-.aop-qa-mini:hover, .aop-qa-mini:focus-visible { color: var(--ink, #e6f1ff); border-color: var(--accent, #3be8ff); background: rgba(59,232,255,.1); }
+.aop-qa-mini:hover, .aop-qa-mini:focus-visible { color: var(--ink, var(--t-ink)); border-color: var(--accent, var(--accent)); background: rgba(var(--accent-rgb), .1); }
 
 /* ── ۷. نوار وضعیت ── */
 .aop-qa-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .aop-qa-chip {
   display: inline-flex; align-items: center; gap: 5px; min-width: 0;
-  font-size: .75rem; color: var(--mute, #8aa0bf); white-space: nowrap;
-  padding: 4px 8px; border: 1px solid rgba(80,100,138,.55); background: rgba(7,11,20,.7);
+  font-size: .75rem; color: var(--mute, var(--t-mute)); white-space: nowrap;
+  padding: 4px 8px; border: 1px solid rgba(80,100,138,.55); background: rgba(var(--t-s0-rgb), .7);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
 }
 .aop-qa-chip svg { flex: 0 0 auto; opacity: .8; }

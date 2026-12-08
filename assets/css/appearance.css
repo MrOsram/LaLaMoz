@@ -1,225 +1,480 @@
 /* =============================================================================
-   appearance.css — APPEARANCE / ظاهر سیستم
-   User-selectable color themes for LaLaMoz.
+   appearance.css — APPEARANCE / ظاهر سیستم  (theme engine)
+   User-selectable colour themes for LaLaMoz.
 
-   HOW IT WORKS
-   ------------
-   The whole UI is driven by design tokens (--void, --panel, --ink, --accent,
-   --line, …) defined in app.css :root and mirrored into the Tailwind --color-*
-   tokens by system-shadow.css. This file, loaded AFTER system-shadow.css,
-   overrides those tokens per [data-theme] on <html>, so the entire site
-   re-colors from one attribute. No build step, no runtime deps, app.js
-   (the bundled React app) is left untouched — this is presentation only.
+   HOW THE THEMES WORK
+   -------------------
+   The UI is drawn from a small set of design tokens. app.css used to hard-code
+   literal colours ("#05070e", "rgba(5,8,16,.88)"), which meant a theme could
+   only re-colour the few pieces that happened to use a token — that is why the
+   first light theme produced black cards and invisible text.
 
-   Three preset samples are exposed in Settings → APPEARANCE:
-     1) sage  — نعناعی آرام   (light, calm, personal-development green)
-     2) navy  — شبِ ناو و ماسه (dark navy + warm sand accent, night focus)
-     3) focus — تمرکز بنفش     (deep indigo/violet, deep-work / creativity)
+   This file defines one *palette contract* that every stylesheet now reads:
 
-   The three inline-set tokens (--accent, --accent-rgb, --color-cyan) are forced
-   by app.js onto <html> via element.style, so they need !important here to win.
-   The component !important rules from system-shadow.css (buttons/inputs) are
-   re-overridden per theme with higher-specificity selectors.
+     surfaces   --t-s0  page canvas            (darkest in dark, lightest in light)
+                --t-s1  header / raised bar
+                --t-s2  card surface            (the old .frame)
+                --t-s3  nested panel / input
+                --t-s4  hover & selected fill
+     lines      --t-line (soft divider)  --t-line2 (visible border)
+                --t-line-strong (control border)
+     text       --t-ink  --t-mute  --t-faint  --t-on-accent
+     effects    --t-veil (scrim)  --t-glow (rgba of the accent)
+
+   A theme only sets these values (plus its accent). Everything else follows,
+   so a theme cannot half-apply: there is no second place to forget.
+
+   Presets
+     1) sage  — نعناعی آرام    : the owner's supplied light palette
+                                #A8B5A0 #C7D3C1 #F2F5EF #FAFAF7
+     2) navy  — شبِ ناو و ماسه : the owner's supplied dark palette
+                                #24344D + #FCF3B2
+     3) dawn  — سپیدهٔ گرم     : researched light theme (see docs/appearance-themes.md)
+
+   Accessibility: every theme's ink/mute pair is checked against its own
+   surfaces by scripts/test_appearance_themes.mjs (WCAG 2.2 AA, 4.5:1 body /
+   3:1 UI). Focus outlines stay a separate colour from decoration, and state
+   colour is never the only signal.
    ========================================================================== */
 
-/* ---------------------------------------------------------------------------
-   1) SAGE — نعناعی آرام  (light)
-   Inspired by the supplied palette #A8B5A0 / #C7D3C1 / #F2F5EF / #FAFAF7.
-   Green = balance, personal development, renewal; warm white avoids the
-   clinical "hospital" effect of pure white. Accent is a readable sage
-   derivative of #A8B5A0 so links/focus stay WCAG-AA legible on light surfaces.
---------------------------------------------------------------------------- */
+/* ─────────────────────────────────────────────────────────────────────────────
+   DEFAULT (no theme chosen): the original System / Shadow dark shell.
+   Values mirror system-shadow.css so behaviour without a choice is unchanged.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root,
+html[data-theme="system"] {
+  color-scheme: dark;
+
+  --t-s0: #090f1a;
+  --t-s0-rgb: 9, 15, 26;   /* page */
+  --t-s1: #0d1522;
+  --t-s1-rgb: 13, 21, 34;   /* header / bars  */
+  --t-s2: #121c2b;
+  --t-s2-rgb: 18, 28, 43;   /* cards          */
+  --t-s3: #0d1522;   /* inputs/nested  */
+  --t-s4: #172335;   /* hover/fill     */
+  --t-veil: rgba(5, 8, 16, .72);
+
+  --t-line: #304158;
+  --t-line-rgb: 48, 65, 88;
+  --t-line2: #63829e;
+  --t-line-strong: #63829e;
+
+  --t-ink: #e6edf7;
+  --t-mute: #a8b6ca;
+  --t-faint: #8ea0b8;
+  --t-on-accent: #08131c;
+
+  --t-glow: rgba(var(--accent-rgb), .35);
+  --t-grid: rgba(48, 65, 88, .35);      /* console background grid */
+  --t-grad-from: #0e1524;
+  --t-grad-to: #0a0f1b;
+
+  /* kept for the older tokens that components still reference directly */
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   1) SAGE — نعناعی آرام   (light)
+   Supplied palette: #A8B5A0 (sage), #C7D3C1 (mist sage), #F2F5EF (paper),
+   #FAFAF7 (canvas). Green reads as growth/balance, which fits a
+   personal-development product, and the warm off-white avoids the clinical
+   glare of pure white. The supplied sage is too light to carry body text, so
+   text and actions use a darkened derivative (#43603F: 6.0:1 on the canvas and
+   4.9:1 even on the tinted chip fill; white text on it is 7.0:1).
+   ───────────────────────────────────────────────────────────────────────────── */
 html[data-theme="sage"] {
   color-scheme: light;
-  --void: #FAFAF7;
-  --abyss: #F2F5EF;
-  --panel: #FFFFFF;
-  --panel2: #F2F5EF;
-  --line: #DDE5D8;
-  --line2: #C7D3C1;
-  --ink: #2C352A;
-  --mute: #6E7C66;
-  --faint: #93A18A;
-  --blue: #5F7D5A;
-  --blue-rgb: 95, 125, 90;
-  --cyan: #7E9C77;
-  --accent: #5F7D5A !important;
-  --accent-rgb: 95, 125, 90 !important;
-  --color-cyan: #5F7D5A !important;
-  --gold: #B79145;
-  --gold-rgb: 183, 145, 69;
-  --success: #4F9462;
-  --success-rgb: 79, 148, 98;
-  --warning: #C39A45;
-  --danger: #C0586A;
-  --danger-rgb: 192, 88, 106;
-  --system-blue: #5F7D5A;
-  --line-deep-rgb: 210, 222, 205;
-  --cyan-glow: 0 0 12px -4px rgba(95, 125, 90, .35);
-  --gold-glow: 0 0 12px -4px rgba(183, 145, 69, .35);
-}
-html[data-theme="sage"] .btn { background: #FFFFFF !important; color: #2C352A !important; border-color: #C7D3C1 !important; }
-html[data-theme="sage"] .btn:hover:not(:disabled) { background: #F2F5EF !important; border-color: #5F7D5A !important; color: #1f2a1c !important; }
-html[data-theme="sage"] .btn-primary { background: #5F7D5A !important; color: #FFFFFF !important; border-color: #4d6849 !important; }
-html[data-theme="sage"] .btn-primary:hover:not(:disabled) { background: #4d6849 !important; border-color: #5F7D5A !important; }
-html[data-theme="sage"] .btn-ghost { background: transparent !important; color: #6E7C66 !important; }
-html[data-theme="sage"] .btn-ghost:hover:not(:disabled) { background: #F2F5EF !important; color: #2C352A !important; }
-html[data-theme="sage"] .btn-danger { background: #C0586A !important; color: #FFFFFF !important; border-color: #a4444f !important; }
-html[data-theme="sage"] .btn-danger:hover:not(:disabled) { background: #a4444f !important; }
-html[data-theme="sage"] .btn-gold { background: #B79145 !important; color: #FFFFFF !important; border-color: #9c7a37 !important; }
-html[data-theme="sage"] :is(button, [role="button"], .btn, .aw-btn):focus-visible { outline-color: #5F7D5A !important; }
-html[data-theme="sage"] :is(.inp, .aop-meal-input, .aop-fs-prompt) { background: #FFFFFF !important; color: #2C352A !important; border-color: #C7D3C1 !important; }
-html[data-theme="sage"] :is(input, textarea)::placeholder { color: #93A18A !important; }
-html[data-theme="sage"] :is(.inp, .aop-meal-input, .aop-fs-prompt):focus-visible { outline: 2px solid #5F7D5A !important; }
-html[data-theme="sage"] ::-webkit-scrollbar-thumb { background: #C7D3C1; border-color: #FAFAF7; }
-html[data-theme="sage"] ::-webkit-scrollbar-track { background: #F2F5EF; }
-html[data-theme="sage"] * { scrollbar-color: #C7D3C1 #F2F5EF; }
-html[data-theme="sage"] ::selection { background: rgba(95, 125, 90, .22); color: #1f2a1c; }
-html[data-theme="sage"] .aop-day-strip .aop-day.is-active,
-html[data-theme="sage"] .aop-unified-tabs button.active { background: #EDF1EA; color: #5F7D5A; box-shadow: inset 0 -2px #5F7D5A; }
-html[data-theme="sage"] .aop-bottom-five button[aria-current="page"] { color: #5F7D5A; }
-html[data-theme="sage"] .aop-checkin-action.is-done { border-color: #4F9462; color: #4F9462; }
-html[data-theme="sage"] .aop-skill-pips i.on { background: #5F7D5A; box-shadow: none; }
-html[data-theme="sage"] .aop-level-lv { color: #5F7D5A; text-shadow: none; }
-html[data-theme="sage"] .aop-skills-compact .tech,
-html[data-theme="sage"] .aop-skills-meta,
-html[data-theme="sage"] .aop-skill-branch summary,
-html[data-theme="sage"] .aop-skill-name small { color: #7E6FA6; }
 
-/* ---------------------------------------------------------------------------
-   2) NAVY — شبِ ناو و ماسه  (dark, warm-sand accent)
-   Supplied palette #24344D (deep navy) / #FCF3B2 (sand). Deep blue backgrounds
-   aid focus and cut evening eye-strain; the warm sand accent adds motivation
-   without over-stimulating. Sand is light, so primary buttons flip to dark text.
---------------------------------------------------------------------------- */
+  --t-s0: #fafaf7;
+  --t-s0-rgb: 250, 250, 247;
+  --t-s1: #f2f5ef;
+  --t-s1-rgb: 242, 245, 239;
+  --t-s2: #ffffff;
+  --t-s2-rgb: 255, 255, 255;
+  --t-s3: #f2f5ef;
+  --t-s4: #e8eee3;
+  --t-veil: rgba(44, 53, 42, .38);
+
+  --t-line: #dde5d8;
+  --t-line-rgb: 221, 229, 216;
+  --t-line2: #c7d3c1;
+  --t-line-strong: #a8b5a0;
+
+  --t-ink: #2c352a;
+  --t-mute: #53614c;
+  --t-faint: #63705a;
+  --t-on-accent: #ffffff;
+
+  --t-glow: rgba(76, 106, 72, .22);
+  --t-grid: rgba(168, 181, 160, .16);
+  --t-grad-from: #ffffff;
+  --t-grad-to: #f4f6f0;
+
+  --shadow-violet: #6b5aa6;
+  --accent: #43603f !important;
+  --accent-rgb: 67, 96, 63 !important;
+  --color-cyan: #43603f !important;
+
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+
+  --blue: #43603f;
+  --blue-rgb: 67, 96, 63;
+  --cyan: #43603f;
+  --system-blue: #43603f;
+  --gold: #7a5d18;
+  --gold-rgb: 122, 93, 24;
+  --success: #316034;
+  --success-rgb: 49, 96, 52;
+  --warning: #8a6413;
+  --danger: #a33c4c;
+  --danger-rgb: 163, 60, 76;
+  --line-deep-rgb: 221, 229, 216;
+  --cyan-glow: 0 0 12px -4px rgba(76, 106, 72, .3);
+  --gold-glow: 0 0 12px -4px rgba(138, 106, 31, .3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   2) NAVY — شبِ ناو و ماسه   (dark)
+   Supplied palette #24344D (deep navy) + #FCF3B2 (warm sand). Deep blue keeps
+   evening eye-strain low; the warm sand accent carries motivation without the
+   neon vibration a saturated cyan gets on near-black. Sand is light, so
+   anything drawn on it uses dark ink (--t-on-accent).
+   ───────────────────────────────────────────────────────────────────────────── */
 html[data-theme="navy"] {
   color-scheme: dark;
-  --void: #1B2740;
-  --abyss: #141D33;
-  --panel: #24344D;
-  --panel2: #2C3F5E;
-  --line: #3A4F73;
-  --line2: #55719C;
-  --ink: #F4F1E4;
-  --mute: #B7C2D8;
-  --faint: #8493B0;
-  --blue: #FCF3B2;
-  --blue-rgb: 252, 243, 178;
-  --cyan: #FCF3B2;
-  --accent: #FCF3B2 !important;
+
+  --t-s0: #1b2740;
+  --t-s0-rgb: 27, 39, 64;
+  --t-s1: #141d33;
+  --t-s1-rgb: 20, 29, 51;
+  --t-s2: #24344d;
+  --t-s2-rgb: 36, 52, 77;
+  --t-s3: #141d33;
+  --t-s4: #2c3f5e;
+  --t-veil: rgba(10, 16, 28, .74);
+
+  --t-line: #3a4f73;
+  --t-line-rgb: 58, 79, 115;
+  --t-line2: #55719c;
+  --t-line-strong: #6a86b0;
+
+  --t-ink: #f4f1e4;
+  --t-mute: #c3cde0;
+  --t-faint: #9fadc7;
+  --t-on-accent: #1b2740;
+  --shadow-violet: #bdb2f4;
+
+  --t-glow: rgba(252, 243, 178, .32);
+  --t-grid: rgba(85, 113, 156, .28);
+  --t-grad-from: #24344d;
+  --t-grad-to: #1b2740;
+
+  --accent: #fcf3b2 !important;
   --accent-rgb: 252, 243, 178 !important;
-  --color-cyan: #FCF3B2 !important;
-  --gold: #E6C572;
-  --gold-rgb: 230, 197, 114;
-  --success: #8FBF9A;
-  --success-rgb: 143, 191, 154;
-  --warning: #E6C572;
-  --danger: #E58A95;
-  --danger-rgb: 229, 138, 149;
-  --system-blue: #FCF3B2;
+  --color-cyan: #fcf3b2 !important;
+
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+
+  --blue: #fcf3b2;
+  --blue-rgb: 252, 243, 178;
+  --cyan: #fcf3b2;
+  --system-blue: #fcf3b2;
+  --gold: #f0d38a;
+  --gold-rgb: 240, 211, 138;
+  --success: #a8d4b4;
+  --success-rgb: 168, 212, 180;
+  --warning: #f0d38a;
+  --danger: #f0a3ac;
+  --danger-rgb: 240, 163, 172;
   --line-deep-rgb: 58, 79, 115;
   --cyan-glow: 0 0 12px -4px rgba(252, 243, 178, .4);
-  --gold-glow: 0 0 12px -4px rgba(230, 197, 114, .35);
+  --gold-glow: 0 0 12px -4px rgba(240, 211, 138, .35);
 }
-html[data-theme="navy"] .btn { background: #2C3F5E !important; color: #F4F1E4 !important; border-color: #55719C !important; }
-html[data-theme="navy"] .btn:hover:not(:disabled) { background: #34496B !important; border-color: #FCF3B2 !important; color: #FFFFFF !important; }
-html[data-theme="navy"] .btn-primary { background: #FCF3B2 !important; color: #1B2740 !important; border-color: #E6C572 !important; }
-html[data-theme="navy"] .btn-primary:hover:not(:disabled) { background: #FFF7CF !important; border-color: #FCF3B2 !important; }
-html[data-theme="navy"] .btn-ghost { background: transparent !important; color: #B7C2D8 !important; }
-html[data-theme="navy"] .btn-ghost:hover:not(:disabled) { background: #2C3F5E !important; color: #F4F1E4 !important; }
-html[data-theme="navy"] .btn-danger { background: #5a2a31 !important; color: #f0b6bd !important; border-color: #bd7781 !important; }
-html[data-theme="navy"] .btn-danger:hover:not(:disabled) { background: #6e333b !important; }
-html[data-theme="navy"] .btn-gold { background: #3a3320 !important; color: #E6C572 !important; border-color: #9e895f !important; }
-html[data-theme="navy"] :is(button, [role="button"], .btn, .aw-btn):focus-visible { outline-color: #FCF3B2 !important; }
-html[data-theme="navy"] :is(.inp, .aop-meal-input, .aop-fs-prompt) { background: #141D33 !important; color: #F4F1E4 !important; border-color: #55719C !important; }
-html[data-theme="navy"] :is(input, textarea)::placeholder { color: #8493B0 !important; }
-html[data-theme="navy"] :is(.inp, .aop-meal-input, .aop-fs-prompt):focus-visible { outline: 2px solid #FCF3B2 !important; }
-html[data-theme="navy"] ::-webkit-scrollbar-thumb { background: #55719C; border-color: #1B2740; }
-html[data-theme="navy"] ::-webkit-scrollbar-track { background: #141D33; }
-html[data-theme="navy"] * { scrollbar-color: #55719C #141D33; }
-html[data-theme="navy"] ::selection { background: rgba(252, 243, 178, .25); color: #1B2740; }
-html[data-theme="navy"] .aop-day-strip .aop-day.is-active,
-html[data-theme="navy"] .aop-unified-tabs button.active { background: #2C3F5E; color: #FCF3B2; box-shadow: inset 0 -2px #FCF3B2; }
-html[data-theme="navy"] .aop-bottom-five button[aria-current="page"] { color: #FCF3B2; }
-html[data-theme="navy"] .aop-checkin-action.is-done { border-color: #8FBF9A; color: #8FBF9A; }
-html[data-theme="navy"] .aop-skill-pips i.on { background: #FCF3B2; box-shadow: none; }
-html[data-theme="navy"] .aop-level-lv { color: #FCF3B2; text-shadow: none; }
-html[data-theme="navy"] .aop-skills-compact .tech,
-html[data-theme="navy"] .aop-skills-meta,
-html[data-theme="navy"] .aop-skill-branch summary,
-html[data-theme="navy"] .aop-skill-name small { color: #E6C572; }
 
-/* ---------------------------------------------------------------------------
-   3) FOCUS — تمرکز بنفش  (deep indigo / violet)
-   Research-backed for personal development: indigo/violet promotes focus,
-   concentration and introspection (ideal for deep work / habit-building), while
-   a soft lavender keeps it calm and creative rather than sterile. Dark base
-   lowers eye-strain for sustained evening use.
---------------------------------------------------------------------------- */
-html[data-theme="focus"] {
-  color-scheme: dark;
-  --void: #15122B;
-  --abyss: #0F0C22;
-  --panel: #221E3D;
-  --panel2: #2A2548;
-  --line: #3A3560;
-  --line2: #5B5590;
-  --ink: #ECEAFF;
-  --mute: #A9A4CE;
-  --faint: #807AA8;
-  --blue: #B8A6F5;
-  --blue-rgb: 184, 166, 245;
-  --cyan: #B8A6F5;
-  --accent: #B8A6F5 !important;
-  --accent-rgb: 184, 166, 245 !important;
-  --color-cyan: #B8A6F5 !important;
-  --gold: #E8C77A;
-  --gold-rgb: 232, 199, 122;
-  --success: #7FC9A6;
-  --success-rgb: 127, 201, 166;
-  --warning: #E0B36B;
-  --danger: #E58AA0;
-  --danger-rgb: 229, 138, 160;
-  --system-blue: #B8A6F5;
-  --line-deep-rgb: 58, 53, 96;
-  --cyan-glow: 0 0 12px -4px rgba(184, 166, 245, .45);
-  --gold-glow: 0 0 12px -4px rgba(232, 199, 122, .35);
+/* ─────────────────────────────────────────────────────────────────────────────
+   3) DAWN — سپیدهٔ گرم   (light, research-backed)
+   Why this palette (see docs/appearance-themes.md for the sources):
+     • A warm cream canvas (~#F7F2E9, about 8% less luminance than pure white)
+       keeps daylight reading comfortable; pure white forces maximum screen
+       brightness for the same legibility, which is what makes a bright theme
+       "glare at noon and glare at midnight".
+     • One cool landmark (deep teal #0F5F5C, 7.4:1 on the canvas) against warm
+       neutrals stops the warm palette from turning to mud and gives primary
+       actions a colour that is not also the error colour.
+     • Amber #8A5A0B is kept for *emphasis/rewards*, never for errors, because
+       amber already means "warning" in this product.
+     • Red stays reserved for destructive/error states (Elliot & Maier's
+       avoidance-motivation finding), so it never doubles as decoration.
+   ───────────────────────────────────────────────────────────────────────────── */
+html[data-theme="dawn"] {
+  color-scheme: light;
+
+  --t-s0: #f7f2e9;
+  --t-s0-rgb: 247, 242, 233;
+  --t-s1: #f1eade;
+  --t-s1-rgb: 241, 234, 222;
+  --t-s2: #fffdf7;
+  --t-s2-rgb: 255, 253, 247;
+  --t-s3: #f4eee2;
+  --t-s4: #ece3d3;
+  --t-veil: rgba(45, 36, 24, .40);
+
+  --t-line: #e2d8c6;
+  --t-line-rgb: 226, 216, 198;
+  --t-line2: #cfbfa9;
+  --t-line-strong: #a8987f;
+
+  --t-ink: #2b211b;
+  --t-mute: #5c4e43;
+  --t-faint: #665848;
+  --t-on-accent: #fffdf7;
+
+  --t-glow: rgba(15, 95, 92, .22);
+  --t-grid: rgba(168, 152, 127, .15);
+  --t-grad-from: #fffdf7;
+  --t-grad-to: #f6f0e5;
+
+  --shadow-violet: #6b4f9e;
+  --accent: #0f5f5c !important;
+  --accent-rgb: 15, 95, 92 !important;
+  --color-cyan: #0f5f5c !important;
+
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+
+  --blue: #0f5f5c;
+  --blue-rgb: 15, 95, 92;
+  --cyan: #0f5f5c;
+  --system-blue: #0f5f5c;
+  --gold: #8a5a0b;
+  --gold-rgb: 138, 90, 11;
+  --success: #2e6b3a;
+  --success-rgb: 46, 107, 58;
+  --warning: #8a5a0b;
+  --danger: #a3352b;
+  --danger-rgb: 163, 53, 43;
+  --line-deep-rgb: 226, 216, 198;
+  --cyan-glow: 0 0 12px -4px rgba(15, 95, 92, .3);
+  --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
 }
-html[data-theme="focus"] .btn { background: #2A2548 !important; color: #ECEAFF !important; border-color: #5B5590 !important; }
-html[data-theme="focus"] .btn:hover:not(:disabled) { background: #332C57 !important; border-color: #B8A6F5 !important; color: #FFFFFF !important; }
-html[data-theme="focus"] .btn-primary { background: #B8A6F5 !important; color: #1A1430 !important; border-color: #9d8af0 !important; }
-html[data-theme="focus"] .btn-primary:hover:not(:disabled) { background: #C9BAFF !important; border-color: #B8A6F5 !important; }
-html[data-theme="focus"] .btn-ghost { background: transparent !important; color: #A9A4CE !important; }
-html[data-theme="focus"] .btn-ghost:hover:not(:disabled) { background: #2A2548 !important; color: #ECEAFF !important; }
-html[data-theme="focus"] .btn-danger { background: #4a2535 !important; color: #f0b6c4 !important; border-color: #bd778d !important; }
-html[data-theme="focus"] .btn-danger:hover:not(:disabled) { background: #5c2e42 !important; }
-html[data-theme="focus"] .btn-gold { background: #3a3320 !important; color: #E8C77A !important; border-color: #9e895f !important; }
-html[data-theme="focus"] :is(button, [role="button"], .btn, .aw-btn):focus-visible { outline-color: #B8A6F5 !important; }
-html[data-theme="focus"] :is(.inp, .aop-meal-input, .aop-fs-prompt) { background: #0F0C22 !important; color: #ECEAFF !important; border-color: #5B5590 !important; }
-html[data-theme="focus"] :is(input, textarea)::placeholder { color: #807AA8 !important; }
-html[data-theme="focus"] :is(.inp, .aop-meal-input, .aop-fs-prompt):focus-visible { outline: 2px solid #B8A6F5 !important; }
-html[data-theme="focus"] ::-webkit-scrollbar-thumb { background: #5B5590; border-color: #15122B; }
-html[data-theme="focus"] ::-webkit-scrollbar-track { background: #0F0C22; }
-html[data-theme="focus"] * { scrollbar-color: #5B5590 #0F0C22; }
-html[data-theme="focus"] ::selection { background: rgba(184, 166, 245, .28); color: #FFFFFF; }
-html[data-theme="focus"] .aop-day-strip .aop-day.is-active,
-html[data-theme="focus"] .aop-unified-tabs button.active { background: #2A2548; color: #B8A6F5; box-shadow: inset 0 -2px #B8A6F5; }
-html[data-theme="focus"] .aop-bottom-five button[aria-current="page"] { color: #B8A6F5; }
-html[data-theme="focus"] .aop-checkin-action.is-done { border-color: #7FC9A6; color: #7FC9A6; }
-html[data-theme="focus"] .aop-skill-pips i.on { background: #B8A6F5; box-shadow: none; }
-html[data-theme="focus"] .aop-level-lv { color: #B8A6F5; text-shadow: none; }
-html[data-theme="focus"] .aop-skills-compact .tech,
-html[data-theme="focus"] .aop-skills-meta,
-html[data-theme="focus"] .aop-skill-branch summary,
-html[data-theme="focus"] .aop-skill-name small { color: #C9BAFF; }
 
 /* =============================================================================
-   APPEARANCE section UI (injected into Settings by appearance.js)
-   Self-contained styles — does NOT rely on Tailwind JIT utilities, so they are
-   guaranteed to exist regardless of the compiled stylesheet.
+   The palette contract is complete above. The rest of this file is the
+   APPEARANCE panel shown in Settings → ظاهر سیستم, plus the few component
+   rules that genuinely differ per light/dark (clip-path shapes are kept).
    ========================================================================== */
-.aop-appearance-section { padding: 14px; margin-bottom: 14px; }
 
+/* Light themes keep the angular frames but need their own surfaces so that
+   the bundled Tailwind utility classes (bg-panel, bg-abyss, …) resolve. */
+html[data-theme="sage"],
+html[data-theme="dawn"],
+html[data-theme="navy"] {
+  --color-void: var(--t-s0);
+  --color-abyss: var(--t-s1);
+  --color-panel: var(--t-s2);
+  --color-panel2: var(--t-s3);
+  --color-line: var(--t-line);
+  --color-line2: var(--t-line2);
+  --color-ink: var(--t-ink);
+  --color-mute: var(--t-mute);
+  --color-gold: var(--gold);
+  --color-danger: var(--danger);
+  --color-cyan: var(--accent);
+  --color-blue: var(--accent);
+}
+
+html, body { background-color: var(--t-s0); color: var(--t-ink); }
+
+/* The dashboard hero photo is a dark, moody render that reads as a grey slab
+   under a light palette. Fade it on the light themes (and desaturate it a
+   little on navy so the sand accent stays the loudest thing on the card). */
+html[data-theme="sage"] .aop-hero-bg,
+html[data-theme="dawn"] .aop-hero-bg {
+  opacity: .07 !important;
+  filter: saturate(.55) contrast(.9) brightness(1.15);
+}
+html[data-theme="navy"] .aop-hero-bg { opacity: .34 !important; }
+html[data-theme="system"] .aop-hero-bg { opacity: .5; }
+
+/* Cards drop a heavy black drop-shadow on the light palettes; a tinted, much
+   softer shadow keeps the same depth without the grey halo. */
+html[data-theme="sage"] .frame,
+html[data-theme="dawn"] .frame {
+  box-shadow: 0 6px 18px rgba(44, 53, 42, .07), 0 1px 2px rgba(44, 53, 42, .06) !important;
+}
+html[data-theme="dawn"] .frame {
+  box-shadow: 0 6px 18px rgba(60, 44, 26, .08), 0 1px 2px rgba(60, 44, 26, .06) !important;
+}
+
+html[data-theme] .frame {
+  background: linear-gradient(180deg, var(--t-grad-from), var(--t-grad-to));
+  border-color: var(--t-line);
+}
+html[data-theme] .hair { border-color: var(--t-line); }
+
+/* Buttons and inputs. These rules must beat system-shadow.css and
+   calm-controls.css, which are loaded *after* this file, so they carry
+   !important plus the theme attribute for specificity. */
+html[data-theme] .btn,
+html[data-theme] .aw-btn {
+  background: var(--t-s2) !important;
+  border-color: var(--t-line-strong) !important;
+  color: var(--t-ink) !important;
+}
+html[data-theme] .btn:hover:not(:disabled),
+html[data-theme] .aw-btn:hover:not(:disabled) {
+  background: var(--t-s4) !important;
+  border-color: var(--accent) !important;
+  color: var(--t-ink) !important;
+}
+html[data-theme] .btn-primary,
+html[data-theme] .aw-btn-primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--t-on-accent) !important;
+}
+/* «امروز» is an accent-tinted chip: the accent used *on* the tint must be the
+   deeper one, otherwise it sits at ~4.3:1 */
+html[data-theme] .aop-day-today {
+  color: var(--t-on-accent) !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+html[data-theme] .aop-day-today:hover,
+html[data-theme] .aop-day-today:focus-visible {
+  color: var(--t-on-accent) !important;
+  border-color: var(--t-line-strong) !important;
+  filter: brightness(1.1);
+}
+
+html[data-theme] .btn-primary:hover:not(:disabled),
+html[data-theme] .aw-btn-primary:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--t-on-accent) !important;
+  filter: brightness(1.08);
+}
+html[data-theme] .btn-ghost { background: transparent !important; color: var(--t-mute) !important; border-color: var(--t-line) !important; }
+html[data-theme] .btn-ghost:hover:not(:disabled) { background: var(--t-s4) !important; color: var(--t-ink) !important; }
+html[data-theme] .btn-danger { background: transparent !important; border-color: var(--danger) !important; color: var(--danger) !important; }
+
+html[data-theme] :is(.inp, .aop-meal-input, .aop-fs-prompt) {
+  background: var(--t-s3) !important;
+  border-color: var(--t-line2) !important;
+  color: var(--t-ink) !important;
+}
+html[data-theme] :is(input, textarea)::placeholder { color: var(--t-faint) !important; }
+html[data-theme] :is(.inp, .aop-meal-input, .aop-fs-prompt):focus-visible {
+  border-color: var(--accent) !important;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+html[data-theme] select.inp option { background: var(--t-s2); color: var(--t-ink); }
+
+/* The console grid was drawn with the dark shell's line colour; on paper it
+   must be a tint of the theme's own line, not a grey wash. */
+html[data-theme] .console-bg {
+  background-image:
+    radial-gradient(120% 60% at 80% -10%, var(--t-glow) 0%, transparent 60%),
+    radial-gradient(90% 50% at 0% 0%, var(--t-glow) 0%, transparent 55%),
+    linear-gradient(var(--t-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--t-grid) 1px, transparent 1px);
+}
+
+html[data-theme] :is(button, [role="button"], .btn, .aw-btn, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html[data-theme] ::-webkit-scrollbar-track { background: var(--t-s1); }
+html[data-theme] ::-webkit-scrollbar-thumb { background: var(--t-line2); border-color: var(--t-s1); }
+html[data-theme] * { scrollbar-color: var(--t-line2) var(--t-s1); }
+html[data-theme] ::selection { background: var(--t-glow); color: var(--t-ink); }
+
+/* Text drawn with the Tailwind opacity modifiers (text-gold/80, text-cyan/75,
+   …) is a colour-mix against transparent, so it stays at the *dark theme's*
+   contrast on a light canvas. Recompose those translucent labels against the
+   surface instead; the result keeps the intended emphasis step and is legible
+   in every theme. */
+html[data-theme] :is(.text-gold\/80, .text-gold\/75, .text-gold\/70) {
+  color: color-mix(in srgb, var(--gold) 78%, var(--t-ink)) !important;
+}
+html[data-theme] :is(.text-cyan\/75, .text-cyan\/70, .text-cyan\/60, .text-cyan\/50) {
+  color: color-mix(in srgb, var(--accent) 96%, var(--t-ink)) !important;
+}
+html[data-theme] :is(.text-mute\/70, .text-mute\/60, .text-mute\/50, .text-mute\/40) {
+  color: var(--t-mute) !important;
+}
+html[data-theme] :is(.text-danger\/80, .text-danger\/70) {
+  color: color-mix(in srgb, var(--danger) 96%, var(--t-ink)) !important;
+}
+
+/* Muted chip labels («فروشگاه», «۷ روز», «حالت انتخاب») sit on a faint accent
+   tint; the muted step drops them to ~3.5:1 there, so they take the ink step. */
+html[data-theme] .num.inline-flex { color: var(--t-ink) !important; }
+
+/* Text inside the (accent-tinted) magic-box cells: the hint and the caption
+   below the board must never drop under the text ratio on that tint. */
+html[data-theme] .aop-magic-cell small,
+html[data-theme] .aop-magic-cell .aop-magic-cell-hint { color: var(--t-ink) !important; opacity: .86; }
+html[data-theme] .aop-magicbox small { color: var(--t-ink) !important; opacity: .86; }
+
+/* Ghost figures: `text-ink` on a translucent shell is the *soft* reading, and
+   the token mapping had turned the ghost statistic "۰٪" into full ink. Ghost
+   numbers belong at the muted step; real numbers keep --t-ink. */
+html[data-theme] .num.text-ink { color: var(--t-mute) !important; }
+/* An empty-state gauge ("۰٪") is not a headline figure: keep it at the muted
+   step so it stops shouting in the accent colour on paper themes. */
+html[data-theme] :is(.num.text-2xl, .num.text-xl, .num.text-3xl).text-gold[class] { color: var(--t-mute) !important; }
+
+/* A translucent hair-cell ("hair bg-[#070b14]/60") sits on the card. On a
+   light theme the dark veil turned it into a grey slab that no longer matched
+   the palette; use the theme's own nested surface instead. */
+html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
+  background-color: var(--t-s4) !important;
+}
+
+/* =============================================================================
+   APPEARANCE panel (rendered into the real Settings page)
+   Self-contained: no Tailwind JIT utilities, so it cannot break if the
+   compiled stylesheet changes.
+   ========================================================================== */
+.aop-appearance {
+  --ap-radius: 12px;
+}
+/* nested inside the Settings APPEARANCE card: no card chrome of its own */
+.frame > .aop-appearance { margin-top: 2px; }
 .aop-appearance-head {
   display: flex;
   align-items: flex-end;
@@ -233,41 +488,50 @@ html[data-theme="focus"] .aop-skill-name small { color: #C9BAFF; }
   text-transform: uppercase;
   font-size: 12px;
   color: var(--accent);
+  direction: ltr;
+  text-align: start;
 }
 .aop-appearance-title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--ink);
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--t-ink);
   line-height: 1.3;
 }
 .aop-appearance-desc {
   margin: 8px 0 12px;
   font-size: 12px;
   line-height: 1.85;
-  color: var(--mute);
+  color: var(--t-mute);
 }
 
 .aop-appearance-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* the Settings page is a 2-column grid, so three cards must fit in a narrow
+     column: two per row, the third spans both */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  align-items: stretch;
 }
-@media (max-width: 560px) {
+.aop-appearance-card:nth-child(3) { grid-column: 1 / -1; }
+@media (max-width: 520px) {
   .aop-appearance-grid { grid-template-columns: 1fr; }
+  .aop-appearance-card:nth-child(3) { grid-column: auto; }
 }
 
 .aop-appearance-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
   text-align: start;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 10px;
+  border-radius: var(--ap-radius);
   cursor: pointer;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  background: var(--t-s3);
+  border: 1px solid var(--t-line2);
+  color: var(--t-ink);
   font: inherit;
   transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
 }
@@ -276,48 +540,79 @@ html[data-theme="focus"] .aop-skill-name small { color: #C9BAFF; }
 .aop-appearance-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aop-appearance-card.is-selected {
   border-color: var(--accent);
-  background: rgba(var(--accent-rgb), .10);
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.aop-appearance-swatches { display: flex; gap: 5px; }
-.aop-appearance-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid rgba(128, 128, 128, .35);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+/* miniature live preview of the theme, drawn from that theme's own swatches */
+.aop-appearance-preview {
+  position: relative;
+  display: block;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, .32);
 }
+.aop-appearance-preview i {
+  position: absolute;
+  display: block;
+  border-radius: 3px;
+}
+.aop-appearance-preview .ap-bar   { inset-block-start: 5px; inset-inline: 5px; height: 7px; }
+.aop-appearance-preview .ap-card  { inset-block-start: 16px; inset-inline: 5px; height: 14px; }
+.aop-appearance-preview .ap-dot   { inset-block-start: 34px; inset-inline-start: 5px; width: 18px; height: 7px; }
+.aop-appearance-preview .ap-dot2  { inset-block-start: 34px; inset-inline-start: 27px; width: 10px; height: 7px; }
 
 .aop-appearance-check {
   position: absolute;
-  top: 9px;
-  inset-inline-end: 9px;
-  width: 20px;
-  height: 20px;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: none;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   background: var(--accent);
-  color: #fff;
+  color: var(--t-on-accent);
 }
 .aop-appearance-card.is-selected .aop-appearance-check { display: flex; }
 
-.aop-appearance-card-name { font-size: 13px; font-weight: 700; color: var(--ink); }
-.aop-appearance-card-desc { font-size: 12px; line-height: 1.7; color: var(--mute); }
+.aop-appearance-swatches { display: flex; gap: 4px; }
+.aop-appearance-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, .35);
+}
+
+.aop-appearance-card-name { font-size: 12.5px; font-weight: 700; color: var(--t-ink); }
+.aop-appearance-card-desc { font-size: 11.5px; line-height: 1.7; color: var(--t-mute); }
+/* third card spans the row: give it the wide layout so the text does not
+   stretch to an unreadable line length */
+.aop-appearance-card:nth-child(3) {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  grid-template-areas: "preview name" "preview desc";
+  gap: 2px 10px;
+  align-items: center;
+}
+.aop-appearance-card:nth-child(3) .aop-appearance-preview { grid-area: preview; height: 58px; }
+.aop-appearance-card:nth-child(3) .aop-appearance-swatches { display: none; }
+.aop-appearance-card:nth-child(3) .aop-appearance-card-name { grid-area: name; align-self: end; }
+.aop-appearance-card:nth-child(3) .aop-appearance-card-desc { grid-area: desc; align-self: start; }
 
 .aop-appearance-reset {
-  margin-top: 12px;
+  margin-top: 10px;
   background: transparent;
   border: 0;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
-  color: var(--mute);
+  color: var(--t-mute);
   text-decoration: underline;
   padding: 4px 0;
 }
-.aop-appearance-reset:hover { color: var(--ink); }
+.aop-appearance-reset:hover { color: var(--t-ink); }
+.aop-appearance-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
