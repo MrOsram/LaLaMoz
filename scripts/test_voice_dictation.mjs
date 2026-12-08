@@ -19,8 +19,10 @@ const begin=control.slice(control.indexOf('function beginDictation'),control.ind
 assert.ok(begin.length>0,'beginDictation پیدا نشد');
 assert.ok(!/if\(!active\)\{feedback\('ابتدا فرمان صوتی/.test(begin),
   'دکمهٔ دیکته نباید در حالت خاموش فقط میکروفون را روشن کند (کلیک دوم لازم می‌شد)');
-assert.ok(begin.indexOf('dictation={el,scope}')<begin.indexOf("new Event('aop:voice-open')"),
+const voiceOpenEvent=begin.search(/new (?:CustomEvent|Event)\('aop:voice-open'/);
+assert.ok(voiceOpenEvent>0&&begin.indexOf('dictation={el,scope}')<voiceOpenEvent,
   'دیکته باید پیش از روشن‌کردن میکروفون مسلح شود تا گفتارِ این فاصله فرمان سایت نشود');
+assert.ok(begin.includes('preserveFocus:true'),'شروع دیکته باید فوکوس فیلد را حفظ کند');
 assert.ok(begin.includes('endDictation(')&&/manualMode\?/.test(begin),
   'اگر میکروفون/تشخیص گفتار در دسترس نبود، دیکته باید با پیام روشن تمام شود');
 console.log('voice dictation insertion, numbers, sensitive fields, and single-tap start: OK');
