@@ -23,6 +23,7 @@ import io
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -76,7 +77,7 @@ def _load_stt():
                 t0 = time.time()
                 # Use as many cores as the box has (capped) so a single clip decodes faster;
                 # the STT semaphore already limits concurrent transcriptions to one.
-                _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
+                _cpu_threads = max(1, min(os.cpu_count() or 2, 2))
                 model = WhisperModel(
                     STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
                 )
@@ -119,6 +120,17 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             # Wider beam than the previous greedy search (beam_size=1) consistently improves
             # Persian transcription accuracy at a small CPU cost.
             beam_size=5,
+            best_of=3,
+            no_speech_threshold=0.55,
+            log_prob_threshold=-1.0,
+            compression_ratio_threshold=2.4,
+            # VAD is deliberately a little more sensitive for short Persian commands.
+            vad_parameters={
+                "threshold": 0.35,
+                "min_speech_duration_ms": 100,
+                "min_silence_duration_ms": 250,
+                "speech_pad_ms": 280,
+            },
             # Re-enable faster-whisper's confidence fallback. If the first greedy pass looks
             # low-confidence (high compression ratio / low log-prob), it re-decodes at higher
             # temperatures. This recovers hard or noisy utterances without slowing down clean
@@ -128,7 +140,12 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             condition_on_previous_text=False,
             # Anchor decoding to this app's Persian command domain so common words/commands
             # are spelled the way the rest of the app expects them.
-            initial_prompt="رونویسی گفتار فارسی فرمان‌های برنامهٔ لالاموز است.",
+            initial_prompt=(
+                "گفتار فارسی معیار ایران. رونویسی دقیق فرمان‌های نرم‌افزار لالاموز، "
+                "نام بخش‌ها و دکمه‌ها: خانه، سلامت، تمرین، اهداف، نقشه ذهنی، "
+                "ماموریت، بازیکن، مهارت، تنظیمات، آرمان، دیکته و توقف شنیدن. "
+                "اعداد، نام‌ها و واژه‌ها را حذف یا خلاصه نکن."
+            ),
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(parts).strip()
@@ -259,10 +276,21 @@ def _espeak_synth_wav(text: str) -> bytes:
     return buf.getvalue()
 
 
+def _prepare_persian_tts(text: str) -> str:
+    """Normalize Persian orthography and sentence breaks before local synthesis."""
+    value = str(text or "").replace("\u0640", "").replace("\u200f", "").replace("\u200e", "")
+    value = value.replace("ي", "ی").replace("ى", "ی").replace("ك", "ک")
+    value = value.replace("\r", " ").replace("\n", "، ")
+    value = value.replace("...", "…")
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\s*([،؛:؟.!])\s*", r"\1 ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
 def _piper_synth_wav(voice, text: str) -> bytes:
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        voice.synthesize_wav(text, wf)
+        voice.synthesize_wav(_prepare_persian_tts(text), wf)
     return buf.getvalue()
 
 
@@ -357,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
                     "error": stt.get("error"),
                 },
                 "tts": {
-                    "available": tts_engine is not None or True,  # espeak همیشه در دسترس است
+                    "available": tts_engine in ("piper", "espeak-ng") or _tts.get("engine") is None,
                     "engine": tts_engine,
                     "voice": tts_voice,
                     "error": _tts.get("error"),
