@@ -20,9 +20,9 @@ assert.equal(boot.querySelector('.aop-boot-slow').getAttribute('aria-hidden'),'t
 // nothing but the tiny gate blocks rendering
 // only the fullscreen gate may block: everything else defers, asyncs or is a module
 const scripts=[...d.querySelectorAll('head script[src]')];
-assert.equal(scripts.length,11,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
+assert.equal(scripts.length,12,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
 const blocking=scripts.filter(s=>!s.hasAttribute('defer')&&!s.hasAttribute('async')&&s.type!=='module').map(s=>s.getAttribute('src'));
-assert.deepEqual(blocking,['./assets/js/fullscreen-gate.js?v=20'],'unexpected render-blocking script');
+assert.deepEqual(blocking,['./assets/js/fullscreen-gate.js?v=26'],'unexpected render-blocking script');
 for (const s of scripts) {
   if (s.type==='module') continue;
   assert.ok(s.hasAttribute('defer')||s.hasAttribute('async')||s.getAttribute('src').includes('fullscreen-gate'),
