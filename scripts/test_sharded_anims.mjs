@@ -105,7 +105,9 @@ function makeEnv({ storageBlocked = false } = {}) {
   }
   vm.createContext(ctx);
   vm.runInContext(PRELUDE + loader + '\n;globalThis.__api={ensureLottie,ensureAnimations,ensureShard,shardOf,ensureLottieIndex,lottieCache,warmWorkoutAnimations,loadWorkoutDataImmediate,shapeData};', ctx, { filename: 'loader.js' });
-  return { ctx, requests, api: ctx.__api };
+  const api = ctx.__api;
+  api.ctx = ctx;   /* the harness itself, for tests that need to inject page state */
+  return { ctx, requests, api };
 }
 
 const index = (() => {
@@ -183,6 +185,23 @@ assert.ok(idsA.length >= 2 && idsB.length >= 2, 'each shard should hold several 
   const ok = await api.ensureShard(999);
   assert.equal(ok, null, 'an out-of-range shard must be a quiet null');
   assert.ok(Array.isArray(ctx.AopWorkoutLottieIndex) || Array.isArray(ctx.window.AopWorkoutLottieIndex));
+}
+
+/* ── warm-up first: the module adopts its in-flight request, never re-fetching ── */
+{
+  const { api, requests } = makeEnv();
+  let resolveText;
+  const text = readFileSync(join(ROOT, 'assets/data/workout-core.js'), 'utf8');
+  /* stand in for the idle warm-up: one request, not yet finished */
+  api.ctx.AopWorkoutCoreFetch = new Promise((r) => { resolveText = r; });
+  const pending = api.loadWorkoutDataImmediate();
+  const afterStart = requests.filter((u) => /workout-core/.test(u)).length;
+  assert.equal(afterStart, 0, 'the module must not start a second request while the warm-up has one in flight');
+  resolveText(text);
+  const data = await pending;
+  assert.ok(data && data.plans && Object.keys(data.plans).length >= 25, 'the adopted request must still shape the plans');
+  assert.ok(api.ctx.window.AopWorkoutData && api.ctx.window.AopWorkoutData.exercises, 'the adopted payload becomes the in-memory data');
+  assert.equal(requests.filter((u) => /workout-core/.test(u)).length, 0, 'adopting must not add a request');
 }
 
 /* ── workout data: fetched as JSON (same bytes), shaped like the script path ── */

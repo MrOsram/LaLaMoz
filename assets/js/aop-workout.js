@@ -509,21 +509,37 @@
       if (text.length <= CORE_COPY_MAX) window.localStorage.setItem(CORE_COPY_KEY, text);
     } catch (_) { /* private mode/quota: the HTTP cache still serves the file */ }
   }
+  function finishCore(raw) {
+    window.AopWorkoutData = raw;
+    publishCore(raw);
+    return shapeData(raw);
+  }
   function startCoreFetch() {
-    const request = withTimeout(fetchChunk(CORE_URL, extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
-      .then((raw) => {
-        window.AopWorkoutData = raw;
-        publishCore(raw);
-        return shapeData(raw);
-      })
-      .catch(() => {
-        coreFetchPromise = null;   // a retry may try again; the script path is next
-        return loadWorkoutData();
+    const shared = window.AopWorkoutCoreFetch;
+    let request;
+    /* If the idle warm-up already started this exact request, adopt it — the
+       dataset must never be downloaded twice. Its promise resolves to the raw
+       text; ours resolves to the decorated shape. */
+    if (shared && typeof shared.then === 'function' && !shared.__aopOwnCore) {
+      request = shared.then((payload) => {
+        if (window.AopWorkoutData && window.AopWorkoutData.exercises) return shapeData(window.AopWorkoutData);
+        const raw = typeof payload === 'string' ? extractWorkoutData(payload) : payload;
+        if (!raw || !raw.exercises) throw new Error('EMPTY_WORKOUT_DATA');
+        return finishCore(raw);
       });
-    coreFetchPromise = request;
-    /* hand the raw promise to the idle warm-up so it waits instead of fetching again */
-    try { window.AopWorkoutCoreFetch = request; } catch (_) {}
-    return request;
+    } else {
+      request = withTimeout(fetchChunk(CORE_URL, extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
+        .then(finishCore);
+    }
+    const pending = request.catch(() => {
+      coreFetchPromise = null;   // a retry may try again; the script path is next
+      return loadWorkoutData();
+    });
+    try { pending.__aopOwnCore = true; } catch (_) { /* frozen promise: harmless */ }
+    coreFetchPromise = pending;
+    /* hand our own promise to the idle warm-up so it waits instead of fetching again */
+    try { window.AopWorkoutCoreFetch = pending; } catch (_) {}
+    return pending;
   }
   function loadWorkoutDataImmediate() {
     if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(shapeData(window.AopWorkoutData));
