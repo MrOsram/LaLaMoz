@@ -530,17 +530,19 @@
 
     voiceFor(lang) {
       const list = this.voices || [];
-      const prefix = lang === 'fa' ? 'fa' : 'en';
+      const prefix = String(lang || 'fa').toLowerCase().split('-')[0];
       const byLang = list.find((v) => String(v.lang || '').toLowerCase().indexOf(prefix) === 0);
       if (byLang) return byLang;
-      const byName = list.find((v) => new RegExp(lang === 'fa' ? 'persian|farsi|\\bfa\\b' : 'english|\\ben\\b', 'i').test(String(v.name || v.voiceURI || '')));
-      if (byName) return byName;
-      /* last resort: any voice exists — let the device pick its default voice for this lang tag */
-      return null;
+      const names = {
+        fa: 'persian|farsi|\\bfa\\b', en: 'english', fr: 'french',
+        de: 'german', es: 'spanish', ar: 'arabic', ru: 'russian',
+        tr: 'turkish', zh: 'chinese', ja: 'japanese', it: 'italian',
+      };
+      const pattern = names[prefix] || ('\\b' + prefix + '\\b');
+      const byName = list.find((v) => new RegExp(pattern, 'i').test(String(v.name || v.voiceURI || '')));
+      return byName || null;
     }
 
-    // Always try the device voice first (it handles en everywhere and fa on hosts with a Persian/Arabic voice
-    // or a default voice that approximates it); only fall through to the cloud TTS if device playback fails.
     canUseDevice(lang) {
       if (!HAS_SPEECH) return false;
       if (lang !== 'fa') return true;
@@ -562,7 +564,10 @@
       }
       this.queue.push({
         text: clean,
-        lang: opts.lang === 'en' ? 'en' : 'fa',
+        lang: (() => {
+          const code = String(opts.lang || 'fa').trim().toLowerCase().split('-')[0];
+          return /^[a-z]{2}$/.test(code) ? code : 'fa';
+        })(),
         onStart: opts.onStart || null,
         started: false,
       });
@@ -615,8 +620,7 @@
         }
       }
 
-      /* سرویس ابری فقط آخرین fallback است؛ برای فارسی هرگز جلوتر از Piper نیست. */
-      if (!ok && gen === this.gen) ok = await this.speakCloud(text, item, gen);
+      /* حریم خصوصی: متن گفتار به سرویس TTS ثالث فرستاده نمی‌شود؛ Piper محلی اولویت دارد. */
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
@@ -648,7 +652,8 @@
         } catch (e) { /* ignore */ }
         const utter = new window.SpeechSynthesisUtterance(text);
         const voice = this.voiceFor(item.lang);
-        utter.lang = item.lang === 'fa' ? 'fa-IR' : 'en-US';
+        const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
+        utter.lang = locales[item.lang] || item.lang;
         if (voice) utter.voice = voice;
         utter.rate = this.rate;
         utter.volume = 1;
@@ -755,26 +760,10 @@
           URL.revokeObjectURL(url);
         }
       } catch (e) {
-        /* no secret or user text is logged; keep the cloud fallback available */
+        /* no secret or user text is logged; remote TTS fallback is disabled for privacy */
         this.localTtsFailureUntil = Date.now() + 15000;
         return false;
       }
-    }
-
-    async speakCloud(text, item, gen) {
-      const tl = item.lang === 'fa' ? 'fa' : 'en';
-      const q = encodeURIComponent(text);
-      const urls = [
-        `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=tw-ob`,
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=gtx`,
-      ];
-      for (let i = 0; i < urls.length; i += 1) {
-        if (gen !== this.gen) return false;
-        // eslint-disable-next-line no-await-in-loop
-        const ok = await this.playUrl(urls[i], item);
-        if (ok) return true;
-      }
-      return false;
     }
 
     playUrl(url, item) {
