@@ -228,7 +228,7 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
     def attempt(key, model):
         lease_token = pool.reserve(
             key,
-            max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+            max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
             lease_seconds=float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30) + 10.0,
         )
         if lease_token is None:
@@ -572,7 +572,7 @@ def _proxy(request, path: str, method: str):
             if key and not client_key:
                 lease_token = pool.reserve(
                     key,
-                    max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+                    max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
                     lease_seconds=total + 10.0,
                 )
                 if lease_token is None:
