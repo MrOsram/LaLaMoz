@@ -518,7 +518,7 @@ class AiProxyTests(TestCase):
         with self._settings(AI_STT_MAX_AUDIO_BYTES=16):
             bad = anon.post(
                 "/api/v1/ai/transcribe/",
-                {"audio": SimpleUploadedFile("bad.bin", b"not-an-audio-file", content_type="application/octet-stream")},
+                {"audio": SimpleUploadedFile("bad.bin", b"bad-audio-data", content_type="application/octet-stream")},
                 format="multipart",
             )
             large = anon.post(
