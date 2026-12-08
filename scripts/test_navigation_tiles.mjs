@@ -2,6 +2,7 @@
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
      - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 5 minis (یکی «نصب برنامه»), every control has an accessible name & svg glyph
+     - هر ابزار در یک ردیف، تمام‌ارتفاع: هدف لمسی ≥۴۴px برای همهٔ ۵ ابزار
      - «تعهد روزانه» کارتِ قفل‌شدهٔ جای «کارنامهٔ من» است و پیام به‌روزرسانی را نشان می‌دهد
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
@@ -76,6 +77,7 @@ try{
    assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
    for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}
+   for(const g of geometry.miniGeo){assert(g.w>=44&&g.h>=44,`tool target too small: ${JSON.stringify(g)}`);}
    // focus trap: Tab from last enabled control wraps to the first, Shift+Tab back
    await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];b[b.length-1].focus();});
    await page.keyboard.press('Tab');
