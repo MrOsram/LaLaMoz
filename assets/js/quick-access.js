@@ -162,10 +162,11 @@
             '<span class="aop-qa-card-t">جعبهٔ جادویی</span>' +
             '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
           '</button>' +
-          '<button type="button" class="aop-qa-card" data-go="commitment" aria-label="تعهد روزانه">' +
+          '<button type="button" class="aop-qa-card aop-qa-card--locked" data-go="commitment" aria-label="تعهد روزانه؛ قفل است و در به‌روزرسانی بعدی اضافه می‌شود" aria-disabled="true">' +
             '<span class="aop-qa-card-veil" aria-hidden="true"></span>' +
+            '<span class="aop-qa-card-lock" aria-hidden="true">' + svg('lock', 17) + '</span>' +
             '<span class="aop-qa-card-t">تعهد روزانه</span>' +
-            '<span class="aop-qa-card-s">قرار امروز، بدون جریمهٔ خودکار</span>' +
+            '<span class="aop-qa-card-s">قفل؛ در به‌روزرسانی بعدی</span>' +
           '</button>' +
         '</section>' +
 

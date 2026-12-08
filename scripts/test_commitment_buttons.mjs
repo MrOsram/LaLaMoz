@@ -140,7 +140,7 @@ doc.documentElement.appendChild(doc.body);
 
 
 /* ── پاسخ‌های سرور قلابی: همان شکل واقعی API تعهد ── */
-function makeEnv(overrides = {}) {
+function makeEnv(overrides = {}, featureEnabled = true) {
   const calls = [];
   const routes = {
     'GET /intro/': { title: 'به قولی که به خودت دادی پایبند بمون!', body: 'متن تعهد',
@@ -178,7 +178,8 @@ function makeEnv(overrides = {}) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(source, sandbox);
+  const runtimeSource = featureEnabled ? source.replace('var FEATURE_ENABLED = false;', 'var FEATURE_ENABLED = true;') : source;
+  vm.runInContext(runtimeSource, sandbox);
   return { api: sandbox.AOPCommitment, calls, sandbox, doc };
 }
 
@@ -306,5 +307,15 @@ const buttons = () => panel().querySelectorAll('.aop-commit-btn');
     'commitment-daily.js must not poll with setInterval');
 }
 
-console.log('PASS — commitment buttons: decline/accept/issue reach the API once, '
-  + 'Escape works, listeners do not stack, panel stays above Quick Access');
+/* ── ۸) قفل انتشار: مسیرهای عمومی نه پنل باز می‌کنند و نه API صدا می‌زنند ── */
+{
+  const { api, calls } = makeEnv({}, false);
+  assert.equal(api.open(), false, 'locked commitment must refuse to open');
+  assert.equal(api.issueToday(), false, 'locked commitment must refuse invoice issuance');
+  assert.deepEqual(calls, [], 'locked commitment must not call the API');
+  const notice = doc.getElementById('aop-commit-locked-notice');
+  assert.ok(notice, 'attempting to open must explain that the feature is locked');
+  assert.match(notice.textContent, /به‌روزرسانی بعدی/);
+}
+
+console.log('PASS — commitment buttons: core actions, focus/listener guards, and locked release gate');

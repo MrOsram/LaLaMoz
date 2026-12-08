@@ -17,6 +17,9 @@
   "use strict";
 
   var API = "/api/v1/commitments";
+  /* این قابلیت تا انتشار به‌روزرسانی بعدی قفل است؛ برای فعال‌سازی مقدار را تغییر دهید. */
+  var FEATURE_ENABLED = false;
+  var lockedNoticeTimer = null;
   var state = {
     open: false,
     step: "intro", // intro | confirm | invoice | invoice-confirm | home | done
@@ -998,7 +1001,30 @@
 
   /* -------------------------------------------------------------- public API */
 
+  function showLockedNotice() {
+    var notice = document.getElementById("aop-commit-locked-notice");
+    if (!notice) {
+      notice = el("div", {
+        id: "aop-commit-locked-notice",
+        class: "aop-commit-locked-notice",
+        role: "status",
+        "aria-live": "polite",
+        text: "تعهد روزانه قفل است و در به‌روزرسانی بعدی اضافه می‌شود.",
+      });
+      document.body.appendChild(notice);
+    }
+    if ((" " + notice.className + " ").indexOf(" is-visible ") === -1) {
+      notice.className += " is-visible";
+    }
+    if (lockedNoticeTimer) window.clearTimeout(lockedNoticeTimer);
+    lockedNoticeTimer = window.setTimeout(function () {
+      notice.className = (" " + notice.className + " ").replace(" is-visible ", " ").trim();
+      lockedNoticeTimer = null;
+    }, 3200);
+  }
+
   function open(options) {
+    if (!FEATURE_ENABLED) { showLockedNotice(); return false; }
     var opt = options || {};
     lastFocus = document.activeElement;
     state.open = true;
@@ -1052,6 +1078,7 @@
   }
 
   function issueToday() {
+    if (!FEATURE_ENABLED) { showLockedNotice(); return false; }
     state.open = true;
     state.step = "invoice";
     state.loading = true;
