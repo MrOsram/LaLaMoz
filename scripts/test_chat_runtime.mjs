@@ -150,3 +150,5 @@ await page.waitForFunction(()=>document.querySelector('.aop-text table'));
 if(errors.length)throw new Error(errors.join('\n'));
 await browser.close();server.close();
 console.log('PASS — repeated chat/tool writes, invalid/unknown tool rejection, markdown/math typing and clearing without hook faults');
+
+// CI trigger for private same-origin AI proxy browser tests.
