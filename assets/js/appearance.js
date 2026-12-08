@@ -185,16 +185,33 @@
     });
   }
 
+  /* The settings dialog is owned by React, which removes any DOM node it does
+     not manage. A trailing node (LAST child of the dialog) is the React-safe
+     spot; a watchdog then keeps re-asserting the section while Settings is open
+     so it survives every re-render. */
+  var watchdog = null;
+  function startWatchdog() {
+    if (watchdog) return;
+    watchdog = setInterval(ensureInjected, 350);
+  }
+  function stopWatchdog() {
+    if (watchdog) { clearInterval(watchdog); watchdog = null; }
+  }
+
   function ensureInjected() {
     var headEl = document.querySelector(".aop-settings-head");
-    if (!headEl) return; /* settings dialog not open */
+    if (!headEl) { stopWatchdog(); return; } /* settings dialog not open */
     var dialog = headEl.closest('[role="dialog"]');
-    if (!dialog) return;
+    if (!dialog) { stopWatchdog(); return; }
+    startWatchdog();
     if (dialog.querySelector("." + SECTION_CLASS)) { syncSelection(); return; }
+    /* Insert right after the settings header so it is visible without scrolling.
+       A trailing/leading alien can be pulled mid-reconcile by React, but the
+       watchdog (below) re-asserts the section on every Settings re-render. */
     headEl.after(buildSection());
   }
 
-  /* React owns the settings dialog; re-inject whenever it mounts or re-renders.
+  /* React owns the settings dialog; re-inject on mount/re-render.
      The observer is created after <body> exists (this file runs in <head>). */
   var watching = false;
   function startWatching() {
