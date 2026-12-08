@@ -41,7 +41,7 @@ assert(tts.includes('forceAudio: opts.forceAudio === true'));
 assert(tts.includes('this.muted && !item.forceAudio'));
 assert(tts.includes('decodeAudioData') && tts.includes('createBufferSource'),'Piper audio should use the unlocked Web Audio context');
 assert(chatTts.includes('speakVoiceReply:') && chatTts.includes('forceAudio: true'));
-assert.match(voiceCss,/\.vc-panel\{[^}]*top:50%[^}]*left:50%/);
+assert.match(voiceCss,/\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/,'voice modal must use centered intrinsic-size geometry');
 assert.match(voiceCss,/max-height:min\(82dvh,720px\)/);
 await assert.rejects(access(new URL('assets/js/voice-plan.js',root)),{code:'ENOENT'});
 console.log('voice interpretation is local; audio uses same-origin Whisper with CSRF and no external STT: OK');
