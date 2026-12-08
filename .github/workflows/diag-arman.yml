@@ -93,6 +93,30 @@ jobs:
           ls -la /opt/aop/shared/ 2>&1 | head -14
           echo "==diagfile tail=="
           tail -c 500 /opt/aop/shared/arman-diag.log 2>&1 | tr '\n' '|' | cut -c1-500
+          echo "==10 listeners80/443 =="
+          ss -tlnp 2>/dev/null | grep -E ':(80|443)[[:space:]]' | awk '{print $1,$4,$6}' | head -6
+          echo "==11 nginx effective TLS/limits =="
+          /usr/sbin/nginx -T 2>/dev/null | grep -aE 'ssl_protocols|ssl_certificate |listen.*443|server_name |limit_req |limit_conn ' | head -30
+          echo "==12 file holding443 =="
+          /usr/sbin/nginx -T 2>/dev/null | grep -an 'listen.*443' | head -6
+          echo "==13 letsencrypt + local cert =="
+          ls /etc/letsencrypt/live/ 2>&1 | head -6
+          echo | timeout 10 openssl s_client -connect 127.0.0.1:443 -servername lalamoz.ir 2>/dev/null | openssl x509 -noout -dates -subject 2>/dev/null || echo local_tls_probe=failed
+          echo "==14 firewall =="
+          sudo -n ufw status 2>/dev/null | head -4 || echo ufw=no_sudo_or_absent
+          sudo -n ufw status 2>/dev/null | grep -c ALLOW | sed 's/^/ufw_ALLOW_count=/' || true
+          echo "==15 fail2ban =="
+          if command -v fail2ban-client >/dev/null 2>&1; then sudo -n fail2ban-client status 2>/dev/null | head -10 || echo fail2ban=no_sudo; else echo fail2ban=not_installed; fi
+          echo "==16 access status histogram =="
+          awk '{print $9}' /var/log/nginx/aop.access.log 2>/dev/null | sort | uniq -c | sort -rn | head -8
+          echo "==17 access last8 raw =="
+          tail -8 /var/log/nginx/aop.access.log 2>/dev/null
+          echo "==18 error log tail =="
+          tail -6 /var/log/nginx/error.log 2>/dev/null || echo errorlog=unreadable
+          echo "==19 tls handshake failures total =="
+          grep -acE 'SSL_do_handshake|handshake failed|no shared cipher' /var/log/nginx/error.log 2>/dev/null | sed 's/^/tls_handshake_errors=/' || echo tls_handshake_errors=unreadable
+          echo "==20 recent403 =="
+          grep -a ' 403 ' /var/log/nginx/aop.access.log 2>/dev/null | tail -5 | cut -c1-200
           exit 0
           REMOTE
           )
@@ -101,8 +125,11 @@ jobs:
           printf '%s\n' "$OUT"
           # notice عمومی فقط بخش‌های امن: forensics/کدها/brain/health —
           # لاگ خام journalctl و access.log (بخش‌های5-7) فقط در step log می‌ماند.
-          SAFE=$(printf '%s\n' "$OUT" | awk '/^==5 /{skip=1} /^==8 /{skip=0} !skip' | tr '\n' '|' | tr -s '|' | cut -c1-1500)
+          SAFE=$(printf '%s\n' "$OUT" | awk '/^==5 /{skip=1} /^==8 /{skip=0} /^==10 /{skip=1} !skip' | tr '\n' '|' | tr -s '|' | cut -c1-1500)
           echo "::notice title=diag-armans::rc=$RC | $SAFE"
+          # خلاصهٔ امن ممیزی اتصال (بدون IP خام/لاگ) — بخش‌های10-20
+          CONN=$(printf '%s\n' "$OUT" | grep -aE '^(==1[0-6] |==18 |==19 |ufw_|fail2ban=|errorlog=|tls_handshake_errors=|local_tls)' | grep -avE '^==17|^==20' | tr '\n' '|' | tr -s '|' | cut -c1-1400)
+          echo "::notice title=diag-connectivity::${CONN:-no_data}"
           exit 0
 
       - name: Probe public endpoint from runner
@@ -125,4 +152,46 @@ jobs:
           echo -n "health body: "
           curl -s --max-time 12 -H 'X-Forwarded-Proto: https' "https://lalamoz.ir/api/v1/health/" | head -c 300
           echo
+          exit 0
+
+      - name: Connectivity audit (DNS/TLS from runner)
+        run: |
+          set +e
+          echo "== DNS multi-resolver (runner → public resolvers) =="
+          A8=""; W8=""
+          for r in 8.8.8.8 1.1.1.1 9.9.9.9; do
+            a=$(dig +time=3 +tries=1 +short @"$r" lalamoz.ir A 2>/dev/null | head -3 | tr '\n' ',')
+            w=$(dig +time=3 +tries=1 +short @"$r" www.lalamoz.ir A 2>/dev/null | head -3 | tr '\n' ',')
+            echo "@$r apex=[${a:-NXDOMAIN_or_timeout}] www=[${w:-NXDOMAIN_or_timeout}]"
+            [ "$r" = "8.8.8.8" ] && { A8="$a"; W8="$w"; }
+          done
+          echo "== NS + SOA =="
+          NSLIST=$(dig +short @8.8.8.8 lalamoz.ir NS | tr '\n' ' ')
+          echo "ns=$NSLIST"
+          dig +time=3 +tries=1 @8.8.8.8 lalamoz.ir SOA +noall +answer | head -2
+          echo "== direct authoritative query =="
+          NSIP=$(dig +short @8.8.8.8 dew.parspack.net A | head -1)
+          echo "auth_ns_ip=${NSIP:-unknown}"
+          if [ -n "$NSIP" ]; then
+            AUTH=$(dig +time=4 +tries=1 @"$NSIP" lalamoz.ir A +short 2>/dev/null | head -3 | tr '\n' ',')
+            echo "auth_answer=[${AUTH:-timeout}]"
+          fi
+          echo "== HTTPS/HTTP from runner =="
+          AX=$(curl -sS -o /dev/null -w '%{http_code} t=%{time_total}' --max-time 15 https://lalamoz.ir/ 2>/dev/null || echo FAIL)
+          WX=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://www.lalamoz.ir/ 2>/dev/null || echo FAIL)
+          HT=$(curl -sS -o /dev/null -w '%{http_code} redirect=%{redirect_url}' --max-time 15 http://lalamoz.ir/ 2>/dev/null || echo FAIL)
+          echo "apex_https=$AX"; echo "www_https=$WX"; echo "apex_http=$HT"
+          echo "== certificate =="
+          CERT=$(echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir 2>/dev/null | openssl x509 -noout -subject -issuer -dates 2>/dev/null | tr '\n' ' ')
+          echo "cert=${CERT:-probe_FAILED}"
+          echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir 2>/dev/null | openssl x509 -noout -text 2>/dev/null | grep -A1 'Subject Alternative Name' | head -2
+          echo "== direct IP with SNI (bypass DNS) =="
+          IPX=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 -k -H 'Host: lalamoz.ir' https://188.212.99.237/ 2>/dev/null || echo FAIL)
+          echo "ip_https=$IPX"
+          echo "== TLS protocol versions =="
+          for v in -tls1_2 -tls1_3; do
+            vo=$(echo | timeout 8 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir $v 2>/dev/null | grep -E 'Protocol *:|Cipher *:|alert|errno' | head -2 | tr '\n' ' ')
+            echo "$v: ${vo:-no_output}"
+          done
+          echo "::notice title=diag-connectivity::dns_apex=[${A8:-none}] dns_www=[${W8:-none}] apex=$AX www=$WX http=$HT ip=$IPX cert=${CERT:-FAILED}"
           exit 0
