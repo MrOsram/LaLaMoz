@@ -35,6 +35,8 @@ assert(chatTts.includes("event.detail && event.detail.lang"));
 assert(!chatTts.includes("settings.ttsLang === 'en'"),'old UI preference must not override explicit conversation language');
 assert(voice.includes('requestedReplyVoiceLanguage(phrase)'));
 assert(voice.includes('tts.speakVoiceReply(data.reply,speechLanguage)'));
+assert(voice.includes("new CustomEvent('aop:voice-open',{detail:{preserveFocus:true}})"),'dictation must preserve its focused input');
+assert(voice.includes('if(!preserveFocus)openVoicePanel()'),'dictation activation must not steal focus with a modal');
 assert(!voice.includes("tts.isEnabled()"),'voice-command replies must not silently obey chat autoplay');
 assert(voice.includes('role="dialog" aria-modal="true" aria-labelledby="vc-panel-title"'));
 assert(tts.includes('forceAudio: opts.forceAudio === true'));
