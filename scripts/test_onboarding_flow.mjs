@@ -212,7 +212,7 @@ try {
     const neutralProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(neutralProgress.max, '6', 'neutral goals have no estimate or pace/target route steps');
+    assert.equal(neutralProgress.max, '7', 'the neutral route includes six required answers and the account step');
     const goalChart = await page.locator('#pathSvg').evaluate((svg) => ({
       title: svg.querySelector('title')?.textContent || '',
       description: svg.querySelector('desc')?.textContent || '',
@@ -223,6 +223,8 @@ try {
     assert.match(goalChart.description, /حفظ وزن/);
     assert.ok(goalChart.path && goalChart.hasFill, 'the selected goal draws an accessible line and trend area');
     await page.click('#nextGoal');
+    await waitScreen(page, 'optional-gate');
+    await page.click('#btnContinueOptional');
     await waitScreen(page, 'diet');
     const optionalProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
@@ -270,6 +272,20 @@ try {
     await context.close();
   }
 
+  // The required-to-optional interstitial also offers the direct account route.
+  {
+    const { context, page } = await newPage();
+    await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded' });
+    await waitScreen(page, 'goal');
+    await page.click('#nextGoal');
+    await waitScreen(page, 'optional-gate');
+    await page.click('#btnCreateAccountNow');
+    await waitScreen(page, 'name');
+    const state = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'));
+    assert.equal(state?.optionalStarted, false, 'direct account creation bypasses optional setup');
+    await context.close();
+  }
+
   // Weight-loss path still includes pace/target, then optional profile answers
   // and name are transferred only after the final clip ends.
   {
@@ -277,8 +293,10 @@ try {
     await page.goto(`${base}/aop-entry.html#step=target&demo=1`, { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'target');
     const coreProgress = await page.locator('#progress').evaluate((el) => el.getAttribute('aria-valuemax'));
-    assert.equal(coreProgress, '8', 'weight-changing goals retain pace and target in the core route');
+    assert.equal(coreProgress, '9', 'the weighted route also includes pace, target, and the account step');
     await page.click('#nextTarget');
+    await waitScreen(page, 'optional-gate');
+    await page.click('#btnContinueOptional');
     await waitScreen(page, 'diet');
     const optionalProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),

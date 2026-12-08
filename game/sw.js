@@ -1,5 +1,5 @@
 // Offline-first service worker for LaLaMoz Crusader PWA (version-stamped cache)
-const CACHE = 'lalamoz-crusader-v12';
+const CACHE = 'lalamoz-crusader-v14';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png'];
 
 self.addEventListener('install', (e) => {

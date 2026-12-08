@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:life": "esbuild tools/life-test.ts --bundle --platform=node --outfile=/tmp/life-test.cjs && node /tmp/life-test.cjs",
     "test:sim": "npx esbuild tools/sim-test.ts --bundle --platform=node --outfile=/tmp/simtest-ci.cjs && node /tmp/simtest-ci.cjs"
   },
   "dependencies": {

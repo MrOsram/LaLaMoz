@@ -25,8 +25,12 @@ for (const optional of ['pace', 'target', 'diet', 'work', 'mind', 'rest', 'habit
 
 /* ── 2. هندلر «رد کردن» ── */
 const skipHandler = html.slice(html.indexOf('btnSkip.addEventListener'), html.indexOf('btnSkip.addEventListener') + 700);
-assert.ok(/current === "target"\)\s*\{\s*[\s\S]{0,120}beginOptionalSetup\(\)/.test(skipHandler),
-  'رد کردن «هدف وزن» باید مستقیم وارد فاز اختیاری شود');
+assert.ok(/current === "target"\)\s*\{\s*[\s\S]{0,160}openOptionalGate\(\)/.test(skipHandler),
+  'رد کردن «هدف وزن» باید صفحهٔ انتخاب ادامه یا ساخت حساب را نشان دهد');
+assert.ok(html.includes('data-screen="optional-gate"')
+  && html.includes('id="btnContinueOptional"')
+  && html.includes('id="btnCreateAccountNow"'),
+  'بین سوال‌های اجباری و اختیاری باید انتخاب ادامه یا رفتن به ساخت حساب باشد');
 assert.ok(!/current === "activity"/.test(skipHandler), 'شاخهٔ ردِ تحرک باید حذف شده باشد (سوال ۵ اجباری است)');
 
 /* ── 3. چیپ الزامی/اختیاری ── */

@@ -84,8 +84,21 @@ assert.match(chatCopy, /pre code:not\(\[data-hljs\]\)/);
 
 /* ── 4) game landing page: engine is preloaded, not render-blocking ──── */
 const gameHtml = read('game/index.html');
-assert.match(gameHtml, /rel="modulepreload" href="\.\/assets\/three-5UVHem51\.js"/);
-assert.match(gameHtml, /rel="modulepreload" href="\.\/assets\/CrusaderGame-BGbZywua\.js"[^>]*fetchpriority="low"/);
+// Vite content-hashes these bundles on every game build. Assert the generated
+// preload contract and connect it to the actual entry/assets instead of pinning
+// a hash that goes stale as soon as the game changes.
+const enginePreload = gameHtml.match(/<link\b(?=[^>]*\brel="modulepreload")(?=[^>]*\bhref="\.\/assets\/(three-[^"]+\.js)")[^>]*>/);
+assert.ok(enginePreload, 'the Three.js engine must be module-preloaded');
+assert.match(enginePreload[0], /\bfetchpriority="high"/, 'the engine preload must be high priority');
+assert.ok(existsSync(join(ROOT, 'game/assets', enginePreload[1])), `${enginePreload[1]} is missing`);
+const gamePreload = gameHtml.match(/<link\b(?=[^>]*\brel="modulepreload")(?=[^>]*\bhref="\.\/assets\/(CrusaderGame-[^"]+\.js)")[^>]*>/);
+assert.ok(gamePreload, 'the game bundle must be module-preloaded');
+assert.match(gamePreload[0], /\bfetchpriority="low"/, 'the game bundle must stay low priority');
+assert.ok(existsSync(join(ROOT, 'game/assets', gamePreload[1])), `${gamePreload[1]} is missing`);
+const gameEntry = gameHtml.match(/<script\b(?=[^>]*\btype="module")(?=[^>]*\bsrc="\.\/assets\/(index-[^"]+\.js)")[^>]*>/);
+assert.ok(gameEntry, 'the game entry module must be present');
+const gameEntryText = read(`game/assets/${gameEntry[1]}`);
+assert.ok(gameEntryText.includes(`./${gamePreload[1]}`), 'the low-priority preload must match the lazy game chunk');
 const sw = read('game/sw.js');
 assert.match(sw, /stale-while-revalidate|const network = fetch\(req\)/,
   'the game service worker must refresh the cached copy in the background');

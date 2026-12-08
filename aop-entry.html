@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-fF0nproYaBgiyi+NDMQ+hw0CCl7wNb4MFrH9mU1ApSo=' 'sha256-1lG4hRittkX/8Xz+OJjftTsFXTTOOe6TivN+8qHI37g=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-J2cZyRu/71MZ0ZKvER7IwUA8oScYmJ4l2pcXKz79XdI=' 'sha256-elkLdby6F5AD5Ze4ESVZeo410+suWj6OFpSy3wvGToc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-nGDYrP5P93J612wr/9ii+okdhBb7X5YK3AQwqMtapBU=' 'sha256-aboHRX/RcqcUrmMVqCE2DQHHoJHiTnwhyId34UlMlNM=' 'sha256-DyFWg/hxSUvEq2bwUqs5gkcs+NlNI3v3k6Q1plgWnD8=' 'sha256-LJceAAzliATCPbIpkhMun79Msw0mI2GCKCHuElnBt/s=' 'sha256-elkLdby6F5AD5Ze4ESVZeo410+suWj6OFpSy3wvGToc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -756,7 +756,9 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=8" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=9" />
+<link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
+<script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=3" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
@@ -1099,6 +1101,24 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
+<!-- گذار از سوال‌های الزامی به شخصی‌سازی اختیاری یا ساخت حساب -->
+<section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
+  <div class="choice-panel frame">
+    <span class="choice-mark" aria-hidden="true">${I.spark}</span>
+    <p class="choice-eyebrow">بخش اصلی کامل شد</p>
+    <h1 class="q-title" id="optionalGateTitle">دوست داری ادامه بدی؟</h1>
+    <p class="q-sub">اطلاعات اختیاری کمک می‌کنه پیشنهادها دقیق‌تر بشن؛ یا می‌تونی همین حالا برای ساخت حساب اقدام کنی.</p>
+    <div class="choice-summary" role="group" aria-label="انتخاب مسیر">
+      <div><b>ادامهٔ شخصی‌سازی</b><span>چند سؤال کوتاه و قابل رد کردن</span></div>
+      <div><b>رفتن به ساخت حساب</b><span>بدون پاسخ به سؤال‌های اختیاری</span></div>
+    </div>
+  </div>
+  <div class="cta-area choice-actions">
+    <button class="btn btn-primary" id="btnContinueOptional" type="button">ادامهٔ اختیاری‌ها <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost" id="btnCreateAccountNow" type="button">رفتن به ساخت حساب</button>
+  </div>
+</section>
+
 <!-- ۶. سبک غذایی -->
 <section class="screen" data-screen="diet">
   <div class="q-head">
@@ -1380,6 +1400,7 @@ function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
   if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
   if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
+  else steps.push("name");
   return steps;
 }
 let segs = $$("#progress i");
@@ -1431,7 +1452,7 @@ function paintProgress(name) {
     counter.textContent = `${fa(step)} از ${fa(total)}`;
   }
 }
-const NOBAR = ["welcome", "done"];
+const NOBAR = ["welcome", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
 const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
@@ -1535,31 +1556,58 @@ function makeRuler(el, cfg) {
     position();
   }
   build(); 
-  /* drag + inertia */
+  /* drag + a bounded one-step settle for precise body measurements */
   let drag = null;
-  const stopAnim = () => cancelAnimationFrame(st.raf);
-  el.addEventListener("pointerdown", (e) => { stopAnim(); el.setPointerCapture(e.pointerId); drag = { x0: e.clientX, v0: st.val, lastX: e.clientX, t: performance.now(), vel: 0 }; el.classList.add("dragging"); });
+  const stopAnim = () => {
+    if (st.raf) cancelAnimationFrame(st.raf);
+    st.raf = 0;
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.isPrimary === false || (e.pointerType === "mouse" && e.button !== 0)) return;
+    stopAnim();
+    el.setPointerCapture(e.pointerId);
+    drag = { pointerId: e.pointerId, x0: e.clientX, v0: st.val, lastX: e.clientX, t: performance.now(), vel: 0 };
+    el.classList.add("dragging");
+  });
   el.addEventListener("pointermove", (e) => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pointerId) return;
     const now = performance.now(), dt = Math.max(1, now - drag.t);
     drag.vel = 0.75 * drag.vel + 0.25 * ((e.clientX - drag.lastX) / dt);
     drag.lastX = e.clientX; drag.t = now;
     setVal(drag.v0 - (e.clientX - drag.x0) / st.px);
   });
-  const endDrag = () => {
-    if (!drag) return;
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
     let vu = (-drag.vel * 16) / st.px; /* units per frame */
     drag = null; el.classList.remove("dragging");
+    /* A fast release may settle by at most one displayed step. Unbounded
+       momentum made the weight jump after the finger had already stopped. */
+    const maxVu = st.step * 0.9;
+    vu = Math.max(-maxVu, Math.min(maxVu, vu));
     const decay = () => {
-      if (Math.abs(vu) < st.step * 0.35) { setVal(st.val); return; }
-      setVal(st.val + vu); vu *= 0.93;
+      if (Math.abs(vu) < st.step * 0.5 || (st.val <= st.min && vu < 0) || (st.val >= st.max && vu > 0)) {
+        st.raf = 0;
+        return;
+      }
+      setVal(st.val + vu);
+      vu *= 0.45;
       st.raf = requestAnimationFrame(decay);
     };
-    /* کاهش حرکت: بدون اینرسی — چسبیدن آنی به ارزش، نه لغزش چند فریمی */
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduceMotion && Math.abs(vu) > st.step * 0.6) st.raf = requestAnimationFrame(decay); else setVal(st.val);
+    if (!reduceMotion && Math.abs(vu) > st.step * 0.5) st.raf = requestAnimationFrame(decay);
+    else st.raf = 0;
   };
-  el.addEventListener("pointerup", endDrag); el.addEventListener("pointercancel", endDrag);
+  const cancelDrag = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    drag = null;
+    el.classList.remove("dragging");
+    stopAnim();
+    position();
+  };
+  el.addEventListener("pointerup", endDrag);
+  /* Browser/OS cancellation (for example vertical page panning) must not fling
+     the ruler or leave it in its dragging state. */
+  el.addEventListener("pointercancel", cancelDrag);
   el.addEventListener("wheel", (e) => { e.preventDefault(); const k = st.step >= 1 ? 1 : 5; setVal(st.val + (e.deltaY > 0 ? 1 : -1) * st.step * k); }, { passive: false });
   el.tabIndex = 0;
   el.setAttribute("role", "slider");
@@ -1632,8 +1680,6 @@ function editable(wrapEl, opts) {
   num.addEventListener("click", open);
   num.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
 }
-function bump(el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
-
 /* =============== Age wheel =============== */
 const AGE_MIN = 13, AGE_MAX = 90, ITEM_H = 56;
 const wheelEl = $("#ageWheel"), ageBadge = $("#ageBadge");
@@ -1721,7 +1767,7 @@ $("#nextAge").addEventListener("click", () => { save(); go("height"); });
 const hNum = $("#hVal .num"), heightMascot = $("#heightMascot");
 function paintHeight(v) {
   hNum.textContent = fa(Math.round(v));
-  bump($("#hVal")); S.height = Math.round(v); save();
+  S.height = Math.round(v); save();
 }
 const rulerH = makeRuler($("#rulerH"), { min: 120, max: 250, step: 1, px: 14, value: S.height || 170, ariaLabel: "قد (سانتی‌متر)", onChange: paintHeight });
 paintHeight(S.height || 170);
@@ -1769,7 +1815,7 @@ function defaultWeightForGender(gender = S.gender) { return gender === "female" 
 let weightUserEdited = !!S.weightEdited || (S.gender && S.weight != null && S.weight !== 50);
 function paintWeight(v) {
   wNum.textContent = faW(v, true);
-  bump($("#wVal")); S.weight = Math.round(v * 10) / 10; save();
+  S.weight = Math.round(v * 10) / 10; save();
 }
 const initialWeight = S.weight ?? defaultWeightForGender();
 const rulerW = makeRuler($("#rulerW"), { min: 30, max: 250, step: 0.1, px: 22, value: initialWeight, ariaLabel: "وزن (کیلوگرم)", onChange: (v) => { weightUserEdited = true; S.weightEdited = true; paintWeight(v); } });
@@ -2043,15 +2089,27 @@ $$("#goalList .goal-card").forEach((c) => {
   c.addEventListener("click", pick);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
+function openOptionalGate() {
+  go("optional-gate");
+}
 function beginOptionalSetup() {
   S.optionalStarted = true;
   save();
-  go("diet");
+  if (WEIGHT_NEUTRAL(S.goal)) go("diet");
+  else if (!S.pace) go("pace");
+  else if (!S.targetWeight) go("target");
+  else go("diet");
 }
+$("#btnContinueOptional").addEventListener("click", beginOptionalSetup);
+$("#btnCreateAccountNow").addEventListener("click", () => {
+  S.optionalStarted = false;
+  save();
+  go("name");
+});
 $("#nextGoal").addEventListener("click", () => {
   if (!S.goal) return;
-  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; beginOptionalSetup(); }
-  else go("pace");
+  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; }
+  openOptionalGate();
 });
 
 /* --- pace --- */
@@ -2091,7 +2149,7 @@ function targetBounds() {
   return { min, max: Math.max(min, Math.min(250, r1(33 * h2))) };
 }
 function paintTarget(v) {
-  tNum.textContent = faW(v, true); bump($("#tVal"));
+  tNum.textContent = faW(v, true);
   S.targetWeight = Math.round(v * 10) / 10; save();
   const h2 = (S.height / 100) ** 2, bmi = S.targetWeight / h2;
   const plan = compute();
@@ -2118,7 +2176,10 @@ enterHooks.target = () => {
 holdRepeat($("#tMinus"), () => rulerT && rulerT.set(rulerT.get() - 0.1));
 holdRepeat($("#tPlus"), () => rulerT && rulerT.set(rulerT.get() + 0.1));
 editable($("#tVal"), { get: () => (rulerT ? rulerT.get() : 0), set: (v) => rulerT && rulerT.set(v) });
-$("#nextTarget").addEventListener("click", () => beginOptionalSetup());
+$("#nextTarget").addEventListener("click", () => {
+  if (S.optionalStarted) go("diet");
+  else openOptionalGate();
+});
 
 /* --- skip --- */
 btnSkip.addEventListener("click", () => {
@@ -2128,9 +2189,11 @@ btnSkip.addEventListener("click", () => {
     save();
     if (accountReady()) go("done");
     else go("name");
+  } else if (current === "pace") {
+    go("target");
   } else if (current === "target") {
-    /* رد کردن هدف وزن → شروع فاز اختیاری (سرعت هم با LIFE_NEXT از اینجا رد می‌شود). */
-    beginOptionalSetup();
+    if (S.optionalStarted) go("diet");
+    else openOptionalGate();
   } else if (current === "name") finishOnboarding();
   else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });

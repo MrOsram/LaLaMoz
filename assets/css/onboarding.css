@@ -141,6 +141,14 @@ body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) :is(
   touch-action: manipulation;
 }
 
+/* The generic touch-action above includes horizontal browser panning and was
+   cancelling the ruler's captured pointer after the first finger movement.
+   Keep vertical page scrolling native, but reserve horizontal swipes for the
+   ruler so the full drag stays precise and never loses its pointer mid-gesture. */
+body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) .ruler[role="slider"] {
+  touch-action: pan-y;
+}
+
 body[data-aop-shell="entry"] #btnBack {
   width: 44px;
   height: 44px;
@@ -674,4 +682,94 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="
 }
 body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen .sec-hint {
   display: none;
+}
+/* Subtle gradient atmosphere and the explicit required-to-optional choice. */
+body[data-aop-shell="entry"] {
+  background:
+    radial-gradient(70% 45% at 8% 5%, rgba(124, 199, 238, .075), transparent 72%),
+    radial-gradient(58% 36% at 92% 94%, rgba(169, 155, 232, .045), transparent 75%),
+    #090f1a;
+}
+body[data-aop-shell="entry"] #app {
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(124, 199, 238, .035), transparent 72%),
+    #090f1a;
+}
+body[data-aop-shell="entry"] .screen--choice {
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 28px);
+  padding-block: clamp(16px, 4vh, 36px);
+}
+body[data-aop-shell="entry"] .screen--choice .choice-panel.frame {
+  width: min(100%, 620px);
+  padding: clamp(22px, 5vw, 38px);
+  text-align: center;
+  background: linear-gradient(145deg, rgba(22, 35, 52, .98), rgba(13, 21, 34, .98));
+  border: 1px solid rgba(124, 199, 238, .25);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
+  clip-path: none;
+}
+body[data-aop-shell="entry"] .choice-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline: auto;
+  margin-block-end: 14px;
+  color: var(--accent);
+  background: rgba(124, 199, 238, .1);
+  border: 1px solid rgba(124, 199, 238, .2);
+  border-radius: 16px;
+}
+body[data-aop-shell="entry"] .choice-mark svg { width: 24px; height: 24px; }
+body[data-aop-shell="entry"] .choice-eyebrow {
+  margin-block-end: 8px;
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 700;
+}
+body[data-aop-shell="entry"] .choice-panel .q-title { margin-block-end: 10px; }
+body[data-aop-shell="entry"] .choice-panel .q-sub {
+  max-width: 44ch;
+  margin-inline: auto;
+  line-height: 1.9;
+}
+body[data-aop-shell="entry"] .choice-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-start: 22px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid rgba(99, 130, 158, .28);
+  text-align: start;
+}
+body[data-aop-shell="entry"] .choice-summary > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding-inline: 14px;
+}
+body[data-aop-shell="entry"] .choice-summary > div + div { border-inline-start: 1px solid rgba(99, 130, 158, .24); }
+body[data-aop-shell="entry"] .choice-summary b { font-size: .85rem; }
+body[data-aop-shell="entry"] .choice-summary span { color: var(--mute); font-size: .74rem; line-height: 1.8; }
+body[data-aop-shell="entry"] #screens > .screen--choice > .cta-area.choice-actions {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body[data-aop-shell="entry"] .screen--choice .choice-actions .btn { width: 100%; }
+@media (max-width: 420px) {
+  body[data-aop-shell="entry"] .choice-summary > div { padding-inline: 9px; }
+  body[data-aop-shell="entry"] .choice-summary b { font-size: .78rem; }
+  body[data-aop-shell="entry"] .choice-summary span { font-size: .68rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-aop-shell="entry"] .screen--choice.active { animation: none; }
 }
