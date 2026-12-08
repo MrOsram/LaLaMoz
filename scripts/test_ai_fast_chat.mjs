@@ -108,6 +108,24 @@ for (const t of [
   assert.equal(api.classify(t).kind, 'chat', `chat should be chat: ${t}`);
 }
 
+// ── پیام‌های عادی و سؤال‌های عمومی نباید به ابزار منحرف شوند ──
+for (const t of [
+  'هدف زندگی چیه؟', 'پروژه یعنی چی؟', 'یه گزارش خوب چه ویژگی‌هایی داره؟',
+  'امروز حالم خوب نیست', 'یه چیزی می‌خواستم بپرسم', 'کمکم می‌کنی؟',
+  'این ایده به نظرت خوبه؟', 'I have a simple question',
+]) {
+  assert.equal(api.classify(t).kind, 'chat', `ordinary message must stay chat: ${t}`);
+}
+
+// ── سؤال دربارهٔ دادهٔ واقعی و درخواست روشن همچنان به ابزار می‌رود ──
+for (const t of [
+  'وضعیت من چطوره؟', 'پیشرفتم رو نشون بده', 'برنامه‌ام چیه؟',
+  'چند تا ماموریت دارم؟', 'امروز چی کار کنم؟',
+  'برایم یک مأموریت بساز', 'این مورد را ثبت کن',
+]) {
+  assert.equal(api.classify(t).kind, 'tool', `system data/action must use tools: ${t}`);
+}
+
 // ── دستورهای تغییر حالت ──
 {
   const env = makeEnv();
