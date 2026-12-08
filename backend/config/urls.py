@@ -2,6 +2,12 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 
+from .admin_forms import AdminSecurityQuestionsForm
+
+# Django's existing admin login stays staff/password protected and gains 3 extra checks.
+admin.site.login_form = AdminSecurityQuestionsForm
+admin.site.login_template = "admin/login_questions.html"
+
 urlpatterns = [
     path(getattr(settings, "ADMIN_URL", "admin/"), admin.site.urls),
     path("api/v1/", include("apps.core.urls")),
