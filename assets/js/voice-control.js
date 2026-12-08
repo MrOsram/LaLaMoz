@@ -44,8 +44,8 @@ root.innerHTML=`
       <p class="vc-toast-text" role="status" aria-live="polite"></p>
     </section>
   </div>
-  <section class="vc-panel" aria-label="کنترل صوتی" hidden>
-    <header class="vc-head"><div><span class="vc-kicker">VOICE CONTROL</span><h2>کنترل با فرمان صوتی</h2></div><button type="button" class="vc-close" aria-label="بستن پنل صوتی">✕</button></header>
+  <section class="vc-panel" role="dialog" aria-modal="true" aria-labelledby="vc-panel-title" aria-label="کنترل صوتی" hidden>
+    <header class="vc-head"><div><span class="vc-kicker">VOICE CONTROL</span><h2 id="vc-panel-title">کنترل با فرمان صوتی</h2></div><button type="button" class="vc-close" aria-label="بستن پنل صوتی">✕</button></header>
     <p>با اجازهٔ تو میکروفون فعال می‌شود. صدا فقط از راه HTTPS به سرور LaLaMoz می‌رود و Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ سرویس گفتار مرورگر یا سرویس ثالث استفاده نمی‌شود.</p>
     <div class="vc-status" role="status" aria-live="polite">میکروفون خاموش است.</div>
     <p class="vc-result">آخرین فرمان: <span>—</span></p>
@@ -132,7 +132,9 @@ function toast(message){
 }
 $('.vc-toast-close').addEventListener('click',closeSubtitle);
 root.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!$('.vc-toast').hidden){event.preventDefault();closeSubtitle();}
+  if(event.key!=='Escape')return;
+  if(!$('.vc-toast').hidden){event.preventDefault();closeSubtitle();return;}
+  if(!panel.hidden){event.preventDefault();panel.hidden=true;restoreFocus();}
 });
 function feedback(message){setStatus(message);toast(message);const draft=document.querySelector('[data-voice-quest] .aop-voice-draft-feedback');if(draft)draft.textContent=message;}
 /* ── پل «آرمان»: عبارتِ ناشناخته به جای رد شدن، به دستیار آرمان می‌رود.
@@ -181,9 +183,12 @@ function runArman(phrase){
       feedback(data.reply);
       const speechLanguage=requestedReplyVoiceLanguage(phrase);
       const tts=window.AOP&&window.AOP.TTS;
-      if(tts&&typeof tts.isEnabled==='function'&&!tts.isEnabled())return;
-      if(tts&&typeof tts.speak==='function')tts.speak(data.reply,speechLanguage);
-      else if(window.AopTTS&&typeof window.AopTTS.say==='function')window.AopTTS.say(data.reply,{lang:speechLanguage});
+      /* کاربر همین حالا فرمان صوتی را فعال کرده است؛ پاسخ آرمان باید شنیدنی باشد،
+         حتی اگر autoplay چت یا صدای تمرین خاموش باشد. این مسیر فقط برای پاسخ صوتی آرمان است. */
+      if(tts&&typeof tts.speakVoiceReply==='function')tts.speakVoiceReply(data.reply,speechLanguage);
+      else if(window.AopTTS&&typeof window.AopTTS.say==='function')window.AopTTS.say(data.reply,{lang:speechLanguage,forceAudio:true});
+      else if(tts&&typeof tts.speak==='function')tts.speak(data.reply,speechLanguage);
+      else feedback('پاسخ آرمان آماده شد، اما موتور صدای فارسی بارگذاری نشده است. صفحه را تازه‌سازی کنید.');
     });
   }catch(_){
     armanBusy=false;
@@ -420,6 +425,8 @@ function showManual(message){
 }
 async function start(){
   if(active)return;
+  /* unlock Web Audio synchronously in the user's tap, before any async microphone/network work */
+  try{if(window.AopTTS&&typeof window.AopTTS.unlock==='function')window.AopTTS.unlock();}catch(_){}
   if(!window.isSecureContext){showManual('برای فعال‌سازی میکروفون باید سایت را با HTTPS باز کنی.');return;}
   if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){showManual('دسترسی به میکروفون در این مرورگر در دسترس نیست.');return;}
   try{const policy=document.permissionsPolicy||document.featurePolicy;if(policy?.allowsFeature&&!policy.allowsFeature('microphone')){showManual('این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کن.');return;}}catch(_){}
@@ -576,7 +583,10 @@ window.addEventListener('aop:voice-open',()=>{
     return;
   }
   consent.hidden=true;
-  start();                      // رضایت دارد → مستقیم روشن کن
+  panel.hidden=false;           // پنجرهٔ کنترل در مرکز صفحه هنگام فعال‌سازی
+  start();
+  const close=$('.vc-close');
+  if(close)try{close.focus({preventScroll:true});}catch(_){}
 });
 $('.vc-close').addEventListener('click',()=>{panel.hidden=true;restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());
