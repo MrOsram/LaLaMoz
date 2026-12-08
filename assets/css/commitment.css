@@ -79,6 +79,24 @@
   white-space: pre-line;
 }
 
+.aop-commit-panel--locked { border-color: rgba(242, 179, 61, .48); }
+.aop-commit-panel--locked .aop-commit-body { margin-bottom: 0; }
+.aop-commit-lock-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid rgba(242, 179, 61, .38);
+  background: rgba(242, 179, 61, .08);
+  color: var(--gold, #f2b33d);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.aop-commit-lock-state-icon { display: inline-grid; place-items: center; flex: 0 0 auto; }
+.aop-commit-lock-state-icon svg { display: block; }
+
 .aop-commit-close {
   min-width: 44px;
   min-height: 44px;
