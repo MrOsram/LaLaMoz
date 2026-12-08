@@ -224,18 +224,6 @@
       ]
     },
     {
-      "text": "APPEARANCE / ظاهر سیستم",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
-      "text": "APPEARANCE · ظاهر سیستم",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "BMI تو زیر ۱۸٫۵ه؛ کاهش وزن ایمن نیست.",
       "sources": [
         "aop-entry.html"
@@ -1876,6 +1864,12 @@
       ]
     },
     {
+      "text": "بازگشت به تم پیش‌فرض سیستم",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "بازگشت به تمرین",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1897,12 +1891,6 @@
       "text": "بازگشت به مرحلهٔ قبل",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "بازگشت به پیش‌فرض سیستم",
-      "sources": [
-        "assets/js/appearance.js"
       ]
     },
     {
@@ -2675,12 +2663,6 @@
       ]
     },
     {
-      "text": "بنفشِ تیرهٔ تمرکز؛ طبق روان‌شناسی رنگ برای عمق‌کار، خلاقیت و کاهش فشار ذهنی.",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "به",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3236,12 +3218,6 @@
       "text": "تمام‌صفحه فعال نشد؛ می‌تونی ادامه بدی.",
       "sources": [
         "assets/js/fullscreen-gate.js"
-      ]
-    },
-    {
-      "text": "تمرکز بنفش",
-      "sources": [
-        "assets/js/appearance.js"
       ]
     },
     {
@@ -5609,7 +5585,7 @@
       ]
     },
     {
-      "text": "سبز نعناعی ملایم، الهام‌گرفته از طبیعت؛ برای آرامش و تمرکز روزانه.",
+      "text": "سبز ملایم روی کاغذ گرم؛ برای کار روزانه با نور طبیعی.",
       "sources": [
         "assets/js/appearance.js"
       ]
@@ -5715,6 +5691,12 @@
       "text": "سرمایه‌گذاری",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "سرمه‌ای تیره و تأکید شنی؛ کنتراست بالا برای شب.",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -5937,6 +5919,12 @@
       "text": "سویا",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "سپیدهٔ گرم",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -9608,12 +9596,6 @@
       ]
     },
     {
-      "text": "پس‌زمینهٔ سرمه‌ای تیره با تأکید شنیِ گرم؛ کنتراست بالا برای کار شبانه.",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "پشتیبان دانلود شد.",
       "sources": [
         "assets/js/app.js"
@@ -10253,6 +10235,12 @@
       ]
     },
     {
+      "text": "کرم گرم با نشانهٔ فیروزه‌ای؛ آرام برای چشم در مطالعهٔ طولانی.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "کسب‌وکار شخصی",
       "sources": [
         "aop-entry.html"
@@ -10803,7 +10791,7 @@
       ]
     },
     {
-      "text": "یک تم رنگی برای سایت انتخاب کن؛ انتخابت روی این دستگاه ذخیره می‌شود.",
+      "text": "یک تم رنگی انتخاب کن؛ کل سایت با همان پالت رنگ می‌شود و انتخابت روی همین دستگاه ذخیره می‌ماند.",
       "sources": [
         "assets/js/appearance.js"
       ]
