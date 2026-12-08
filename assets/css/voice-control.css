@@ -1,7 +1,7 @@
 #aop-voice-control{font-family:inherit;color:#e6f1ff}
 #aop-voice-control *{box-sizing:border-box}
 #aop-voice-control [hidden]{display:none!important}
-.vc-panel{position:fixed;top:50%;left:50%;right:auto;bottom:auto;inset-block:auto;inset-inline:auto;transform:translate(-50%,-50%);margin:0;width:min(560px,calc(100vw - 28px));max-height:min(82dvh,720px);z-index:2147483202;overflow-y:auto;overscroll-behavior:contain;background:#080f1c;border:1px solid #385275;border-radius:18px;box-shadow:0 20px 70px #000b;padding:clamp(14px,3vw,22px);display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.9}
+.vc-panel{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 28px));height:fit-content;max-height:min(82dvh,720px);z-index:2147483202;overflow-y:auto;overscroll-behavior:contain;background:#080f1c;border:1px solid #385275;border-radius:18px;box-shadow:0 20px 70px #000b;padding:clamp(14px,3vw,22px);display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.9}
 .vc-panel::backdrop{background:rgba(2,5,12,.76);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .vc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #263550}.vc-head h2{margin:0;font-size:17px;line-height:1.6;font-weight:800}.vc-kicker{font-size:12px;color:var(--accent);letter-spacing:.08em}
 @media(max-height:600px){.vc-panel{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}}
