@@ -147,7 +147,13 @@ test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن 
 test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کرد و مسیر خنثی pace و target را ندارد', () => {
   assert.match(entry, /btnSkip\.textContent = name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
-  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; beginOptionalSetup\(\); \}/);
+  /* 74ffade («Refine onboarding choice»): مسیر وزن‌خنثی دیگر مستقیم به pace/target
+     نمی‌رود؛ هدف خنثی فقط pace/target را پاک می‌کند و «ادامه» از دروازهٔ اختیاری
+     به‌صورت صریح به diet می‌رود. */
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}/);
+  assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
+  assert.doesNotMatch(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{[^}]*beginOptionalSetup\(\); \}/,
+    'هدف خنثی نباید مستقیم beginOptionalSetup را صدا بزند (چرخهٔ pace/target)');
 });
 test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و ورود خودکار طبق مشخصات نسخهٔ ۳ است', () => {
   // نسخهٔ ۳: بدون کنترل بومی (توقف/بزرگ‌کردن) و بدون PiP — الزام صاحب محصول

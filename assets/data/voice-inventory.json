@@ -1327,6 +1327,12 @@
       ]
     },
     {
+      "text": "انتخاب مسیر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "انتخاب نمودارها",
       "sources": [
         "assets/js/app.js"
