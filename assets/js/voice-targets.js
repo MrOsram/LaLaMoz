@@ -18,7 +18,7 @@ function visible(el){
   return true;
 }
 export function currentScope(){
-  const dialogs=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(e=>!e.closest('[hidden],[inert],#aop-voice-control')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+  const dialogs=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(e=>!e.closest('[hidden],[inert],#aop-voice-control,.vc-toast')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
   if(dialogs.length)return dialogs.at(-1);
   const expanded=document.querySelector('.aop-mindmap-card.is-expanded');
   return expanded&&visible(expanded)?expanded:document.body;
