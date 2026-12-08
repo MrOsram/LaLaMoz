@@ -4,7 +4,7 @@ import {candidates, currentScope, isAvailable, needsConfirmation, isTextControl,
 import {canDictate, insertDictation} from './voice-dictation.js?v=2';
 import {safeSpeechAlternative} from './voice-alternatives.js?v=8';
 import {isDuplicateVoiceResult} from './voice-timing.js?v=3';
-import {createLocalVoiceRecognizer} from './voice-stt.js?v=1';
+import {createLocalVoiceRecognizer} from './voice-stt.js?v=2';
 
 /* ضبط صدا با اجازهٔ صریح کاربر؛ STT فقط با Whisper خودمیزبان LaLaMoz انجام می‌شود. */
 const root=document.createElement('div');root.id='aop-voice-control';root.dir='rtl';
@@ -368,7 +368,7 @@ function execute(command){
     location.hash='#/'+route;
     const deadline=performance.now()+5000;
     // Allow React to render before resolving; use exactly the normal confirmation path.
-    let readyAt=performance.now()+180;
+    let readyAt=performance.now()+80;
     function attempt(){
       if(document.hidden||(!active&&!manualMode)||token!==generation||navigation!==pendingNavigation||location.hash!=='#/'+route||targetState)return;
       if(performance.now()>=readyAt && !document.activeElement?.matches('input,textarea,select') && candidates(command.target).length){tryTargets(command.target);return;}

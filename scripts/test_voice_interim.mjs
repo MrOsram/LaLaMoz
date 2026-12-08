@@ -8,6 +8,6 @@ assert(src.includes('onTranscript:phrase=>'));
 assert(src.includes('if(!result.isFinal||!result[0])continue;'));
 assert(src.includes('showSubtitle(phrase)'));
 const stt=await readFile(new URL('../assets/js/voice-stt.js',import.meta.url),'utf8');
-assert(stt.includes('SILENCE_MS = 950'));
+assert(stt.includes('SILENCE_MS = 500'));
 assert(stt.includes('sendSegment(blob, blob.type, token)'));
 console.log('local Whisper only publishes complete segments; no browser-vendor interim STT: OK');

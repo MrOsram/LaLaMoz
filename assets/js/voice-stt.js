@@ -7,11 +7,11 @@
 const ENDPOINT = '/api/v1/ai/transcribe/';
 const CSRF_ENDPOINT = '/api/v1/auth/csrf/';
 const MAX_AUDIO_BYTES = 1_500_000;
-const MIN_SEGMENT_MS = 320;
+const MIN_SEGMENT_MS = 250;   // 320 → 250: shorter commands are accepted sooner (still above any voice-onset blip)
 const MAX_SEGMENT_MS = 10_000;
-const SILENCE_MS = 950;
+const SILENCE_MS = 500;        // 950 → 500: end-of-speech endpointing fires ~450ms sooner after the user stops talking
 const VAD_THRESHOLD = 0.012;
-const SAMPLE_MS = 100;
+const SAMPLE_MS = 60;          // 100 → 60: VAD polls more often, so speech start/stop is detected with less delay
 
 function secureOrigin() {
   if (typeof window === 'undefined' || !window.location) return false;
@@ -201,7 +201,7 @@ export function createLocalVoiceRecognizer({
       onActivity();
       if (!speechCandidateAt) speechCandidateAt = now;
       lastVoiceAt = now;
-      if (!recorder && now - speechCandidateAt >= 150) beginSegment();
+      if (!recorder && now - speechCandidateAt >= 110) beginSegment();
     } else {
       speechCandidateAt = 0;
       if (recorder && now - lastVoiceAt >= SILENCE_MS &&
