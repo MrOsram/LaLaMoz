@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 
@@ -36,12 +37,29 @@ def _keys() -> list[str]:
     return list(dict.fromkeys(key for key in keys if len(key) >= 8))
 
 
+def _configured_provider():
+    """تنظیمات ارائه‌دهندهٔ OpenAI-compatible؛ هیچ مقداری از کلید لاگ نمی‌شود."""
+    key = str(getattr(settings, "AI_API_KEY", "") or "").strip()
+    base = str(getattr(settings, "AI_BASE_URL", "") or "").rstrip("/")
+    model = str(getattr(settings, "AI_MODEL", "") or "").strip()
+    scheme = str(getattr(settings, "AI_AUTH_SCHEME", "bearer") or "bearer").strip()
+    if not (key and base and model):
+        return None
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9._~-]{0,31}", scheme):
+        logger.error("AI provider auth scheme is invalid; configured provider disabled")
+        return None
+    return key, base, model, scheme.capitalize()
+
+
 def available() -> bool:
     if not getattr(settings, "ARMAN_ENABLED", True):
         return False
     if not getattr(settings, "AI_PROXY_ENABLED", False):
         return False
-    return bool(_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip())
+    legacy_available = bool(
+        _keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()
+    )
+    return bool(_configured_provider() or legacy_available)
 
 
 def _client() -> httpx.Client:
@@ -182,6 +200,54 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
     """درخواست همگام به بالادست؛ متن پاسخ معتبر را برمی‌گرداند."""
     if not available():
         raise BrainUnavailable("brain_unavailable")
+
+    # ارائه‌دهندهٔ اختصاصی اولویت اول است. در صورت شکست، به استخر قدیمی Coarena
+    # برمی‌گردیم؛ خطای provider به‌تنهایی نباید مسیرهای موجود را از کار بیندازد.
+    provider = _configured_provider()
+    if provider:
+        provider_key, provider_base, provider_model, auth_scheme = provider
+        provider_started = time.monotonic()
+        provider_body = {
+            "model": provider_model,
+            "messages": [{"role": "system", "content": system}] + list(messages),
+            "temperature": temperature,
+            "max_tokens": int(getattr(settings, "ARMAN_LLM_MAX_TOKENS", 700) or 700),
+        }
+        try:
+            provider_resp = _client().post(
+                f"{provider_base}/chat/completions",
+                json=provider_body,
+                headers={
+                    "Accept": "application/json",
+                    "Authorization": f"{auth_scheme} {provider_key}",
+                },
+            )
+        except httpx.HTTPError as exc:
+            logger.warning("primary AI provider transport error: %s", type(exc).__name__)
+        else:
+            if provider_resp.status_code == 200:
+                try:
+                    provider_data = provider_resp.json()
+                    provider_content = provider_data["choices"][0]["message"]["content"]
+                except (ValueError, KeyError, IndexError, TypeError):
+                    logger.warning("primary AI provider returned an invalid success payload")
+                else:
+                    if isinstance(provider_content, str) and provider_content.strip():
+                        elapsed_ms = int((time.monotonic() - provider_started) * 1000)
+                        logger.info(
+                            "primary AI provider completed (model=%s, elapsed_ms=%s)",
+                            provider_model, elapsed_ms,
+                        )
+                        return provider_content
+            else:
+                logger.warning(
+                    "primary AI provider returned status %s; trying configured fallback",
+                    provider_resp.status_code,
+                )
+
+    # اگر هیچ مسیر قدیمی‌ای تنظیم نشده باشد، فقط پس از تلاش provider اصلی سراغ مدل محلی برو.
+    if not (_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()):
+        return _finish_or_local(system, messages, temperature=temperature)
 
     base = str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").rstrip("/")
     url = f"{base}/chat/completions"
