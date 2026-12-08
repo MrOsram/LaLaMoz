@@ -207,43 +207,70 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
     if provider:
         provider_key, provider_base, provider_model, auth_scheme = provider
         provider_started = time.monotonic()
+        provider_timeout = max(
+            1.0, float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18) or 18)
+        )
+        provider_lease = pool.reserve(
+            provider_key,
+            max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
+            lease_seconds=provider_timeout + 10.0,
+        )
         provider_body = {
             "model": provider_model,
             "messages": [{"role": "system", "content": system}] + list(messages),
             "temperature": temperature,
             "max_tokens": int(getattr(settings, "ARMAN_LLM_MAX_TOKENS", 700) or 700),
         }
-        try:
-            provider_resp = _client().post(
-                f"{provider_base}/chat/completions",
-                json=provider_body,
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": f"{auth_scheme} {provider_key}",
-                },
-            )
-        except httpx.HTTPError as exc:
-            logger.warning("primary AI provider transport error: %s", type(exc).__name__)
+        if provider_lease is None:
+            logger.warning("primary AI provider concurrency limit reached; trying configured fallback")
         else:
-            if provider_resp.status_code == 200:
+            try:
                 try:
-                    provider_data = provider_resp.json()
-                    provider_content = provider_data["choices"][0]["message"]["content"]
-                except (ValueError, KeyError, IndexError, TypeError):
-                    logger.warning("primary AI provider returned an invalid success payload")
+                    provider_resp = _client().post(
+                        f"{provider_base}/chat/completions",
+                        json=provider_body,
+                        headers={
+                            "Accept": "application/json",
+                            "Authorization": f"{auth_scheme} {provider_key}",
+                        },
+                        timeout=provider_timeout,
+                    )
+                except httpx.HTTPError as exc:
+                    logger.warning("primary AI provider transport error: %s", type(exc).__name__)
+                    pool.penalize(
+                        provider_key, 504 if isinstance(exc, httpx.TimeoutException) else 502,
+                        cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                        cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                    )
                 else:
-                    if isinstance(provider_content, str) and provider_content.strip():
-                        elapsed_ms = int((time.monotonic() - provider_started) * 1000)
-                        logger.info(
-                            "primary AI provider completed (model=%s, elapsed_ms=%s)",
-                            provider_model, elapsed_ms,
+                    if provider_resp.status_code == 200:
+                        try:
+                            provider_data = provider_resp.json()
+                            provider_content = provider_data["choices"][0]["message"]["content"]
+                        except (ValueError, KeyError, IndexError, TypeError):
+                            logger.warning("primary AI provider returned an invalid success payload")
+                        else:
+                            if isinstance(provider_content, str) and provider_content.strip():
+                                pool.reward(provider_key)
+                                elapsed_ms = int((time.monotonic() - provider_started) * 1000)
+                                logger.info(
+                                    "primary AI provider completed (model=%s, elapsed_ms=%s)",
+                                    provider_model, elapsed_ms,
+                                )
+                                return provider_content
+                    else:
+                        if is_key_failure(provider_resp.status_code):
+                            pool.penalize(
+                                provider_key, provider_resp.status_code,
+                                cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                                cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                            )
+                        logger.warning(
+                            "primary AI provider returned status %s; trying configured fallback",
+                            provider_resp.status_code,
                         )
-                        return provider_content
-            else:
-                logger.warning(
-                    "primary AI provider returned status %s; trying configured fallback",
-                    provider_resp.status_code,
-                )
+            finally:
+                pool.release(provider_lease)
 
     # اگر هیچ مسیر قدیمی‌ای تنظیم نشده باشد، فقط پس از تلاش provider اصلی سراغ مدل محلی برو.
     if not (_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()):
