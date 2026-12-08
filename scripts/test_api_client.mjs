@@ -46,6 +46,27 @@ test('health: same-origin GET with credentials', async () => {
   assert.equal(calls[0].opts.credentials, 'same-origin');
 });
 
+test('health: one dropped request does not disable the backend', async () => {
+  // مسیر فیلترشکن: بستهٔ اول گم می‌شود. یک تلاش مجدد باید نجاتش بدهد،
+  // وگرنه account-sync «بک‌اند نیست» می‌پنداشت و AI/همگام‌سازی خاموش می‌ماند.
+  const { api, calls, respond } = setup();
+  api.setCsrf(null);
+  respond((url, opts, len) => (len === 1
+    ? new Error('network down')
+    : { status: 200, body: { status: 'ok' } }));
+  const res = await api.health(1000);
+  assert.equal(res.status, 'ok');
+  assert.equal(calls.length, 2);
+});
+
+test('health: gives up after one retry (no infinite loop)', async () => {
+  const { api, calls, respond } = setup();
+  api.setCsrf(null);
+  respond(() => new Error('network down'));
+  await assert.rejects(() => api.health(1000));
+  assert.equal(calls.length, 2);
+});
+
 test('login: bootstraps CSRF then posts with header', async () => {
   const { api, calls } = setup();
   api.setCsrf(null);

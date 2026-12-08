@@ -691,3 +691,169 @@ class AiProxyTests(TestCase):
             )
         self.assertEqual(allowed.status_code, 200)
         synthesize.assert_called_once_with("سلام")
+
+
+class SharedEgressQuotaTests(TestCase):
+    """«سایت با فیلترشکن کار نمی‌کند» — سهمیه‌ها نباید به IP مشترک بسته باشند.
+
+    ریشهٔ باگ: سهمیهٔ روزانه/دقیقه‌ایِ پروکسی AI با کلید `min:<ip>` / `day:<ip>`
+    شمرده می‌شد. هر خروجیِ VPN/NAT یک IP را بین صدها نفر تقسیم می‌کند، پس کاربری
+    که تازه فیلترشکن را روشن می‌کرد — بدون آنکه حتی یک پیام فرستاده باشد —
+    پیام «سهمیهٔ روزانهٔ این آدرس اینترنتی به پایان رسیده» می‌گرفت و چت/صدا/گفتار
+    کامل از کار می‌افتاد. اکنون شناسهٔ سهمیه «حساب» است و IP فقط برای ترافیک
+    ناشناس (و دیوارِ سوءاستفاده) به کار می‌رود.
+    """
+
+    VPN_IP = "198.51.100.23"   # IP مشترکِ خروجیِ فیلترشکن
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), _Upstream)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        super().tearDownClass()
+
+    def setUp(self):
+        from django.core.cache import cache
+        from apps.accounts.models import User
+
+        _Upstream.behavior = "echo"
+        _Upstream.calls = 0
+        cache.clear()
+        self.alice = User.objects.create_user(username="alice", password="S3cure-pass!")
+        self.bob = User.objects.create_user(username="bob", password="S3cure-pass!")
+        self.url = "/api/v1/ai/chat/completions"
+        self.base = f"http://127.0.0.1:{self.port}/v1"
+
+    def _settings(self, **extra):
+        values = {
+            "AI_PROXY_ENABLED": True,
+            "AI_UPSTREAM_BASE": self.base,
+            "AI_UPSTREAM_KEYS": ["test-server-key"],
+            "AI_UPSTREAM_KEY": "test-server-key",
+            "AI_PROXY_TIMEOUT": 5.0,
+        }
+        values.update(extra)
+        return override_settings(**values)
+
+    def _client(self, user):
+        client = APIClient()
+        client.force_authenticate(user)
+        return client
+
+    def _post(self, client, text):
+        return client.post(
+            self.url,
+            {"messages": [{"role": "user", "content": text}]},
+            format="json",
+            HTTP_X_REAL_IP=self.VPN_IP,
+        )
+
+    def test_one_vpn_ip_does_not_share_the_daily_quota_between_accounts(self):
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=2):
+            alice = self._client(self.alice)
+            for i in range(2):
+                self.assertEqual(self._post(alice, f"a{i}").status_code, 200)
+            denied = self._post(alice, "a-last")
+            self.assertEqual(denied.status_code, 429)
+            self.assertEqual(denied.json()["code"], "daily_limit")
+
+            # همان IPِ مشترک، حساب دیگر: سهمیهٔ خودش را دارد و قفل نیست
+            bob = self._client(self.bob)
+            ok = self._post(bob, "b0")
+            self.assertEqual(ok.status_code, 200)
+
+    def test_anonymous_client_without_cookie_falls_back_to_ip_bucket(self):
+        """کلاینتی که کوکی ندارد (ربات/ابزار) همان رفتار قبلی را دارد: سهمیهٔ IP."""
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=1):
+            first = self._post(APIClient(), "anon-1")
+            self.assertEqual(first.status_code, 200)
+            second = self._post(APIClient(), "anon-2")
+            self.assertEqual(second.status_code, 429)
+            self.assertEqual(second.json()["code"], "daily_limit")
+            # پیام باید راهِ حل را بگوید، نه فقط «تمام شد»
+            self.assertIn("حساب", second.json()["detail"])
+
+    def test_health_sets_the_visitor_cookie(self):
+        from apps.core.views import VISITOR_COOKIE
+
+        resp = APIClient().get("/api/v1/health/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(VISITOR_COOKIE, resp.cookies)
+        value = resp.cookies[VISITOR_COOKIE].value
+        self.assertRegex(value, r"^[a-f0-9]{32}$")
+        self.assertTrue(resp.cookies[VISITOR_COOKIE]["httponly"])
+
+    def test_two_anonymous_visitors_behind_one_ip_have_separate_quota(self):
+        """بازدیدکنندهٔ بدون حساب هم هویت کوکی دارد، نه IP مشترکِ فیلترشکن."""
+        with self._settings(AI_RATE_LIMIT_PER_MINUTE=0, AI_RATE_LIMIT_PER_DAY=2):
+            alice = APIClient()
+            self.assertEqual(alice.get("/api/v1/health/").status_code, 200)
+            for i in range(2):
+                self.assertEqual(self._post(alice, f"a{i}").status_code, 200)
+            self.assertEqual(self._post(alice, "a-last").status_code, 429)
+
+            # مرورگر دیگر، همان IP خروجی VPN: سهمیهٔ خودش
+            bob = APIClient()
+            self.assertEqual(bob.get("/api/v1/health/").status_code, 200)
+            self.assertEqual(self._post(bob, "b0").status_code, 200)
+
+    def test_network_ceiling_bounds_a_cookie_rotating_client(self):
+        """پاک‌کردن/چرخاندن کوکی سهمیهٔ بی‌نهایت نمی‌سازد؛ سقفِ شبکه می‌بندد."""
+        with self._settings(
+            AI_RATE_LIMIT_PER_MINUTE=0,
+            AI_RATE_LIMIT_PER_DAY=0,
+            AI_IP_MINUTE_LIMIT=2,
+            AI_IP_DAILY_LIMIT=0,
+        ):
+            for i in range(2):
+                client = APIClient()
+                resp = client.post(
+                    self.url,
+                    {"messages": [{"role": "user", "content": f"rot{i}"}]},
+                    format="json",
+                    HTTP_X_REAL_IP=self.VPN_IP,
+                    HTTP_COOKIE=f"aop_vid={i:032x}",
+                )
+                self.assertEqual(resp.status_code, 200, i)
+            denied = APIClient().post(
+                self.url,
+                {"messages": [{"role": "user", "content": "rot-last"}]},
+                format="json",
+                HTTP_X_REAL_IP=self.VPN_IP,
+                HTTP_COOKIE="aop_vid=" + "f" * 32,
+            )
+            self.assertEqual(denied.status_code, 429)
+            self.assertEqual(denied.json()["code"], "rate_limited")
+
+    def test_duplicate_guard_does_not_collide_across_accounts_on_one_ip(self):
+        with self._settings(
+            AI_RATE_LIMIT_PER_MINUTE=0,
+            AI_RATE_LIMIT_PER_DAY=0,
+            AI_DUPLICATE_WINDOW=5,
+        ):
+            first = self._post(self._client(self.alice), "سلام")
+            self.assertEqual(first.status_code, 200)
+            # کاربر دیگر پشت همان IP، همان متن: درخواست او «تکراری» نیست
+            other = self._post(self._client(self.bob), "سلام")
+            self.assertEqual(other.status_code, 200)
+
+    def test_quota_identity_uses_account_when_signed_in(self):
+        from apps.aiproxy.ratelimit import quota_identity
+
+        class _Req:
+            def __init__(self, user):
+                self.user = user
+                self.META = {"HTTP_X_REAL_IP": self_ip}
+
+        self_ip = self.VPN_IP
+        self.assertEqual(quota_identity(_Req(self.alice)), f"u:{self.alice.pk}")
+        from django.contrib.auth.models import AnonymousUser
+        self.assertEqual(quota_identity(_Req(AnonymousUser())), f"ip:{self.VPN_IP}")

@@ -23,26 +23,32 @@
   if (shell !== 'main') return;
 
   var started = false;
+  /* یک تلاش ناموفقِ /health/ (بستهٔ گم‌شده در مسیر VPN، سرد بودن سرور) نباید
+     AI/همگام‌سازی را تا رفرش بعدی خاموش کند؛ تا سه بار با فاصله دوباره تلاش
+     می‌شود. بدون این، «سایت با فیلترشکن کار نمی‌کند» با یک قطعیِ لحظه‌ای برمی‌گشت. */
+  var probeAttempts = 0;
+  var probeTimer = null;
+  var PROBE_DELAYS = [2500, 7000, 20000];
 
   function silentConfigure(backend, aiProxy) {
     try { root.AOPSync.configure({ backend: !!backend, aiProxy: !!aiProxy }); } catch (_) {}
   }
 
-  async function boot() {
-    if (started) return;
-    started = true;
+  function scheduleProbe() {
+    if (probeTimer || probeAttempts >= PROBE_DELAYS.length) return;
+    var delay = PROBE_DELAYS[probeAttempts];
+    probeAttempts += 1;
+    probeTimer = root.setTimeout(function () {
+      probeTimer = null;
+      detect();
+    }, delay);
+  }
 
-    /* نشست منقضی: بی‌صدا به حالت محلی (بدون مودال، بدون پیام). */
-    try {
-      root.AOPApi.on('auth:expired', function () {
-        try { root.AOPSync.stop({ clearLocal: false }); } catch (_) {}
-        silentConfigure(false, false);
-      });
-    } catch (_) {}
-
+  async function detect() {
     var health = null;
-    try { health = await root.AOPApi.health(4000); } catch (_) { health = null; }
-    if (!health || health.status !== 'ok') { silentConfigure(false, false); return; }
+    try { health = await root.AOPApi.health(5000); } catch (_) { health = null; }
+    if (!health || health.status !== 'ok') { silentConfigure(false, false); scheduleProbe(); return; }
+    probeAttempts = 0;
 
     var me = null;
     try { me = await root.AOPApi.me(); } catch (_) { me = null; }
@@ -60,6 +66,21 @@
     } else {
       silentConfigure(false, aiProxy);
     }
+  }
+
+  async function boot() {
+    if (started) return;
+    started = true;
+
+    /* نشست منقضی: بی‌صدا به حالت محلی (بدون مودال، بدون پیام). */
+    try {
+      root.AOPApi.on('auth:expired', function () {
+        try { root.AOPSync.stop({ clearLocal: false }); } catch (_) {}
+        silentConfigure(false, false);
+      });
+    } catch (_) {}
+
+    await detect();
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

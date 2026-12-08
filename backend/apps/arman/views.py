@@ -36,15 +36,30 @@ MAGICS = (
 _IDEM_RE = __import__("re").compile(r"^[A-Za-z0-9._-]{8,64}$")
 
 
-class ArmanThrottle(_FixedScopeThrottle):
+class _AccountScopedThrottle(_FixedScopeThrottle):
+    """سقف نرخِ آرمان به‌ازای **حساب**، و برای ترافیک ناشناس به‌ازای IP.
+
+    مسیرهای آرمان همه `IsAuthenticated` هستند، ولی کلید سهمیه تا امروز IP بود؛
+    یعنی همهٔ کاربرانی که از یک خروجیِ VPN/NAT مشترک می‌آمدند یک سهمیهٔ
+    ۳۰پیام‌در‌دقیقه را با هم تقسیم می‌کردند و چت برای کاربر تازه‌وارد بی‌دلیل
+    «محدود» می‌شد. اکنون هر حساب سهمیهٔ خودش را دارد (هم‌قاعده با سهمیهٔ AI).
+    """
+
+    def get_cache_key(self, request, view):
+        from apps.aiproxy.ratelimit import quota_identity
+
+        return self.cache_format % {"scope": self.scope, "ident": quota_identity(request)}
+
+
+class ArmanThrottle(_AccountScopedThrottle):
     scope = "arman"
 
 
-class ArmanAudioThrottle(_FixedScopeThrottle):
+class ArmanAudioThrottle(_AccountScopedThrottle):
     scope = "arman_audio"
 
 
-class ArmanSpeechThrottle(_FixedScopeThrottle):
+class ArmanSpeechThrottle(_AccountScopedThrottle):
     scope = "arman_speech"
 
 
