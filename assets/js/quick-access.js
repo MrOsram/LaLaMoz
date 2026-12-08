@@ -13,13 +13,46 @@
  *   - ارتفاع پنل = 100dvh منهای حاشیهٔ امن؛ محتوا با گریدهای 1fr کشسان می‌شود.
  *   - اگر گوشی واقعاً کوتاه باشد (max-height:640px) فقط تایپوگرافی/فاصله‌ها فشرده می‌شوند.
  *
- * هیچ درخواست شبکه‌ای نمی‌فرستد و به وضعیت ذخیره‌شدهٔ کاربر دست نمی‌زند.
+ * همین یک لمس «تمام صفحه بازی» است که موسیقی Crusader را پخش می‌کند (فایلی که
+ * مرورگر کش کرده است؛ دوباره دانلود نمی‌شود). بدون آن هیچ صدایی خودکار پخش نمی‌شود.
+ * به وضعیت ذخیره‌شدهٔ کاربر دست نمی‌زند.
  */
 (function () {
   'use strict';
   var root = typeof window !== 'undefined' ? window : globalThis;
   var doc = root.document;
   if (!doc) return;
+
+  /* ── موسیقی Crusader: فقط با لمسِ «تمام صفحه بازی» ── */
+  var MUSIC_SRC = './S.opus';
+  var crusaderMusic = null;
+  function startCrusaderMusic() {
+    try {
+      if (!crusaderMusic) {
+        /* preload=auto + URL یکسانی که کش مرورگر آن را نگه داشته → انتقال از کش، بدون دانلود دوم */
+        crusaderMusic = new root.Audio(MUSIC_SRC);
+        crusaderMusic.loop = true;
+        crusaderMusic.preload = 'auto';
+        crusaderMusic.volume = 0.6;
+      }
+      crusaderMusic.currentTime = 0;
+      var played = crusaderMusic.play();
+      if (played && typeof played.catch === 'function') played.catch(function () {});
+    } catch (_) {}
+  }
+  function stopCrusaderMusic() {
+    try {
+      if (!crusaderMusic) return;
+      crusaderMusic.pause();
+      crusaderMusic.currentTime = 0;
+    } catch (_) {}
+  }
+  function onFullscreenChange() {
+    var fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || null;
+    if (!fsEl) stopCrusaderMusic();
+  }
+  doc.addEventListener('fullscreenchange', onFullscreenChange);
+  doc.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
   /* ── ناوبری: اول API عمومی، بعد hash (همان قرارداد app.js) ── */
   function goto(id) {
@@ -212,6 +245,7 @@
       if (e.target === el) { close(); return; }
       /* تمام‌صفحهٔ بازی: iframe پخش زنده تمام‌صفحه می‌شود (هم‌مبدأ، بدون پنجرهٔ جدید) */
       if (e.target.closest('[data-live-fs]')) {
+        startCrusaderMusic();
         var fr = el.querySelector('.aop-qa-live-frame');
         var stg = fr && fr.closest ? fr.closest('.aop-qa-live-stage') : null;
         if (stg && stg.classList.contains('is-blocked')) {
@@ -298,6 +332,7 @@
 
   function close(silent) {
     if (!el) return;
+    stopCrusaderMusic(); /* بستن پنل = پایان لحظهٔ تمام‌صفحهٔ بازی */
     unmountLive(); /* توقف کامل اجرای بازی به‌محضٔ بستن منو */
     el.classList.remove('is-open');
     doc.documentElement.classList.remove('aop-qa-open');
