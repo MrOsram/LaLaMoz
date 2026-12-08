@@ -79,6 +79,13 @@ jobs:
           free -m 2>/dev/null | awk '/^Mem:/{print "mem_total_mb="$2" mem_available_mb="$7}'
           lscpu 2>/dev/null | grep -E '^(Model name|CPU\(s\))' | head -2
           df -BM --output=avail /opt 2>/dev/null | tail -1 | awk '{print "opt_avail="$1}'
+          echo "==9b update.log llm lines =="
+          grep -a -i "llm" /opt/aop/shared/update.log 2>/dev/null | tail -15 | cut -c1-240 || echo "update.log: no llm lines"
+          echo "==9c reachability from VPS =="
+          for u in https://github.com https://objects.githubusercontent.com https://huggingface.co; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 -I "$u" 2>/dev/null)
+            echo "$u -> ${code:-000}"
+          done
           echo "==9 aop-llm =="
           systemctl is-active aop-llm 2>/dev/null || echo "aop-llm=inactive"
           if curl -fsS --max-time 3 http://127.0.0.1:8080/health >/dev/null 2>&1; then
