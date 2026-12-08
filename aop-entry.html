@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-V3+Dss6k8JbUn4krRdty3aPZQLqoAIXHohNuedMnR1o=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-w5Z2QXQeITkGQDh8YtygII+MyxR3El1ScAgBVkpRdLo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-qhHxxr4ZsZtupS3yiV0aJOWmRae8BWM3wBycTeJAaXI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-Xvsuao+WaPhZzFxTzrmSOzr6V9Sy45jiUKuXpVoQl/s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -22,7 +22,7 @@
 <script src="./assets/js/entry-restore.js?v=4"></script>
 <script src="./assets/js/api-client.js?v=4" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
-<script src="./assets/js/backend-sync.js?v=8" defer></script>
+<script src="./assets/js/backend-sync.js?v=9" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <script src="./assets/js/media-preload.js?v=2" defer></script>
 <title>همراه شخصی</title>
@@ -35,7 +35,7 @@
 <link rel="preload" as="image" href="./assets/images/aop-female.webp?v=8" type="image/webp">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/images/apple-touch-icon.png?v=17">
-<link rel="stylesheet" href="./assets/css/fonts.css?v=16">
+<link rel="stylesheet" href="./assets/css/fonts.css?v=17">
 <style>
   /* ================= AOP — Entry · aligned 1:1 with the main design system (app.css) ================= */
   :root{
@@ -990,12 +990,12 @@ screensEl.innerHTML = `
   <div class="card-grid grid-2 gender-grid">
     <div class="choice-card gender-card" data-gender="male" role="button" tabindex="0" aria-label="مرد">
       <span class="check">${I.check}</span>
-      <div class="g-img"><img src="${IMG_M}" alt="مرد"></div>
+      <div class="g-img"><img src="${IMG_M}" alt="مرد" width="346" height="684" decoding="async"></div>
       <div class="g-label"><span class="g-name">مرد</span></div>
     </div>
     <div class="choice-card gender-card" data-gender="female" role="button" tabindex="0" aria-label="زن">
       <span class="check">${I.check}</span>
-      <div class="g-img"><img src="${IMG_F}" alt="زن"></div>
+      <div class="g-img"><img src="${IMG_F}" alt="زن" width="346" height="684" decoding="async"></div>
       <div class="g-label"><span class="g-name">زن</span></div>
     </div>
   </div>
@@ -1024,7 +1024,7 @@ screensEl.innerHTML = `
     <p class="q-sub">برای محاسبهٔ دقیق‌تر بهش نیاز داریم.</p>
   </div>
   <div class="h-hero">
-    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt=""></div>
+    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt="" loading="lazy" decoding="async"></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="hMinus" aria-label="کم کردن">−</button>
@@ -1043,7 +1043,7 @@ screensEl.innerHTML = `
     <p class="q-sub">وزنت رو تنظیم کن.</p>
   </div>
   <div class="w-hero">
-    <img id="weightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt="">
+    <img id="weightMascot" class="fig fade-fig" src="${MASCOTS.main}" alt="" loading="lazy" decoding="async">
     <div class="scale-device" aria-hidden="true"><span class="scale-led"></span><span class="scale-lbl">- · SCALE</span></div>
   </div>
   <div class="stepper-row">
@@ -1262,6 +1262,8 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="done" aria-labelledby="doneTitle">
   <div class="done-wrap">
     <h1 id="doneTitle" class="sr-only">آفرین! آماده‌ای شروع کنی؟</h1>
+    <!-- ویدئوی پایانی: همان منبع ثابت، فقط warmup در پس‌زمینهٔ آرام انجام می‌شود تا
+         این ۴۲۸KB وقتی پخش باید شروع شود در حال دانلود نباشد. -->
     <video id="onboardingVideo" class="done-video" playsinline webkit-playsinline disablePictureInPicture preload="auto" aria-label="ویدئوی پایانی آنبوردینگ">
       <source src="./VID_20261201_113305_613.mp4" type="video/mp4">
       مرورگرت نمی‌تونه ویدئو رو پخش کنه.
@@ -2287,8 +2289,61 @@ function enterApp(errorTarget = $("#entrySaveError")) {
     localStorage.removeItem("aop.profile");
     localStorage.removeItem(KEY);
   } catch (e) {}
+  /* The dashboard opens on the workout plan, and the first exercise tap used to
+     start a fresh download. Warm the same animation shards during the final video
+     (idle time, never blocking navigation). The plan is known here, so the caller
+     passes the exercises the dashboard will show first; the workout module then
+     fetches only the shards that hold them. */
+  try { warmWorkoutAnimations(warmIds()); } catch (e) {}
   if (APP_URL) location.replace(APP_URL);
   return true;
+}
+
+/* Loads the workout module only to borrow its (already lazy) animation warmer;
+   if that module is not available the page behaves exactly as before. */
+function warmWorkoutAnimations() {
+  var work = window.AopWorkout && window.AopWorkout.warmWorkoutAnimations;
+  if (!work) {
+    var el = document.createElement("script");
+    el.src = "./assets/js/aop-workout.js?v=61";
+    el.async = true;
+    el.onload = function () {
+      var fn = window.AopWorkout && window.AopWorkout.warmWorkoutAnimations;
+      if (fn) warmAnimationShards(fn, warmIds());
+    };
+    document.head.appendChild(el);
+    return;
+  }
+  warmAnimationShards(work, warmIds());
+}
+/* Exercises the dashboard will put in front of the user first: the current plan's
+   first day. Ids are read from the same public dataset the app uses, and anything
+   missing simply makes the warm-up a no-op — the app still loads on demand. */
+function warmIds() {
+  try {
+    var data = window.AopWorkoutData;
+    if (!data || !data.exercises) return null;
+    var slug = null;
+    try {
+      /* Each inline block is its own scope, so the key is repeated literally here;
+         it must match STATE_KEY above and index.html. */
+      var saved = JSON.parse(localStorage.getItem("aop.state.v1") || "{}");
+      slug = saved && saved.workout && saved.workout.currentPlan;
+    } catch (e) { slug = null; }
+    var plans = data.plans || {};
+    var plan = (slug && plans[slug]) || plans[Object.keys(plans)[0]];
+    var day = plan && plan.days && plan.days[0];
+    if (!day || !day.length) return null;
+    return day.map(function (row) { return String(row[0]); }).slice(0, 8);
+  } catch (e) { return null; }
+}
+function warmAnimationShards(fn, ids) {
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 1500); };
+  idle(function () {
+    /* The workout module fetches the shards for those exercises serially and
+       quietly; failure is silent by design. */
+    try { ids && ids.length ? fn(ids) : fn(0); } catch (e) {}
+  }, { timeout: 6000 });
 }
 const doneVideo = $("#onboardingVideo");
 const doneVideoStatus = $("#doneVideoStatus");

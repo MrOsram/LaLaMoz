@@ -15,6 +15,26 @@
   let baselineKnown = false;
   let prevTotalWater = 0;
 
+  /* Warm-up state. These two videos are 2.0 MB and 2.9 MB and used to start
+     downloading only when the celebration was already due — so the fade to black
+     sat in front of an empty buffer. Fetching the same bytes ahead of time (once,
+     in idle time, never on a metered/slow link) makes the celebration start on the
+     spot. The URL and the file are unchanged; only the *when* moves. */
+  const warmed = { water: false, quest: false };
+
+  function preloadVideo(src, key) {
+    if (warmed[key]) return;
+    warmed[key] = true;
+    try {
+      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (c && (c.saveData || /(^|-)2g$/.test(String(c.effectiveType || '')))) return; // respect data saving
+      if (typeof fetch !== 'function') return;
+      const go = () => { fetch(src, { credentials: 'same-origin', cache: 'default' }).catch(() => {}); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 });
+      else setTimeout(go, 1200);
+    } catch (_) { /* warm-up is optional */ }
+  }
+
   try { questAttempted = localStorage.getItem(QUEST_KEY) === 'played'; } catch (_) {}
   try {
     waterPlayed = localStorage.getItem(WATER_KEY) === 'played';
@@ -174,6 +194,8 @@
       video.addEventListener('waiting', stalled);
       video.addEventListener('stalled', stalled);
 
+      /* The warm-up fetch used this exact URL, so the browser already has the
+         bytes: same file, same quality, no cold start. */
       video.src = opts.src;
       layer.appendChild(video);
       watchdog = setTimeout(finish, 10000);
@@ -240,6 +262,14 @@
 
     const isOnboarded = !!(state.settings?.onboarded || state.profile?.name);
     if (!isOnboarded) return;
+
+    /* Ahead-of-time warm-up (idle, once): the water clip only after the first glass
+       is on screen to be tapped, the quest clip once a second quest exists. */
+    if (!waterAttempted && !waterPlayed && currentWater >= 1) preloadVideo('./WATER.mp4', 'water');
+    if (!questAttempted && Array.isArray(state.quests) &&
+        state.quests.filter(q => q.status === 'done').length >= 2) {
+      preloadVideo('./VID_20261202_192047_882.mp4', 'quest');
+    }
 
     // 1) First glass of water ever recorded in the site (mandatory WATER.mp4).
     if (!running && !waterPlayed && !waterAttempted && crossedFirstWater) {

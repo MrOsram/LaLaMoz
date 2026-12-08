@@ -50,7 +50,12 @@ See `docs/backend/` for architecture, API, deployment, security and test reports
    only in `AI_UPSTREAM_KEY`. Never print key literals into logs/diffs; verify by hash only.
 2. **Never** touch `index-25-1.html` (excluded artifact). The unused `assets/data/workout.json`
    and the byte-identical `.json` twins of the workout datasets were deleted during the
-   "ready for VPS" cleanup — the single shipped copy is `assets/data/workout-core.js`.
+   "ready for VPS" cleanup — the single shipped copy is `assets/data/workout-core.js`
+   (plans + exercises; part images are the files in `assets/images/parts/`). Exercise
+   animations ship as `assets/data/workout-lottie/` (index + balanced shards); regenerate
+   with `node scripts/perf_shard_workout_lottie.mjs` and bump `LOTTIE_DATA_VERSION` to the
+   hash it prints. Do not re-inline images or re-merge the shards: see
+   `docs/performance/load-speed.md`.
 3. Frontend: no build tooling, no new frameworks, no new runtime dependencies.
    Backend deps live only in `backend/requirements.txt` (Django/DRF/psycopg/gunicorn/httpx/environ).
 4. Relative asset paths only (`./assets/...`) — GitHub Pages subpath hosting.
