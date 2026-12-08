@@ -202,7 +202,9 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 
 /* ── ۶. ردیف دوم ── */
 .aop-qa-minis {
-  flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(5px, 1dvh, 9px);
+  /* یک ردیف ۵تایی: هر ابزار تمام ارتفاعِ نوار را می‌گیرد (≥۴۴px) و هیچ ابزاری
+     در ردیف دومِ نیم‌ارتفاع (۳۴px) جا نمی‌ماند. */
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: clamp(5px, 1dvh, 9px);
   height: clamp(52px, 8.6dvh, 76px);
 }
 .aop-qa-mini {
@@ -224,6 +226,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
 }
 .aop-qa-chip svg { flex: 0 0 auto; opacity: .8; }
+
 
 /* ── گوشی‌های کوتاه: فقط تایپوگرافی/فاصله فشرده می‌شود، چیدمان عوض نمی‌شود ── */
 @media (max-width: 480px) {

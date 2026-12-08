@@ -309,6 +309,45 @@ body[data-aop-shell="entry"] .aop-trust-entry .aop-enamad-sub {
   }
 }
 
+/* ورودی دستی نصب در صفحهٔ آنبوردینگ (مودال در install-prompt.js است) */
+body[data-aop-shell="entry"] .aop-entry-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 8px 16px;
+  border: 1px solid #38536c;
+  border-radius: 999px;
+  background: rgba(12, 23, 38, 0.85);
+  color: #cfe3f5;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+body[data-aop-shell="entry"] .aop-entry-install svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-aop-shell="entry"] .aop-entry-install:hover,
+body[data-aop-shell="entry"] .aop-entry-install:focus-visible {
+  border-color: #51c5db;
+  color: #eaf6ff;
+}
+
+body[data-aop-shell="entry"] .aop-entry-install:focus-visible {
+  outline: 2px solid #a3f0ff;
+  outline-offset: 2px;
+}
+
 @media print {
   .aop-trust-footer,
   .aop-trust-entry {

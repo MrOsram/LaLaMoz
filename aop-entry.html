@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-qhHxxr4ZsZtupS3yiV0aJOWmRae8BWM3wBycTeJAaXI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-Xvsuao+WaPhZzFxTzrmSOzr6V9Sy45jiUKuXpVoQl/s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-vg2g1QwAqoyrxZotbtJz4IzprO3sv4H2C5Dfl4TJe14=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-elkLdby6F5AD5Ze4ESVZeo410+suWj6OFpSy3wvGToc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -13,6 +13,7 @@
 <meta name="aop-release" content="development">
 <script src="./assets/js/platform-updates.js?v=9" defer></script>
 <script src="./assets/js/reply-lang.js?v=1" defer></script>
+<script src="./assets/js/install-prompt.js?v=5" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090F1A">
@@ -741,7 +742,7 @@
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
 <link rel="stylesheet" href="./assets/css/onboarding.css?v=8" />
-<link rel="stylesheet" href="./assets/css/enamad.css?v=2" />
+<link rel="stylesheet" href="./assets/css/enamad.css?v=3" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
@@ -979,6 +980,11 @@ screensEl.innerHTML = `
       <p class="aop-enamad-sub">استعلام از سامانه رسمی</p>
     </div>
   </footer>
+  <!-- ورودی دستی نصب: همان مودال نصب را باز می‌کند (install-prompt.js) -->
+  <button class="aop-entry-install" type="button" data-aop-install>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+    <span>نصب برنامه</span>
+  </button>
 </section>
 
 <!-- ۱. جنسیت -->
@@ -2172,8 +2178,14 @@ async function ensureAccount() {
   } catch (e) { return true; }
   identityStatus("در حال ساخت حساب…");
   try {
-    await api.loginByPhone({ display_name: name, phone_number: phone });
+    const session = await api.loginByPhone({ display_name: name, phone_number: phone });
+    const created = !!(session && session.user && session.created === true);
     identityStatus("");
+    /* ثبت‌نام تازه تمام شد (created:true): مودال نصب PWA ۳۰ ثانیه بعد از همین
+       لحظه پیشنهاد می‌شود (install-prompt.js). ورود حساب موجود بهانهٔ نصب نیست و
+       هیچ نام/شماره‌ای در رخداد یا حافظه ذخیره نمی‌شود؛ فقط زمان. */
+    try { if (created) sessionStorage.setItem("aop.install.invited.v1", String(Date.now())); } catch (e) {}
+    if (created) { try { window.dispatchEvent(new Event("aop:auth-signed-in")); } catch (e) {} }
     return true;
   } catch (err) {
     identityStatus(accountErrorText(err));
