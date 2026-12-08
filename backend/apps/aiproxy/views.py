@@ -1019,7 +1019,7 @@ def speech_transcription(request):
         )
     if data.startswith(b"RIFF") and data[8:12] == b"WAVE":
         mime = "audio/wav"
-    elif data.startswith(b"\\x1a\\x45\\xdf\\xa3"):
+    elif data.startswith(b"\x1a\x45\xdf\xa3"):
         mime = "audio/webm"
     elif data.startswith(b"OggS"):
         mime = "audio/ogg"
