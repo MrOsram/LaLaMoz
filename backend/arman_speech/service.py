@@ -55,7 +55,7 @@ STT_GGML = os.environ.get("ARMAN_STT_GGML", DEFAULT_GGML)
 TTS_VOICE = os.environ.get("ARMAN_TTS_VOICE", "")  # مسیر onnx صدای فارسی piper
 
 _engine_lock = threading.Lock()
-_stt = {"engine": None, "model": None, "model_name": None, "error": None}
+_stt = {"engine": None, "model": None, "model_name": None, "error": None, "fallback_reason": None}
 _tts = {"engine": None, "voice": None, "error": None}
 _tts_cache: dict[str, bytes] = {}
 _tts_cache_lock = threading.Lock()
@@ -101,11 +101,13 @@ def _load_stt():
                     model_name="whisper-base-persian-q8_0",
                     model=model,
                     error=None,
+                    fallback_reason=None,
                 )
                 logger.info("Persian whisper.cpp ready in %.1fs (%d threads)", time.time() - t0, threads)
                 return _stt
             except Exception as exc:  # noqa: BLE001 — fallback remains available
-                _stt["error"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:300]}"
+                _stt["fallback_reason"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:240]}"
+                _stt["error"] = _stt["fallback_reason"]
                 logger.exception("Persian whisper.cpp load failed")
         # ۲) faster-whisper fallback candidates (local CTranslate2 models).
         candidates = list(dict.fromkeys((STT_MODEL_DIR, STT_FALLBACK_MODEL_DIR)))
@@ -407,6 +409,7 @@ class Handler(BaseHTTPRequestHandler):
                     "engine": stt.get("engine"),
                     "model": stt.get("model_name"),
                     "error": stt.get("error"),
+                    "fallback_reason": stt.get("fallback_reason"),
                 },
                 "tts": {
                     "available": tts_engine is not None or True,  # espeak همیشه در دسترس است
