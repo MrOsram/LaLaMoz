@@ -100,6 +100,19 @@ def _configured_server_provider():
     return key, base, model, scheme.capitalize()
 
 
+def _configured_provider_models(primary):
+    """مدل اصلی همیشه اول؛ سپس فقط مدل‌های پشتیبانِ صریحاً پیکربندی‌شده."""
+    configured = [primary] + list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+    result = []
+    seen = set()
+    for item in configured:
+        model = str(item or "").strip()
+        if model and model.lower() not in seen:
+            seen.add(model.lower())
+            result.append(model)
+    return result
+
+
 def _model_candidates(payload):
     """زنجیرهٔ مدل برای تلاش‌ها.
 
@@ -487,8 +500,8 @@ def _proxy(request, path: str, method: str):
     plan = _attempt_plan(payload, keys, client_key) if method == "POST" else [(k, None) for k in pool.order(keys)]
     started_at = time.monotonic()
 
-    # ارائه‌دهندهٔ اختصاصی اولویت اول است؛ استخر قدیمی Coarena در صورت شکست پشتیبان می‌شود.
-    # کلید شخصی کاربر همچنان بر کلید سرور مقدم است و این مسیر را دور می‌زند.
+    # ترتیب قطعی: puta (AI_MODEL) همیشه اول؛ سپس AI_MODEL_FALLBACKS؛ بعد استخر Coarena.
+    # مدل ارسالی مرورگر اجازهٔ جلو زدن از مدل اصلی را ندارد.
     primary_error = None
     if server_provider and not client_key:
         provider_key, provider_base, provider_model, auth_scheme = server_provider
@@ -497,23 +510,25 @@ def _proxy(request, path: str, method: str):
             "Accept": "application/json",
             "Authorization": f"{auth_scheme} {provider_key}",
         }
-        provider_body = body
-        if method == "POST":
-            provider_headers["Content-Type"] = "application/json"
-            if path == "chat/completions":
-                # مدل مرکزی از تنظیمات سرور می‌آید؛ انتخاب مدلِ ارسالی مرورگر آن را دور نمی‌زند.
-                provider_body = _with_model(body, provider_model)
+        provider_models = _configured_provider_models(provider_model) if method == "POST" and path == "chat/completions" else [provider_model]
+        for candidate_model in provider_models:
+            provider_body = body
+            if method == "POST":
+                provider_headers["Content-Type"] = "application/json"
+                if path == "chat/completions":
+                    provider_body = _with_model(body, candidate_model)
 
-        provider_lease = pool.reserve(
-            provider_key,
-            max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
-            lease_seconds=total + 10.0,
-        )
-        if provider_lease is None:
-            primary_error = ("response", 503, b'{"detail":"AI provider is busy","code":"ai_provider_busy"}',
-                             "application/json")
-            logger.warning("primary AI provider concurrency limit reached")
-        else:
+            provider_lease = pool.reserve(
+                provider_key,
+                max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
+                lease_seconds=total + 10.0,
+            )
+            if provider_lease is None:
+                primary_error = ("response", 503, b'{"detail":"AI provider is busy","code":"ai_provider_busy"}',
+                                 "application/json")
+                logger.warning("primary AI provider concurrency limit reached")
+                break
+
             provider_client = _client_for(timeout)
             try:
                 provider_upstream, provider_content = _send_once(
@@ -524,68 +539,69 @@ def _proxy(request, path: str, method: str):
                 pool.penalize(provider_key, 504, cooldown=settings.AI_KEY_COOLDOWN,
                               cap=settings.AI_KEY_COOLDOWN_MAX)
                 primary_error = ("timeout",)
-                logger.warning("primary AI provider timed out; trying configured fallback")
+                logger.warning("primary AI provider timed out on model %s", candidate_model)
+                continue
             except httpx.HTTPError:
                 pool.release(provider_lease)
                 pool.penalize(provider_key, 502, cooldown=settings.AI_KEY_COOLDOWN,
                               cap=settings.AI_KEY_COOLDOWN_MAX)
                 primary_error = ("connect",)
-                logger.warning("primary AI provider connection failed; trying configured fallback")
-            else:
-                provider_status = provider_upstream.status_code
-                provider_ctype = provider_upstream.headers.get("content-type", "application/json")
-                if provider_content is None and provider_status < 400:
-                    pool.reward(provider_key)
-                    def stream_primary_provider():
-                        try:
-                            for chunk in provider_upstream.iter_bytes(chunk_size=4096):
-                                if not pool.renew(provider_lease, lease_seconds=total + 10.0):
-                                    raise RuntimeError("AI provider concurrency lease was lost")
-                                yield chunk
-                        finally:
-                            provider_upstream.close()
-                            pool.release(provider_lease)
+                logger.warning("primary AI provider connection failed on model %s", candidate_model)
+                continue
 
-                    response = StreamingHttpResponse(
-                        stream_primary_provider(), status=provider_status, content_type=provider_ctype
-                    )
-                    response["Cache-Control"] = "no-cache"
-                    response["X-Accel-Buffering"] = "no"
-                    response["X-AI-Provider"] = "configured"
-                    if path == "chat/completions":
-                        response["X-AI-Model"] = provider_model
-                    return response
+            provider_status = provider_upstream.status_code
+            provider_ctype = provider_upstream.headers.get("content-type", "application/json")
+            if provider_content is None and provider_status < 400:
+                pool.reward(provider_key)
+                def stream_primary_provider():
+                    try:
+                        for chunk in provider_upstream.iter_bytes(chunk_size=4096):
+                            if not pool.renew(provider_lease, lease_seconds=total + 10.0):
+                                raise RuntimeError("AI provider concurrency lease was lost")
+                            yield chunk
+                    finally:
+                        provider_upstream.close()
+                        pool.release(provider_lease)
 
-                # پاسخ‌های کامل، از جمله خطا، در این نقطه جایگاه هم‌زمانی را آزاد می‌کنند.
-                pool.release(provider_lease)
-                if provider_status < 400:
-                    pool.reward(provider_key)
-                    provider_upstream.close()
-                    response = HttpResponse(provider_content, status=provider_status,
-                                             content_type=provider_ctype)
-                    response["X-AI-Provider"] = "configured"
-                    if path == "chat/completions":
-                        response["X-AI-Model"] = provider_model
-                    response["X-AI-Time-Ms"] = str(int((time.monotonic() - started_at) * 1000))
-                    if cache_token and provider_content and ai_cache.store(
-                        cache_token, provider_content, label=cache_label
-                    ):
-                        response["X-AI-Cache"] = "STORE"
-                    return response
-
-                provider_error_body = (
-                    provider_content if provider_content is not None else provider_upstream.read()
+                response = StreamingHttpResponse(
+                    stream_primary_provider(), status=provider_status, content_type=provider_ctype
                 )
+                response["Cache-Control"] = "no-cache"
+                response["X-Accel-Buffering"] = "no"
+                response["X-AI-Provider"] = "configured"
+                if path == "chat/completions":
+                    response["X-AI-Model"] = candidate_model
+                return response
+
+            pool.release(provider_lease)
+            if provider_status < 400:
+                pool.reward(provider_key)
                 provider_upstream.close()
-                if is_key_failure(provider_status):
-                    pool.penalize(provider_key, provider_status,
-                                  cooldown=settings.AI_KEY_COOLDOWN,
-                                  cap=settings.AI_KEY_COOLDOWN_MAX)
-                primary_error = ("response", provider_status, provider_error_body, provider_ctype)
-                logger.warning(
-                    "primary AI provider returned status %s; trying configured fallback",
-                    provider_status,
-                )
+                response = HttpResponse(provider_content, status=provider_status,
+                                         content_type=provider_ctype)
+                response["X-AI-Provider"] = "configured"
+                if path == "chat/completions":
+                    response["X-AI-Model"] = candidate_model
+                response["X-AI-Time-Ms"] = str(int((time.monotonic() - started_at) * 1000))
+                if cache_token and provider_content and ai_cache.store(
+                    cache_token, provider_content, label=cache_label
+                ):
+                    response["X-AI-Cache"] = "STORE"
+                return response
+
+            provider_error_body = (
+                provider_content if provider_content is not None else provider_upstream.read()
+            )
+            provider_upstream.close()
+            if is_key_failure(provider_status):
+                pool.penalize(provider_key, provider_status,
+                              cooldown=settings.AI_KEY_COOLDOWN,
+                              cap=settings.AI_KEY_COOLDOWN_MAX)
+            primary_error = ("response", provider_status, provider_error_body, provider_ctype)
+            logger.warning(
+                "primary AI provider returned status %s for model %s; trying next model/provider",
+                provider_status, candidate_model,
+            )
 
     # اگر استخر قدیمی تنظیم نشده، خطای provider اصلی را شفاف برگردان؛ درخواست بی‌صدا گم نشود.
     if not client_key and not keys and primary_error:
