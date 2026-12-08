@@ -501,7 +501,16 @@ def _proxy(request, path: str, method: str):
                     lease_token = winner.get("lease_token")
                     def stream_race():
                         try:
-                            yield from upstream.iter_bytes(chunk_size=4096)
+                            for chunk in upstream.iter_bytes(chunk_size=4096):
+                                if lease_token and not pool.renew(
+                                    lease_token,
+                                    lease_seconds=min(
+                                        float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30),
+                                        float(getattr(settings, "AI_CHAT_TIMEOUT", 30) or 30),
+                                    ) + 10.0,
+                                ):
+                                    raise RuntimeError("AI key concurrency lease was lost")
+                                yield chunk
                         finally:
                             upstream.close()
                             pool.release(lease_token)
@@ -612,7 +621,12 @@ def _proxy(request, path: str, method: str):
                 if content is None:  # SSE
                     def stream():
                         try:
-                            yield from upstream.iter_bytes(chunk_size=4096)
+                            for chunk in upstream.iter_bytes(chunk_size=4096):
+                                if lease_token and not pool.renew(
+                                    lease_token, lease_seconds=total + 10.0
+                                ):
+                                    raise RuntimeError("AI key concurrency lease was lost")
+                                yield chunk
                         finally:
                             upstream.close()
                             pool.release(lease_token)
