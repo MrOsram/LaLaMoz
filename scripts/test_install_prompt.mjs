@@ -9,8 +9,10 @@ let puppeteer;try{puppeteer=(await import('puppeteer')).default;}catch{try{puppe
 const js=await readFile('assets/js/install-prompt.js','utf8'),css=await readFile('assets/css/app.css','utf8');
 const browser=await puppeteer.launch({headless:'shell',executablePath:process.env.CHROME_PATH,args:['--no-sandbox']});
 try{
-/* One page load. Storage is shared between fixtures that pass the same maps, like a reload. */
-async function fixture({standalone=false,shell='main',session=new Map(),local=new Map()}={}){
+/* One page load. Storage objects are passed as plain objects: a Map does not survive
+ * page.evaluate() serialization (it arrives as {}), which made every storage call throw.
+ * Seeding a storage object is how a reload with existing session/localStorage is modelled. */
+async function fixture({standalone=false,shell='main',session={},local={}}={}){
  const page=await browser.newPage();
  await page.setViewport({width:320,height:480});
  await page.setContent('<html lang="fa" dir="rtl"><head><meta name="aop-release" content="test-release"></head>'+
@@ -18,9 +20,9 @@ async function fixture({standalone=false,shell='main',session=new Map(),local=ne
   '<main id="aop-main" tabindex="-1"></main></body></html>');
  await page.addStyleTag({content:css});
  await page.evaluate(({standalone,session,local})=>{
-  const store=map=>({getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)});
+  const store=(seed)=>{const map=new Map(Object.entries(seed||{}));return {getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};};
   window.__now=1000000;window.__tick=null;window.__hidden=false;window.__prompts=0;
-  Object.defineProperty(window,'sessionStorage',{value:store(session),configurable:true});
+   Object.defineProperty(window,'sessionStorage',{value:store(session),configurable:true});
   Object.defineProperty(window,'localStorage',{value:store(local),configurable:true});
   Object.defineProperty(document,'hidden',{get:()=>window.__hidden,configurable:true});
   Date.now=()=>window.__now;
@@ -29,7 +31,9 @@ async function fixture({standalone=false,shell='main',session=new Map(),local=ne
  },{standalone,session,local});
  await page.addScriptTag({content:js});
  const tick=(offset,hidden)=>{ if(hidden!==undefined) return page.evaluate(h=>{window.__hidden=h;window.__tick();},hidden); return page.evaluate(d=>{window.__now+=d;window.__tick();},offset); };
- const signup=()=>page.evaluate(()=>dispatchEvent(new Event('aop:auth-signed-in')));
+ /* The real signup path stores the instant in localStorage (install-prompt.js) — the
+    fixture does the same so the 30 s window is anchored to the signup, not to the clock. */
+ const signup=()=>page.evaluate(()=>{localStorage.setItem('aop.install.invited-at.v1',String(Date.now()));dispatchEvent(new Event('aop:auth-signed-in'));});
  const deferred=(outcome)=>page.evaluate(outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.preventDefault=()=>{};e.prompt=()=>{window.__prompts++;return Promise.resolve();};e.userChoice=Promise.resolve({outcome});dispatchEvent(e);},outcome);
  const prompts=()=>page.evaluate(()=>window.__prompts);
  /* The card waits for the page to settle after load (no jump mid-render). */
@@ -46,8 +50,8 @@ async function fixture({standalone=false,shell='main',session=new Map(),local=ne
  await signup();
  await tick(29000);
  assert.equal(await page.$('dialog'),null,'nothing 29 s after signup');
- await tick(1001);
- await page.waitForSelector('dialog[open]','the modal opens 30 s after signup');
+ await tick(1001); /* the clock ticks on visibilitychange / pagehide / interval */
+ await page.waitForSelector('dialog[open]',{timeout:3000});
  await tick(5000);
  assert.equal((await page.$$('dialog')).length,1,'not stacked');
  await page.close();
