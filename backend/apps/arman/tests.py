@@ -52,6 +52,9 @@ class ArmanContextPolicyTests(SimpleTestCase):
         self.assertIn("اطلاعات کافی ندارم", prompt)
         self.assertIn("احتمالاً", prompt)
         self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
+        self.assertIn("دستیار هوشمند سایت «لالاموز»", prompt)
+        self.assertIn("همیشه پاسخ را به فارسی معیار، درست و روان بنویس", prompt)
+        self.assertIn("توضیحاتت را فارسی نگه دار", prompt)
 
 
 class ArmanBrainFailoverTests(TestCase):
