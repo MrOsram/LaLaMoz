@@ -8,6 +8,8 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # فقط �
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 SERVE_FRONTEND = False
 AI_PROXY_ENABLED = True
+# مدل محلی در تست خاموش است تا نتیجه قطعی بماند؛ تست‌های خودش override می‌کنند.
+LOCAL_LLM_ENABLED = False
 AI_UPSTREAM_BASE = env("AI_UPSTREAM_BASE", default="http://127.0.0.1:9/v1")
 AI_UPSTREAM_KEY = "test-server-key"
 # در تست، استخر پیش‌فرض همان تک‌کلید است تا /health عدد ۱ بدهد (تست pool خودش مقدار می‌گذارد)

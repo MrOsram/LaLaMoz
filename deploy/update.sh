@@ -327,6 +327,119 @@ else
   echo "arman_speech=missing_in_release"
 fi
 
+# ── مدل زبانی محلی Qwen (پشتیبان مغز آرمان) — اختیاری، نان‌فیتال ──
+# قواعد مأموریت: چک RAM/دیسک پیش از هر نصب؛ شکست هرگز دیپلوی سالم را قرمز نمی‌کند؛
+# فقط 127.0.0.1:8080؛ مدل q8_0 بدون افت کیفیت (676MB) یک‌بار دانلود می‌شود.
+step "── سرویس LLM محلی (aop-llm) ──"
+LLM_DIR="$BASE/shared/llm"
+LLM_MODEL="$LLM_DIR/qwen2.5-0.5b-instruct-q8_0.gguf"
+LLM_BIN="$LLM_DIR/bin/llama-server"
+LLM_PREBUILT_URL="https://github.com/ggml-org/llama.cpp/releases/download/b13067/llama-b13067-bin-ubuntu-x64.tar.gz"
+LLM_MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q8_0.gguf"
+LLM_FREE_MB=$(free -m 2>/dev/null | awk '/^Mem:/{print $7}')
+LLM_DISK_MB=$(df -BM --output=avail "$BASE/shared" 2>/dev/null | tail -1 | tr -dc '0-9')
+if [[ "${LLM_FREE_MB:-0}" -lt 1500 ]]; then
+  echo "⚠️ حافظه آزاد (${LLM_FREE_MB:-?}MB) کمتر از 1500MB — نصب LLM رد شد؛ سایت سالم است"
+elif [[ "${LLM_DISK_MB:-0}" -lt 1200 ]]; then
+  echo "⚠️ فضای دیسک آزاد (${LLM_DISK_MB:-?}MB) کمتر از 1200MB — نصب LLM رد شد؛ سایت سالم است"
+else
+  mkdir -p "$LLM_DIR/bin"
+  # ۱) باینری llama-server (idempotent) — اگر اجرا نشد (glibc/دستورالعمل) از سورس ساخته می‌شود
+  if [[ ! -x "$LLM_BIN" ]]; then
+    if curl -fsSL --retry 3 --max-time 180 -o /tmp/aop-llama.tar.gz "$LLM_PREBUILT_URL"; then
+      rm -rf /tmp/aop-llama && mkdir -p /tmp/aop-llama
+      if tar -xzf /tmp/aop-llama.tar.gz -C /tmp/aop-llama 2>/dev/null; then
+        LLM_SRC=$(find /tmp/aop-llama -type f -name llama-server 2>/dev/null | head -1)
+        if [[ -n "$LLM_SRC" ]]; then
+          install -m 755 "$LLM_SRC" "$LLM_BIN"
+        fi
+      fi
+      rm -rf /tmp/aop-llama /tmp/aop-llama.tar.gz
+    else
+      echo "⚠️ دانلود باینری llama.cpp ناموفق — تلاش برای ساخت از سورس"
+    fi
+    if [[ -x "$LLM_BIN" ]] && ! "$LLM_BIN" --version >/dev/null 2>&1; then
+      echo "llm_prebuilt_incompatible — ساخت llama-server از سورس"
+      if ! command -v cmake >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+        apt-get update -qq >/dev/null 2>&1 || true
+        apt-get install -y -qq cmake g++ libcurl4-openssl-dev >/dev/null 2>&1 || true
+      fi
+      if command -v cmake >/dev/null 2>&1 && command -v g++ >/dev/null 2>&1; then
+        rm -rf /tmp/aop-llama-src
+        if curl -fsSL --retry 2 --max-time 180 -o /tmp/aop-llama-src.tgz \
+            https://github.com/ggml-org/llama.cpp/archive/refs/heads/master.tar.gz \
+          && mkdir -p /tmp/aop-llama-src \
+          && tar -xzf /tmp/aop-llama-src.tgz -C /tmp/aop-llama-src --strip-components=1; then
+          if cmake -S /tmp/aop-llama-src -B /tmp/aop-llama-src/build \
+              -DCMAKE_BUILD_TYPE=Release >/dev/null 2>&1 \
+            && cmake --build /tmp/aop-llama-src/build -j 2 --target llama-server >/dev/null 2>&1 \
+            && [[ -x /tmp/aop-llama-src/build/bin/llama-server ]]; then
+            install -m 755 /tmp/aop-llama-src/build/bin/llama-server "$LLM_BIN"
+            echo "llm_build_from_source=ok"
+          else
+            echo "⚠️ ساخت llama-server از سورس ناموفق"
+          fi
+        fi
+        rm -rf /tmp/aop-llama-src /tmp/aop-llama-src.tgz
+      else
+        echo "⚠️ cmake/g++ در دسترس نیست — ساخت از سورس رد شد"
+      fi
+      if [[ -x "$LLM_BIN" ]] && ! "$LLM_BIN" --version >/dev/null 2>&1; then
+        rm -f "$LLM_BIN"
+        echo "⚠️ باینری LLM ناسازگار بود و حذف شد — سرویس نصب نشد؛ سایت بی‌تأثیر"
+      fi
+    fi
+  fi
+  # ۲) مدل q8_0 (idempotent؛ اندازهٔ واقعی ≈676MB — کمتر از 600MB یعنی دانلود ناقص)
+  LLM_MODEL_SIZE=$(stat -c%s "$LLM_MODEL" 2>/dev/null || echo 0)
+  if [[ "$LLM_MODEL_SIZE" -lt 600000000 ]]; then
+    rm -f "$LLM_MODEL.part"
+    if curl -fL --retry 3 --retry-delay 2 --max-time 900 -o "$LLM_MODEL.part" "$LLM_MODEL_URL"; then
+      LLM_PART_SIZE=$(stat -c%s "$LLM_MODEL.part" 2>/dev/null || echo 0)
+      if [[ "$LLM_PART_SIZE" -ge 600000000 ]]; then
+        mv -f "$LLM_MODEL.part" "$LLM_MODEL"
+        echo "llm_model=downloaded bytes=$LLM_PART_SIZE"
+      else
+        rm -f "$LLM_MODEL.part"
+        echo "⚠️ دانلود مدل ناقص بود (${LLM_PART_SIZE}B) — کنار گذاشته شد"
+      fi
+    else
+      echo "⚠️ دانلود مدل Qwen ناموفق — سرویس LLM نصب نشد؛ سایت بی‌تأثیر"
+    fi
+  else
+    echo "llm_model=present bytes=$LLM_MODEL_SIZE"
+  fi
+  # ۳) واحد systemd + بررسی سلامت (فقط اگر باینری و مدل هر دو آماده باشند)
+  LLM_MODEL_SIZE=$(stat -c%s "$LLM_MODEL" 2>/dev/null || echo 0)
+  if [[ -x "$LLM_BIN" && "$LLM_MODEL_SIZE" -ge 600000000 ]]; then
+    if id aop >/dev/null 2>&1; then
+      chown -R aop:aop "$LLM_DIR" 2>/dev/null || true
+    fi
+    if [[ -f "$REL/deploy/systemd/aop-llm.service" ]]; then
+      install -m 644 "$REL/deploy/systemd/aop-llm.service" /etc/systemd/system/aop-llm.service
+      systemctl daemon-reload || true
+      if systemctl enable --now aop-llm >/dev/null 2>&1 && systemctl restart aop-llm; then
+        LLM_OK=0
+        for _i in 1 2 3 4 5 6 7 8; do
+          sleep 2
+          if curl -fsS --max-time 3 http://127.0.0.1:8080/health >/dev/null 2>&1; then
+            LLM_OK=1; break
+          fi
+        done
+        if [[ "$LLM_OK" == "1" ]]; then
+          echo "✅ سرویس مدل محلی بالا است (8080) — پشتیبان مغز آرمان"
+        else
+          echo "⚠️ سرویس LLM جواب نداد — سایت بدون آن کار می‌کند"
+        fi
+      else
+        echo "⚠️ فعال‌سازی aop-llm ناموفق — سایت بی‌تأثیر"
+      fi
+    fi
+  else
+    echo "⚠️ LLM کامل نشد (باینری/مدل) — واحد نصب نشد؛ سایت بی‌تأثیر"
+  fi
+fi
+
 # نگهداری ۵ ریلیز آخر — هرگز با شکست خارج نشو: دیپلوی همین حالا سالم و فعال است.
 set +e
 for old in $(ls -1dt "$BASE"/releases/* 2>/dev/null | tail -n +6); do
@@ -366,6 +479,24 @@ except Exception as e:
     )
   else
     echo "env_or_python_unavailable"
+  fi
+  echo "-- env: os/ram/cpu/disk (read-only) --"
+  . /etc/os-release 2>/dev/null && echo "os=${PRETTY_NAME:-unknown}"
+  free -m 2>/dev/null | awk '/^Mem:/{print "mem_total_mb="$2" mem_available_mb="$7}'
+  lscpu 2>/dev/null | grep -E '^(Model name|CPU\(s\)|Thread|Core)' | head -4
+  df -BM --output=avail /opt 2>/dev/null | tail -1 | awk '{print "opt_avail="$1}'
+  echo "-- aop-llm (local qwen) --"
+  systemctl is-active aop-llm 2>/dev/null || echo "aop-llm=inactive"
+  if curl -fsS --max-time 3 http://127.0.0.1:8080/health >/dev/null 2>&1; then
+    echo "llm_health=ok"
+    echo "-- one real local completion --"
+    curl -fsS --max-time 20 http://127.0.0.1:8080/v1/chat/completions \
+      -H 'Content-Type: application/json' \
+      -d '{"messages":[{"role":"user","content":"فقط کلمه سلام را بگو"}],"max_tokens":8,"temperature":0}' \
+      2>/dev/null | head -c 300 || echo "llm_call=fail"
+    echo ""
+  else
+    echo "llm_health=down"
   fi
   echo "=== end arman_diag ==="
 } 2>&1 )
