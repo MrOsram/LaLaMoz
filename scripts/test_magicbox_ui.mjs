@@ -327,6 +327,6 @@ test("دکمهٔ فرمان صوتی: کلید دوحالته با مودال م
   assert.match(src, /function closeVoicePanel\(\)[\s\S]*?panel\.close\(\)/, "مودال باید با API بومی بسته شود");
   assert.doesNotMatch(body, /consent\.hidden\s*=\s*false/, "رضایت میکروفون فقط از مسیر مجوز صریح باز می‌شود");
   assert.match(src, /role="dialog" aria-modal="true" aria-labelledby="vc-panel-title"/, "پنل باید معنای دیالوگ modal داشته باشد");
-  assert.match(css, /\.vc-panel\{[^}]*top:50%[^}]*left:50%[^}]*transform:translate\(-50%,-50%\)/, "پنل باید در مرکز viewport قرار بگیرد");
+  assert.match(css, /\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/, "پنل باید با اندازهٔ محتوا و margin خودکار در مرکز viewport قرار بگیرد");
   assert.match(css, /max-height:min\(82dvh,720px\)/, "مودال نباید تمام‌قد شود");
 });
