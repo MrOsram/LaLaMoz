@@ -12,9 +12,9 @@ import { discover, getSkill } from "./skillbox/skills.mjs";
 
 test("کشف: مهارت‌های built-in با قرارداد معتبر", () => {
   const list = discover({ repo: process.cwd() });
-  assert.ok(list.length >= 5, "حداقل ۵ مهارت built-in");
+  assert.ok(list.length >= 6, "حداقل ۶ مهارت built-in");
   const names = list.map((s) => s.name);
-  for (const need of ["run-tests", "visual-audit", "repo-health", "release-notes", "site-e2e"]) {
+  for (const need of ["run-tests", "visual-audit", "onboarding-debug", "repo-health", "release-notes", "site-e2e"]) {
     assert.ok(names.includes(need), "مهارت گمشده: " + need);
   }
   for (const s of list) {

@@ -108,7 +108,7 @@ body[data-aop-shell="entry"] #progress i {
 body[data-aop-shell="entry"] #progress i::after {
   background: var(--accent);
   border-radius: inherit;
-  transform-origin: right center;
+  transform-origin: left center;
   box-shadow: none;
 }
 
@@ -159,6 +159,32 @@ body[data-aop-shell="entry"] #btnSkip {
   height: auto;
   padding-block: 8px;
   font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  body[data-aop-shell="entry"] #topbar {
+    gap: 6px;
+  }
+  body[data-aop-shell="entry"] .tb-nav {
+    gap: 6px;
+  }
+  body[data-aop-shell="entry"] #btnSkip {
+    padding-inline: 8px;
+  }
+  body[data-aop-shell="entry"] .tb-meter {
+    gap: 5px;
+  }
+  body[data-aop-shell="entry"] #progress {
+    gap: 2px;
+    min-width: 52px;
+  }
+  body[data-aop-shell="entry"] .req-chip {
+    padding-inline: 6px;
+  }
+  body[data-aop-shell="entry"] .step-count {
+    min-width: 58px;
+    padding-inline: 6px;
+  }
 }
 
 body[data-aop-shell="entry"] .chip {
@@ -465,16 +491,40 @@ body[data-aop-shell="entry"] .field-hint {
     padding: 8px;
   }
 
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card .reco-row {
+    flex: 0 0 auto;
+    padding-inline-end: 28px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card .check {
+    top: 8px;
+    inset-inline-end: 8px;
+    transform: scale(0.6);
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card.selected .check {
+    transform: scale(1);
+  }
+
   body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-card .g-txt {
     flex: 1 1 auto;
-    padding-inline-end: 16px;
+    padding-inline-end: 28px;
   }
 
   body[data-aop-shell="entry"] #screens > .screen[data-screen="pace"] .pace-kg {
+    margin-inline-end: 0;
     padding: 3px 4px;
     font-size: 12px;
     white-space: normal;
     text-align: center;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="habits"] > .chips {
+    margin-block: auto;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome)[data-screen="habits"] > .cta-area {
+    margin-block-start: 0;
   }
 
   body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"] .opt-grid-3 .opt {
@@ -482,16 +532,30 @@ body[data-aop-shell="entry"] .field-hint {
     padding: 4px;
   }
 
-  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] .grid-2g {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .grid-2g {
     margin-block-start: 0;
     gap: 6px;
   }
 
-  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] > .field {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] > .field {
     margin-block-end: 0;
   }
 
-  body[data-aop-shell="entry"] #screens > .screen[data-screen="phone"] .cta-area > p {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .field + .field {
+    margin-block-start: 6px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .field label {
+    margin-block-end: 3px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .identity-name-field input {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .field-hint,
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .cta-area > p {
     display: none;
   }
 }
@@ -649,7 +713,7 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="
   }
   body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips .chip {
     padding: 4px 4px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     gap: 4px;
   }
 }
@@ -669,7 +733,7 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="
   }
   body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen[data-screen="diet"] .chips .chip {
     padding: 4px 3px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     gap: 3px;
     justify-content: center;
   }
@@ -752,7 +816,7 @@ body[data-aop-shell="entry"] .choice-summary > div {
 }
 body[data-aop-shell="entry"] .choice-summary > div + div { border-inline-start: 1px solid rgba(99, 130, 158, .24); }
 body[data-aop-shell="entry"] .choice-summary b { font-size: .85rem; }
-body[data-aop-shell="entry"] .choice-summary span { color: var(--mute); font-size: .74rem; line-height: 1.8; }
+body[data-aop-shell="entry"] .choice-summary span { color: var(--mute); font-size: .75rem; line-height: 1.8; }
 body[data-aop-shell="entry"] #screens > .screen--choice > .cta-area.choice-actions {
   display: grid;
   gap: 10px;
@@ -768,7 +832,7 @@ body[data-aop-shell="entry"] .screen--choice .choice-actions .btn { width: 100%;
 @media (max-width: 420px) {
   body[data-aop-shell="entry"] .choice-summary > div { padding-inline: 9px; }
   body[data-aop-shell="entry"] .choice-summary b { font-size: .78rem; }
-  body[data-aop-shell="entry"] .choice-summary span { font-size: .68rem; }
+  body[data-aop-shell="entry"] .choice-summary span { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-aop-shell="entry"] .screen--choice.active { animation: none; }

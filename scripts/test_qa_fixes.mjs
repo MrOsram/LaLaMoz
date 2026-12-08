@@ -65,7 +65,7 @@ test('۵ · هیچ font-size زیر ۱۲px در CSS‌ها نمانده', () => 
   }
 });
 test('۵ · هیچ font-size زیر 0.75rem در CSS و آنبوردینگ نمانده', () => {
-  for (const txt of [css, rux, entry]) {
+  for (const txt of [css, rux, onboardingCss, entry]) {
     const bad = [...txt.matchAll(/font-size\s*:\s*(0?\.)(\d+)rem/g)]
       .filter((m) => parseFloat('0.' + m[2]) < 0.75);
     assert.equal(bad.length, 0, bad.map((m) => m[0]).join(', '));
@@ -150,7 +150,7 @@ test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کر�
   /* 74ffade («Refine onboarding choice»): مسیر وزن‌خنثی دیگر مستقیم به pace/target
      نمی‌رود؛ هدف خنثی فقط pace/target را پاک می‌کند و «ادامه» از دروازهٔ اختیاری
      به‌صورت صریح به diet می‌رود. */
-  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}/);
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}\s*openOptionalGate\(\);/);
   assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
   assert.doesNotMatch(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{[^}]*beginOptionalSetup\(\); \}/,
     'هدف خنثی نباید مستقیم beginOptionalSetup را صدا بزند (چرخهٔ pace/target)');
