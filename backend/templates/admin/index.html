@@ -3,13 +3,140 @@
 
 {% block title %}مدیریت | {{ site_title }}{% endblock %}
 {% block content %}
+{% deploy_configured as deploy_ok %}
+{% deploy_ref as deploy_branch %}
+{% deploy_repo as deploy_repository %}
 <div id="content-main">
   <h1>مدیریت</h1>
+
   <section aria-labelledby="account-count-heading" class="module">
     <h2 id="account-count-heading">تعداد حساب‌های ساخته‌شده</h2>
     <p style="font-size: 2rem; font-weight: 700; margin: 1rem;" aria-live="polite">
       {% registered_account_count %}
     </p>
   </section>
+
+  {% if request.user.is_superuser %}
+  <section aria-labelledby="deploy-heading" class="module" style="margin-top: 1.5rem;">
+    <h2 id="deploy-heading">بروزرسانی از GitHub</h2>
+
+    {% if deploy_ok %}
+    <p style="margin: 1rem; line-height: 1.9;">
+      آخرین تغییرات شاخهٔ <code dir="ltr">{{ deploy_branch }}</code> از مخزن
+      <code dir="ltr">{{ deploy_repository }}</code> روی VPS منتشر می‌شود.
+      جریان کار همان مسیر امن همیشگی است: تست‌ها → پشتیبان‌گیری → مهاجرت پایگاه‌داده →
+      راه‌اندازی دوباره → بررسی سلامت → بازگشت خودکار در صورت خطا.
+    </p>
+
+    <div id="aop-deploy-status" role="status" aria-live="polite"
+         style="margin: 1rem; padding: .75rem 1rem; border-radius: .5rem;
+                background: var(--darkened-bg, #f8f8f8); border: 1px solid var(--hairline-color, #e0e0e0);">
+      در حال خواندن وضعیت آخرین بروزرسانی…
+    </div>
+
+    <form method="post" action="{% url 'admin-deploy-trigger' %}" style="margin: 1rem;"
+          onsubmit="var b=this.querySelector('button'); b.disabled=true; b.textContent='در حال ارسال درخواست…';">
+      {% csrf_token %}
+      <button type="submit" class="button"
+              style="background: var(--button-bg, #417690); color: #fff; border: none;
+                     padding: .7rem 1.6rem; border-radius: .4rem; font-size: 1rem; cursor: pointer;">
+        بروزرسانی VPS با آخرین تغییرات GitHub
+      </button>
+    </form>
+
+    <p style="margin: 1rem; font-size: .85rem; opacity: .8;">
+      توجه: در طول بروزرسانی، سرویس چند ثانیه در دسترس نیست. اگر اجرا ناموفق باشد،
+      نسخهٔ قبلی به‌طور خودکار بازگردانده می‌شود.
+    </p>
+
+    <script>
+      (function () {
+        var box = document.getElementById("aop-deploy-status");
+        if (!box) return;
+
+        var FA = {
+          queued: "در صف اجرا",
+          in_progress: "در حال اجرا",
+          completed: "پایان‌یافته",
+          waiting: "در انتظار",
+          requested: "ثبت‌شده",
+          pending: "در انتظار"
+        };
+        var FA_CONCLUSION = {
+          success: "موفق — VPS با آخرین تغییرات بروزرسانی شد.",
+          failure: "ناموفق — نسخهٔ قبلی بازگردانده شد؛ گزارش اجرا را ببینید.",
+          cancelled: "لغوشده.",
+          skipped: "رد شد.",
+          timed_out: "از مهلت گذشت — نسخهٔ قبلی بازگردانده شد."
+        };
+
+        function esc(text) {
+          var d = document.createElement("div");
+          d.textContent = text == null ? "" : String(text);
+          return d.innerHTML;
+        }
+
+        function render(data) {
+          if (!data || data.configured === false) {
+            box.innerHTML = "دکمهٔ بروزرسانی روی این سرور تنظیم نشده است.";
+            return;
+          }
+          if (data.status === "no_runs") {
+            box.innerHTML = "هنوز هیچ اجرایی ثبت نشده است. با دکمهٔ زیر اولین بروزرسانی را شروع کنید.";
+            return;
+          }
+          if (data.status === "unknown" || data.status === "auth_error") {
+            box.innerHTML = "وضعیت در دسترس نیست: " + esc(data.message || "ارتباط با GitHub برقرار نشد.");
+            return;
+          }
+          var state = FA[data.status] || data.status || "نامشخص";
+          var detail = data.conclusion ? (FA_CONCLUSION[data.conclusion] || data.conclusion) : "…";
+          var link = data.html_url
+            ? ' — <a href="' + esc(data.html_url) + '" target="_blank" rel="noopener">مشاهدهٔ گزارش اجرا</a>'
+            : "";
+          var meta = [];
+          if (data.head_branch) meta.push("شاخه: " + data.head_branch);
+          if (data.head_sha) meta.push("نسخه: " + data.head_sha);
+          box.innerHTML =
+            "<strong>آخرین بروزرسانی:</strong> " + esc(state) + " — " + esc(detail) + link +
+            (meta.length ? '<br><span style="font-size:.85rem;opacity:.8">' + esc(meta.join(" · ")) + "</span>" : "");
+        }
+
+        var timer = null;
+        function poll() {
+          fetch("{% url 'admin-deploy-status' %}", { credentials: "same-origin", cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (data) {
+              render(data);
+              var running = data.status === "in_progress" || data.status === "queued";
+              // تا وقتی اجرا در جریان است، هر ۱۵ ثانیه تازه‌سازی؛ در غیر این صورت آرام‌تر
+              clearTimeout(timer);
+              timer = setTimeout(poll, running ? 15000 : 60000);
+            })
+            .catch(function () {
+              box.innerHTML = "وضعیت در دسترس نیست؛ صفحه را دوباره باز کنید.";
+              clearTimeout(timer);
+              timer = setTimeout(poll, 60000);
+            });
+        }
+
+        poll();
+      })();
+    </script>
+    {% else %}
+    <p style="margin: 1rem; line-height: 1.9;">
+      دکمهٔ بروزرسانی روی این سرور فعال نیست. برای فعال‌کردن، این دو مقدار را در
+      <code dir="ltr">/opt/aop/shared/.env</code> بگذارید و سرویس را راه‌اندازی دوباره کنید:
+    </p>
+    <ul style="margin: 1rem 2rem; line-height: 2;">
+      <li><code dir="ltr">DEPLOY_GITHUB_REPO=owner/repo</code></li>
+      <li><code dir="ltr">DEPLOY_GITHUB_TOKEN=…</code> (توکن ریزدقت با دسترسی Actions: read and write)</li>
+    </ul>
+    <p style="margin: 1rem; font-size: .85rem; opacity: .8;">
+      راهنمای کامل: <code dir="ltr">docs/backend/ci-cd.md</code>
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
