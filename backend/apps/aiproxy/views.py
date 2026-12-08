@@ -64,7 +64,7 @@ def _enforce_persian_language_policy(payload: dict) -> None:
         if isinstance(message, dict) and message.get("role") == "system":
             content = message.get("content")
             if isinstance(content, str):
-                message["content"] = (content.rstrip() + "\\n\\n" + _PERSIAN_LANGUAGE_POLICY).strip()
+                message["content"] = (content.rstrip() + "\n\n" + _PERSIAN_LANGUAGE_POLICY).strip()
                 return
             break
     messages.insert(0, {"role": "system", "content": _PERSIAN_LANGUAGE_POLICY})
