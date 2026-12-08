@@ -216,7 +216,7 @@ try {
   await speak('برو به سلامت سپس ثبت خوراک را بزن');
   await page.waitForFunction(() => location.hash==='#/health');
   await new Promise(r=>setTimeout(r,900));
-  if(!await page.evaluate(()=>document.querySelector('.vc-live').textContent.includes('اجرا شد')))throw new Error('Compound target did not execute');
+  if(!await page.evaluate(()=>window.AOPControlState?.voiceMessage?.includes('اجرا شد')))throw new Error('Compound target did not execute: '+String(window.AOPControlState?.voiceMessage||''));
   // No confirmation bypass: an unknown write button, reached via a synonym, waits.
   await page.evaluate(() => {
     for(const e of document.querySelectorAll('[role="dialog"]')) e.closest('[class*="layer"]')?.setAttribute('hidden','');
