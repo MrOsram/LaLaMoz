@@ -55,6 +55,12 @@ class _Upstream(BaseHTTPRequestHandler):
                 self._send(200, {"echo": json.loads(body), "path": self.path})
         elif behavior == "error500":
             self._send(500, {"error": "upstream exploded"})
+        elif behavior == "first_model405":
+            model = json.loads(body).get("model")
+            if model == "puta":
+                self._send(405, {"error": {"message": "model unavailable"}})
+            else:
+                self._send(200, {"choices": [{"message": {"content": "fallback model response"}}]})
         elif behavior == "sleep":
             time.sleep(1.2)
             self._send(200, {"ok": True})
@@ -142,6 +148,53 @@ class AiProxyTests(TestCase):
         self.assertEqual(_Upstream.last_auth, "Bearer test-server-key")
         self.assertEqual(_Upstream.last_path, "/v1/chat/completions")
         self.assertEqual(resp.json()["echo"], payload)
+
+    def test_configured_provider_is_primary_and_forces_server_model(self):
+        with self._settings(
+            AI_API_KEY="configured-provider-secret",
+            AI_BASE_URL=self.base,
+            AI_MODEL="puta",
+            AI_AUTH_SCHEME="bearer",
+            AI_UPSTREAM_KEYS=[],
+            AI_UPSTREAM_KEY="",
+        ):
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {
+                    "model": "client-selected-model",
+                    "messages": [{"role": "user", "content": "سلام"}],
+                },
+                format="json",
+            )
+
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(_Upstream.last_auth, "Bearer configured-provider-secret")
+        self.assertEqual(_Upstream.last_path, "/v1/chat/completions")
+        forwarded = json.loads(_Upstream.last_body)
+        self.assertEqual(forwarded["model"], "puta")
+        self.assertNotIn("configured-provider-secret", resp.content.decode("utf8", "replace"))
+        self.assertNotIn("Authorization", dict(resp.headers))
+
+    def test_configured_provider_tries_puta_before_model_fallbacks(self):
+        _Upstream.behavior = "first_model405"
+        with self._settings(
+            AI_API_KEY="configured-provider-secret",
+            AI_BASE_URL=self.base,
+            AI_MODEL="puta",
+            AI_MODEL_FALLBACKS=["backup-model"],
+            AI_UPSTREAM_KEYS=[],
+            AI_UPSTREAM_KEY="",
+        ):
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {"model": "client-model", "messages": [{"role": "user", "content": "سلام"}]},
+                format="json",
+            )
+
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.json()["choices"][0]["message"]["content"], "fallback model response")
+        self.assertEqual(_Upstream.calls, 2)
+        self.assertEqual(json.loads(_Upstream.last_body)["model"], "backup-model")
 
     def test_user_own_key_forwarded(self):
         with self._settings():

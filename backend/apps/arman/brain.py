@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 
@@ -36,12 +37,29 @@ def _keys() -> list[str]:
     return list(dict.fromkeys(key for key in keys if len(key) >= 8))
 
 
+def _configured_provider():
+    """تنظیمات ارائه‌دهندهٔ OpenAI-compatible؛ هیچ مقداری از کلید لاگ نمی‌شود."""
+    key = str(getattr(settings, "AI_API_KEY", "") or "").strip()
+    base = str(getattr(settings, "AI_BASE_URL", "") or "").rstrip("/")
+    model = str(getattr(settings, "AI_MODEL", "") or "").strip()
+    scheme = str(getattr(settings, "AI_AUTH_SCHEME", "bearer") or "bearer").strip()
+    if not (key and base and model):
+        return None
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9._~-]{0,31}", scheme):
+        logger.error("AI provider auth scheme is invalid; configured provider disabled")
+        return None
+    return key, base, model, scheme.capitalize()
+
+
 def available() -> bool:
     if not getattr(settings, "ARMAN_ENABLED", True):
         return False
     if not getattr(settings, "AI_PROXY_ENABLED", False):
         return False
-    return bool(_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip())
+    legacy_available = bool(
+        _keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()
+    )
+    return bool(_configured_provider() or legacy_available)
 
 
 def _client() -> httpx.Client:
@@ -121,6 +139,97 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
     """درخواست همگام به بالادست؛ متن پاسخ معتبر را برمی‌گرداند."""
     if not available():
         raise BrainUnavailable("brain_unavailable")
+
+    # ترتیب قطعی: puta (AI_MODEL) همیشه اول؛ سپس AI_MODEL_FALLBACKS؛ بعد استخر Coarena.
+    provider = _configured_provider()
+    if provider:
+        provider_key, provider_base, provider_model, auth_scheme = provider
+        provider_models = [provider_model]
+        provider_models.extend(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
+        seen_models = set()
+        provider_models = [
+            str(model).strip() for model in provider_models
+            if str(model or "").strip()
+            and str(model).strip().lower() not in seen_models
+            and not seen_models.add(str(model).strip().lower())
+        ]
+        provider_timeout = max(
+            1.0, float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18) or 18)
+        )
+        for candidate_model in provider_models:
+            provider_started = time.monotonic()
+            provider_lease = pool.reserve(
+                provider_key,
+                max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
+                lease_seconds=provider_timeout + 10.0,
+            )
+            if provider_lease is None:
+                logger.warning("primary AI provider concurrency limit reached; trying configured fallback")
+                break
+            provider_body = {
+                "model": candidate_model,
+                "messages": [{"role": "system", "content": system}] + list(messages),
+                "temperature": temperature,
+                "max_tokens": int(getattr(settings, "ARMAN_LLM_MAX_TOKENS", 700) or 700),
+            }
+            try:
+                try:
+                    provider_resp = _client().post(
+                        f"{provider_base}/chat/completions",
+                        json=provider_body,
+                        headers={
+                            "Accept": "application/json",
+                            "Authorization": f"{auth_scheme} {provider_key}",
+                        },
+                        timeout=provider_timeout,
+                    )
+                except httpx.HTTPError as exc:
+                    logger.warning(
+                        "primary AI provider transport error for model %s: %s",
+                        candidate_model, type(exc).__name__,
+                    )
+                    pool.penalize(
+                        provider_key, 504 if isinstance(exc, httpx.TimeoutException) else 502,
+                        cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                        cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                    )
+                    continue
+
+                if provider_resp.status_code == 200:
+                    try:
+                        provider_data = provider_resp.json()
+                        provider_content = provider_data["choices"][0]["message"]["content"]
+                    except (ValueError, KeyError, IndexError, TypeError):
+                        logger.warning(
+                            "primary AI provider returned an invalid success payload for model %s",
+                            candidate_model,
+                        )
+                    else:
+                        if isinstance(provider_content, str) and provider_content.strip():
+                            pool.reward(provider_key)
+                            elapsed_ms = int((time.monotonic() - provider_started) * 1000)
+                            logger.info(
+                                "primary AI provider completed (model=%s, elapsed_ms=%s)",
+                                candidate_model, elapsed_ms,
+                            )
+                            return provider_content
+                else:
+                    if provider_resp.status_code in (401, 402, 429):
+                        pool.penalize(
+                            provider_key, provider_resp.status_code,
+                            cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                            cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                        )
+                    logger.warning(
+                        "primary AI provider returned status %s for model %s; trying next model/provider",
+                        provider_resp.status_code, candidate_model,
+                    )
+            finally:
+                pool.release(provider_lease)
+
+    # اگر هیچ مسیر قدیمی‌ای تنظیم نشده باشد، فقط پس از تلاش provider اصلی سراغ مدل محلی برو.
+    if not (_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()):
+        return _finish_or_local(system, messages, temperature=temperature)
 
     base = str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").rstrip("/")
     url = f"{base}/chat/completions"

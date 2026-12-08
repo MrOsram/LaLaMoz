@@ -162,6 +162,12 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 2            # ۲ ساعت
 # پیش‌فرض روشن: با وجود کلیدها در سکرت‌های گیت‌هاب، اتصال بدون هیچ var دستی
 # انجام می‌شود. نبودِ کلید یعنی health.ai_proxy=false و فرانت حالت direct می‌ماند.
 AI_PROXY_ENABLED = env.bool("AI_PROXY_ENABLED", default=True)
+# ارائه‌دهندهٔ OpenAI-compatible اصلی؛ کلید فقط سمت سرور و از GitHub Secret می‌آید.
+# اگر پاسخ ندهد، مسیر قدیمی Coarena با AI_UPSTREAM_* به‌عنوان پشتیبان امتحان می‌شود.
+AI_API_KEY = env("AI_API_KEY", default="")
+AI_BASE_URL = env("AI_BASE_URL", default="https://ahura.site/v1").rstrip("/")
+AI_MODEL = env("AI_MODEL", default="puta").strip()
+AI_AUTH_SCHEME = env("AI_AUTH_SCHEME", default="bearer").strip() or "bearer"
 AI_UPSTREAM_BASE = env("AI_UPSTREAM_BASE", default="https://coarena.ai/api/v1")
 AI_UPSTREAM_KEY = env("AI_UPSTREAM_KEY", default="")
 # ── استخر کلیدها: چند کلید که «از هم حمایت می‌کنند» ──

@@ -134,6 +134,87 @@ class ArmanBrainFailoverTests(TestCase):
         self.assertTrue(brain.available())
         self.assertEqual(brain._keys(), ["single-server-key-9999"])
 
+    @override_settings(
+        ARMAN_ENABLED=True,
+        AI_PROXY_ENABLED=True,
+        AI_API_KEY="configured-provider-secret",
+        AI_BASE_URL="https://provider.invalid/v1",
+        AI_MODEL="puta",
+        AI_MODEL_FALLBACKS=["backup-model"],
+        AI_AUTH_SCHEME="bearer",
+        AI_UPSTREAM_BASE="",
+        AI_UPSTREAM_KEYS=[],
+        AI_UPSTREAM_KEY="",
+        ARMAN_LLM_TIMEOUT=5,
+    )
+    @mock.patch("apps.arman.brain.pool.release")
+    @mock.patch("apps.arman.brain.pool.reward")
+    @mock.patch("apps.arman.brain.pool.reserve", return_value="provider-lease")
+    @mock.patch("apps.arman.brain._client")
+    def test_configured_provider_is_primary_for_arman(
+        self, client_factory, _reserve, _reward, _release
+    ):
+        client = mock.Mock()
+        client.post.return_value = mock.Mock(
+            status_code=200,
+            json=lambda: {"choices": [{"message": {"content": "پاسخ از ارائه‌دهندهٔ جدید"}}]},
+        )
+        client_factory.return_value = client
+
+        result = brain.complete("system", [{"role": "user", "content": "سلام"}])
+
+        self.assertEqual(result, "پاسخ از ارائه‌دهندهٔ جدید")
+        call = client.post.call_args
+        self.assertEqual(call.args[0], "https://provider.invalid/v1/chat/completions")
+        self.assertEqual(call.kwargs["json"]["model"], "puta")
+        self.assertEqual(
+            call.kwargs["headers"]["Authorization"],
+            "Bearer configured-provider-secret",
+        )
+        _reserve.assert_called_once()
+        _release.assert_called_once_with("provider-lease")
+
+
+    @override_settings(
+        ARMAN_ENABLED=True,
+        AI_PROXY_ENABLED=True,
+        AI_API_KEY="configured-provider-secret",
+        AI_BASE_URL="https://provider.invalid/v1",
+        AI_MODEL="puta",
+        AI_MODEL_FALLBACKS=["backup-model"],
+        AI_AUTH_SCHEME="bearer",
+        AI_UPSTREAM_BASE="",
+        AI_UPSTREAM_KEYS=[],
+        AI_UPSTREAM_KEY="",
+        ARMAN_LLM_TIMEOUT=5,
+    )
+    @mock.patch("apps.arman.brain.pool.release")
+    @mock.patch("apps.arman.brain.pool.reward")
+    @mock.patch("apps.arman.brain.pool.reserve", return_value="provider-lease")
+    @mock.patch("apps.arman.brain._client")
+    def test_configured_provider_tries_puta_before_fallback_model(
+        self, client_factory, _reserve, _reward, _release
+    ):
+        client = mock.Mock()
+        client.post.side_effect = [
+            mock.Mock(status_code=405),
+            mock.Mock(
+                status_code=200,
+                json=lambda: {"choices": [{"message": {"content": "پاسخ مدل پشتیبان"}}]},
+            ),
+        ]
+        client_factory.return_value = client
+
+        result = brain.complete("system", [{"role": "user", "content": "سلام"}])
+
+        self.assertEqual(result, "پاسخ مدل پشتیبان")
+        self.assertEqual(
+            [call.kwargs["json"]["model"] for call in client.post.call_args_list],
+            ["puta", "backup-model"],
+        )
+        self.assertEqual(_reserve.call_count, 2)
+        self.assertEqual(_release.call_count, 2)
+
 
 class ArmanApiTests(APITestCase):
     def setUp(self):
