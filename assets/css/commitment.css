@@ -475,13 +475,23 @@
 
 textarea.aop-commit-input { min-height: 72px; line-height: 1.8; resize: vertical; }
 
+/* اعلان تعهد — وسط‌چینی افقی با inset inline + margin auto، نه با transform.
+ *
+ * باگ قبلی (نصفِ اعلان بیرون از صفحه): `left: 50%` + `transform: translateX(-50%)`
+ * بود، ولی انیمیشن ورود (`aop-commit-sheet-in` با fill-mode: both) خودش
+ * `transform` را در keyframe ست می‌کند. انیمیشن بر اعلان عادی اولویت دارد، پس
+ * translateX(-50%) خنثی می‌شد و لبهٔ چپِ جعبه روی ۵۰٪ می‌ماند → نیمهٔ راستِ
+ * اعلان از لبهٔ صفحه بیرون می‌زد. اکنون وسط‌چینی به transform وابسته نیست،
+ * پس هیچ انیمیشنی نمی‌تواند آن را بشکند. */
 .aop-commit-toast {
   position: fixed;
-  left: 50%;
+  inset-inline: 0;
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
+  margin-inline: auto;
   z-index: 96;
+  box-sizing: border-box;
   width: min(92vw, 420px);
+  max-width: calc(100vw - 24px);
   padding: 12px 14px;
   background: var(--panel, #0a0f1b);
   color: var(--ink, #e6f1ff);
@@ -495,6 +505,7 @@ textarea.aop-commit-input { min-height: 72px; line-height: 1.8; resize: vertical
   margin: 0;
   font-size: 13px;
   line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 .aop-commit-toast-actions {
