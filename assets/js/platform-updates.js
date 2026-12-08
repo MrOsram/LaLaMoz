@@ -7,7 +7,7 @@
   var endpoint=new URL('./assets/data/release.json',document.baseURI);
   var CHECK_MS=60000, retryAt=0, failures=0, publicRecord=null, nextCheck=0;
   var recordKey="aop.release.check.v1:"+endpoint.pathname;
-  var pending='',checking=false,navigating=false,lastInput=0,dirty=new Set(),notice=null;
+  var pending='',checking=false,navigating=false,lastInput=0,dirty=new Set();
   // Text-like editors only: a <select>, checkbox or range keeps a value forever,
   // so tracking it would defer the update for the rest of the session.
   var TEXT_EDITOR='input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=password],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week],textarea,[contenteditable=true]';
@@ -37,20 +37,9 @@
     var last=msgs.lastElementChild;
     return !!(last&&last.classList&&last.classList.contains('aop-msg-user'));
   }
-  function show(reason){
-    if(notice){
-      if(reason){var t=notice.querySelector('.aop-update-text');if(t)t.textContent=reason;}
-      return;
-    }
-    notice=document.createElement('div');notice.className='aop-update-notice';notice.setAttribute('role','status');
-    // اعلان فقط وضعیت را می‌گوید؛ به‌روزرسانی پس از امن‌شدن خودکار انجام می‌شود.
-    var text=document.createElement('span');
-    text.className='aop-update-text';
-    text.textContent=reason||'نسخهٔ تازه آماده است؛ پس از پایان کار جاری، سایت خودکار به‌روز می‌شود.';
-    notice.append(text);
-    document.body.append(notice);
-  }
-  function hide(){if(notice){notice.remove();notice=null;}}
+  // به‌روزرسانی کاملاً بی‌صداست؛ هیچ اعلان، بنر یا کنترل دستی ساخته نمی‌شود.
+  function show(){}
+  function hide(){}
   // حلقهٔ محافظ: reloadهای ناموفق ابتدا با فاصلهٔ ۴۵ ثانیه و سپس هر ۵ دقیقه
   // خودکار تکرار می‌شوند؛ به دخالت کاربر نیاز ندارند و امکان ردکردن نسخه نیست.
   var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3, AUTO_RETRY_MS=300000;
@@ -85,18 +74,18 @@
   function apply(){
     if(!pending||navigating||document.hidden)return;
     // دادهٔ واردشده و عملیات جاری حفظ می‌شوند؛ به‌محض امن‌شدن، reload خودکار است.
-    if(unsafe()){show('نسخهٔ تازه آماده است؛ برای حفظ اطلاعات، پس از پایان کار جاری خودکار به‌روز می‌شود.');return;}
+    if(unsafe())return;
     // Prevent stale-CDN reload loops. If the server still serves an old build,
     // keep retrying automatically: every 45 seconds at first, then every 5 minutes.
     var st=readAttempt();
     if(st&&st.v===pending){
       var age=Date.now()-(st.at||0);
-      if(st.n>=ATTEMPT_MAX&&age<AUTO_RETRY_MS){show('به‌روزرسانی در حال تلاش مجدد خودکار است.');return;}
+      if(st.n>=ATTEMPT_MAX&&age<AUTO_RETRY_MS)return;
       if(age<ATTEMPT_COOLDOWN)return;
     }
     if(!writeAttempt(pending,(st&&st.v===pending?st.n:0)+1)){
       // Storage blocked: avoid a same-release redirect loop while still showing status.
-      if(new URL(location.href).searchParams.get('_aop_release')===pending){show('به‌روزرسانی خودکار در دسترس نیست؛ اتصال یا انتشار نسخه را بررسی می‌کنیم.');return;}
+      if(new URL(location.href).searchParams.get('_aop_release')===pending)return;
     }
     navigating=true;
     var url=new URL(location.href);url.searchParams.set('_aop_release',pending);
