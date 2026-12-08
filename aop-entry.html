@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-z2hjfFPC2oJgvAN6Taeur30GC7VRSNLb/3f2Y9jml+k=' 'sha256-w8ePiLGznPAkR694HCNNAssg5US+naQJCVbMJ49meY8=' 'sha256-gNBVBT/IZpdlWTJ3QN90L01Bmz+R0vUkf1jQdnvXqQ8=' 'sha256-VYuH/Zu2+KPEJ0bJa2eDQZc26FwvG11crjsThufcu9U=' 'sha256-Lwy0+MMGNROHXJTE5ljnDhC0LmXo7tIEqV3u2cdUHlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-Lwy0+MMGNROHXJTE5ljnDhC0LmXo7tIEqV3u2cdUHlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -758,6 +758,8 @@
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
 <link rel="stylesheet" href="./assets/css/onboarding.css?v=10" />
+<link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
+<script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=3" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
@@ -1100,6 +1102,24 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
+<!-- گذار از سوال‌های الزامی به شخصی‌سازی اختیاری یا ساخت حساب -->
+<section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
+  <div class="choice-panel frame">
+    <span class="choice-mark" aria-hidden="true">${I.spark}</span>
+    <p class="choice-eyebrow">بخش اصلی کامل شد</p>
+    <h1 class="q-title" id="optionalGateTitle">دوست داری ادامه بدی؟</h1>
+    <p class="q-sub">اطلاعات اختیاری کمک می‌کنه پیشنهادها دقیق‌تر بشن؛ یا می‌تونی همین حالا برای ساخت حساب اقدام کنی.</p>
+    <div class="choice-summary" role="group" aria-label="انتخاب مسیر">
+      <div><b>ادامهٔ شخصی‌سازی</b><span>چند سؤال کوتاه و قابل رد کردن</span></div>
+      <div><b>رفتن به ساخت حساب</b><span>بدون پاسخ به سؤال‌های اختیاری</span></div>
+    </div>
+  </div>
+  <div class="cta-area choice-actions">
+    <button class="btn btn-primary" id="btnContinueOptional" type="button">ادامهٔ اختیاری‌ها <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost" id="btnCreateAccountNow" type="button">رفتن به ساخت حساب</button>
+  </div>
+</section>
+
 <!-- ۶. سبک غذایی -->
 <section class="screen" data-screen="diet">
   <div class="q-head">
@@ -1381,6 +1401,7 @@ function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
   if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
   if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
+  else steps.push("name");
   return steps;
 }
 let segs = $$("#progress i");
@@ -1432,7 +1453,7 @@ function paintProgress(name) {
     counter.textContent = `${fa(step)} از ${fa(total)}`;
   }
 }
-const NOBAR = ["welcome", "done"];
+const NOBAR = ["welcome", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
 const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
@@ -2071,15 +2092,27 @@ $$("#goalList .goal-card").forEach((c) => {
   c.addEventListener("click", pick);
   c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
+function openOptionalGate() {
+  go("optional-gate");
+}
 function beginOptionalSetup() {
   S.optionalStarted = true;
   save();
-  go("diet");
+  if (WEIGHT_NEUTRAL(S.goal)) go("diet");
+  else if (!S.pace) go("pace");
+  else if (!S.targetWeight) go("target");
+  else go("diet");
 }
+$("#btnContinueOptional").addEventListener("click", beginOptionalSetup);
+$("#btnCreateAccountNow").addEventListener("click", () => {
+  S.optionalStarted = false;
+  save();
+  go("name");
+});
 $("#nextGoal").addEventListener("click", () => {
   if (!S.goal) return;
-  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; beginOptionalSetup(); }
-  else go("pace");
+  if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; }
+  openOptionalGate();
 });
 
 /* --- pace --- */
@@ -2146,7 +2179,10 @@ enterHooks.target = () => {
 holdRepeat($("#tMinus"), () => rulerT && rulerT.set(rulerT.get() - 0.1));
 holdRepeat($("#tPlus"), () => rulerT && rulerT.set(rulerT.get() + 0.1));
 editable($("#tVal"), { get: () => (rulerT ? rulerT.get() : 0), set: (v) => rulerT && rulerT.set(v) });
-$("#nextTarget").addEventListener("click", () => beginOptionalSetup());
+$("#nextTarget").addEventListener("click", () => {
+  if (S.optionalStarted) go("diet");
+  else openOptionalGate();
+});
 
 /* --- skip --- */
 btnSkip.addEventListener("click", () => {
@@ -2161,8 +2197,8 @@ btnSkip.addEventListener("click", () => {
     save();
     go("target");
   } else if (current === "target") {
-    /* رد کردن هدف وزن → شروع فاز اختیاری (سرعت هم با LIFE_NEXT از اینجا رد می‌شود). */
-    beginOptionalSetup();
+    if (S.optionalStarted) go("diet");
+    else openOptionalGate();
   } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
