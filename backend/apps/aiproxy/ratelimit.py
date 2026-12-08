@@ -146,6 +146,47 @@ def check_ip(request) -> JsonResponse | None:
     return _day_check(f"day:{ip}", int(getattr(settings, "AI_RATE_LIMIT_PER_DAY", 100)), ip)
 
 
+def check_tts_ip(request) -> JsonResponse | None:
+    """سهمیهٔ مستقل گفتار محلی؛ هم به‌ازای IP و هم در سطح کل VPS."""
+    _maybe_cleanup()
+    ip = client_ip(request)
+    resp = _minute_check(
+        f"tts:min:{ip}",
+        int(getattr(settings, "AI_TTS_RATE_LIMIT_PER_MINUTE", 10)),
+        ip,
+        code="speech_rate_limited",
+        detail="درخواست‌های صوتی این آدرس در این دقیقه تمام شده؛ کمی بعد دوباره تلاش کن.",
+    )
+    if resp:
+        return resp
+    resp = _day_check(
+        f"tts:day:{ip}",
+        int(getattr(settings, "AI_TTS_RATE_LIMIT_PER_DAY", 100)),
+        ip,
+        code="speech_daily_limit",
+        detail="سهمیهٔ روزانهٔ صدای این آدرس تمام شده است.",
+    )
+    if resp:
+        return resp
+    # سقف جدا برای CPU مشترک VPS تا چند IP نتوانند موتور محلی را اشباع کنند.
+    resp = _minute_check(
+        "tts:gmin",
+        int(getattr(settings, "AI_TTS_GLOBAL_MINUTE_LIMIT", 60)),
+        ip="tts-global",
+        code="speech_capacity",
+        detail="ظرفیت صدای محلی موقتاً پر است؛ چند لحظه بعد دوباره تلاش کن.",
+    )
+    if resp:
+        return resp
+    return _day_check(
+        "tts:gday",
+        int(getattr(settings, "AI_TTS_GLOBAL_DAILY_LIMIT", 300)),
+        ip="tts-global",
+        code="speech_capacity",
+        detail="سهمیهٔ روزانهٔ موتور صدای محلی VPS تمام شده است.",
+    )
+
+
 def check_global(*, uses_server_key: bool) -> JsonResponse | None:
     """سقف سراسری سرور — مستقل از IP، فقط برای مصرف‌کنندهٔ کلید سرور."""
     if not uses_server_key:

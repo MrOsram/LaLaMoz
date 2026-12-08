@@ -875,3 +875,50 @@ def chat_completions(request):
 @permission_classes([AllowAny])
 def models(request):
     return _proxy(request, "models", "GET")
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def speech_synthesis(request):
+    """تبدیل متن به گفتار با موتور محلی فارسی روی VPS؛ بدون کلید یا سرویس ابری."""
+    text = request.data.get("text") if hasattr(request.data, "get") else None
+    if not isinstance(text, str) or not text.strip():
+        return JsonResponse(
+            {"detail": "متن برای تبدیل به صدا خالی است.", "code": "empty_text"},
+            status=400,
+        )
+    text = text.strip()
+    if len(text) > 1800:
+        return JsonResponse(
+            {"detail": "متن برای تبدیل به صدا بیش از حد طولانی است.", "code": "text_too_long"},
+            status=413,
+        )
+
+    denied = ratelimit.check_tts_ip(request)
+    if denied:
+        return denied
+
+    # این کلاینت فقط به 127.0.0.1:8765 وصل می‌شود؛ هیچ TTS ابری فراخوانی نمی‌شود.
+    from apps.arman import speech
+
+    try:
+        wav = speech.synthesize(text)
+    except speech.SpeechBusy:
+        return JsonResponse(
+            {"detail": "موتور صدای محلی مشغول است؛ چند لحظه بعد دوباره تلاش کن.", "code": "speech_busy"},
+            status=429,
+        )
+    except speech.SpeechUnavailable:
+        return JsonResponse(
+            {"detail": "موتور صدای محلی روی VPS در دسترس نیست.", "code": "local_tts_unavailable"},
+            status=503,
+        )
+    except speech.SpeechError:
+        return JsonResponse(
+            {"detail": "ساخت صدای محلی ناموفق بود.", "code": "local_tts_failed"},
+            status=502,
+        )
+
+    response = HttpResponse(wav, content_type="audio/wav")
+    response["Cache-Control"] = "private, no-store"
+    response["X-TTS-Mode"] = "local-vps"
+    return response

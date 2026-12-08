@@ -544,9 +544,12 @@
     canUseDevice(lang) {
       if (!HAS_SPEECH) return false;
       if (lang !== 'fa') return true;
-      /* بدون صدای فارسی، موتور دستگاه «بی‌صدا تمام» می‌شود و پخش ابری هرگز نوبت نمی‌گیرد */
-      const list = this.voices || [];
-      return !list.length || !!this.voiceFor('fa');
+      /* برای فارسی فقط وقتی صدای فارسی واقعاً در فهرست دستگاه است از موتور مرورگر استفاده کن. */
+      try {
+        const fresh = window.speechSynthesis.getVoices();
+        if (fresh && fresh.length) this.voices = fresh;
+      } catch (e) { /* local VPS TTS below is the reliable fallback */ }
+      return !!this.voiceFor('fa');
     }
 
     /* Hard mute: no speech and no cloud fallback, but the caller's onStart still runs
@@ -604,11 +607,20 @@
           if (gen === this.gen) ok = await this.speakDevice(text, item, gen);
         }
       }
+      /* فارسی: اول صدای واقعی دستگاه، سپس Piper محلی روی VPS، و فقط در آخر TTS ابری. */
+      if (!ok && gen === this.gen && item.lang === 'fa') {
+        ok = await this.speakServerLocal(text, item, gen);
+      }
       if (!ok && gen === this.gen) ok = await this.speakCloud(text, item, gen);
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
-          if (typeof notify === 'function') notify(item.lang === 'fa' ? 'صدا پخش نشد. صدای فارسی روی این سیستم نصب نیست؛ متن روی صفحه می‌ماند.' : 'Audio could not be played. Install a voice or check network.', 'err');
+          if (typeof notify === 'function') notify(
+            item.lang === 'fa'
+              ? 'صدای فارسی دستگاه و موتور محلی در دسترس نبود؛ متن روی صفحه می‌ماند.'
+              : 'Audio could not be played. Check the device voice or network.',
+            'err'
+          );
         } catch (e) { /* ignore */ }
       }
       return ok;
@@ -691,6 +703,57 @@
           finish(false);
         }
       });
+    }
+
+    async speakServerLocal(text, item, gen) {
+      if (item.lang !== 'fa' || gen !== this.gen) return false;
+      if (this.localTtsFailureUntil && Date.now() < this.localTtsFailureUntil) return false;
+
+      let csrf = '';
+      try {
+        const match = String(document.cookie || '').match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        if (match) csrf = decodeURIComponent(match[1]);
+      } catch (e) { /* fetch the CSRF token below */ }
+
+      try {
+        if (!csrf) {
+          const tokenResponse = await fetch('/api/v1/auth/csrf/', {
+            credentials: 'same-origin',
+            cache: 'no-store',
+          });
+          if (!tokenResponse.ok) throw new Error('csrf_unavailable');
+          const tokenData = await tokenResponse.json();
+          csrf = tokenData && tokenData.csrf ? String(tokenData.csrf) : '';
+        }
+        if (!csrf || gen !== this.gen) throw new Error('csrf_unavailable');
+
+        const response = await fetch('/api/v1/ai/speech/', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrf,
+          },
+          body: JSON.stringify({ text: String(text).slice(0, 1800) }),
+        });
+        if (!response.ok) throw new Error('local_tts_' + response.status);
+        const blob = await response.blob();
+        if (!blob || blob.size < 1000 || gen !== this.gen) throw new Error('local_tts_empty');
+
+        const url = URL.createObjectURL(blob);
+        try {
+          const played = await this.playUrl(url, item);
+          if (played) this.localTtsFailureUntil = 0;
+          else this.localTtsFailureUntil = Date.now() + 15000;
+          return played;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } catch (e) {
+        /* no secret or user text is logged; keep the cloud fallback available */
+        this.localTtsFailureUntil = Date.now() + 15000;
+        return false;
+      }
     }
 
     async speakCloud(text, item, gen) {

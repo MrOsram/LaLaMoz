@@ -3,6 +3,7 @@ import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -475,7 +476,7 @@ class AiProxyTests(TestCase):
         from django.urls import get_resolver
 
         patterns = [str(u.pattern) for u in get_resolver("apps.aiproxy.urls").url_patterns]
-        self.assertEqual(sorted(patterns), ["chat/completions", "models"])
+        self.assertEqual(sorted(patterns), ["chat/completions", "models", "speech/"])
         for pat in patterns:
             low = pat.lower()
             for word in ("login", "session", "token", "bypass", "admin"):
@@ -526,3 +527,66 @@ class AiProxyTests(TestCase):
         worker_b.release(second)
         worker_b.release(third)
         self.assertEqual(AiKeyLease.objects.count(), 0)
+
+    @mock.patch(
+        "apps.arman.speech.synthesize",
+        return_value=b"RIFF" + bytes(128),
+    )
+    def test_anonymous_local_persian_tts_returns_wav(self, synthesize):
+        """چت‌صوتی ناشناس باید WAV را از موتور محلی بگیرد، نه از سرویس ابری."""
+        anon = APIClient()
+        with self._settings(
+            AI_TTS_RATE_LIMIT_PER_MINUTE=10,
+            AI_TTS_RATE_LIMIT_PER_DAY=100,
+            AI_TTS_GLOBAL_MINUTE_LIMIT=60,
+            AI_TTS_GLOBAL_DAILY_LIMIT=300,
+        ):
+            resp = anon.post(
+                "/api/v1/ai/speech/",
+                {"text": "سلام، چطوری؟"},
+                format="json",
+            )
+
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp["Content-Type"], "audio/wav")
+        self.assertEqual(resp["X-TTS-Mode"], "local-vps")
+        self.assertTrue(resp.content.startswith(b"RIFF"))
+        synthesize.assert_called_once_with("سلام، چطوری؟")
+
+    @mock.patch(
+        "apps.arman.speech.synthesize",
+        return_value=b"RIFF" + bytes(128),
+    )
+    def test_local_tts_rejects_empty_and_oversized_text(self, synthesize):
+        anon = APIClient()
+        with self._settings():
+            empty = anon.post("/api/v1/ai/speech/", {"text": "  "}, format="json")
+            long_text = anon.post(
+                "/api/v1/ai/speech/", {"text": "سلام" * 451}, format="json"
+            )
+        self.assertEqual(empty.status_code, 400)
+        self.assertEqual(empty.json()["code"], "empty_text")
+        self.assertEqual(long_text.status_code, 413)
+        self.assertEqual(long_text.json()["code"], "text_too_long")
+        synthesize.assert_not_called()
+
+    @mock.patch(
+        "apps.arman.speech.synthesize",
+        return_value=b"RIFF" + bytes(128),
+    )
+    def test_anonymous_local_tts_requires_csrf(self, synthesize):
+        with self._settings():
+            strict = APIClient(enforce_csrf_checks=True)
+            denied = strict.post(
+                "/api/v1/ai/speech/", {"text": "سلام"}, format="json"
+            )
+            self.assertEqual(denied.status_code, 403)
+            token = strict.get("/api/v1/auth/csrf/").json()["csrf"]
+            allowed = strict.post(
+                "/api/v1/ai/speech/",
+                {"text": "سلام"},
+                format="json",
+                HTTP_X_CSRFTOKEN=token,
+            )
+        self.assertEqual(allowed.status_code, 200)
+        synthesize.assert_called_once_with("سلام")
