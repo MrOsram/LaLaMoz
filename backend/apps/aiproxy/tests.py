@@ -3,9 +3,9 @@ import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
 
 from django.test import TestCase, override_settings
-from unittest import mock
 from rest_framework.test import APIClient
 
 
@@ -530,7 +530,7 @@ class AiProxyTests(TestCase):
 
     @mock.patch(
         "apps.arman.speech.synthesize",
-        return_value=(b"RIFF" + (b"\\x00" * 128), "piper"),
+        return_value=b"RIFF" + bytes(128),
     )
     def test_anonymous_local_persian_tts_returns_wav(self, synthesize):
         """چت‌صوتی ناشناس باید WAV را از موتور محلی بگیرد، نه از سرویس ابری."""
@@ -549,14 +549,13 @@ class AiProxyTests(TestCase):
 
         self.assertEqual(resp.status_code, 200, resp.content)
         self.assertEqual(resp["Content-Type"], "audio/wav")
-        self.assertEqual(resp["X-TTS-Engine"], "piper")
         self.assertEqual(resp["X-TTS-Mode"], "local-vps")
         self.assertTrue(resp.content.startswith(b"RIFF"))
         synthesize.assert_called_once_with("سلام، چطوری؟")
 
     @mock.patch(
         "apps.arman.speech.synthesize",
-        return_value=(b"RIFF" + (b"\\x00" * 128), "piper"),
+        return_value=b"RIFF" + bytes(128),
     )
     def test_local_tts_rejects_empty_and_oversized_text(self, synthesize):
         anon = APIClient()
@@ -573,7 +572,7 @@ class AiProxyTests(TestCase):
 
     @mock.patch(
         "apps.arman.speech.synthesize",
-        return_value=(b"RIFF" + (b"\\x00" * 128), "piper"),
+        return_value=b"RIFF" + bytes(128),
     )
     def test_anonymous_local_tts_requires_csrf(self, synthesize):
         with self._settings():
