@@ -123,7 +123,11 @@ await press();
 await new Promise(r=>setTimeout(r,1500));
 if(aiCalls!==0)throw new Error(`AI request fired without a key: ${aiCalls}`);
 // فاز ۲ — کلید تستی فقط در sessionStorage همین صفحه؛ پیش‌نیاز mock است نه تضعیف تست.
-await page.evaluate(()=>sessionStorage.setItem('aop.coarena.key.v2','test-key'));
+await page.evaluate(()=>{
+  sessionStorage.setItem('aop.coarena.key.v2','test-key');
+  // The static test server has no /health endpoint; enable the same-origin proxy mock.
+  window.AOPSync?.configure({backend:false,aiProxy:true});
+});
 await page.evaluate(()=>document.querySelector('[aria-label="پاک‌سازی گفتگو"]')?.click());
 await page.waitForSelector('.aop-empty');
 await send();
