@@ -79,6 +79,8 @@ EXPECTED_REQUESTS = [
      "cloud-TTS audio element, second endpoint"),
     ("media-src", SELF_ORIGIN + "/Arman-Of-Polaris-/VID_20261201_113305_613.mp4",
      "onboarding video"),
+    ("media-src", SELF_ORIGIN + "/Arman-Of-Polaris-/WATER.mp4",
+     "first-water celebration video"),
     ("img-src", SELF_ORIGIN + "/Arman-Of-Polaris-/assets/images/icon-192.png?v=15",
      "dashboard icons"),
     ("img-src", TRUSTED_ENAMAD_IMG,

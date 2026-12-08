@@ -14,7 +14,7 @@ SERVICE_VERSION = "1.0.0"
 # فقط این مسیرها از ریشهٔ ریپو قابل سرو شدن‌اند؛ بک‌اند/اسکریپت‌ها/داک‌ها هرگز.
 _FRONTEND_FILES = {
     "", "index.html", "aop-entry.html", "manifest.webmanifest", "robots.txt",
-    "favicon.ico",
+    "favicon.ico", "WATER.mp4",
 }
 _FRONTEND_PREFIXES = ("assets/",)
 _FRONTEND_PATTERNS = (re.compile(r"^VID_[A-Za-z0-9_]+\.mp4$"),)

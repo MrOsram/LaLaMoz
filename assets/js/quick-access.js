@@ -131,7 +131,7 @@
     el.innerHTML =
       '<div class="aop-qa-sheet">' +
         '<header class="aop-qa-head">' +
-          '<img class="aop-qa-logo" src="./assets/images/icon-192.png?v=16" alt="" width="30" height="30">' +
+          '<img class="aop-qa-logo" src="./assets/images/icon-192.png?v=17" alt="" width="30" height="30">' +
           '<div class="aop-qa-title-wrap">' +
             /* هر دو سمت راست: لاتین ریز بالا، فارسی پررنگ زیرش — هر دو راست‌چین */
             '<h2 class="aop-qa-title">دسترسی سریع</h2>' +

@@ -139,7 +139,7 @@
   let dataLoading = false;
   let lottiePromise = null;
   // Public, bundled animation data only. Change this when the source map changes.
-  const LOTTIE_DATA_VERSION = 'df895e0b1cba7e80';
+  const LOTTIE_DATA_VERSION = '0fc371d19c771a03';
   function lottieCache(mode, map) {
     return new Promise((resolve) => {
       let db = null, tx = null, settled = false;
