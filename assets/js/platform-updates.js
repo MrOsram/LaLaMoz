@@ -77,6 +77,10 @@
     // A focused editor inside a closed dialog keeps document.activeElement without
     // being something the user is working in.
     if(editable(document.activeElement)&&painted(document.activeElement))return false;
+    // Focus is checked for *any* field, including the chat composer and the many
+    // .aop-magic-input editors that persist immediately (they are excluded from the
+    // draft set, but the user is still working in them).
+    if(editable(document.activeElement)&&painted(document.activeElement))return false;
     var state=window.AOPControlState||{};
     if(state.voice||state.dictationTarget)return false;
     if(chatBusy())return false;
