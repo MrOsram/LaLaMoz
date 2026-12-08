@@ -37,7 +37,7 @@ const entryHtml = readFileSync('aop-entry.html', 'utf8');
 ok(indexHtml.includes('https://huggingface.co') && indexHtml.includes('https://hf-mirror.com'), 'CSP index.html: دو میزبان مدل محلی اضافه شد');
 ok(entryHtml.includes('https://huggingface.co') && entryHtml.includes('https://hf-mirror.com'), 'CSP aop-entry.html: هم‌سان‌سازی شد');
 ok(indexHtml.includes('arman-local.js?v=1'), 'arman-local.js با نسخه در index.html لینک شد');
-ok(indexHtml.includes('arman.js?v=5') && indexHtml.includes('voice-control.js?v=30'), 'نسخه‌های arman.js=5 و voice-control=30');
+ok(/arman\.js\?v=\d+/.test(indexHtml) && indexHtml.includes('voice-control.js?v=30') && indexHtml.includes('arman-local.js?v=1'), 'نسخه‌های arman.js/voice-control و arman-local در index');
 
 /* ── 2) مرورگر: قراردادها + رضایت + زنجیرهٔ جایگزینی ─────────────────── */
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.mjs': 'text/javascript' };
@@ -134,6 +134,9 @@ await page.evaluate(() => {
   window.__failServer = true;
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf('/api/v1/auth/csrf/') !== -1) {
+      return Promise.resolve(new Response(JSON.stringify({ csrf: 'test-csrf-token' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
     if (window.__failServer && url.indexOf('/api/v1/arman/message/') !== -1) {
       return Promise.resolve(new Response(JSON.stringify({ detail: 'در دسترس نیست', code: 'brain_unavailable' }), { status: 503, headers: { 'Content-Type': 'application/json' } }));
     }
@@ -187,6 +190,9 @@ await page.evaluate(() => {
   window.__failServer = true;
   window.fetch = function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf('/api/v1/auth/csrf/') !== -1) {
+      return Promise.resolve(new Response(JSON.stringify({ csrf: 'test-csrf-token' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }
     if (url.indexOf('/api/v1/arman/message/') !== -1) {
       return Promise.resolve(new Response(JSON.stringify({ detail: 'احراز هویت لازم است', code: 'not_authenticated' }), { status: 401, headers: { 'Content-Type': 'application/json' } }));
     }
@@ -202,7 +208,7 @@ const authPath = await page.evaluate(() => new Promise((done) => {
     authOpen: window.AOPAuthUI ? window.AOPAuthUI.isOpen() : false
   }));
 }));
-ok(authPath.status === 401, '401 همان به‌صورت 401 برمی‌گردد');
+ok(authPath.status === 401, `401 همان به‌صورت 401 برمی‌گردد (گرفته: ${JSON.stringify(authPath)})`);
 ok(authPath.localUsed === false, 'مدل محلی برای 401 اجرا نشد');
 ok(authPath.authOpen === true, 'دروازهٔ حساب برای کاربر باز شد');
 

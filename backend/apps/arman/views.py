@@ -175,9 +175,9 @@ def _handle_text(
     request_id = request_id or _request_id()
     text = (text or "").strip()
     if not text:
-        return _error(400, "متن پیام خالی است.", "empty_text")
+        return _error(400, "پیام خالی است.", "empty_text")
     if len(text) > int(getattr(settings, "ARMAN_MAX_TEXT", 2000) or 2000):
-        return _error(400, "پیام بیش از حد بلند است.", "text_too_long")
+        return _error(400, "پیام خیلی طولانیه.", "text_too_long")
 
     try:
         session = _ensure_session(user, session_id)
@@ -201,7 +201,7 @@ def _handle_text(
         return Response(shortcut)
 
     if not brain.available():
-        return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
+        return _error(503, "الان آرمان در دسترس نیست؛ کمی بعد دوباره امتحان کن.", "brain_unavailable")
 
     _store(
         user,
@@ -217,7 +217,26 @@ def _handle_text(
     try:
         raw_text = brain.complete(context.system_prompt(), messages)
     except brain.BrainUnavailable:
-        return _error(503, "مغز آرمان در دسترس نیست؛ کمی بعد دوباره تلاش کن.", "brain_unavailable")
+        # پیام کاربر قبلاً ذخیره شده است؛ پاسخ خطا را هم در تاریخچه نگه دار،
+        # اما برایش idem_key نگذار تا تلاش دوباره با همان درخواست مسدود نشود.
+        failure_reply = "الان نتونستم به آرمان وصل بشم؛ کمی بعد دوباره امتحان کن."
+        _store(
+            user,
+            session,
+            "assistant",
+            failure_reply,
+            is_error=True,
+            meta={"error_code": "brain_unavailable", "request_id": request_id},
+        )
+        _touch(session)
+        execution.audit(
+            user,
+            "error",
+            session=session,
+            detail={"code": "brain_unavailable"},
+            request_id=request_id,
+        )
+        return _error(503, failure_reply, "brain_unavailable")
     try:
         parsed = context.validate_model_output(brain.extract_json(raw_text))
     except (ValueError, KeyError, TypeError) as exc:
@@ -259,27 +278,9 @@ def _handle_text(
                     f"تا {pending['expires_at'][:16].replace('T', ' ')} معتبر است."
                 )
             elif dispatched["status"] == "executed":
-                # فاز ۲: جمله‌بندی نتیجهٔ واقعی (در صورت شکست، خطای صادقانه، بدون ادعا)
-                try:
-                    outcome_raw = brain.complete(
-                        context.outcome_system_prompt(),
-                        [
-                            {
-                                "role": "user",
-                                "content": "نتیجه: "
-                                + __import__("json").dumps(
-                                    {"summary": execution.summarize(action["name"], action["args"]), "result": dispatched["result"]},
-                                    ensure_ascii=False,
-                                )[:1500],
-                            }
-                        ],
-                        temperature=0.2,
-                    )
-                    outcome_parsed = brain.extract_json(outcome_raw)
-                    if isinstance(outcome_parsed.get("reply"), str) and outcome_parsed["reply"].strip():
-                        reply = outcome_parsed["reply"].strip()[:2000]
-                except (brain.BrainUnavailable, ValueError, KeyError):
-                    reply = f"{reply}\n\nانجام شد: {execution.summarize(action['name'], action['args'])}."
+                # نتیجه از سرور و پس از اجرای واقعی می‌آید؛ تماس دوم با مدل لازم نیست.
+                summary = execution.summarize(action["name"], action["args"])
+                reply = f"{reply}\n\nانجام شد: {summary}."
 
     assistant = _store(
         user,
@@ -346,7 +347,7 @@ def message(request):
 def audio(request):
     upload = request.FILES.get("audio")
     if upload is None:
-        return _error(400, "فایل صوتی ارسال نشده است.", "audio_required")
+        return _error(400, "فایل صوتی ارسال نشده.", "audio_required")
     max_bytes = int(getattr(settings, "ARMAN_MAX_AUDIO_BYTES", 2_000_000) or 2_000_000)
     declared = int(request.META.get("CONTENT_LENGTH") or 0)
     if declared and declared > max_bytes + 64_000:
@@ -550,7 +551,7 @@ def speech_view(request):
     except speech.SpeechUnavailable:
         return _error(503, "سرویس تبدیل متن به گفتار در دسترس نیست.", "tts_unavailable")
     except speech.SpeechError:
-        return _error(502, "تولید صدا شکست خورد.", "tts_failed")
+        return _error(502, "ساخت صدا انجام نشد.", "tts_failed")
     resp = HttpResponse(wav, content_type="audio/wav")
     resp["Cache-Control"] = "private, no-store"
     return resp

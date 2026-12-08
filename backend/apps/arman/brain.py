@@ -1,33 +1,39 @@
-"""مغز آرمان — دروازهٔ هوش زبانی به Coarena (بدون وابستگی به مدل خاص).
+"""مغز آرمان — دروازهٔ هوش زبانی به Coarena.
 
-نکات امنیتی:
-- کلید فقط سمت سرور (settings از env)؛ هرگز به پاسخ/لاگ/فرانت نمی‌رود.
-- خروجی مدل «دادهٔ غیرقابل اعتماد» است: فقط JSON استخراج و سمت سرور
-  در برابر رجیستری ابزارها/اعتبارسنجی‌ها اعتبارسنجی می‌شود؛ هرگز مستقیم اجرا نمی‌شود.
-- ۴۲۹/۵xx/کلید سرد → چرخش کلید/مدل با بودجهٔ محدود (همان الگوی aiproxy).
+کلیدها فقط سمت سرور می‌مانند. خروجی مدل دادهٔ غیرقابل‌اعتماد است و پیش از
+استفاده در ابزارها اعتبارسنجی می‌شود. خطای یک کلید نباید کل استخر را از کار
+بیندازد؛ خطای مربوط به مدل هم باید به مدل پشتیبان برسد.
 """
 from __future__ import annotations
 
 import json
 import logging
 import threading
+import time
 
 import httpx
 from django.conf import settings
 
-from apps.aiproxy.keys import default_model_chain, pool
+from apps.aiproxy.keys import default_model_chain, has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
-
 _local = threading.local()
 
 
 class BrainUnavailable(Exception):
-    """مغز در دسترس نیست — پیام صادقانه به کاربر، بدون ادعای جعلی."""
+    """مغز در دسترس نیست؛ بدون ساختن پاسخ جعلی."""
 
 
 def _keys() -> list[str]:
-    return [k for k in (getattr(settings, "AI_UPSTREAM_KEYS", []) or []) if k]
+    """کلیدهای تنظیم‌شده را با حفظ ترتیب و بدون تکرار برمی‌گرداند."""
+    configured = getattr(settings, "AI_UPSTREAM_KEYS", []) or []
+    if isinstance(configured, str):
+        configured = configured.replace("\n", ",").split(",")
+    keys = [str(key).strip() for key in configured if str(key).strip()]
+    single = str(getattr(settings, "AI_UPSTREAM_KEY", "") or "").strip()
+    if single:
+        keys.append(single)
+    return list(dict.fromkeys(key for key in keys if len(key) >= 8))
 
 
 def available() -> bool:
@@ -35,79 +41,217 @@ def available() -> bool:
         return False
     if not getattr(settings, "AI_PROXY_ENABLED", False):
         return False
-    return bool(_keys())
+    return bool(_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip())
 
 
 def _client() -> httpx.Client:
     client = getattr(_local, "client", None)
     if client is None:
-        timeout = httpx.Timeout(float(getattr(settings, "ARMAN_LLM_TIMEOUT", 45)))
+        timeout = httpx.Timeout(float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18)))
         client = httpx.Client(timeout=timeout, follow_redirects=False)
         _local.client = client
     return client
 
 
 def _plan() -> list[tuple[str, str]]:
+    """برنامهٔ تلاش: همهٔ کلیدها برای مدل اول، سپس مدل‌های پشتیبان.
+
+    پاسخ 401/402/403/429 یا 5xx کلید را از دور فعلی خارج می‌کند؛ پاسخ 400/404/422
+    مدل را عوض می‌کند. ترتیب گروه‌بندی‌شده برای همین تمایز ضروری است.
+    """
     keys = pool.order(_keys())
     if not keys:
         return []
-    preferred = getattr(settings, "AI_PREFERRED_MODEL", "") or ""
-    chain = []
-    if preferred:
-        chain.append(preferred)
-    chain += default_model_chain(preferred)
-    seen, models = set(), []
-    for m in chain:
-        if m and m.lower() not in seen:
-            seen.add(m.lower())
-            models.append(m)
-    cap = int(getattr(settings, "ARMAN_LLM_MAX_ATTEMPTS", 6) or 6)
-    plan = [(key, model) for model in models[:3] for key in keys]
-    return plan[: max(cap, 1)]
+
+    preferred = str(getattr(settings, "AI_PREFERRED_MODEL", "") or "").strip()
+    strict = bool(getattr(settings, "AI_MODEL_STRICT", False))
+    fallbacks = getattr(settings, "AI_MODEL_FALLBACKS", []) or []
+    if strict and preferred:
+        chain = [preferred]
+    elif fallbacks:
+        chain = ([preferred] if preferred else []) + list(fallbacks)
+    else:
+        chain = default_model_chain(preferred)
+
+    seen: set[str] = set()
+    models: list[str] = []
+    for model in chain:
+        model = str(model or "").strip()
+        if model and model.lower() not in seen:
+            seen.add(model.lower())
+            models.append(model)
+    if not models:
+        return []
+
+    # سه مدل نخست برای حفظ زمان پاسخ؛ فهرست کامل مدل‌ها در پروکسی عمومی باقی می‌ماند.
+    return [(key, model) for model in models[:3] for key in keys]
+
+
+def _next_same_model(plan: list[tuple[str, str]], index: int) -> int | None:
+    model = plan[index][1]
+    for pos in range(index + 1, len(plan)):
+        if plan[pos][1] != model:
+            return None
+        return pos
+    return None
+
+
+def _next_model(plan: list[tuple[str, str]], index: int) -> int | None:
+    model = plan[index][1]
+    for pos in range(index + 1, len(plan)):
+        if plan[pos][1] != model:
+            return pos
+    return None
+
+
+def _attempt_limit(plan: list[tuple[str, str]]) -> int:
+    configured = int(getattr(settings, "ARMAN_LLM_MAX_ATTEMPTS", 0) or 0)
+    if configured > 0:
+        return configured
+    if not plan:
+        return 0
+    first_model = plan[0][1]
+    key_count = sum(1 for _key, model in plan if model == first_model)
+    # پیش‌فرض چت: حداکثر چهار تلاش؛ ترتیب استخر در درخواست بعدی می‌چرخد تا
+    # کلیدهای بعدی هم در پیام‌های بعدی فرصت آزموده‌شدن داشته باشند.
+    return min(max(key_count, 1), 4)
 
 
 def complete(system: str, messages: list[dict], *, temperature: float = 0.35) -> str:
-    """یک فراخوانی ناهمگام (sync) به بالادست؛ متن خام پاسخ را برمی‌گرداند."""
+    """درخواست همگام به بالادست؛ متن پاسخ معتبر را برمی‌گرداند."""
     if not available():
         raise BrainUnavailable("brain_unavailable")
-    base = (settings.AI_UPSTREAM_BASE or "").rstrip("/")
+
+    base = str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").rstrip("/")
     url = f"{base}/chat/completions"
     body_tpl = {
-        "messages": None,  # در هر تلاش پر می‌شود
+        "messages": [{"role": "system", "content": system}] + list(messages),
         "temperature": temperature,
         "max_tokens": int(getattr(settings, "ARMAN_LLM_MAX_TOKENS", 700) or 700),
     }
-    full = [{"role": "system", "content": system}] + list(messages)
-    body_tpl["messages"] = full
+    started = time.monotonic()
+    total_timeout = max(1.0, float(getattr(settings, "ARMAN_LLM_TOTAL_TIMEOUT", 24) or 24))
+    deadline = started + total_timeout
+    plan = _plan()
+    limit = _attempt_limit(plan)
+    if not plan or limit <= 0:
+        raise BrainUnavailable("brain_unavailable")
+
     client = _client()
+    index = 0
+    attempts = 0
     last_status = 0
-    for key, model in _plan():
-        body = dict(body_tpl, model=model)
-        try:
-            resp = client.post(
-                url,
-                json=body,
-                headers={"Accept": "application/json", "Authorization": f"Bearer {key}"},
-            )
-        except httpx.HTTPError as exc:
-            logger.warning("arman brain transport error: %s", type(exc).__name__)
+    while index < len(plan) and attempts < limit:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.05:
+            break
+        key, model = plan[index]
+        request_timeout = min(
+            float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18) or 18),
+            remaining,
+        )
+        lease_token = pool.reserve(
+            key,
+            max_inflight=min(2, max(1, int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2))),
+            lease_seconds=request_timeout + 10.0,
+        )
+        if lease_token is None:
+            # کلید در دو درخواست دیگر مشغول است یا هماهنگ‌کنندهٔ DB در دسترس نیست.
+            # بدون رزرو، هرگز درخواست را به بالادست نفرست.
+            next_index = _next_same_model(plan, index)
+            if next_index is None:
+                next_index = _next_model(plan, index)
+            if next_index is None:
+                break
+            index = next_index
             continue
+
+        attempts += 1
+        try:
+            try:
+                resp = client.post(
+                    url,
+                    json=dict(body_tpl, model=model),
+                    headers={"Accept": "application/json", "Authorization": f"Bearer {key}"},
+                    timeout=request_timeout,
+                )
+            except httpx.HTTPError as exc:
+                last_status = 504 if isinstance(exc, httpx.TimeoutException) else 502
+                logger.warning("arman brain transport error: %s", type(exc).__name__)
+                pool.penalize(
+                    key,
+                    last_status,
+                    cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                    cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                )
+                next_index = _next_same_model(plan, index)
+                if next_index is None:
+                    break
+                index = next_index
+                continue
+        finally:
+            # حتی در timeout/exception نیز جایگاه کلید آزاد می‌شود.
+            pool.release(lease_token)
+
         last_status = resp.status_code
         if resp.status_code == 200:
-            pool.reward(key)
             try:
                 data = resp.json()
                 content = data["choices"][0]["message"]["content"]
             except (ValueError, KeyError, IndexError, TypeError):
+                logger.warning("arman brain returned an invalid success payload")
+                next_index = _next_same_model(plan, index)
+                if next_index is None:
+                    next_index = _next_model(plan, index)
+                if next_index is None:
+                    break
+                index = next_index
                 continue
             if isinstance(content, str) and content.strip():
+                pool.reward(key)
+                elapsed_ms = int((time.monotonic() - started) * 1000)
+                logger.info(
+                    "arman brain completed (model=%s, attempts=%s, elapsed_ms=%s)",
+                    model, attempts, elapsed_ms,
+                )
                 return content
+            logger.warning("arman brain returned an empty success payload")
+            next_index = _next_same_model(plan, index)
+            if next_index is None:
+                next_index = _next_model(plan, index)
+            if next_index is None:
+                break
+            index = next_index
             continue
-        if resp.status_code in (401, 402, 403, 429) or resp.status_code >= 500:
-            pool.penalize(key, resp.status_code, cooldown=30, cap=600)
+
+        if has_next_model(resp.status_code):
+            next_index = _next_model(plan, index)
+            if next_index is None:
+                break
+            index = next_index
             continue
+
+        if is_key_failure(resp.status_code):
+            pool.penalize(
+                key,
+                resp.status_code,
+                cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+            )
+            next_index = _next_same_model(plan, index)
+            if next_index is None:
+                break
+            index = next_index
+            continue
+
         logger.warning("arman brain unexpected status %s", resp.status_code)
-    logger.warning("arman brain exhausted plan (last=%s)", last_status)
+        break
+
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    logger.warning(
+        "arman brain exhausted plan (last=%s, attempts=%s, elapsed_ms=%s)",
+        last_status, attempts, elapsed_ms,
+    )
     raise BrainUnavailable("brain_unavailable")
 
 

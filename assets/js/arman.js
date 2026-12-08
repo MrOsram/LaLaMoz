@@ -16,14 +16,14 @@
   var MAX_REC_MS = 60000;       // سقف ضبط
   var MAX_REC_BYTES = 1500000;  // نزدیک سقف سرور (2MB) — قبل از ارسال کنترل می‌شود
   var STATES = {
-    ready: 'آماده‌ام — بپرسید یا ضبط کنید',
-    listening: 'در حال گوش دادن…',
-    transcribing: 'در حال تبدیل صدا به متن…',
-    thinking: 'در حال فکر کردن…',
-    executing: 'در حال انجام کار…',
-    confirming: 'منتظر تأیید شما…',
-    speaking: 'در حال پخش پاسخ…',
-    error: 'خطایی رخ داد — جزئیات را ببینید',
+    ready: 'آماده‌ام؛ بپرس یا پیام بده',
+    listening: 'دارم گوش می‌دم…',
+    transcribing: 'تبدیل صدا به متن…',
+    thinking: 'دارم جواب می‌دم…',
+    executing: 'در حال انجام…',
+    confirming: 'منتظر تأییدت…',
+    speaking: 'پخش پاسخ…',
+    error: 'یه مشکلی پیش اومد؛ دوباره بزن.',
   };
 
   var AOP = {
@@ -33,7 +33,7 @@
     session: localStorage.getItem('aop_arman_session') || '',
     idemKey: newIdem(),
     recorder: null, chunks: [], recTimer: 0, recStart: 0,
-    playing: null, busy: false, status: null,
+    playing: null, busy: false, status: null, csrf: '',
   };
 
   function newIdem() {
@@ -79,7 +79,7 @@
     /* هدر */
     var head = el('header', 'arman-head');
     var titleWrap = el('div', 'arman-head-titles');
-    titleWrap.appendChild(el('h2', 'arman-title', 'آرمان — دستیار هوشمند لالاموز'));
+    titleWrap.appendChild(el('h2', 'arman-title', 'آرمان | دستیار LaLaMoz'));
     var chip = el('span', 'arman-chip', '…');
     chip.setAttribute('id', 'aop-arman-chip');
     chip.setAttribute('aria-live', 'polite');
@@ -105,7 +105,7 @@
     var list = el('div', 'arman-list');
     list.setAttribute('id', 'aop-arman-list');
     list.setAttribute('role', 'log');
-    list.setAttribute('aria-label', 'گفتگو');
+    list.setAttribute('aria-label', 'گفت‌وگو');
     list.setAttribute('aria-live', 'polite');
     panel.appendChild(list);
 
@@ -123,7 +123,7 @@
     input.type = 'text';
     input.className = 'arman-input';
     input.setAttribute('id', 'aop-arman-input');
-    input.setAttribute('placeholder', 'پیام خود را بنویسید…');
+    input.setAttribute('placeholder', 'پیامت رو بنویس…');
     input.setAttribute('aria-label', 'متن پیام');
     input.maxLength = MAX_TEXT;
     inputRow.appendChild(input);
@@ -156,7 +156,7 @@
     panel.appendChild(tools);
 
     var foot = el('div', 'arman-foot',
-      'این پنل از چت اصلی و فرمان صوتی هم فعال می‌شود؛ کاشی جداگانه ندارد.');
+      'از چت اصلی یا فرمان صوتی هم می‌تونی آرمان رو صدا بزنی.');
     panel.appendChild(foot);
 
     root.appendChild(scrim);
@@ -258,7 +258,42 @@
 
   function csrfToken() {
     var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-    return m ? m[1] : '';
+    if (m) {
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    return AOP.csrf || '';
+  }
+
+  function invalidateCsrf() {
+    AOP.csrf = '';
+    try { document.cookie = 'csrftoken=; Max-Age=0; path=/'; } catch (e) { /* noop */ }
+  }
+
+  function ensureCsrf(force) {
+    var current = csrfToken();
+    if (current && !force) return Promise.resolve(current);
+    return fetch('/api/v1/auth/csrf/', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' },
+    }).then(function (r) {
+      if (!r.ok) {
+        var err = new Error('csrf_http_' + r.status);
+        err.status = r.status;
+        err.code = 'csrf_unavailable';
+        throw err;
+      }
+      return r.json().catch(function () { return {}; });
+    }).then(function (data) {
+      var token = csrfToken() || (data && typeof data.csrf === 'string' ? data.csrf : '');
+      if (!token) {
+        var err = new Error('csrf_missing');
+        err.code = 'csrf_missing';
+        throw err;
+      }
+      AOP.csrf = token;
+      return token;
+    });
   }
 
   function apiPost(path, body, idem) {
@@ -285,10 +320,36 @@
     });
   }
 
+  /* تمام POSTهای آرمان CSRF معتبر می‌گیرند؛ توکن منقضی فقط یک‌بار تازه می‌شود. */
+  function apiPostWithRecovery(path, body, idem) {
+    var csrfRetried = false;
+    function attempt() {
+      return ensureCsrf().then(function () {
+        return apiPost(path, body, idem);
+      }).catch(function (err) {
+        var code = err && (err.code || (err.data && err.data.code)) || '';
+        if (!csrfRetried && err && err.status === 403 && code !== 'not_authenticated') {
+          csrfRetried = true;
+          invalidateCsrf();
+          return ensureCsrf(true).then(attempt);
+        }
+        throw err;
+      });
+    }
+    return attempt();
+  }
+
+  function needsLogin(err) {
+    var code = err && (err.code || (err.data && err.data.code)) || '';
+    var detail = err && (err.message || (err.data && err.data.detail)) || '';
+    return !!err && (err.status === 401 || code === 'not_authenticated' ||
+      (err.status === 403 && /authentication credentials were not provided/i.test(String(detail))));
+  }
+
   function onSend() {
     var text = (AOP.input.value || '').trim();
     if (!text || AOP.busy) return;
-    if (text.length > MAX_TEXT) { addBubble('error', 'پیام خیلی طولانی است.'); return; }
+    if (text.length > MAX_TEXT) { addBubble('error', 'پیام خیلی طولانیه.'); return; }
     AOP.input.value = '';
     addBubble('user', text);
     sendText(text);
@@ -306,7 +367,7 @@
 
   /* درخواست عمومی برای پل‌های بیرونی (فرمان صوتی): بدون باز کردن پنل. */
   function askAssistant(text, done) {
-    var retried = false, fin = false;
+    var sessionRetried = false, fin = false;
     function finish(err, data) {
       if (fin) return;
       fin = true;
@@ -314,13 +375,8 @@
       setBusy(false);
       try { done(err, data); } catch (e) { /* noop */ }
     }
-    function ensureCsrf() {
-      if (csrfToken()) return Promise.resolve();
-      return fetch('/api/v1/auth/csrf/', { credentials: 'same-origin' }).catch(function () {});
-    }
     function attempt() {
-      return ensureCsrf()
-        .then(function () { return apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey); })
+      return apiPostWithRecovery('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
         .then(function (data) {
           AOP.idemKey = newIdem();
           if (data.session_id) saveSession(data.session_id);
@@ -332,10 +388,10 @@
         })
         .catch(function (err) {
           err = err || new Error('net');
-          if (!retried && (err.status === 404 || (err.status === 403 && err.code !== 'not_authenticated'))) {
-            retried = true;
-            if (err.status === 404) saveSession('');
-            else document.cookie = 'csrftoken=; Max-Age=0; path=/';
+          var code = err.code || (err.data && err.data.code) || '';
+          if (!sessionRetried && err.status === 404 && (code === 'not_found' || code === 'bad_session')) {
+            sessionRetried = true;
+            saveSession('');
             return attempt();
           }
           /* شکست سرور → تلاش مدل محلی (فقط برای خطاهای جایگزین‌پذیر)؛
@@ -360,13 +416,13 @@
   function sendText(text) {
     setBusy(true);
     setState('thinking');
-    apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
+    apiPostWithRecovery('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
       .catch(function (err) {
         var showServerError = function () {
           handleApiError(err);
-          /* 401 بدون ورود: دروازهٔ حساب را باز کن؛ بعد از ورود همان متن دوباره ارسال شود. */
-          if (err && err.status === 401 && window.AOPAuthUI) {
+          /* نبود نشست در SessionAuthentication جنگو می‌تواند با 403 هم برگردد. */
+          if (needsLogin(err) && window.AOPAuthUI) {
             window.AOPAuthUI.open(function () { sendText(text); });
           }
         };
@@ -401,20 +457,20 @@
     var msg;
     var code = err.code || (err.data && err.data.code) || '';
     switch (err.status) {
-      case 400: msg = (err.data && err.data.detail) || 'درخواست نامعتبر است.'; break;
+      case 400: msg = (err.data && err.data.detail) || 'درخواست معتبر نیست.'; break;
       case 401:
-      case 403: msg = 'برای استفاده از آرمان ابتدا وارد حساب خود شوید.'; break;
-      case 404: msg = 'نشست پیدا نشد؛ گفتگوی تازه شروع شد.'; saveSession(''); break;
-      case 409: msg = (err.data && err.data.detail) || 'این عملیات قبلاً انجام یا لغو شده است.'; break;
-      case 422: msg = 'هیچ صدایی تشخیص داده نشد؛ دوباره صحبت کنید.'; break;
+      case 403: msg = 'برای استفاده از آرمان، اول وارد حسابت شو.'; break;
+      case 404: msg = 'گفتگو پیدا نشد؛ گفتگوی تازه شروع شد'; saveSession(''); break;
+      case 409: msg = (err.data && err.data.detail) || 'این کار قبلاً انجام شده یا لغو شده.'; break;
+      case 422: msg = 'صدایی تشخیص داده نشد؛ دوباره بگو.'; break;
       case 413: msg = 'فایل صوتی خیلی بزرگ است (سقف ' + Math.round(MAX_REC_BYTES / 1000) + ' کیلوبایت).'; break;
-      case 429: msg = 'درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.'; break;
-      case 500: msg = 'خطای داخلی سرور؛ گزارش ثبت شد.'; break;
-      case 502: msg = 'سرویس گفتار پاسخ نداد (متن/صدا ناقص).'; break;
-      case 503: msg = 'دستیار یا گفتار موقتاً در دسترس نیست — جزئیات را از مدیر بخواهید.'; break;
-      default: msg = 'ارتباط برقرار نشد؛ اینترنت را بررسی کنید.';
+      case 429: msg = 'درخواست زیاده؛ کمی بعد دوباره امتحان کن.'; break;
+      case 500: msg = 'سرور به مشکل خورد؛ دوباره امتحان کن.'; break;
+      case 502: msg = 'سرویس پاسخ نداد؛ دوباره امتحان کن.'; break;
+      case 503: msg = 'آرمان فعلاً در دسترس نیست؛ کمی بعد دوباره امتحان کن.'; break;
+      default: msg = 'اتصال برقرار نشد؛ اینترنت رو بررسی کن.';
     }
-    if (code === 'speech_busy') msg = 'یک پردازش صوتی دیگر در جریان است؛ لحظه‌ای صبر کنید.';
+    if (code === 'speech_busy') msg = 'پردازش صوتی دیگه‌ای در جریانه؛ کمی صبر کن.';
     if ((code === 'brain_unavailable' || code === 'stt_unavailable') && err.data && err.data.detail) msg = err.data.detail;
     addBubble('error', msg);
     setState('error');
@@ -425,7 +481,7 @@
     yesBtn.disabled = true;
     noBtn.disabled = true;
     setState('executing');
-    apiPost('/confirm/', { token: token }, newIdem())
+    apiPostWithRecovery('/confirm/', { token: token }, newIdem())
       .then(function (data) {
         removeConfirmCards();
         addBubble('system', data.reply || 'انجام شد ✓');
@@ -433,7 +489,7 @@
       })
       .catch(function (err) {
         if (err.status === 409 && err.code === 'expired') {
-          removeConfirmCards(); addBubble('error', 'مهلت تأیید تمام شد؛ دوباره درخواست دهید.'); setState('ready'); return;
+          removeConfirmCards(); addBubble('error', 'زمان تأیید تموم شد؛ دوباره درخواست بده.'); setState('ready'); return;
         }
         yesBtn.disabled = false; noBtn.disabled = false;
         handleApiError(err);
@@ -442,14 +498,14 @@
 
   function doCancel(token, card) {
     setState('executing');
-    apiPost('/cancel/', { token: token }, newIdem())
+    apiPostWithRecovery('/cancel/', { token: token }, newIdem())
       .then(function () {
         card.remove();
         addBubble('system', 'لغو شد؛ هیچ اجرایی نداشت.');
         setState('ready');
       })
       .catch(function (err) {
-        if (err.status === 409) { card.remove(); addBubble('system', 'دیگر قابل لغو نبود.'); setState('ready'); return; }
+        if (err.status === 409) { card.remove(); addBubble('system', 'لغو ممکن نبود.'); setState('ready'); return; }
         handleApiError(err);
       });
   }
@@ -499,7 +555,7 @@
     if (AOP.busy) return;
     if (AOP.recorder && AOP.recorder.state === 'recording') { stopRecording(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) {
-      addBubble('error', 'مرورگر شما ضبط صدا را پشتیبانی نمی‌کند؛ متنی بنویسید.');
+      addBubble('error', 'مرورگرت از ضبط صدا پشتیبانی نمی‌کنه؛ پیام رو بنویس.');
       return;
     }
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
@@ -528,7 +584,7 @@
         AOP.recTimer = setTimeout(stopRecording, MAX_REC_MS);
       })
       .catch(function () {
-        addBubble('error', 'دسترسی به میکروفون داده نشد؛ از تنظیمات مرورگر اجازه دهید.');
+        addBubble('error', 'دسترسی میکروفون داده نشد؛ از تنظیمات مرورگر اجازه بده.');
         setState('ready');
       });
   }
@@ -545,7 +601,7 @@
   function sendAudio(blob) {
     if (!blob.size) { addBubble('error', 'صدایی ضبط نشد.'); setState('ready'); return; }
     if (blob.size > MAX_REC_BYTES) {
-      addBubble('error', 'صدای ضبط‌شده خیلی بلند است؛ کوتاه‌تر صحبت کنید.');
+      addBubble('error', 'صدای ضبط‌شده خیلی بلند بود؛ آروم‌تر صحبت کن.');
       setState('ready');
       return;
     }
@@ -554,9 +610,14 @@
     var form = new FormData();
     form.append('audio', blob, 'arman-rec.' + ((blob.type || '').indexOf('mp4') >= 0 ? 'm4a' : 'webm'));
     if (sessionId()) form.append('session_id', sessionId());
-    apiPost('/audio/', form, AOP.idemKey)
+    apiPostWithRecovery('/audio/', form, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
-      .catch(function (err) { handleApiError(err); })
+      .catch(function (err) {
+        handleApiError(err);
+        if (needsLogin(err) && window.AOPAuthUI) {
+          window.AOPAuthUI.open(function () { sendAudio(blob); });
+        }
+      })
       .then(function () { setBusy(false); });
   }
 
@@ -576,7 +637,7 @@
       chip.setAttribute('data-ok', ok ? '1' : '0');
       chip.title = 'مغز: ' + (data.brain && data.brain.available ? 'آماده' : 'در دسترس نیست') +
         ' · گفتار: ' + (data.speech && data.speech.stt && data.speech.stt.available ? 'آماده' : 'در دسترس نیست');
-      if (!ok) addBubble('system', 'دستیار فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.');
+      if (!ok) addBubble('system', 'آرمان فعلاً وصل نیست؛ کمی بعد دوباره سر بزن.');
     }).catch(function () {
       AOP.statusChip.textContent = 'نامشخص';
       AOP.statusChip.setAttribute('data-ok', '0');
@@ -591,7 +652,7 @@
       removeConfirmCards();
       var msgs = (data && data.messages) || [];
       if (!msgs.length) {
-        addBubble('system', 'هنوز گفتگویی نیست. بپرسید: «امروز چه کارهایی دارم؟» یا میکروفون را بزنید و بگویید «موز قرمز را بردم».');
+        addBubble('system', 'هنوز گفتگویی نداریم. مثلاً بپرس «امروز چه کارهایی دارم؟» یا با میکروفون بگو «موز قرمز را بردم».');
         return;
       }
       for (var i = 0; i < msgs.length; i++) {
@@ -603,7 +664,7 @@
       setState('ready');
     }).catch(function () {
       AOP.list.replaceChildren();
-      addBubble('system', 'تاریخچه بارگذاری نشد؛ می‌توانید از نو شروع کنید.');
+      addBubble('system', 'تاریخچه بارگذاری نشد؛ از نو شروع کن.');
     });
   }
 
@@ -677,4 +738,6 @@
       return false;
     },
   };
+  /* پل‌های صوتیِ type=module ممکن است زودتر از اسکریپت defer آرمان اجرا شوند. */
+  try { window.dispatchEvent(new Event('aop:arman-ready')); } catch (e) { /* noop */ }
 })();

@@ -19,11 +19,11 @@ function field({value='',editable=true,connected=true,hidden=false,msg=null,kind
 }
 const chatRow=(cls)=>({classList:{contains:c=>c===cls}});
 
-// Minimal element that behaves enough like a DOM node for the banner builder
-// (className/textContent/append/lastElementChild/addEventListener).
+// Minimal fake DOM helpers; the silent updater must never create these elements.
 function makeEl(){
   const el={className:'',textContent:'',children:[],listeners:{},
     setAttribute(k,v){el[k]=v;},remove(){banner=null;},
+    querySelector(sel){return el.children.find(c=>sel==='.aop-update-text'&&c.className==='aop-update-text')||null;},
     // Real DOM append() takes any number of nodes; the fixture must too, otherwise
     // a correct append(text,go,close) looks like it dropped the buttons.
     append(){for(var i=0;i<arguments.length;i++)el.children.push(arguments[i]);},
@@ -62,7 +62,7 @@ assert.equal(new URL(h.replacements[0]).searchParams.get('_aop_release'),latest)
 /* ── keyboard focus in an editor defers, then applies after blur ──────────── */
 const typed=field({value:'پیش نویس'});
 h=await harness({activeField:typed});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 h.doc.activeElement=null;h.tick();assert.equal(h.replacements.length,1);
 
 /* ── BUG: a draft cleared by the app (no input event) must stop blocking ─── */
@@ -70,7 +70,7 @@ h=await harness({activeField:typed});       // start focused so the first check 
 h.events.input({target:typed});
 h.doc.activeElement=null;h.advance(3000);h.tick();
 assert.equal(h.replacements.length,0,'typing must defer the update');
-assert(h.banner,'banner explains the wait');
+assert(!h.banner,'update deferral is silent');
 typed.value='';                       // React resets the composer after send
 h.tick();
 assert.equal(h.replacements.length,1,'a programmatically cleared draft must not block forever');
@@ -98,7 +98,7 @@ assert.equal(h.replacements.length,1,'reading a finished conversation is not an 
 /* ── …but a reply still being written, or awaited, does defer ────────────── */
 const waiting={querySelector:()=>null,lastElementChild:chatRow('aop-msg-user')};
 h=await harness({query:{'.aop-msgs':waiting}});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 
 const streaming={querySelector:s=>s==='.anim-blink'?{}:null,lastElementChild:chatRow('aop-msg-ai')};
 h=await harness({query:{'.aop-msgs':streaming}});
@@ -110,7 +110,7 @@ assert.equal(h.replacements.length,1,'a hidden, unfocused-in-practice editor mus
 
 /* ── an open modal dialog still defers, and releases when it closes ──────── */
 h=await harness({dialogs:[{closest:()=>null,getClientRects:()=>[{}]}]});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 h=await harness({dialogs:[{closest:()=>null,getClientRects:()=>[]}]});
 assert.equal(h.replacements.length,1);
 
@@ -125,7 +125,7 @@ h.advance(1000);
 assert.equal(h.replacements.length,0);
 assert(!h.storage.has('aop.update.attempt'),'a landed reload must not keep the loop guard');
 
-/* ── سد تلاش: خودکار بعد از ۴۵ ثانیه، خطا فقط بعد از ۳ تلاش، دکمه کار می‌کند ── */
+/* ── سد تلاش: پس از ۳ تلاش، به‌روزرسانی هر ۵ دقیقه خودکار تکرار می‌شود ── */
 const T=1700000000000;
 // تلاش تازه (کمتر از ۴۵ ثانیه) → بدون ریدیور و بدون پیام (سکوت، نه بن‌بست)
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:1})});
@@ -135,18 +135,13 @@ assert(!h.banner,'the cooldown must be silent');
 h=await harness({attempt:JSON.stringify({v:latest,at:T-60000,n:1})});
 assert.equal(h.replacements.length,1,'after the cooldown the update retries by itself');
 assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,2);
-// سقف ۳ تلاش → پیام خطا بدون توصیهٔ «ببند و باز کن»، و دکمه‌ای که سد را دور می‌زند
+// سقف تلاش اولیه: بدون اعلان؛ تلاش مجدد خودکار باقی است.
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:3})});
 assert.equal(h.replacements.length,0);
-assert(h.banner,'after three attempts the user is told what happened');
-const bannerText=h.banner.children.map(c=>c.textContent||'').join(' ');
-assert(/کامل نشد/.test(bannerText),'error message shown');
-assert(!/کامل ببند/.test(bannerText),'no more «close the whole tab» advice');
-const retryBtn=h.banner.children.find(c=>c.className==='aop-update-go');
-assert(retryBtn&&typeof retryBtn.listeners.click==='function','retry button exists');
-retryBtn.listeners.click();
-assert.equal(h.replacements.length,1,'the retry button bypasses the guard');
-assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,1,'a manual retry starts a fresh cycle');
+assert(!h.banner,'automatic retry remains silent');
+h.advance(301000);h.tick();
+assert.equal(h.replacements.length,1,'retry proceeds automatically after the backoff');
+assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,4,'automatic retries keep a monotonic guard');
 
 /* ── release stamping ────────────────────────────────────────────────────── */
 const dir=await mkdtemp(join(tmpdir(),'aop-release-'));
@@ -158,13 +153,9 @@ try{
 }finally{await rm(dir,{recursive:true,force:true});}
 console.log('PASS — release stamping, automatic cache-busted update, unsaved-edit protection (live draft check, selects, unmounted editors), chat busy vs idle, modal deferral, offline failure, and reload-loop guard.');
 
-/* ── BUG: the banner must keep its text AND its buttons ───────────────────── */
+/* ── no update notice, banner, manual control, or dismissal UI ──────── */
 let hb=await harness({activeField:field({value:'draft'})}); await new Promise(r=>setImmediate(r));
-assert(hb.banner,'banner shown while a draft blocks the update');
-const textNode=hb.banner.children.find(c=>/نسخهٔ تازه|ذخیره‌نشده/.test(c.textContent||''));
-assert(textNode,'banner still shows a message (old code wiped it)');
-const goBtn=hb.banner.children.find(c=>c.className==='aop-update-go');
-const closeBtn=hb.banner.children.find(c=>c.className==='aop-update-close');
-assert(goBtn&&typeof goBtn.listeners.click==='function','explicit «به‌روزرسانی» button survives');
-assert(closeBtn&&typeof closeBtn.listeners.click==='function','dismiss button survives');
-console.log('PASS — update banner keeps its message, its explicit button and its dismiss control.');
+assert(!hb.banner,'update deferral is silent');
+hb.doc.activeElement=null;hb.advance(3000);hb.tick();
+assert.equal(hb.replacements.length,1,'update runs automatically as soon as the draft is safe');
+console.log('PASS — updates stay silent while deferred and reload automatically once safe.');

@@ -9,7 +9,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from django.test import TestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APIClient
 
 
@@ -41,7 +41,7 @@ class _Upstream(BaseHTTPRequestHandler):
             self._send(200, {"ok": True})
 
 
-class FastChatTests(TestCase):
+class FastChatTests(TransactionTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

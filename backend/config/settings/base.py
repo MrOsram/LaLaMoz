@@ -139,9 +139,14 @@ REST_FRAMEWORK = {
 }
 
 CACHES = {
-    # بدون Redis: کش حافظهٔ محلی هر worker برای throttle. برای استقرار چندنودی
-    # در آینده می‌توان Redis اضافه کرد (فعلاً نیاز واقعی نیست).
-    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    # کش مشترک دیتابیسی بین تمام workerهای Gunicorn؛ LocMem باعث می‌شد هر worker
+    # شمارندهٔ throttle جداگانه داشته باشد و سقف درخواست عملاً قابل دور زدن شود.
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 300,
+        "OPTIONS": {"MAX_ENTRIES": 100000},
+    }
 }
 
 # ── ایمیل (بازیابی رمز) ──
@@ -191,8 +196,9 @@ AI_PREFERRED_MODEL = env("AI_PREFERRED_MODEL", default="gemini-3-8-flash")
 ARMAN_ENABLED = env.bool("ARMAN_ENABLED", default=True)
 # سقف عملیات خودکار بدون تأیید (READ..EXECUTE). بالاتر (CONFIRM) همیشه تأیید صریح می‌خواهد.
 ARMAN_AUTO_LEVEL = env("ARMAN_AUTO_LEVEL", default="EXECUTE")
-ARMAN_LLM_TIMEOUT = env.int("ARMAN_LLM_TIMEOUT", default=20)
-ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=3)
+ARMAN_LLM_TIMEOUT = env.int("ARMAN_LLM_TIMEOUT", default=18)
+ARMAN_LLM_TOTAL_TIMEOUT = env.float("ARMAN_LLM_TOTAL_TIMEOUT", default=24.0)
+ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=4)
 ARMAN_LLM_MAX_TOKENS = env.int("ARMAN_LLM_MAX_TOKENS", default=700)
 ARMAN_CONTEXT_MESSAGES = env.int("ARMAN_CONTEXT_MESSAGES", default=12)
 ARMAN_PENDING_TTL_SECONDS = env.int("ARMAN_PENDING_TTL_SECONDS", default=300)

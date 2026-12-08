@@ -1,11 +1,11 @@
-/* حساب کاربری: ورود / ساخت حساب — فقط از API موجود (AOPAuth) استفاده می‌کند.
+/* حساب کاربری: ورود / ساخت حساب — فقط از کلاینت API موجود (AOPApi) استفاده می‌کند.
    نشست از طریق کوکی HttpOnly است؛ هیچ توکن یا رمزی در JS ذخیره یا چاپ نمی‌شود.
    چرا اینجا؟ آرمان پشت IsAuthenticated است و محصول تا امروز هیچ دری ورودی نداشت
    (گزارش کاربر: «اتصال به آرمان برقرار نشد» ← 401 بدون ورود). */
 (function () {
   'use strict';
 
-  /* AOPAuth را تنبل می‌خوانیم چون ترتیب بارگذاری اسکریپت‌ها تضمین نیست. */
+  /* API را هنگام استفاده می‌خوانیم؛ api-client.js پیش از این اسکریپت بارگذاری می‌شود. */
   var gate = null;
   var card = null;
   var errBox = null;
@@ -187,7 +187,7 @@
 
     var payload = { username: username, password: password };
     if (mode === 'register') payload.display_name = (nameInput.value || '').trim();
-    var api = window.AOPAuth;
+    var api = window.AOPApi;
     if (!api || typeof api.login !== 'function') {
       busy = false; submitBtn.disabled = false; setMode(mode);
       showErr('دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.');
@@ -211,7 +211,7 @@
   }
 
   function hideRegisterTab() {
-    var api = window.AOPAuth;
+    var api = window.AOPApi;
     if (!healthChecked && api && api.health) {
       healthChecked = true;
       api.health(3000).then(function (h) {

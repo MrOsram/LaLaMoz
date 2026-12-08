@@ -128,6 +128,7 @@ echo "── ۷) migration و collectstatic ──"
 sudo -u "$APP_USER" bash -c "set -a; source '$BASE/shared/.env'; set +a; \
   cd '$BASE/current/backend' && \
   '$BASE/venv/bin/python' manage.py migrate --noinput && \
+  '$BASE/venv/bin/python' manage.py createcachetable django_cache --database default && \
   '$BASE/venv/bin/python' manage.py collectstatic --noinput"
 
 if [[ -n "${DJANGO_SUPERUSER_USERNAME:-}" && -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]]; then

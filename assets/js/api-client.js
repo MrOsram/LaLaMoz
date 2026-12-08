@@ -66,7 +66,7 @@
     } catch (e) {
       if (timer) clearTimeout(timer);
       var err = new ApiError(
-        online ? 'اتصال به سرور برقرار نشد.' : 'اینترنت قطع است؛ تغییرات بعداً همگام می‌شوند.',
+        online ? 'اتصال به سرور برقرار نشد.' : 'آفلاینی؛ تغییرات بعداً همگام می‌شن.',
         0, 'network'
       );
       err.network = true;

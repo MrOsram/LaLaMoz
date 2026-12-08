@@ -5,7 +5,8 @@ worker ۱ سهمیه‌اش تمام می‌شد تا ۱۰ دقیقه در worke
 بی‌هیچ سودی دوباره ۴۲۹ می‌گرفت. این تست‌ها همان سناریو را با دو نمونهٔ مستقل از
 KeyPool (معادل دو worker) بررسی می‌کنند.
 """
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
+from unittest import mock
 
 from .keys import DbSharedState, KeyPool, key_slot
 from .models import AiKeyState, AiPoolCursor
@@ -144,7 +145,7 @@ class DegradedSharedStateTests(TestCase):
         self.assertTrue(AiPoolCursor.objects.filter(slot=1).exists())
 
 
-class NineKeyRotationTests(TestCase):
+class NineKeyRotationTests(TransactionTestCase):
     """۹ کلید واقعی‌نما روی مسیر HTTP: جابه‌جایی پیوسته، بی‌صدا، و بدون افشا."""
 
     @classmethod
@@ -236,10 +237,14 @@ class NineKeyRotationTests(TestCase):
         چیزی که مهم است: بدون تکرار، بدون پرش، و همهٔ ۹ کلید در یک دور.
         """
         seen = []
-        for i in range(9):
-            resp = self._post(f"پیام {i}")
-            self.assertEqual(resp.status_code, 200)
-            seen.append(self.handler.hits[-1])
+        # این تست باید ۹ درخواست را داخل یک پنجرهٔ ثابت بسنجد؛ در غیر این صورت
+        # عبور تصادفی از مرز ۳۰ ثانیه، پایهٔ زمانی را وسط دور تغییر می‌دهد و تست
+        # مستقل از منطق round-robin به‌صورت گذرا fail می‌شود.
+        with mock.patch("apps.aiproxy.keys.pool._window_slot", return_value=3):
+            for i in range(9):
+                resp = self._post(f"پیام {i}")
+                self.assertEqual(resp.status_code, 200)
+                seen.append(self.handler.hits[-1])
         self.assertEqual(len(set(seen)), len(KEYS),
                          f"a key repeated before all 9 were tried: {seen}")
         suffixes = [k[-4:] for k in KEYS]

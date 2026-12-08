@@ -8,6 +8,18 @@ import path from 'path';
 import { createRequire } from 'node:module';
 import http from 'http';
 import fs from 'fs';
+import assert from 'node:assert/strict';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const authUiSource = fs.readFileSync(path.join(ROOT, 'assets/js/auth-ui.js'), 'utf8');
+const indexSource = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+assert.match(authUiSource, /window\.AOPApi/);
+assert.doesNotMatch(authUiSource, /window\.AOPAuth\b/);
+assert.match(authUiSource, /window\.AOPAuthUI\s*=/);
+assert.ok(indexSource.indexOf('assets/js/api-client.js') < indexSource.indexOf('assets/js/auth-ui.js'),
+  'api-client.js must load before auth-ui.js');
+assert.match(indexSource, /<script src="\.\/assets\/js\/auth-ui\.js\?v=\d+" defer><\/script>/,
+  'auth-ui.js must be an ordered deferred classic script');
 
 let puppeteer;
 try { puppeteer = (await import('puppeteer')).default; }
@@ -16,7 +28,6 @@ catch {
   catch { console.log('SKIP auth UI: puppeteer unavailable'); process.exit(0); }
 }
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8137;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
 
@@ -96,7 +107,7 @@ ok(!err.hidden && err.t.includes('کامل'), 'خالی ارسال → پیام 
 // ثبت‌نام با API قلابی → موفق → تلاش مجدد اجرا شود
 const retried = await page.evaluate(async () => {
   window.__retryRan = false;
-  window.AOPAuth = {
+  window.AOPApi = {
     health: () => Promise.resolve({ registration: true }),
     login: (p) => { window.__lastPayload = p; return Promise.resolve({ user: { username: p.username } }); },
     register: (p) => { window.__lastPayload = p; return Promise.resolve({ user: { username: p.username } }); }
@@ -121,7 +132,7 @@ ok(retried.payload && retried.payload.username === 'testuser' && retried.payload
 
 // خطای سرور → پیام فارسی + دکمه برگشت
 err = await page.evaluate(async () => {
-  window.AOPAuth.login = () => Promise.reject({ status: 400, data: { detail: 'این نام کاربری قبلاً گرفته شده است.' } });
+  window.AOPApi.login = () => Promise.reject({ status: 400, data: { detail: 'این نام کاربری قبلاً گرفته شده است.' } });
   document.querySelector('.aop-auth-tab:first-child').click();
   document.getElementById('aop-auth-user').value = 'u2';
   document.getElementById('aop-auth-pass').value = 'long-enough-pass';

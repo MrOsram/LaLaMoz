@@ -8,7 +8,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -16,7 +16,7 @@ from rest_framework.test import APITestCase
 from apps.appstate.models import Quest
 from apps.appstate import services as state_services
 
-from . import brain, permissions
+from . import brain, context, permissions
 from .speech import SpeechUnavailable
 from .models import ArmanAudit, ArmanMessage, ArmanPendingOp, ArmanSession
 from .tools import REGISTRY, ToolError, get_tool
@@ -44,6 +44,95 @@ def _brain_json(payload: dict):
     import json
 
     return json.dumps(payload, ensure_ascii=False)
+
+
+class ArmanContextPolicyTests(SimpleTestCase):
+    def test_persona_calibrates_uncertainty_without_hedging_known_facts(self):
+        prompt = context.system_prompt()
+        self.assertIn("اطلاعات کافی ندارم", prompt)
+        self.assertIn("احتمالاً", prompt)
+        self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
+
+
+class ArmanBrainFailoverTests(TestCase):
+    @override_settings(
+        ARMAN_ENABLED=True,
+        AI_PROXY_ENABLED=True,
+        AI_UPSTREAM_BASE="https://example.invalid/v1",
+        AI_UPSTREAM_KEYS=["server-key-1111", "server-key-2222"],
+        AI_UPSTREAM_KEY="",
+        AI_PREFERRED_MODEL="missing-model",
+        AI_MODEL_FALLBACKS=["working-model"],
+        AI_MODEL_STRICT=False,
+        ARMAN_LLM_MAX_ATTEMPTS=4,
+    )
+    @mock.patch("apps.arman.brain.pool.reward")
+    @mock.patch("apps.arman.brain.pool.order", return_value=["server-key-1111", "server-key-2222"])
+    @mock.patch("apps.arman.brain._client")
+    def test_missing_model_uses_fallback_model(self, client_factory, _order, _reward):
+        client = mock.Mock()
+        client.post.side_effect = [
+            mock.Mock(status_code=404),
+            mock.Mock(
+                status_code=200,
+                json=lambda: {"choices": [{"message": {"content": "پاسخ آماده است"}}]},
+            ),
+        ]
+        client_factory.return_value = client
+
+        result = brain.complete("system", [{"role": "user", "content": "سلام"}])
+
+        self.assertEqual(result, "پاسخ آماده است")
+        self.assertEqual(
+            [call.kwargs["json"]["model"] for call in client.post.call_args_list],
+            ["missing-model", "working-model"],
+        )
+
+    @override_settings(
+        ARMAN_ENABLED=True,
+        AI_PROXY_ENABLED=True,
+        AI_UPSTREAM_BASE="https://example.invalid/v1",
+        AI_UPSTREAM_KEYS=["server-key-1111", "server-key-2222"],
+        AI_UPSTREAM_KEY="",
+        AI_PREFERRED_MODEL="working-model",
+        AI_MODEL_FALLBACKS=[],
+        AI_MODEL_STRICT=False,
+        ARMAN_LLM_MAX_ATTEMPTS=4,
+    )
+    @mock.patch("apps.arman.brain.pool.penalize")
+    @mock.patch("apps.arman.brain.pool.reward")
+    @mock.patch("apps.arman.brain.pool.order", return_value=["server-key-1111", "server-key-2222"])
+    @mock.patch("apps.arman.brain._client")
+    def test_failed_key_rotates_to_next_key(self, client_factory, _order, _reward, penalize):
+        client = mock.Mock()
+        client.post.side_effect = [
+            mock.Mock(status_code=429),
+            mock.Mock(
+                status_code=200,
+                json=lambda: {"choices": [{"message": {"content": "درست شد"}}]},
+            ),
+        ]
+        client_factory.return_value = client
+
+        result = brain.complete("system", [{"role": "user", "content": "سلام"}])
+
+        self.assertEqual(result, "درست شد")
+        self.assertEqual(
+            [call.kwargs["headers"]["Authorization"] for call in client.post.call_args_list],
+            ["Bearer server-key-1111", "Bearer server-key-2222"],
+        )
+        penalize.assert_called_once()
+
+    @override_settings(
+        ARMAN_ENABLED=True,
+        AI_PROXY_ENABLED=True,
+        AI_UPSTREAM_BASE="https://example.invalid/v1",
+        AI_UPSTREAM_KEYS=[],
+        AI_UPSTREAM_KEY="single-server-key-9999",
+    )
+    def test_single_server_key_is_recognized(self):
+        self.assertTrue(brain.available())
+        self.assertEqual(brain._keys(), ["single-server-key-9999"])
 
 
 class ArmanApiTests(APITestCase):
@@ -111,17 +200,18 @@ class ArmanApiTests(APITestCase):
 
     @mock.patch("apps.arman.views.brain.complete")
     def test_action_create_quest_executes_for_real(self, m_complete):
-        m_complete.side_effect = [
-            _brain_json({"reply": "در حال ساخت...", "action": {"name": "quests.create", "args": {"title": "خواندن کتاب"}}, "ui_action": None}),
-            _brain_json({"reply": "مأموریت «خواندن کتاب» ساخته شد."}),
-        ]
+        m_complete.return_value = _brain_json(
+            {"reply": "در حال ساخت...", "action": {"name": "quests.create", "args": {"title": "خواندن کتاب"}}, "ui_action": None}
+        )
         resp = self.client.post(
             "/api/v1/arman/message/", {"text": "برایم مأموریت بساز: خواندن کتاب"}, format="json"
         )
         self.assertEqual(resp.status_code, 200, resp.content)
         data = resp.json()
         self.assertEqual(data["action"]["status"], "executed")
-        self.assertEqual(data["reply"], "مأموریت «خواندن کتاب» ساخته شد.")
+        self.assertIn("انجام شد", data["reply"])
+        self.assertIn("ایجاد مأموریت «خواندن کتاب»", data["reply"])
+        self.assertEqual(m_complete.call_count, 1)
         quest = Quest.objects.get(user=self.user)
         self.assertEqual(quest.payload["title"], "خواندن کتاب")
         self.assertTrue(

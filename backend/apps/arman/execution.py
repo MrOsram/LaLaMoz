@@ -59,7 +59,7 @@ def execute_tool(user, session, tool_name: str, args: dict, *, request_id: str =
     """اجرای واقعی ابزار (پس از گیت مجوز). خروجی: دیکت JSON-شونده."""
     tool = get_tool(tool_name)  # ناشناخته → ToolError
     if permissions.requires_confirm(tool.name) and not via_confirm:
-        raise ToolError("این عملیات نیازمند تأیید صریح است.", "confirm_required", 409)
+        raise ToolError("برای انجام این کار، اول تأییدش کن.", "confirm_required", 409)
     clean = _validate(tool, args)
     try:
         result = tool.handler(user, clean)
@@ -162,7 +162,7 @@ def confirm_op(user, token) -> dict:
             # idempotency: تأیید دوباره همان نتیجه را برمی‌گرداند، اجرای دوباره ندارد
             outcome = {"status": "already_done", "tool": op.tool, "result": op.result, "summary": op.summary}
         elif op.status == "cancelled":
-            error = ToolError("این درخواست لغو شده است.", "cancelled", 409)
+            error = ToolError("این درخواست لغو شده.", "cancelled", 409)
         elif op.status == "expired" or op.is_expired:
             if op.status == "pending":
                 op.status = "expired"
@@ -207,7 +207,7 @@ def cancel_op(user, token) -> dict:
         if op is None:
             raise ToolError("درخواست تأیید پیدا نشد.", "not_found", 404)
         if op.status == "used":
-            raise ToolError("این عملیات قبلاً اجرا شده است.", "already_done", 409)
+            raise ToolError("این کار قبلاً انجام شده.", "already_done", 409)
         if op.status in ("cancelled", "expired"):
             return {"status": op.status, "tool": op.tool}
         op.status = "cancelled"

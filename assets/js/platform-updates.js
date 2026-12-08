@@ -7,7 +7,7 @@
   var endpoint=new URL('./assets/data/release.json',document.baseURI);
   var CHECK_MS=60000, retryAt=0, failures=0, publicRecord=null, nextCheck=0;
   var recordKey="aop.release.check.v1:"+endpoint.pathname;
-  var pending='',checking=false,navigating=false,lastInput=0,dirty=new Set(),notice=null;
+  var pending='',checking=false,navigating=false,lastInput=0,dirty=new Set();
   // Text-like editors only: a <select>, checkbox or range keeps a value forever,
   // so tracking it would defer the update for the rest of the session.
   var TEXT_EDITOR='input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=password],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week],textarea,[contenteditable=true]';
@@ -37,41 +37,9 @@
     var last=msgs.lastElementChild;
     return !!(last&&last.classList&&last.classList.contains('aop-msg-user'));
   }
-  function show(reason){
-    if(notice){
-      if(reason){var t=notice.querySelector('.aop-update-text');if(t)t.textContent=reason;}
-      return;
-    }
-    notice=document.createElement('div');notice.className='aop-update-notice';notice.setAttribute('role','status');
-    // دکمهٔ صریح: کاربر نباید منتظر «خودکار» بماند (چت باز، فوکوس، pending…).
-    var go=document.createElement('button');
-    go.type='button';go.className='aop-update-go';go.textContent='به‌روزرسانی';
-    go.addEventListener('click',function(){pending&&apply(true);});
-    // بستن بدون بارگذاری مجدد: یک ساعت مزاحمت نکند؛ نسخه فعلی سالم کار می‌کند.
-    var close=document.createElement('button');
-    close.type='button';close.className='aop-update-close';close.setAttribute('aria-label','بستن');
-    close.textContent='✕';
-    close.addEventListener('click',function(){
-      try{sessionStorage.setItem('aop.update.dismiss',pending||'1');}catch(_){}
-      hide();
-    });
-    var text=document.createElement('span');
-    text.className='aop-update-text';
-    text.textContent=reason||'نسخهٔ تازه آماده است؛ برای اعمال، دکمه را بزن.';
-    // نکتهٔ مهم: قبلاً بعد از ساخت متن و دکمه‌ها یک notice.textContent ست می‌شد و
-    // کل پیکربندی را پاک می‌کرد (دکمه‌ها حذف می‌شدند و پیام هم می‌گفت «✕ را بزن»
-    // که دیگر وجود نداشت) → کاربر نمی‌توانست به‌روزرسانی کند. حالا ترتیب درست است.
-    notice.append(text,go,close);
-    document.body.append(notice);
-  }
-  function hide(){if(notice){notice.remove();notice=null;}}
-  function dismissed(){try{return pending&&sessionStorage.getItem('aop.update.dismiss')===pending;}catch(_){return false;}}
-  // نگهبان حلقهٔ به‌روزرسانی: هر تلاش {v, at, n} ثبت می‌شود — نه یک رشتهٔ خام
-  // که فقط «شد» را می‌گفت و تا بستن کامل تب پابرجا می‌ماند. حالا: ۴۵ ثانیه فاصله
-  // بین تلاش‌ها، حداکثر ۳ تلاش خودکار، و بعد پیام خطای قابل‌اقدام؛ دکمهٔ همان
-  // پیام با force سد را دور می‌زند پس هیچ‌وقت بن‌بست («صفحه را کامل ببند») نیست.
-  var warnedAt=0;
-  var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3;
+  // حلقهٔ محافظ: reloadهای ناموفق ابتدا با فاصلهٔ ۴۵ ثانیه و سپس هر ۵ دقیقه
+  // خودکار تکرار می‌شوند؛ به دخالت کاربر نیاز ندارند و امکان ردکردن نسخه نیست.
+  var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3, AUTO_RETRY_MS=300000;
   function readAttempt(){
     var raw=null;
     try{raw=sessionStorage.getItem('aop.update.attempt');}catch(_){return null;}
@@ -100,28 +68,21 @@
     if(fill&&/در حال پر کردن/.test(fill.textContent||''))return true;
     return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some(painted);
   }
-  function apply(force){
-    if(!pending||navigating)return;
-    if(!force&&dismissed())return;
-    if(!force&&document.hidden)return;
-    // کلیک صریح کاربر = اجازهٔ به‌روزرسانی، حتی اگر ویرایشگر باز باشد. اما اگر متنی
-    // واقعاً ذخیره نشده باشد، باز هم اول هشدار می‌دهیم تا داده از دست نرود.
-    if(force&&unsaved()&&Date.now()-warnedAt>10000){
-      // هشدار فقط یک بار؛ بار دوم دکمه حتماً کار می‌کند (بن‌بست ندارد).
-      warnedAt=Date.now();
-      show('متنی ذخیره‌نشده داری. اگر مهم نیست، دوباره «به‌روزرسانی» را بزن.');
-      return;
-    }
-    if(!force&&unsafe()){show();return;}
-    // Prevent stale-CDN reload loops — but never dead-end the tab (see readAttempt).
+  function apply(){
+    if(!pending||navigating||document.hidden)return;
+    // دادهٔ واردشده و عملیات جاری حفظ می‌شوند؛ به‌محض امن‌شدن، reload خودکار است.
+    if(unsafe())return;
+    // Prevent stale-CDN reload loops. If the server still serves an old build,
+    // keep retrying automatically: every 45 seconds at first, then every 5 minutes.
     var st=readAttempt();
-    if(!force&&st&&st.v===pending){
-      if(st.n>=ATTEMPT_MAX){show('به‌روزرسانی قبلی کامل نشد؛ دوباره امتحان کن.');return;}
-      if(Date.now()-(st.at||0)<ATTEMPT_COOLDOWN)return; // سکوت؛ check بعدی خودش دوباره می‌آید
+    if(st&&st.v===pending){
+      var age=Date.now()-(st.at||0);
+      if(st.n>=ATTEMPT_MAX&&age<AUTO_RETRY_MS)return;
+      if(age<ATTEMPT_COOLDOWN)return;
     }
-    if(!writeAttempt(pending,force?1:((st&&st.v===pending?st.n:0)+1))){
-      // Storage blocked: only a same-release URL proves a reload already happened.
-      if(!force&&new URL(location.href).searchParams.get('_aop_release')===pending){show('به‌روزرسانی قبلی کامل نشد؛ دوباره امتحان کن.');return;}
+    if(!writeAttempt(pending,(st&&st.v===pending?st.n:0)+1)){
+      // Storage blocked: avoid a same-release redirect loop while still showing status.
+      if(new URL(location.href).searchParams.get('_aop_release')===pending)return;
     }
     navigating=true;
     var url=new URL(location.href);url.searchParams.set('_aop_release',pending);
@@ -138,8 +99,6 @@
   function accept(version){
     if(version!==current){pending=version;return;}
     pending='';
-    hide();
-    try{sessionStorage.removeItem('aop.update.dismiss');}catch(_){}
     // The reload landed: release the loop guard so a failed CDN reload can retry.
     // (قالب جدید JSON است و با رشتهٔ نسخه قابل‌مقایسه نیست → هر دو قالب پاک می‌شوند)
     try{sessionStorage.removeItem('aop.update.attempt');}catch(_){}

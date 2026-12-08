@@ -71,6 +71,24 @@ class AiKeyState(models.Model):
         return f"key-state {self.slot} (fails={self.fails})"
 
 
+class AiKeyLease(models.Model):
+    """رزرو کوتاه‌مدت یک کلید برای محدودکردن درخواست‌های هم‌زمان بین workerها.
+
+    قفل AiKeyState تضمین می‌کند شمارش/ایجاد رزروها در PostgreSQL اتمیک باشد.
+    انقضا، رزروهای باقی‌مانده پس از crash یا kill شدن worker را پاک‌سازی می‌کند.
+    """
+
+    key_slot = models.CharField(max_length=40)
+    token = models.CharField(max_length=32, unique=True)
+    expires_at = models.FloatField()
+
+    class Meta:
+        indexes = [models.Index(fields=["key_slot", "expires_at"], name="aiproxy_lease_slot_exp_idx")]
+
+    def __str__(self) -> str:
+        return f"key-lease {self.key_slot} (expires={int(self.expires_at)})"
+
+
 class AiPoolCursor(models.Model):
     """شمارندهٔ چرخش نوبتی (round-robin) — مشترک بین workerها تا بار واقعاً پخش شود."""
 

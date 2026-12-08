@@ -76,7 +76,8 @@ try{
   await page.type('textarea','پیش نویس ذخیره نشده');
   release='b'.repeat(40);fixtureVersion=release;
   await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60001;window.dispatchEvent(new Event('online'));});
-  await page.waitForSelector('.aop-update-notice');
+  await new Promise(r=>setTimeout(r,2500));
+  if(await page.$('.aop-update-notice'))throw new Error('Updates must not show a notice');
   if(new URL(page.url()).searchParams.has('_aop_release'))throw new Error('Reloaded during editing');
   await page.$eval('textarea',el=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.blur();});
   await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
@@ -98,12 +99,12 @@ try{
   await boot('wait','e'.repeat(40));
   publish('f'.repeat(40));
   await announce();
-  await page.waitForSelector('.aop-update-notice',{timeout:12000});
   await new Promise(r=>setTimeout(r,2500));
+  if(await page.$('.aop-update-notice'))throw new Error('A pending chat must defer updates silently');
   if(await hasRelease())throw new Error('reloaded while a reply was still pending');
   await page.$eval('.aop-msgs',el=>el.lastElementChild.classList.remove('aop-msg-user'));
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:15000});
 
-  console.log('PASS — real browser detects release, defers while editing or while a reply is pending, updates from an idle chat page, reloads safely and retains stored data and route.');
+  console.log('PASS — real browser detects release silently, defers while editing or while a reply is pending, updates from an idle chat page, reloads safely and retains stored data and route.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
