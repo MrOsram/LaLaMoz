@@ -266,17 +266,16 @@ fi
 
 # ── سرویس گفتار «آرمان» (اختیاری، نان‌فیتال — فقط پس از سلامت کامل سایت) ──
 # اختیار اپراتور (۲۰۲۶-۱۲): نصب خودکار venv جدا + مدل‌ها + واحد systemd.
-# قواعد مأموریت: چک RAM پیش از هر نصب؛ شکست هرگز دیپلوی سالم را قرمز نمی‌کند؛
-# سرویس صوت پروسهٔ جدا از gunicorn است و فقط 127.0.0.1:8765.
+# مدل q8 فارسی حدود 78MB است؛ سرویس جدا، دو هسته و MemoryMax محدود دارد.
+# فقط فضای دیسک کم می‌تواند نصب سبک را متوقف کند؛ خرابی آن سایت را قرمز نمی‌کند.
 step "── سرویس گفتار آرمان (ARMAN speech) ──"
 if [[ -f "$REL/backend/arman_speech/install_vps.sh" ]]; then
   FREE_MB=$(free -m 2>/dev/null | awk '/^Mem:/{print $7}')
   FREE_DISK_MB=$(df -BM --output=avail "$BASE/shared" 2>/dev/null | tail -1 | tr -dc '0-9')
-  if [[ "${FREE_MB:-0}" -lt 1200 ]]; then
-    echo "⚠️ حافظه آزاد (${FREE_MB:-?}MB) کمتر از 1200MB — نصب سرویس گفتار رد شد؛ سایت سالم است"
-  elif [[ "${FREE_DISK_MB:-0}" -lt 1500 ]]; then
-    echo "⚠️ فضای دیسک آزاد (${FREE_DISK_MB:-?}MB) کمتر از 1500MB — نصب سرویس گفتار رد شد؛ سایت سالم است"
+  if [[ "${FREE_DISK_MB:-0}" -lt 500 ]]; then
+    echo "⚠️ فضای دیسک آزاد (${FREE_DISK_MB:-?}MB) کمتر از 500MB — نصب سرویس گفتار رد شد؛ سایت سالم است"
   else
+    echo "arman_preflight free_ram_mb=${FREE_MB:-?} free_disk_mb=${FREE_DISK_MB:-?}; compact q8 Whisper-Base, two CPU threads, MemoryMax=1200M"
     # وابستگی‌ها در یک پوشهٔ target جدا (با pip اصلیِ اثبات‌شده) نصب می‌شوند؛
     # سرویس با python3 سیستم + PYTHONPATH همان پوشه بالا می‌آید (unit در repo).
     ARMAN_PKGS="$BASE/shared/arman-pkgs"
@@ -293,7 +292,7 @@ if [[ -f "$REL/backend/arman_speech/install_vps.sh" ]]; then
     if [[ -x "$BASE/venv/bin/pip" ]]; then
       if "$BASE/venv/bin/pip" install -q --upgrade --target "$ARMAN_PKGS" -r "$ARMAN_REQ"; then
         echo "arman_deps=ok target=$ARMAN_PKGS av=$(PYTHONPATH="$ARMAN_PKGS" python3 -c "import av;print(av.__version__)" 2>/dev/null || echo na)"
-        if PYTHONPATH="$ARMAN_PKGS" python3 -c "import faster_whisper, piper, espeakng_loader" 2>/dev/null; then
+        if PYTHONPATH="$ARMAN_PKGS" python3 -c "import faster_whisper, piper, espeakng_loader, pywhispercpp" 2>/dev/null; then
           echo "arman_import=ok"
         else
           echo "⚠️ import پس از نصب شکست خورد — گزارش صادقانه در /info"

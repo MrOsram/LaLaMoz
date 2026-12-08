@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free checks for preferred Persian STT and its small-model fallback."""
+"""Dependency-free checks for Persian GGML priority and faster-whisper fallback."""
 import importlib.util
 import pathlib
 import sys
@@ -19,15 +19,15 @@ class PersianSTTFallbackTests(unittest.TestCase):
     def setUp(self):
         self.tempdir = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tempdir.name)
-        self.preferred = self.root / "faster-whisper-persian-turbo-int8"
-        self.fallback = self.root / "faster-whisper-small"
-        for model_dir in (self.preferred, self.fallback):
-            model_dir.mkdir()
-            (model_dir / "model.bin").touch()
+        self.ggml = self.root / "ggml-base-persian-q8_0.bin"
+        self.ggml.touch()
+        self.small = self.root / "faster-whisper-small"
+        self.small.mkdir()
+        (self.small / "model.bin").touch()
         self.old_paths = SERVICE.STT_MODEL_DIR, SERVICE.STT_FALLBACK_MODEL_DIR, SERVICE.STT_GGML
-        SERVICE.STT_MODEL_DIR = str(self.preferred)
-        SERVICE.STT_FALLBACK_MODEL_DIR = str(self.fallback)
-        SERVICE.STT_GGML = str(self.root / "missing-whisper.cpp-model")
+        SERVICE.STT_MODEL_DIR = str(self.small)
+        SERVICE.STT_FALLBACK_MODEL_DIR = str(self.small)
+        SERVICE.STT_GGML = str(self.ggml)
         SERVICE._stt.update(engine=None, model=None, model_name=None, error=None)
 
     def tearDown(self):
@@ -35,31 +35,57 @@ class PersianSTTFallbackTests(unittest.TestCase):
         SERVICE._stt.update(engine=None, model=None, model_name=None, error=None)
         self.tempdir.cleanup()
 
-    def test_prefers_persian_model_when_it_loads(self):
-        class Model:
-            def __init__(self, path, **_kwargs):
-                self.path = path
+    @staticmethod
+    def fake_cpp_module(model_class):
+        package = types.ModuleType("pywhispercpp")
+        package.__path__ = []
+        model_module = types.ModuleType("pywhispercpp.model")
+        model_module.Model = model_class
+        return {"pywhispercpp": package, "pywhispercpp.model": model_module}
 
-        fake_module = types.ModuleType("faster_whisper")
-        fake_module.WhisperModel = Model
-        with patch.dict(sys.modules, {"faster_whisper": fake_module}):
+    def test_prefers_persian_q8_ggml(self):
+        class Model:
+            def __init__(self, path, **kwargs):
+                self.path, self.kwargs = path, kwargs
+
+        with patch.dict(sys.modules, self.fake_cpp_module(Model)):
             result = SERVICE._load_stt()
-        self.assertEqual(result["model_name"], self.preferred.name)
+        self.assertEqual(result["engine"], "whisper.cpp")
+        self.assertEqual(result["model_name"], "whisper-base-persian-q8_0")
+        self.assertEqual(result["model"].kwargs["language"], "fa")
+        self.assertEqual(result["model"].kwargs["n_threads"], 2)
 
-    def test_falls_back_to_small_when_persian_model_cannot_load(self):
-        class Model:
+    def test_falls_back_to_small_when_ggml_cannot_load(self):
+        class BrokenCppModel:
+            def __init__(self, *_args, **_kwargs):
+                raise RuntimeError("simulated GGML load failure")
+
+        class FasterWhisperModel:
             def __init__(self, path, **_kwargs):
-                if path == str(SERVICE.STT_MODEL_DIR):
-                    raise MemoryError("simulated memory pressure")
                 self.path = path
 
-        fake_module = types.ModuleType("faster_whisper")
-        fake_module.WhisperModel = Model
-        with patch.dict(sys.modules, {"faster_whisper": fake_module}):
+        fw = types.ModuleType("faster_whisper")
+        fw.WhisperModel = FasterWhisperModel
+        with patch.dict(sys.modules, {**self.fake_cpp_module(BrokenCppModel), "faster_whisper": fw}):
             with self.assertLogs("arman.speech", level="ERROR"):
                 result = SERVICE._load_stt()
-        self.assertEqual(result["model_name"], self.fallback.name)
+        self.assertEqual(result["engine"], "faster-whisper")
+        self.assertEqual(result["model_name"], self.small.name)
         self.assertIsNone(result["error"])
+
+    def test_uses_small_if_persian_model_file_is_absent(self):
+        self.ggml.unlink()
+
+        class Model:
+            def __init__(self, path, **_kwargs):
+                self.path = path
+
+        fw = types.ModuleType("faster_whisper")
+        fw.WhisperModel = Model
+        with patch.dict(sys.modules, {"faster_whisper": fw}):
+            result = SERVICE._load_stt()
+        self.assertEqual(result["engine"], "faster-whisper")
+        self.assertEqual(result["model_name"], self.small.name)
 
 
 if __name__ == "__main__":

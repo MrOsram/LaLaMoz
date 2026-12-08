@@ -8,7 +8,7 @@
               Coarena API      ابزارهای واقعی             سرویس گفتار محلی
            (مغز، فقط شبکه)   (quests/goals/health/       (backend/arman_speech،
                               mind/commitments/…          فقط 127.0.0.1:8765)
-                              از طریق سرویس‌های موجود)      STT: faster-whisper-small CT2/CPU
+                              از طریق سرویس‌های موجود)      STT: Whisper-Base Persian Q8 / whisper.cpp
                                                           TTS: piper(fa) → espeak-ng(fa)
 ```
 

@@ -73,8 +73,41 @@ def _load_stt():
     with _engine_lock:
         if _stt["model"] is not None or _stt["error"]:
             return _stt
-        # ۱) Persian fine-tune first, then keep the proven small model as a
-        # memory/compatibility fallback (both are local CTranslate2 models).
+        # ۱) Preferred Persian Whisper-Base Q8 model: compact GGML, no torch stack.
+        # whisper.cpp is tried first so the server uses the Persian specialist on
+        # the 4 GB / 2 vCPU VPS; faster-whisper-small remains the safe fallback.
+        if os.path.isfile(STT_GGML):
+            try:
+                from pywhispercpp.model import Model as CppModel
+
+                logger.info("loading Persian whisper.cpp from %s", STT_GGML)
+                t0 = time.time()
+                threads = max(1, min(os.cpu_count() or 1, 2))
+                model = CppModel(
+                    STT_GGML,
+                    n_threads=threads,
+                    language="fa",
+                    params_sampling_strategy=1,
+                    beam_search={"beam_size": 5},
+                    initial_prompt=(
+                        "رونویسی دقیق گفتار فارسی محاوره‌ای ایران. "
+                        "نام‌ها: لالاموز، آرمان، سلامت، خوراک، ماموریت‌ها."
+                    ),
+                    print_progress=False,
+                    print_realtime=False,
+                )
+                _stt.update(
+                    engine="whisper.cpp",
+                    model_name="whisper-base-persian-q8_0",
+                    model=model,
+                    error=None,
+                )
+                logger.info("Persian whisper.cpp ready in %.1fs (%d threads)", time.time() - t0, threads)
+                return _stt
+            except Exception as exc:  # noqa: BLE001 — fallback remains available
+                _stt["error"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:300]}"
+                logger.exception("Persian whisper.cpp load failed")
+        # ۲) faster-whisper fallback candidates (local CTranslate2 models).
         candidates = list(dict.fromkeys((STT_MODEL_DIR, STT_FALLBACK_MODEL_DIR)))
         for model_dir in candidates:
             if not (os.path.isdir(model_dir) and os.path.exists(os.path.join(model_dir, "model.bin"))):
@@ -96,24 +129,27 @@ def _load_stt():
             except Exception as exc:  # noqa: BLE001 — report honestly and try fallback
                 _stt["error"] = f"faster-whisper: {type(exc).__name__}: {str(exc)[:300]}"
                 logger.exception("faster-whisper load failed from %s", model_dir)
-        # ۲) جایگزین: whisper.cpp (ggml از releaseهای github)
-        if os.path.exists(STT_GGML):
-            try:
-                from pywhispercpp.model import Model as CppModel
-
-                logger.info("loading whisper.cpp from %s", STT_GGML)
-                t0 = time.time()
-                model = CppModel(STT_GGML, print_progress=False, print_realtime=False)
-                _stt.update(engine="whisper.cpp", model_name=os.path.basename(STT_GGML))
-                _stt["model"] = model
-                logger.info("whisper.cpp ready in %.1fs", time.time() - t0)
-                return _stt
-            except Exception as exc:  # noqa: BLE001
-                _stt["error"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:300]}"
-                logger.exception("whisper.cpp load failed")
         if _stt["model"] is None and not _stt["error"]:
             _stt["error"] = "model_missing"
         return _stt
+
+
+def _decode_audio_16k_mono(audio: bytes):
+    """Decode browser audio to whisper.cpp's required float32 mono 16 kHz samples."""
+    import av
+    import numpy as np
+
+    with av.open(io.BytesIO(audio)) as container:
+        if not container.streams.audio:
+            raise ValueError("audio_stream_missing")
+        resampler = av.AudioResampler(format="fltp", layout="mono", rate=16000)
+        frames = []
+        for frame in container.decode(audio=0):
+            frames.extend(resampler.resample(frame))
+        frames.extend(resampler.resample(None))
+    if not frames:
+        raise ValueError("audio_empty")
+    return np.concatenate([frame.to_ndarray().reshape(-1) for frame in frames]).astype(np.float32, copy=False)
 
 
 def stt_transcribe(audio: bytes, mime: str) -> str:
@@ -154,14 +190,8 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(parts).strip()
-    # whisper.cpp — فایل موقت (wav)؛ سایر فرمت‌ها با av در مسیر اصلی decode می‌شوند
-    import tempfile
-
-    suffix = ".wav" if mime == "audio/wav" else ".bin"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as fh:
-        fh.write(audio)
-        fh.flush()
-        result = stt["model"].transcribe(fh.name)
+    # whisper.cpp accepts float32 PCM; PyAV safely decodes WebM/Ogg/MP4 sent by browsers.
+    result = stt["model"].transcribe(_decode_audio_16k_mono(audio))
     texts = []
     for seg in result:
         t = (getattr(seg, "text", "") or "").strip()
