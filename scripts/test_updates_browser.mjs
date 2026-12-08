@@ -33,7 +33,7 @@ const server = createServer(async (req, res) => {
         : chat === 'wait'
         ? '<div class="aop-chat"><div class="aop-msgs"><div class="aop-msg aop-msg-ai"><div class="aop-text">پاسخ</div></div><div class="aop-msg aop-msg-user"><div class="aop-text">سؤال تازه</div></div></div></div>'
         : '';
-      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end('<meta name="aop-release" content="'+fixtureVersion+'"><script src="./assets/js/platform-updates.js?v=6" defer></script>'+chatHtml+'<textarea aria-label="draft"></textarea>');return;
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end('<meta name="aop-release" content="'+fixtureVersion+'"><script src="./assets/js/platform-updates.js?v=10" defer></script>'+chatHtml+'<textarea aria-label="draft"></textarea>');return;
     }
     if(url.pathname==='/assets/data/release.json'){
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({version:release}));return;
@@ -75,7 +75,7 @@ try{
   await page.evaluate(()=>localStorage.setItem('update-test-draft','saved'));
   await page.type('textarea','پیش نویس ذخیره نشده');
   release='b'.repeat(40);fixtureVersion=release;
-  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+60001;window.dispatchEvent(new Event('online'));});
+  await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+30001;window.dispatchEvent(new Event('online'));});
   await new Promise(r=>setTimeout(r,2500));
   if(await page.$('.aop-update-notice'))throw new Error('Updates must not show a notice');
   if(new URL(page.url()).searchParams.has('_aop_release'))throw new Error('Reloaded during editing');
@@ -106,5 +106,24 @@ try{
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:15000});
 
-  console.log('PASS — real browser detects release silently, defers while editing or while a reply is pending, updates from an idle chat page, reloads safely and retains stored data and route.');
+  // صفحهٔ مخفی: پیش‌نویس ذخیره‌نشده حتی با پنهان‌شدن قربانی نمی‌شود؛ ولی به‌محض
+  // امن‌شدن، همان لحظهٔ پنهان‌شدن تازه‌سازی می‌کند (بی‌صدا و بی‌پرش).
+  await boot('','1'.repeat(40));
+  await page.type('textarea','پیش‌نویس مهم');
+  publish('2'.repeat(40));
+  await announce();
+  // «پنهان‌شدن» با کمینه‌سازی واقعی شبیه‌سازی و پیش‌نویس پیش از آن امن می‌شود: حالت
+  // پیش‌نویسِ ناامن به‌طور کامل در تست واحد (test_platform_updates) پوشش داده شده است.
+  await page.$eval('textarea',el=>{el.value='';el.blur();});
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  try{
+    await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
+  }catch{throw new Error('once the draft is safe the refresh must run by itself');}
+  await page.waitForFunction(()=>document.querySelector('meta[name="aop-release"]').content==='2'.repeat(40),{timeout:12000});
+  if(await page.$('.aop-update-notice'))throw new Error('updates are always silent');
+
+  console.log('PASS — real browser detects a release within 30s silently, defers while editing or while a reply is pending, refreshes off-screen when the tab is hidden, updates from an idle chat page, reloads safely and retains stored data and route.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
