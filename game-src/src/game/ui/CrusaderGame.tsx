@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import { Controller } from '../controller';
+import { lifeEffects } from '../platform';
 import type { UIState } from '../controller';
 import {
   DEFAULT_COARENA_MODEL,
@@ -689,12 +690,18 @@ const CrusaderGame: React.FC<Props> = ({ onExit }) => {
       )}
 
       {ui?.phase === 'playing' && !ui.hideHud && !ui.chatOpen && ui.snap?.life && (
-        <div className="fixed bottom-20 right-3.5 z-20 max-w-[240px] rounded-xl border border-amber-200/30 bg-black/80 p-3 text-xs leading-5 text-amber-50" dir="rtl" role="status">
-          <strong>اثر فعالیت‌های سایت بر مردم</strong>
-          <div>سواد: {ui.snap.life.literacy}٪ · دیابت شبیه‌سازی‌شده: {ui.snap.life.diabetes}٪</div>
-          <div>درس‌های انجام‌شده: {ui.snap.life.studyTasks} · روزهای پرشیرینی: {ui.snap.life.highSugarDays} از ۳۰ روز</div>
-          <div className="text-stone-300">سواد و سلامت بر تولید و رضایت اثر دارند؛ این اعداد صرفاً مکانیک بازی‌اند، نه تشخیص پزشکی.</div>
-        </div>
+        <details className="fixed bottom-20 right-3.5 z-20 w-[min(290px,calc(100vw-28px))] max-h-[55vh] overflow-y-auto rounded-xl border border-amber-200/30 bg-black/90 p-3 text-xs leading-5 text-amber-50" dir="rtl">
+          <summary className="cursor-pointer min-h-11 flex items-center font-bold">اثر فعالیت‌های سایت بر مردم</summary>
+          <div>سواد: {ui.snap.life.literacy}٪ · دیابت خیالی: {ui.snap.life.diabetes}٪</div>
+          <div>درس: {ui.snap.life.studyTasks} تسک · شیرینی: {ui.snap.life.highSugarDays} روز از ۳۰ روز</div>
+          <div>آبِ هدف‌رسیده: {ui.snap.life.waterDays} روز · تولید آب: +{Math.round((lifeEffects(ui.snap.life).waterProduction - 1) * 100)}٪</div>
+          <div>خواب کافی: {ui.snap.life.sleepDays} روز · خواب کم: {ui.snap.life.shortSleepDays} روز · اثر بر رضایت</div>
+          <div>ورزش: {Math.round(ui.snap.life.workoutMinutes)} دقیقه · قدرت حمله: +{Math.round((lifeEffects(ui.snap.life).armyDamage - 1) * 100)}٪</div>
+          <div>غذا: {ui.snap.life.mealDays} روز · تولید خوراک: +{Math.round((lifeEffects(ui.snap.life).foodProduction - 1) * 100)}٪</div>
+          <div>تسک انجام‌شده: {ui.snap.life.doneTasks} · ناموفق: {ui.snap.life.failedTasks} · اثر بر رضایت</div>
+          <div>پروژهٔ تمام‌شده: {ui.snap.life.clearedProjects} · درآمد مالیاتی: +{Math.round((lifeEffects(ui.snap.life).income - 1) * 100)}٪</div>
+          <div className="text-stone-300">آب، خواب، غذا و ورزش در ۷ روز اخیر؛ اعداد تخیلی‌اند و تشخیص پزشکی نیستند. فقط داده‌های ثبت‌شده در همین مرورگر محاسبه می‌شوند.</div>
+        </details>
       )}
 
       {/* ── BOTTOM-RIGHT: SOLE PLAYER ACTION ("گفتگو با پادشاه") + WHISPER STATS ── */}

@@ -1,4 +1,5 @@
 import { readPlatformScore } from './platform';
+import type { PlatformPulse } from './platform';
 import { BUILDINGS, PERSONALITIES, RATIONS, RES_INFO, TAX_LEVELS, UNITS } from './data';
 import type { Res } from './data';
 import { Sim } from './sim';
@@ -1193,7 +1194,7 @@ export interface KingdomSnapshot {
   queuedCount: number;
   /** Platform-activity pulse 0–100 — the co-regent's real life (platform.ts). */
   platformPulse?: number;
-  life?: { literacy: number; diabetes: number; studyTasks: number; highSugarDays: number };
+  life?: PlatformPulse;
 }
 
 export function getKingdomSnapshot(sim: Sim): KingdomSnapshot {
