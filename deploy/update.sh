@@ -331,7 +331,6 @@ fi
 # قواعد مأموریت: چک RAM/دیسک پیش از هر نصب؛ شکست هرگز دیپلوی سالم را قرمز نمی‌کند؛
 # فقط 127.0.0.1:8080؛ مدل q8_0 بدون افت کیفیت (676MB) یک‌بار دانلود می‌شود.
 step "── سرویس LLM محلی (aop-llm) ──"
-LLM_NOTE() { echo "::notice title=aop-llm::$1"; }
 LLM_DIR="$BASE/shared/llm"
 LLM_MODEL="$LLM_DIR/qwen2.5-0.5b-instruct-q8_0.gguf"
 LLM_BIN="$LLM_DIR/bin/llama-server"
@@ -341,10 +340,8 @@ LLM_FREE_MB=$(free -m 2>/dev/null | awk '/^Mem:/{print $7}')
 LLM_DISK_MB=$(df -BM --output=avail "$BASE/shared" 2>/dev/null | tail -1 | tr -dc '0-9')
 if [[ "${LLM_FREE_MB:-0}" -lt 1500 ]]; then
   echo "⚠️ حافظه آزاد (${LLM_FREE_MB:-?}MB) کمتر از 1500MB — نصب LLM رد شد؛ سایت سالم است"
-  LLM_NOTE "skip: ram ${LLM_FREE_MB}MB < 1500"
 elif [[ "${LLM_DISK_MB:-0}" -lt 1200 ]]; then
   echo "⚠️ فضای دیسک آزاد (${LLM_DISK_MB:-?}MB) کمتر از 1200MB — نصب LLM رد شد؛ سایت سالم است"
-  LLM_NOTE "skip: disk ${LLM_DISK_MB}MB < 1200"
 else
   mkdir -p "$LLM_DIR/bin"
   # ۱) باینری llama-server (idempotent) — اگر اجرا نشد (glibc/دستورالعمل) از سورس ساخته می‌شود
@@ -360,7 +357,6 @@ else
       rm -rf /tmp/aop-llama /tmp/aop-llama.tar.gz
     else
       echo "⚠️ دانلود باینری llama.cpp ناموفق — تلاش برای ساخت از سورس"
-      LLM_NOTE "binary-download-failed: $LLM_PREBUILT_URL"
     fi
     if [[ -x "$LLM_BIN" ]] && ! "$LLM_BIN" --version >/dev/null 2>&1; then
       echo "llm_prebuilt_incompatible — ساخت llama-server از سورس"
@@ -409,7 +405,6 @@ else
       fi
     else
       echo "⚠️ دانلود مدل Qwen ناموفق — سرویس LLM نصب نشد؛ سایت بی‌تأثیر"
-      LLM_NOTE "model-download-failed: huggingface"
     fi
   else
     echo "llm_model=present bytes=$LLM_MODEL_SIZE"
@@ -433,19 +428,15 @@ else
         done
         if [[ "$LLM_OK" == "1" ]]; then
           echo "✅ سرویس مدل محلی بالا است (8080) — پشتیبان مغز آرمان"
-          LLM_NOTE "ok: service up, health=200, model=${LLM_MODEL_SIZE}B"
         else
           echo "⚠️ سرویس LLM جواب نداد — سایت بدون آن کار می‌کند"
-          LLM_NOTE "health-timeout: unit installed but /health never 200"
         fi
       else
         echo "⚠️ فعال‌سازی aop-llm ناموفق — سایت بی‌تأثیر"
-      LLM_NOTE "unit-enable-failed"
       fi
     fi
   else
     echo "⚠️ LLM کامل نشد (باینری/مدل) — واحد نصب نشد؛ سایت بی‌تأثیر"
-    LLM_NOTE "incomplete: bin=$([[ -x $LLM_BIN ]] && echo ok || echo missing) model=${LLM_MODEL_SIZE}B"
   fi
 fi
 
