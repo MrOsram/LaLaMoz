@@ -1448,6 +1448,12 @@
       ]
     },
     {
+      "text": "این بخش فعلاً قفل است",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "این برنامه رو شروع کنم؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2448,6 +2454,12 @@
       ]
     },
     {
+      "text": "بستن پیام",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "بستن پیام بازگردانی",
       "sources": [
         "assets/js/app.js"
@@ -2946,13 +2958,25 @@
     {
       "text": "تعهد روزانه",
       "sources": [
-        "assets/js/quick-access.js"
+        "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "تعهد روزانه باز شد.",
+      "text": "تعهد روزانه در به‌روزرسانی بعدی اضافه می‌شود. تا آن زمان، این بخش در دسترس نیست.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه در به‌روزرسانی بعدی در دسترس قرار می‌گیرد.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه، در به‌روزرسانی بعدی اضافه می‌شود",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -7080,6 +7104,12 @@
       "text": "متن پیام",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "متوجه شدم",
+      "sources": [
+        "assets/js/commitment-daily.js"
       ]
     },
     {
