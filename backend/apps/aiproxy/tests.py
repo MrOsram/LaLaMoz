@@ -148,7 +148,12 @@ class AiProxyTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(_Upstream.last_auth, "Bearer test-server-key")
         self.assertEqual(_Upstream.last_path, "/v1/chat/completions")
-        self.assertEqual(resp.json()["echo"], payload)
+        forwarded = resp.json()["echo"]
+        self.assertEqual(forwarded["model"], payload["model"])
+        self.assertEqual(forwarded["messages"][1:], payload["messages"])
+        self.assertEqual(forwarded["messages"][0]["role"], "system")
+        self.assertIn("پیش‌فرض فارسی معیار", forwarded["messages"][0]["content"])
+        self.assertNotEqual(forwarded, payload)
 
     def test_configured_provider_is_primary_and_forces_server_model(self):
         with self._settings(
@@ -476,11 +481,107 @@ class AiProxyTests(TestCase):
         from django.urls import get_resolver
 
         patterns = [str(u.pattern) for u in get_resolver("apps.aiproxy.urls").url_patterns]
-        self.assertEqual(sorted(patterns), ["chat/completions", "models", "speech/"])
+        self.assertEqual(sorted(patterns), ["chat/completions", "models", "speech/", "transcribe/"])
         for pat in patterns:
             low = pat.lower()
             for word in ("login", "session", "token", "bypass", "admin"):
                 self.assertNotIn(word, low)
+
+
+    @mock.patch("apps.arman.speech.transcribe", return_value="سلام، برو به سلامت")
+    def test_anonymous_local_whisper_transcription_returns_text(self, transcribe):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        audio = b"RIFF" + bytes(4) + b"WAVEfmt " + bytes(16)
+        upload = SimpleUploadedFile("voice.wav", audio, content_type="audio/wav")
+        anon = APIClient()
+        with self._settings(
+            AI_STT_MAX_AUDIO_BYTES=1_500_000,
+            AI_STT_RATE_LIMIT_PER_MINUTE=12,
+            AI_STT_RATE_LIMIT_PER_DAY=100,
+            AI_STT_GLOBAL_MINUTE_LIMIT=30,
+            AI_STT_GLOBAL_DAILY_LIMIT=250,
+        ):
+            resp = anon.post("/api/v1/ai/transcribe/", {"audio": upload}, format="multipart")
+
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.json(), {"text": "سلام، برو به سلامت", "engine": "self-hosted-whisper"})
+        self.assertEqual(resp["X-STT-Mode"], "local-vps")
+        self.assertEqual(resp["Cache-Control"], "private, no-store")
+        transcribe.assert_called_once_with(audio, "audio/wav")
+
+    @mock.patch("apps.arman.speech.transcribe")
+    def test_local_whisper_rejects_bad_audio_and_oversized_upload(self, transcribe):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        anon = APIClient()
+        with self._settings(AI_STT_MAX_AUDIO_BYTES=16):
+            bad = anon.post(
+                "/api/v1/ai/transcribe/",
+                {"audio": SimpleUploadedFile("bad.bin", b"bad-audio-data", content_type="application/octet-stream")},
+                format="multipart",
+            )
+            large = anon.post(
+                "/api/v1/ai/transcribe/",
+                {"audio": SimpleUploadedFile("large.wav", b"RIFF" + bytes(4) + b"WAVEfmt " + bytes(32), content_type="audio/wav")},
+                format="multipart",
+            )
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(bad.json()["code"], "bad_audio_format")
+        self.assertEqual(large.status_code, 413)
+        self.assertEqual(large.json()["code"], "audio_too_large")
+        transcribe.assert_not_called()
+
+    @mock.patch("apps.arman.speech.transcribe", return_value="متن محرمانهٔ آزمایشی")
+    def test_local_whisper_endpoint_requires_csrf_for_anonymous_requests(self, transcribe):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        audio = b"RIFF" + bytes(4) + b"WAVEfmt " + bytes(16)
+        with self._settings(AI_STT_MAX_AUDIO_BYTES=1_500_000):
+            strict = APIClient(enforce_csrf_checks=True)
+            denied = strict.post(
+                "/api/v1/ai/transcribe/",
+                {"audio": SimpleUploadedFile("voice.wav", audio, content_type="audio/wav")},
+                format="multipart",
+            )
+            self.assertEqual(denied.status_code, 403)
+            token = strict.get("/api/v1/auth/csrf/").json()["csrf"]
+            allowed = strict.post(
+                "/api/v1/ai/transcribe/",
+                {"audio": SimpleUploadedFile("voice.wav", audio, content_type="audio/wav")},
+                format="multipart",
+                HTTP_X_CSRFTOKEN=token,
+            )
+        self.assertEqual(allowed.status_code, 200, allowed.content)
+        self.assertEqual(allowed.json()["text"], "متن محرمانهٔ آزمایشی")
+        transcribe.assert_called_once()
+
+    def test_remote_ai_providers_require_https(self):
+        from apps.aiproxy.views import _configured_server_provider
+
+        with override_settings(
+            AI_API_KEY="configured-provider-secret",
+            AI_BASE_URL="http://provider.example/v1",
+            AI_MODEL="puta",
+            AI_AUTH_SCHEME="bearer",
+        ):
+            self.assertIsNone(_configured_server_provider())
+
+        before = _Upstream.calls
+        with self._settings(
+            AI_UPSTREAM_BASE="http://coarena.example/api/v1",
+            AI_UPSTREAM_KEYS=["test-server-key"],
+            AI_UPSTREAM_KEY="test-server-key",
+            AI_API_KEY="",
+        ):
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {"messages": [{"role": "user", "content": "سلام"}]},
+                format="json",
+            )
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(resp.json()["code"], "ai_insecure_upstream")
+        self.assertEqual(_Upstream.calls, before)
 
     # ── بودجهٔ عملکرد (بند ۱۲) ──
 
