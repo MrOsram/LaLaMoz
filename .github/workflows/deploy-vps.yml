@@ -462,6 +462,10 @@ jobs:
           MD=/opt/aop/shared/arman-models
           echo "models_dir=$(ls -la $MD 2>/dev/null | tr '\n' ',' | cut -c1-300)"
           echo "stt_dir=$(du -sh $MD/faster-whisper-small 2>/dev/null | cut -f1 || echo missing)"
+          GGML="$MD/ggml-base-persian-q8_0.bin"
+          if [ -f "$GGML" ]; then echo "persian_ggml_bytes=$(stat -c%s "$GGML") sha256=$(sha256sum "$GGML" | cut -d' ' -f1)"; else echo "persian_ggml=missing"; fi
+          echo "speech_unit=$(systemctl is-active aop-arman-speech 2>/dev/null || echo absent) free_ram_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)"
+          echo "speech_recent_errors=$(journalctl -u aop-arman-speech --since '-10 min' -p warning --no-pager 2>/dev/null | tail -5 | tr '\n' '~' | cut -c1-400)"
           echo "fa_voices=$(ls $MD/fa_*.onnx 2>/dev/null | tr '\n' ',' || echo none)"
           echo "pkgs=$(du -sh /opt/aop/shared/arman-pkgs 2>/dev/null | cut -f1 || echo missing)"
           echo "py=$(python3 --version 2>&1)"
