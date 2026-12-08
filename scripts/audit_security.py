@@ -47,6 +47,12 @@ CONNECT_HOSTS = [
     ("https://coarena.ai/api/v1/", "existing AI gateway used by app.js (AIBase)"),
     ("https://translate.google.com", "existing cloud-TTS fallback (aop-workout.js speakCloud)"),
     ("https://translate.googleapis.com", "existing cloud-TTS fallback (second endpoint)"),
+    ("https://raw.githubusercontent.com", "pinned tiny-ava ONNX and Persian G2P model assets fetched by the local worker"),
+    ("https://cdn.jsdelivr.net", "pinned ONNX Runtime Web WASM runtime assets"),
+]
+SCRIPT_HOSTS = [
+    ("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js",
+     "pinned ONNX Runtime Web script imported by the local TTS worker"),
 ]
 MEDIA_HOSTS = [
     ("https://translate.google.com", "cloud-TTS audio element (media-src)"),
@@ -72,6 +78,12 @@ EXPECTED_REQUESTS = [
      "onboarding video"),
     ("img-src", SELF_ORIGIN + "/Arman-Of-Polaris-/assets/images/icon-192.png?v=15",
      "dashboard icons"),
+    ("script-src", "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js",
+     "pinned ONNX Runtime Web imported by the tiny-ava worker"),
+    ("connect-src", "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.wasm",
+     "ONNX Runtime Web CPU WASM binary"),
+    ("connect-src", "https://raw.githubusercontent.com/mallahyari/tiny-ava/cfc21c2fda8c5808096db5e5fbb6d10ff36adbbf/demo/assets/tiny-ava-v2.onnx",
+     "pinned tiny-ava Persian/English TTS model"),
 ]
 
 DIRECTIVES = [
@@ -80,7 +92,7 @@ DIRECTIVES = [
     ("object-src", ["'none'"]),
     ("frame-src", ["'none'"]),
     ("form-action", ["'self'"]),
-    ("script-src", ["'self'"]),  # hashes appended at render time
+    ("script-src", ["'self'"] + [h for h, _ in SCRIPT_HOSTS]),  # hashes appended at render time
     ("style-src", ["'self'", "'unsafe-inline'"]),
     ("img-src", ["'self'", "data:", "blob:"]),
     ("font-src", ["'self'"]),
@@ -407,7 +419,7 @@ def check_script_files() -> None:
 
 def check_external_hosts() -> None:
     allowed_request_hosts = {
-        urlsplit(src).hostname for src, _ in CONNECT_HOSTS + MEDIA_HOSTS
+        urlsplit(src).hostname for src, _ in CONNECT_HOSTS + MEDIA_HOSTS + SCRIPT_HOSTS
     }
     seen: dict[str, set[str]] = {}
     targets = list((ROOT / "assets").rglob("*.js")) + list((ROOT / "assets").rglob("*.css"))
