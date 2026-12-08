@@ -8019,6 +8019,12 @@
       ]
     },
     {
+      "text": "نصب",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "نصب برنامه",
       "sources": [
         "assets/js/install-prompt.js",

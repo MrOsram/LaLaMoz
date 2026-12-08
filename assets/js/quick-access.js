@@ -128,7 +128,7 @@
     { id: 'inventory', label: 'انبار' },
     { id: 'stats', label: 'آمار' },
     { id: 'settings', label: 'تنظیمات' },
-    { id: 'install', label: 'نصب برنامه' }
+    { id: 'install', label: 'نصب', aria: 'نصب برنامه' }
   ];
   var ICON_OF = {
     home: 'home', quests: 'quests', goals: 'goals', health: 'health', workout: 'workout',
@@ -136,18 +136,6 @@
     stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player',
     commitment: 'pledge', install: 'install'
   };
-
-  /* «نصب برنامه» فقط وقتی پیشنهادِ بومی مرورگر در دست است (قبل از آن، پیشنهاد
-     خودکار ۳۰ ثانیه پس از ثبت‌نام می‌آید) و هرگز روی نسخهٔ نصب‌شده. */
-  function installChip() {
-    var install = root.AOPInstall;
-    if (!install || typeof install.state !== 'function') return '';
-    var st = null;
-    try { st = install.state(); } catch (_) { return ''; }
-    if (!st || st.installed || st.optedOut || !st.canPrompt) return '';
-    return '<button type="button" class="aop-qa-chip aop-qa-chip--install" data-aop-install aria-label="نصب برنامه">' +
-      svg('install', 13) + 'نصب برنامه</button>';
-  }
 
   var el = null, lastFocus = null, onKey = null;
 
@@ -173,12 +161,14 @@
         '<span class="aop-qa-en">' + t.en + '</span></button>';
     }).join('');
 
+    /* نسخهٔ نصب‌شده دیگر میان‌بر «نصب» ندارد؛ بقیه همیشه آن را می‌بینند (هم
+       نصب یک‌کلیکی، هم راهنمای نصب برای مرورگرهایی که پنجرهٔ بومی نمی‌دهند). */
     var installed = false;
     try { installed = !!(root.AOPInstall && root.AOPInstall.state().installed); } catch (_) { installed = false; }
     var miniHtml = MINIS.filter(function (m) { return !(installed && m.id === 'install'); }).map(function (m) {
       /* «نصب برنامه» یک میان‌بر است، نه مسیر (data-go ندارد): مودال نصب را باز می‌کند. */
       var attr = m.id === 'install' ? ' data-aop-install' : ' data-go="' + m.id + '"';
-      return '<button type="button" class="aop-qa-mini"' + attr + ' aria-label="' + m.label + '">' +
+      return '<button type="button" class="aop-qa-mini"' + attr + ' aria-label="' + (m.aria || m.label) + '">' +
         '<span class="aop-qa-glyph sm">' + svg(ICON_OF[m.id], 18) + '</span>' +
         '<span class="aop-qa-t sm">' + m.label + '</span></button>';
     }).join('');
@@ -237,7 +227,6 @@
         '<footer class="aop-qa-foot">' +
           '<span class="aop-qa-chip">' + svg('sync', 13) + 'همگام‌سازی: محلی</span>' +
           '<span class="aop-qa-chip">' + svg('bell', 13) + (q.open ? q.open + ' ماموریت باز' : 'همه‌چیز مرتب') + '</span>' +
-          installChip() +
         '</footer>' +
       '</div>';
 

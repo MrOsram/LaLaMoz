@@ -1,8 +1,7 @@
 /* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
-     - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
-     - ورودی «نصب برنامه» در نوار وضعیت فقط وقتی مرورگر پیشنهاد نصب می‌دهد (نه همیشه)
+     - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 5 minis (یکی «نصب برنامه»), every control has an accessible name & svg glyph
      - «تعهد روزانه» کارتِ قفل‌شدهٔ جای «کارنامهٔ من» است و پیام به‌روزرسانی را نشان می‌دهد
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
@@ -52,7 +51,7 @@ try{
       hasLockIcon:!!commitCard?.querySelector('.aop-qa-card-lock svg'),
       accessibleName:commitCard?.getAttribute('aria-label')||''},
     neverCommittedTile:!!qa.querySelector('.aop-qa-tile[data-go="commitment"]'),
-    installChip:!!qa.querySelector('[data-aop-install]'),
+    installMini:!!qa.querySelector('.aop-qa-mini[data-aop-install]'),
     focusOnFirst:document.activeElement===tiles[0],
     controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
     tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
@@ -63,10 +62,10 @@ try{
    assert.equal(geometry.overflow,false);
    assert.equal(geometry.scrollLocked,true);
    assert.equal(geometry.sheetFits,true);
-   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:4});
-   /* «نصب برنامه» فقط با آمادگی واقعی مرورگر ظاهر می‌شود؛ این‌جا رویدادی صادر نشده
-      است، پس هیچ دکمهٔ نصبِ بی‌اثر نباید باشد. */
-   assert.equal(geometry.installChip,false,'no install chip without a real install prompt');
+   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:5});
+   /* «نصب برنامه» یکی از ابزارهاست و مودال نصب را باز می‌کند؛ بدون رویداد بومی
+      مرورگر همان مودال راهنمای نصب را نشان می‌دهد، نه دکمهٔ بی‌اثر. */
+   assert.equal(geometry.installMini,true,'the install shortcut must be one of the tools');
    // کارت تعهد جای «کارنامهٔ من» است، نه یک کاشی جدا
    assert.equal(geometry.commitCard.label,'تعهد روزانه','the commitment card must replace «کارنامهٔ من»');
    assert.equal(geometry.commitCard.exists,true,'commitment card is missing');
@@ -94,35 +93,26 @@ try{
 }
  }
  if(!before){
-  /* پیشنهاد بومی نصب که برسد، میان‌بر «نصب برنامه» در همان پنلِ باز ظاهر می‌شود
-     (بدون بستن دستی)؛ کلیک روی آن پنل را می‌بندد و مودال نصب را باز می‌کند. */
+  /* میان‌بر «نصب برنامه»: پنل را می‌بندد و مودال نصب را باز می‌کند (بدون رویداد
+     بومی، همان مودال راهنمای همان مرورگر را نشان می‌دهد). */
   {
-   const pw=await browser.newPage();
-   await pw.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
-   await pw.setViewport({width:390,height:844});
-   await pw.setRequestInterception(true);
-   pw.on('request',req=>req.url().startsWith('https://trustseal.enamad.ir/')?req.abort():req.continue());
-   await pw.evaluateOnNewDocument(()=>{localStorage.setItem('aop.site-tour.v1','seen');localStorage.setItem('aop.voice.consent.v1','dismissed');localStorage.setItem('aop.state.v1',JSON.stringify({v:1,profile:{name:'آزمایش'},settings:{onboarded:true,modules:{}},economy:{xp:0,coins:0,renown:0},inventory:[],achievements:[],quests:[],health:{}}));});
-   await pw.goto(`http://127.0.0.1:${server.address().port}/index.html?skip-entry=1`,{waitUntil:'networkidle0'});
-   await pw.waitForSelector('.aop-menu-trigger');
-   for(let i=0;i<6;i++)await pw.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>['ادامه بدون تمام‌صفحه','بعداً','فعلاً','رد این بخش'].some(s=>b.textContent.includes(s))&&b.getClientRects().length);b?.click();});
-   await pw.$eval('.aop-menu-trigger',el=>el.click());
-   await pw.waitForSelector('#aopQuickAccess.aop-qa.is-open');
-   assert.equal(!!await pw.$('#aopQuickAccess [data-aop-install]'),false,'no install shortcut before the browser allows it');
-   /* Real event objects cannot be given a working prompt() in Chromium, so the state
-      is announced the way install-prompt.js does it after a real event. */
-   await pw.evaluate(()=>document.dispatchEvent(new Event('aop:install-state')));
-   await pw.waitForFunction(()=>!!document.querySelector('#aopQuickAccess.aop-qa.is-open [data-aop-install]'),{timeout:3000});
-   const chip=await pw.$eval('#aopQuickAccess [data-aop-install]',el=>{const r=el.getBoundingClientRect();return {label:el.getAttribute('aria-label'),h:Math.round(r.height),glyph:!!el.querySelector('svg')};});
-   assert.equal(chip.label,'نصب برنامه');
-   assert.ok(chip.h>=44,'install chip must keep a 44px touch target');
-   assert.ok(chip.glyph,'install chip needs its glyph');
-   await pw.click('#aopQuickAccess [data-aop-install]');
-   await pw.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
-   await pw.waitForSelector('dialog.aop-install-dialog[open]',{timeout:3000});
-   await pw.keyboard.press('Escape');
-   await pw.waitForFunction(()=>!document.querySelector('dialog.aop-install-dialog'),{timeout:3000});
-   await pw.close();
+   await page.setViewport({width:390,height:844});
+   await page.$eval('.aop-menu-trigger',el=>el.click());
+   await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
+   const mini=await page.$eval('#aopQuickAccess .aop-qa-mini[data-aop-install]',el=>{const r=el.getBoundingClientRect();return {label:el.getAttribute('aria-label'),h:Math.round(r.height),glyph:!!el.querySelector('svg')};});
+   assert.equal(mini.label,'نصب برنامه');
+   assert.ok(mini.h>=44,'install shortcut must keep a 44px touch target');
+   assert.ok(mini.glyph,'install shortcut needs its glyph');
+   await page.click('#aopQuickAccess .aop-qa-mini[data-aop-install]');
+   await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
+   await page.waitForSelector('dialog.aop-install-dialog[open]',{timeout:3000});
+   const card=await page.$eval('dialog.aop-install-dialog',d=>({ready:d.getAttribute('data-ready'),help:!d.querySelector('[data-help]').hidden,dir:d.dir}));
+   assert.equal(card.dir,'rtl');
+   assert.equal(card.ready,'0','without a browser install event the card must not promise one');
+   assert.equal(card.help,true,'it shows the browser-specific install steps instead');
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('dialog.aop-install-dialog'),{timeout:3000});
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow),'auto','scroll lock is released');
   }
   for(const [name,route] of [['ورزش','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
    await page.$eval('.aop-menu-trigger',el=>el.click());
