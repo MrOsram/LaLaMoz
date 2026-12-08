@@ -164,10 +164,10 @@ jobs:
           fi
           {
             # ارائه‌دهندهٔ اصلی و مدل آن؛ مقدار API key فقط از Secret می‌آید.
-            printf 'AI_API_KEY=%s\\n' "${AI_API_KEY:-}"
-            printf 'AI_BASE_URL=%s\\n' "${AI_BASE_URL:-https://ahura.site/v1}"
-            printf 'AI_MODEL=%s\\n' "${AI_MODEL:-puta}"
-            printf 'AI_AUTH_SCHEME=%s\\n' "${AI_AUTH_SCHEME:-bearer}"
+            printf 'AI_API_KEY=%s\n' "${AI_API_KEY:-}"
+            printf 'AI_BASE_URL=%s\n' "${AI_BASE_URL:-https://ahura.site/v1}"
+            printf 'AI_MODEL=%s\n' "${AI_MODEL:-puta}"
+            printf 'AI_AUTH_SCHEME=%s\n' "${AI_AUTH_SCHEME:-bearer}"
             # این خطوط عمداً همیشه نوشته می‌شوند: کلیدهای پشتیبان قدیمی نیز از GitHub همگام می‌شوند.
             printf 'AI_UPSTREAM_KEY=%s\n' "${AI_UPSTREAM_KEY:-}"
             printf 'AI_UPSTREAM_KEYS=%s\n' "$(printf '%s' "${AI_UPSTREAM_KEYS:-}" | tr -d '\n\r ')"
