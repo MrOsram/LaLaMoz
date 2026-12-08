@@ -65,7 +65,7 @@ test('۵ · هیچ font-size زیر ۱۲px در CSS‌ها نمانده', () => 
   }
 });
 test('۵ · هیچ font-size زیر 0.75rem در CSS و آنبوردینگ نمانده', () => {
-  for (const txt of [css, rux, entry]) {
+  for (const txt of [css, rux, onboardingCss, entry]) {
     const bad = [...txt.matchAll(/font-size\s*:\s*(0?\.)(\d+)rem/g)]
       .filter((m) => parseFloat('0.' + m[2]) < 0.75);
     assert.equal(bad.length, 0, bad.map((m) => m[0]).join(', '));

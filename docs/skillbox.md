@@ -54,6 +54,7 @@ node scripts/skillbox/serve.mjs                        # رابط وب: http://0
 | --- | --- | --- |
 | `run-tests` | تشخیص الگوی تست (`run_tests.sh` ← `npm test` ← `node --test` ← Django) | کد خروج + `pass/fail` |
 | `visual-audit` | اجرای `visual_check.mjs` ریپو (در نبودِ آن: SKIP مؤدبانه) | گزارش هندسه/اسکرین‌شات |
+| `onboarding-debug` | ۵ ایجنت تخصصی دیباگ فرانت آنبوردینگ (متن/RTL، کف CSS، جریان/Skip، هندسهٔ fitScreen و عدم برخورد در کرومیوم محلی) | گزارش چند-ایجنتی + JSON |
 | `repo-health` | git، فایل‌های بزرگ، TODO، الگوی احتمالی نشت کلید (بدون چاپ مقدار) | گزارش + `--strict` |
 | `release-notes` | commitهای اخیر → پیش‌نویس فارسی گروه‌بندی‌شده | markdown |
 | `site-e2e` | زنجیرهٔ کامل: مآmock AI + Django (sqlite موقت) + سرور استاتیک/پراکسی + مرورگر | ۹ assertion از «ناشناس بدون کلید، AI وصل است» |
