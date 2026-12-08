@@ -610,7 +610,8 @@ window.addEventListener('aop:voice-open',(event)=>{
     return;
   }
   consent.hidden=true;
-  if(!forDictation)openVoicePanel(); // در دیکته باید فوکوس ورودی حفظ شود.
+  if(forDictation)closeVoicePanel(); // مودال باقیمانده از شنیدن قبلی، ورودی دیکته را قفل می‌کند.
+  else openVoicePanel();
   start();
   if(forDictation){
     const field=dictation?.el;
