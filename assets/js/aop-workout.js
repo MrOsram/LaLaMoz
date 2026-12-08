@@ -599,25 +599,30 @@
     async speakChunk(text, item, gen) {
       if (this.muted) return false;
       let ok = false;
-      if (this.canUseDevice(item.lang)) {
+
+      /* فارسی: اولویت اول Piper خودمیزبان LaLaMoz روی VPS است. */
+      if (item.lang === 'fa') {
+        ok = await this.speakServerLocal(text, item, gen);
+      }
+
+      /* اگر Piper در دسترس نبود، صدای فارسی خود دستگاه را امتحان کن. */
+      if (!ok && gen === this.gen && this.canUseDevice(item.lang)) {
         ok = await this.speakDevice(text, item, gen);
-        /* برخی موتورهای گویا (Chrome/Android) اولین utterance بعد از cancel را بی‌صدا می‌اندازند؛ یک‌بار دیگر */
+        /* برخی موتورهای گویا اولین utterance بعد از cancel را بی‌صدا می‌اندازند؛ یک‌بار دیگر */
         if (!ok && gen === this.gen && this._fastFail) {
           await new Promise((r) => setTimeout(r, 150));
           if (gen === this.gen) ok = await this.speakDevice(text, item, gen);
         }
       }
-      /* فارسی: اول صدای واقعی دستگاه، سپس Piper محلی روی VPS، و فقط در آخر TTS ابری. */
-      if (!ok && gen === this.gen && item.lang === 'fa') {
-        ok = await this.speakServerLocal(text, item, gen);
-      }
+
+      /* سرویس ابری فقط آخرین fallback است؛ برای فارسی هرگز جلوتر از Piper نیست. */
       if (!ok && gen === this.gen) ok = await this.speakCloud(text, item, gen);
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
           if (typeof notify === 'function') notify(
             item.lang === 'fa'
-              ? 'صدای فارسی دستگاه و موتور محلی در دسترس نبود؛ متن روی صفحه می‌ماند.'
+              ? 'موتور محلی فارسی و صدای دستگاه در دسترس نبود؛ متن روی صفحه می‌ماند.'
               : 'Audio could not be played. Check the device voice or network.',
             'err'
           );
