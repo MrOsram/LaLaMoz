@@ -48,8 +48,13 @@ jobs:
     environment: production
     env:
       # اسرار فقط در حافظهٔ رانر؛ در گیت/آرشیو ریلیز نمی‌روند.
+      # ارائه‌دهندهٔ اصلی OpenAI-compatible؛ کلید فقط در GitHub Secret است.
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://ahura.site/v1' }}
+      AI_MODEL: ${{ vars.AI_MODEL || 'puta' }}
+      AI_AUTH_SCHEME: ${{ vars.AI_AUTH_SCHEME || 'bearer' }}
+      # پشتیبان قدیمی Coarena (استخر کلیدها با failover)
       AI_UPSTREAM_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
-      # ۹ کلید (یا هر تعداد): AI_UPSTREAM_KEYS=key1,key2,… — همه به‌صورت استخر با failover
       AI_UPSTREAM_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
       AI_UPSTREAM_BASE: ${{ vars.AI_UPSTREAM_BASE || 'https://coarena.ai/api/v1' }}
       AI_PROXY_ENABLED: ${{ vars.AI_PROXY_ENABLED || '1' }}
@@ -153,12 +158,17 @@ jobs:
         run: |
           set -euo pipefail
           # این اجرا فقط وقتی مجاز است ادامه یابد که کلید معتبر از GitHub Secrets برسد.
-          if [ -z "${AI_UPSTREAM_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEYS:-}" ]; then
-            echo "::error title=ai::AI_UPSTREAM_KEYS/AI_UPSTREAM_KEY در GitHub Environment Secrets خالی است؛ تنظیمات VPS دست‌کاری نمی‌شود."
+          if [ -z "${AI_API_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEYS:-}" ]; then
+            echo "::error title=ai::AI_API_KEY و کلیدهای پشتیبان AI_UPSTREAM_* در GitHub Secrets خالی‌اند؛ تنظیمات VPS دست‌کاری نمی‌شود."
             exit 1
           fi
           {
-            # این سه خط عمداً همیشه نوشته می‌شوند: کلیدهای دستی/قدیمی VPS نباید در استخر بمانند.
+            # ارائه‌دهندهٔ اصلی و مدل آن؛ مقدار API key فقط از Secret می‌آید.
+            printf 'AI_API_KEY=%s\\n' "${AI_API_KEY:-}"
+            printf 'AI_BASE_URL=%s\\n' "${AI_BASE_URL:-https://ahura.site/v1}"
+            printf 'AI_MODEL=%s\\n' "${AI_MODEL:-puta}"
+            printf 'AI_AUTH_SCHEME=%s\\n' "${AI_AUTH_SCHEME:-bearer}"
+            # این خطوط عمداً همیشه نوشته می‌شوند: کلیدهای پشتیبان قدیمی نیز از GitHub همگام می‌شوند.
             printf 'AI_UPSTREAM_KEY=%s\n' "${AI_UPSTREAM_KEY:-}"
             printf 'AI_UPSTREAM_KEYS=%s\n' "$(printf '%s' "${AI_UPSTREAM_KEYS:-}" | tr -d '\n\r ')"
             printf 'AI_UPSTREAM_KEYS_FILE=\n'
