@@ -5,7 +5,7 @@
     <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
          Harden/redirect policy: docs/reports/security-hardening.md.
          Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-vetMA17ZWOlw94ByvaTKaXZXVmLUET+CRxOL4PxQ3x0=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-vetMA17ZWOlw94ByvaTKaXZXVmLUET+CRxOL4PxQ3x0=' 'sha256-aeSlIX6CfJTrBuj0FzbkfnWCsudIr9AwXJ5civYjpQI=' 'sha256-g7cn+yE0mOu81F5Q997JWoftS627AZu/uDpholmz7gA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com https://huggingface.co https://hf-mirror.com; manifest-src 'self' blob:; worker-src 'self' blob:" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -92,7 +92,7 @@
 
     <link rel="preload" as="script" href="./assets/js/app.js?v=90" fetchpriority="high" />
     <link rel="preload" as="script" href="./assets/js/aop-workout.js?v=49" />
-    <link rel="modulepreload" href="./assets/js/voice-control.js?v=29" />
+    <link rel="modulepreload" href="./assets/js/voice-control.js?v=30" />
     <link rel="modulepreload" href="./assets/js/voice-commands.js?v=12" />
     <link rel="modulepreload" href="./assets/js/voice-targets.js?v=10" />
 
@@ -111,7 +111,7 @@
     <script src="./assets/js/dialog-accessibility.js?v=15" defer></script>
     <script id="aop-hljs-inline-js" src="./assets/js/highlight.js?v=15" async fetchpriority="low"></script>
     <script src="./assets/js/aop-workout.js?v=49" defer></script>
-    <script type="module" src="./assets/js/voice-control.js?v=29"></script>
+    <script type="module" src="./assets/js/voice-control.js?v=30"></script>
     <script id="aop-chat-fx" src="./assets/js/chat-copy.js?v=16" defer></script>
     <script src="./assets/js/aop-workout-integration.js?v=15" defer></script>
     <script src="./assets/js/aop-chat-tts-patch.js?v=16" defer></script>
@@ -125,7 +125,8 @@
 <link rel="stylesheet" href="./assets/css/enamad.css?v=1" />
 <script src="./assets/js/quick-access.js?v=8" defer></script>
 <script src="./assets/js/commitment-daily.js?v=4" defer></script>
-<script src="./assets/js/arman.js?v=4" defer></script>
+<script type="module" src="./assets/js/arman-local.js?v=1"></script>
+    <script src="./assets/js/arman.js?v=5" defer></script>
     <link rel="modulepreload" href="./assets/js/auth-ui.js?v=1" />
     <script type="module" src="./assets/js/auth-ui.js?v=1"></script>
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>

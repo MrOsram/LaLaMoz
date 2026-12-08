@@ -294,6 +294,16 @@
     sendText(text);
   }
 
+  /* ── آرمان محلی: وقتی سرور در دسترس نیست، مدل دستگاه جایگزین صادقانه می‌شود ── */
+  function localFallbackThen(text, onOk, onFail) {
+    if (!window.AOPArmanLocal || typeof window.AOPArmanLocal.ask !== 'function') { onFail(); return; }
+    window.AOPArmanLocal.ask(text).then(onOk, function () { onFail(); });
+  }
+  window.addEventListener('aop:arman-local', function (ev) {
+    var d = ev && ev.detail;
+    if (d && d.message && AOP.busy) setState('thinking', '· ' + d.message);
+  });
+
   /* درخواست عمومی برای پل‌های بیرونی (فرمان صوتی): بدون باز کردن پنل. */
   function askAssistant(text, done) {
     var retried = false, fin = false;
@@ -328,7 +338,18 @@
             else document.cookie = 'csrftoken=; Max-Age=0; path=/';
             return attempt();
           }
-          finish(err);
+          /* شکست سرور → تلاش مدل محلی (فقط برای خطاهای جایگزین‌پذیر)؛
+             در صورت شکست محلی، همان خطای اصلیِ سرور صادقانه نمایش داده می‌شود. */
+          var fallbackable = window.AOPArmanLocal && window.AOPArmanLocal.canFallback && window.AOPArmanLocal.canFallback(err);
+          if (fallbackable) {
+            localFallbackThen(text, function (data) { finish(null, data); }, function () { finish(err); });
+          } else {
+            /* 401 بدون ورود: دروازهٔ حساب را باز کن (بازآزمایی با همان عبارت را پل صوتی اضافه می‌کند). */
+            if (err && (err.status === 401 || err.code === 'not_authenticated') && window.AOPAuthUI) {
+              window.AOPAuthUI.open();
+            }
+            finish(err);
+          }
         });
     }
     setBusy(true);
@@ -342,10 +363,17 @@
     apiPost('/message/', { text: text, session_id: sessionId() }, AOP.idemKey)
       .then(function (data) { AOP.idemKey = newIdem(); handleReply(data); })
       .catch(function (err) {
-        handleApiError(err);
-        /* 401 بدون ورود: دروازهٔ حساب را باز کن؛ بعد از ورود همان متن دوباره ارسال شود. */
-        if (err && err.status === 401 && window.AOPAuthUI) {
-          window.AOPAuthUI.open(function () { sendText(text); });
+        var showServerError = function () {
+          handleApiError(err);
+          /* 401 بدون ورود: دروازهٔ حساب را باز کن؛ بعد از ورود همان متن دوباره ارسال شود. */
+          if (err && err.status === 401 && window.AOPAuthUI) {
+            window.AOPAuthUI.open(function () { sendText(text); });
+          }
+        };
+        if (window.AOPArmanLocal && window.AOPArmanLocal.canFallback && window.AOPArmanLocal.canFallback(err)) {
+          localFallbackThen(text, function (data) { handleReply(data); }, showServerError);
+        } else {
+          showServerError();
         }
       })
       .then(function () { setBusy(false); });
@@ -354,7 +382,7 @@
   function handleReply(data) {
     if (data.session_id) saveSession(data.session_id);
     if (data.transcript) addBubble('user', data.transcript, 'صوتی');
-    if (data.reply) addBubble('assistant', data.reply);
+    if (data.reply) addBubble('assistant', data.reply, data.source === 'local' ? 'پاسخ محلی' : '');
     if (data.reply && data.transcript && data.message_id && !(data.pending && data.pending.token)) speak(data.message_id, null);
     if (data.ui_action === 'commitment-open') {
       // همان مسیر P4: صوت/متن → باز شدن تعهد روزانه (بدون دکمه نمایشی)

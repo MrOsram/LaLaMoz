@@ -164,6 +164,12 @@
       ]
     },
     {
+      "text": "(حدود",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "(خالی)",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -477,6 +483,12 @@
       "text": "آماده‌ای؟",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "آماده‌سازی مدل محلی…",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -1370,6 +1382,12 @@
       ]
     },
     {
+      "text": "اگر اطلاعات کافی نداری، صادقانه بگو.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "اگر الان خارج شوی، پیشرفت این حرکت ذخیره نمی‌شود.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1481,6 +1499,12 @@
       "text": "این درخواست سلول‌های بیرون از ابعاد جدید را حذف می‌کند. ادامه می‌دهید؟",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "این دستگاه",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -2431,6 +2455,12 @@
       ]
     },
     {
+      "text": "بعداً بدون شبکه هم کار می‌کند. گفتگوهایت به هیچ‌جا فرستاده نمی‌شود.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "بعدی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -2957,6 +2987,12 @@
       ]
     },
     {
+      "text": "تلاش بدون worker…",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "تلاش دوباره",
       "sources": [
         "assets/js/aop-workout.js",
@@ -3097,9 +3133,21 @@
       ]
     },
     {
+      "text": "تو «آرمان» هستی، دستیار فارسیِ پلتفرم LaLaMoz.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "تو در بخش مشاوره‌ی تمرینی - هستی. پاسخ را کوتاه، روشن و کاربردی بنویس.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تو فقط گفتگو می‌کنی و هیچ کاری را انجام نمی‌دهی؛ هرگز ادعای انجام کاری نکن.",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -3394,6 +3442,12 @@
       "text": "جریمهٔ محاسبه‌شده",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "جزئیات نامشخص.",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -4104,6 +4158,18 @@
       ]
     },
     {
+      "text": "دانلود مدل محلی",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
+      "text": "دانلود و فعال‌سازی",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "دانلود پشتیبان",
       "sources": [
         "assets/js/app.js",
@@ -4168,6 +4234,12 @@
       "text": "در بررسی",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "در حال آماده‌سازی مدل محلی…",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -5349,6 +5421,12 @@
       ]
     },
     {
+      "text": "سرور در دسترس نیست. برای ادامهٔ گفتگو بدون اینترنت، یک مدل کوچکِ متن‌باز",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "سرویس سرور سالم است؛ برای گفت‌وگو با مدل، نصب روی VPS را باز کن یا در",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -6474,6 +6552,12 @@
       ]
     },
     {
+      "text": "فعلاً نه",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "فقط با اقدام مستقیم خودت — بدون برداشت خودکار",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -7173,6 +7257,36 @@
       ]
     },
     {
+      "text": "مدل محلی آرمان",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
+      "text": "مدل محلی آماده است",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
+      "text": "مدل محلی اجرا نشد؛",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
+      "text": "مدل محلی فعال نشد؛ پاسخ سرور در دسترس نیست.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
+      "text": "مدل محلی پاسخی تولید نکرد.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "مدیترانه‌ای",
       "sources": [
         "aop-entry.html"
@@ -7407,6 +7521,12 @@
       ]
     },
     {
+      "text": "منبع مدل در دسترس نیست.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "منتظر تأیید شما…",
       "sources": [
         "assets/js/arman.js"
@@ -7509,6 +7629,12 @@
       "text": "مکث",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "مگابایت، فقط یک بار) روی همین دستگاه دانلود و ذخیره می‌شود؛",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -8631,6 +8757,12 @@
       ]
     },
     {
+      "text": "٪",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "٫",
       "sources": [
         "aop-entry.html",
@@ -8683,6 +8815,18 @@
       "text": "پاسخ AI کامل نیست؛ هیچ تغییری اعمال نشد. محدوده را کوچک‌تر کنید.",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "پاسخ محلی",
+      "sources": [
+        "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "پاسخ محلی:",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -8918,9 +9062,21 @@
       ]
     },
     {
+      "text": "پردازش محلی…",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "پرسش",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پرسش خالی است.",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
@@ -9804,6 +9960,12 @@
       ]
     },
     {
+      "text": "کوتاه و صمیمی جواب بده؛ حداکثر سه جمله؛ فقط فارسی بنویس.",
+      "sources": [
+        "assets/js/arman-local.js"
+      ]
+    },
+    {
       "text": "کپی متن پاسخ",
       "sources": [
         "assets/js/app.js"
@@ -10061,6 +10223,12 @@
       "text": "گیاه‌خواری",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "گیگابایت حافظه دارد؛ ممکن است مدل اجرا نشود (تلاش می‌کنیم و صادقانه می‌گوییم).",
+      "sources": [
+        "assets/js/arman-local.js"
       ]
     },
     {
