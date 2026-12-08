@@ -25,6 +25,10 @@ export interface PlatformPulse {
   streak: number;
   /** Whether today already has water/sleep/meal/workout entries. */
   healthToday: boolean;
+  literacy: number;
+  diabetes: number;
+  studyTasks: number;
+  highSugarDays: number;
 }
 
 let cache: { at: number; value: PlatformPulse | null } | null = null;
@@ -41,6 +45,30 @@ function isDayActive(h: unknown): boolean {
   const meals = Array.isArray(x.meals) ? x.meals.length : 0;
   const workouts = Array.isArray(x.workouts) ? x.workouts.length : 0;
   return n(x.water) > 0 || n(x.sleep) > 0 || meals > 0 || workouts > 0;
+}
+
+/** Fictional indicators based on recorded activities, never a medical inference. */
+export function lifeIndicators(st: any, now = new Date()) {
+  const norm = (s: unknown) => String(s || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
+  const quests = Array.isArray(st?.quests) ? st.quests : [];
+  const studyTasks = quests.filter((q: any) => q && (q.status === 'done' || q.done === true || q.completed === true) &&
+    /درس|مطالع|یادگیر|آموزش|کتاب|تحصیل|study|reading|learn/.test(norm(q.title)) &&
+    !/نخوان|نخون|بدون درس|ترک مطالعه/.test(norm(q.title))).length;
+  let highSugarDays = 0;
+  const health = st?.health && typeof st.health === 'object' ? st.health : {};
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const meals = health[dayKey(d)]?.meals;
+    if (!Array.isArray(meals)) continue;
+    const sweets = meals.filter((m: any) => {
+      const name = norm(m?.name);
+      return !/بدون قند|بی قند|بدون شکر|sugar.free/.test(name) &&
+        /قند|شکر|شیرینی|آبنبات|نوشابه|کیک|شکلات|candy|sugar|soda/.test(name);
+    }).length;
+    if (sweets >= 3) highSugarDays++;
+  }
+  return { studyTasks, highSugarDays, literacy: Math.min(100, 20 + studyTasks * 4),
+    diabetes: Math.min(60, highSugarDays * 4) };
 }
 
 /** Read + score the platform state. Cached for 10s (snapshots rebuild often). */
@@ -75,7 +103,7 @@ export function readPlatformScore(): PlatformPulse | null {
         (healthToday ? 30 : 0) +
         Math.min(20, streak * 4) +
         Math.min(10, Math.floor(xp / 400))));
-      value = { score, done, streak, healthToday };
+      value = { score, done, streak, healthToday, ...lifeIndicators(st) };
     }
   } catch { /* corrupt or unavailable state → no pulse */ }
   cache = { at: now, value };

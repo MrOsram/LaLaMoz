@@ -688,6 +688,15 @@ const CrusaderGame: React.FC<Props> = ({ onExit }) => {
         </div>
       )}
 
+      {ui?.phase === 'playing' && !ui.hideHud && !ui.chatOpen && ui.snap?.life && (
+        <div className="fixed bottom-20 right-3.5 z-20 max-w-[240px] rounded-xl border border-amber-200/30 bg-black/80 p-3 text-xs leading-5 text-amber-50" dir="rtl" role="status">
+          <strong>اثر فعالیت‌های سایت بر مردم</strong>
+          <div>سواد: {ui.snap.life.literacy}٪ · دیابت شبیه‌سازی‌شده: {ui.snap.life.diabetes}٪</div>
+          <div>درس‌های انجام‌شده: {ui.snap.life.studyTasks} · روزهای پرشیرینی: {ui.snap.life.highSugarDays} از ۳۰ روز</div>
+          <div className="text-stone-300">سواد و سلامت بر تولید و رضایت اثر دارند؛ این اعداد صرفاً مکانیک بازی‌اند، نه تشخیص پزشکی.</div>
+        </div>
+      )}
+
       {/* ── BOTTOM-RIGHT: SOLE PLAYER ACTION ("گفتگو با پادشاه") + WHISPER STATS ── */}
       {ui?.phase === 'playing' && !ui.hideHud && !ui.chatOpen && (
         <div
