@@ -14,11 +14,35 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ("username", "date_joined")
 
 
+_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def normalize_phone(value: str) -> str:
+    """شمارهٔ موبایل ایران را به شکل یکدست E.164 («+98912…») برمی‌گرداند.
+
+    ارقام فارسی/عربی، فاصله، خط تیره و پیشوندهای ۰، ۰۰، +۹۸ و ۹۸ پذیرفته می‌شوند؛
+    هر چیز دیگری (کوتاه/بلند/غیرموبایل) رد می‌شود تا دو حساب با یک شماره ساخته نشود.
+    """
+    raw = str(value or "").translate(_DIGITS)
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if digits.startswith("0098"):
+        digits = digits[4:]
+    elif digits.startswith("98") and len(digits) == 12:
+        digits = digits[2:]
+    elif digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) != 10 or not digits.startswith("9"):
+        raise serializers.ValidationError("شمارهٔ موبایل معتبر نیست؛ مثل ۰۹۱۲۳۴۵۶۷۸۹ وارد کن.")
+    return "+98" + digits
+
+
 class RegisterSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, max_length=128)
     email = serializers.EmailField(required=False, allow_blank=True)
     display_name = serializers.CharField(required=False, allow_blank=True, max_length=80)
+    # حساب‌سازی از آنبوردینگ: نام + شماره (بدون کد یک‌بارمصرف؛ تأیید شماره در دامنهٔ فعلی نیست)
+    phone_number = serializers.CharField(required=False, allow_blank=True, max_length=24)
 
     def validate_username(self, value):
         value = value.strip()
@@ -35,6 +59,15 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError("این ایمیل قبلاً ثبت شده است.")
         return value
 
+    def validate_phone_number(self, value):
+        value = (value or "").strip()
+        if not value:
+            return ""
+        normalized = normalize_phone(value)
+        if User.objects.filter(phone_number=normalized).exists():
+            raise serializers.ValidationError("این شماره قبلاً حساب دارد؛ با همان شماره وارد شو.")
+        return normalized
+
     def validate_password(self, value):
         password_validation.validate_password(value)
         return value
@@ -45,12 +78,29 @@ class RegisterSerializer(serializers.Serializer):
             password=validated["password"],
             email=validated.get("email") or None,
             display_name=validated.get("display_name", ""),
+            phone_number=validated.get("phone_number", ""),
         )
 
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(max_length=128)
+
+
+class LoginByPhoneSerializer(serializers.Serializer):
+    """نام + شماره؛ ورودِ بدون رمز/کد (تصمیم محصول: آنبوردینگ = ثبت‌نام)."""
+
+    display_name = serializers.CharField(max_length=80)
+    phone_number = serializers.CharField(max_length=24)
+
+    def validate_display_name(self, value):
+        value = (value or "").strip()
+        if not value:
+            raise serializers.ValidationError("نام را وارد کن.")
+        return value
+
+    def validate_phone_number(self, value):
+        return normalize_phone(value)
 
 
 class PasswordChangeSerializer(serializers.Serializer):

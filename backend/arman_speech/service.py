@@ -74,7 +74,12 @@ def _load_stt():
 
                 logger.info("loading faster-whisper from %s", STT_MODEL_DIR)
                 t0 = time.time()
-                model = WhisperModel(STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=2)
+                # Use as many cores as the box has (capped) so a single clip decodes faster;
+                # the STT semaphore already limits concurrent transcriptions to one.
+                _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
+                model = WhisperModel(
+                    STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
+                )
                 _stt.update(engine="faster-whisper", model_name=os.path.basename(STT_MODEL_DIR))
                 _stt["model"] = model
                 logger.info("faster-whisper ready in %.1fs", time.time() - t0)
@@ -111,9 +116,19 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
         segments, _info = stt["model"].transcribe(
             io.BytesIO(audio),
             language="fa",
-            beam_size=1,
+            # Wider beam than the previous greedy search (beam_size=1) consistently improves
+            # Persian transcription accuracy at a small CPU cost.
+            beam_size=5,
+            # Re-enable faster-whisper's confidence fallback. If the first greedy pass looks
+            # low-confidence (high compression ratio / low log-prob), it re-decodes at higher
+            # temperatures. This recovers hard or noisy utterances without slowing down clean
+            # command speech, where the first pass already clears the thresholds.
+            temperature=(0.0, 0.2, 0.4),
             vad_filter=True,
             condition_on_previous_text=False,
+            # Anchor decoding to this app's Persian command domain so common words/commands
+            # are spelled the way the rest of the app expects them.
+            initial_prompt="رونویسی گفتار فارسی فرمان‌های برنامهٔ لالاموز است.",
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(parts).strip()

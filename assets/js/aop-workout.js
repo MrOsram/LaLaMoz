@@ -530,17 +530,19 @@
 
     voiceFor(lang) {
       const list = this.voices || [];
-      const prefix = lang === 'fa' ? 'fa' : 'en';
+      const prefix = String(lang || 'fa').toLowerCase().split('-')[0];
       const byLang = list.find((v) => String(v.lang || '').toLowerCase().indexOf(prefix) === 0);
       if (byLang) return byLang;
-      const byName = list.find((v) => new RegExp(lang === 'fa' ? 'persian|farsi|\\bfa\\b' : 'english|\\ben\\b', 'i').test(String(v.name || v.voiceURI || '')));
-      if (byName) return byName;
-      /* last resort: any voice exists — let the device pick its default voice for this lang tag */
-      return null;
+      const names = {
+        fa: 'persian|farsi|\\bfa\\b', en: 'english', fr: 'french',
+        de: 'german', es: 'spanish', ar: 'arabic', ru: 'russian',
+        tr: 'turkish', zh: 'chinese', ja: 'japanese', it: 'italian',
+      };
+      const pattern = names[prefix] || ('\\b' + prefix + '\\b');
+      const byName = list.find((v) => new RegExp(pattern, 'i').test(String(v.name || v.voiceURI || '')));
+      return byName || null;
     }
 
-    // Always try the device voice first (it handles en everywhere and fa on hosts with a Persian/Arabic voice
-    // or a default voice that approximates it); only fall through to the cloud TTS if device playback fails.
     canUseDevice(lang) {
       if (!HAS_SPEECH) return false;
       if (lang !== 'fa') return true;
@@ -562,11 +564,16 @@
       }
       this.queue.push({
         text: clean,
-        lang: opts.lang === 'en' ? 'en' : 'fa',
+        lang: (() => {
+          const code = String(opts.lang || 'fa').trim().toLowerCase().split('-')[0];
+          return /^[a-z]{2}$/.test(code) ? code : 'fa';
+        })(),
         onStart: opts.onStart || null,
+        forceAudio: opts.forceAudio === true,
         started: false,
       });
       this.pump();
+      return true;
     }
 
     async pump() {
@@ -597,7 +604,7 @@
     }
 
     async speakChunk(text, item, gen) {
-      if (this.muted) return false;
+      if (this.muted && !item.forceAudio) return false;
       let ok = false;
 
       /* فارسی: اولویت اول Piper خودمیزبان LaLaMoz روی VPS است. */
@@ -615,8 +622,7 @@
         }
       }
 
-      /* سرویس ابری فقط آخرین fallback است؛ برای فارسی هرگز جلوتر از Piper نیست. */
-      if (!ok && gen === this.gen) ok = await this.speakCloud(text, item, gen);
+      /* حریم خصوصی: متن گفتار به سرویس TTS ثالث فرستاده نمی‌شود؛ Piper محلی اولویت دارد. */
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
@@ -648,7 +654,8 @@
         } catch (e) { /* ignore */ }
         const utter = new window.SpeechSynthesisUtterance(text);
         const voice = this.voiceFor(item.lang);
-        utter.lang = item.lang === 'fa' ? 'fa-IR' : 'en-US';
+        const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
+        utter.lang = locales[item.lang] || item.lang;
         if (voice) utter.voice = voice;
         utter.rate = this.rate;
         utter.volume = 1;
@@ -755,29 +762,59 @@
           URL.revokeObjectURL(url);
         }
       } catch (e) {
-        /* no secret or user text is logged; keep the cloud fallback available */
+        /* no secret or user text is logged; remote TTS fallback is disabled for privacy */
         this.localTtsFailureUntil = Date.now() + 15000;
         return false;
       }
     }
 
-    async speakCloud(text, item, gen) {
-      const tl = item.lang === 'fa' ? 'fa' : 'en';
-      const q = encodeURIComponent(text);
-      const urls = [
-        `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=tw-ob`,
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=gtx`,
-      ];
-      for (let i = 0; i < urls.length; i += 1) {
-        if (gen !== this.gen) return false;
-        // eslint-disable-next-line no-await-in-loop
-        const ok = await this.playUrl(urls[i], item);
-        if (ok) return true;
+    async playUrl(url, item) {
+      /* Piper WAV should use the AudioContext unlocked by the voice-button tap.
+         HTMLAudio.play() after an async network response is rejected by some mobile browsers. */
+      const ctx = this.audioCtx;
+      if (ctx && typeof ctx.decodeAudioData === 'function' && typeof ctx.createBufferSource === 'function') {
+        try {
+          if (ctx.state === 'suspended') await ctx.resume();
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('local_audio_fetch_failed');
+          const bytes = await response.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(bytes.slice(0));
+          return await new Promise((resolve) => {
+            const source = ctx.createBufferSource();
+            source.buffer = decoded;
+            if (source.playbackRate) source.playbackRate.value = this.rate;
+            source.connect(ctx.destination);
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              if (this.current && this.current.source === source) this.current = null;
+              resolve(ok);
+            };
+            source.onended = () => finish(true);
+            this.current = {
+              kind: 'webaudio',
+              source,
+              cancel: () => {
+                try { source.stop(); } catch (e) { /* already stopped */ }
+                finish(false);
+              },
+            };
+            try {
+              source.start(0);
+              this.kick(item);
+            } catch (e) {
+              finish(false);
+            }
+          });
+        } catch (e) {
+          /* Older browsers: fall through to the HTMLAudio compatibility path. */
+        }
       }
-      return false;
+      return this.playAudioElement(url, item);
     }
 
-    playUrl(url, item) {
+    playAudioElement(url, item) {
       return new Promise((resolve) => {
         if (typeof Audio === 'undefined') {
           resolve(false);
@@ -797,11 +834,7 @@
           kind: 'audio',
           audio,
           cancel: () => {
-            try {
-              audio.pause();
-            } catch (e) {
-              /* ignore */
-            }
+            try { audio.pause(); } catch (e) { /* ignore */ }
             finish(false);
           },
         };
@@ -813,12 +846,18 @@
     pause() {
       this.paused = true;
       if (HAS_SPEECH) window.speechSynthesis.pause();
+      if (this.current && this.current.kind === 'webaudio' && this.audioCtx) {
+        this.audioCtx.suspend().catch(() => {});
+      }
       if (this.current && this.current.audio) this.current.audio.pause();
     }
 
     resume() {
       this.paused = false;
       if (HAS_SPEECH) window.speechSynthesis.resume();
+      if (this.current && this.current.kind === 'webaudio' && this.audioCtx) {
+        this.audioCtx.resume().catch(() => {});
+      }
       if (this.current && this.current.audio) {
         const played = this.current.audio.play();
         if (played && typeof played.catch === 'function') played.catch(() => {});

@@ -125,6 +125,79 @@ test('local write marks dirty; push sends base revision; unchanged push is a no-
   assert.equal(puts.length, 1); // بدون تغییر → درخواست تکراری نمی‌رود
 });
 
+test('write made during an in-flight push stays dirty and is sent afterward', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 3, updated_at: 'now', data: { chat: [] } });
+  await sync.start({ username: 'arman' });
+
+  let finishFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((resolve) => { finishFirst = resolve; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'first' }] }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'first' }, { content: 'new during request' }] }));
+  await sync.push(); // mimics the debounce firing while the first request is busy
+  finishFirst({ revision: 4, updated_at: 'first saved' });
+  await firstPush;
+
+  assert.equal(sync.status().dirty, true, 'the newer local snapshot must not be marked saved');
+  await sync.push();
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].base, 4);
+  assert.equal(puts[1].data.chat[1].content, 'new during request');
+  assert.equal(sync.status().dirty, false);
+});
+
+test('invalid old payload does not clear a newer write made in flight', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 2, updated_at: 'now', data: { chat: [] } });
+  await sync.start({ username: 'arman' });
+
+  let rejectFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((_, reject) => { rejectFirst = reject; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'old payload' }] }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'corrected payload' }] }));
+  rejectFirst(Object.assign(new Error('payload too large'), { status: 413 }));
+  await firstPush;
+
+  assert.equal(sync.status().dirty, true);
+  await sync.push();
+  assert.equal(puts[1].data.chat[0].content, 'corrected payload');
+  assert.equal(sync.status().dirty, false);
+});
+
+test('409 retry merges edits made while the first request was in flight', async (t) => {
+  const { sync, puts, ls, setState, setPut } = setup(t);
+  setState({ revision: 1, updated_at: 'now', data: { chat: [], economy: { xp: 1 } } });
+  await sync.start({ username: 'arman' });
+
+  let rejectFirst;
+  setPut((base, data, attempt) => {
+    if (attempt === 1) return new Promise((_, reject) => { rejectFirst = reject; });
+    return { revision: base + 1, updated_at: 'later' };
+  });
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'sent snapshot' }], economy: { xp: 1 } }));
+  const firstPush = sync.push();
+  ls.setItem(KEY, JSON.stringify({ chat: [{ content: 'sent snapshot' }, { content: 'changed while saving' }], economy: { xp: 1 } }));
+  rejectFirst(Object.assign(new Error('conflict'), {
+    status: 409,
+    data: { revision: 5, data: { chat: [{ content: 'remote' }], economy: { xp: 99 } } },
+  }));
+  await firstPush;
+
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].base, 5);
+  assert.equal(puts[1].data.chat[1].content, 'changed while saving');
+  assert.equal(puts[1].data.economy.xp, 99, 'unchanged local fields still accept the server value');
+});
+
 test('409 conflict merges server data and retries once', async (t) => {
   const { sync, puts, ls, setState, setPut } = setup(t);
   setState({ revision: 1, updated_at: 'now', data: { chat: [], economy: { xp: 1 } } });
@@ -151,9 +224,47 @@ test('409 conflict merges server data and retries once', async (t) => {
   assert.equal(sync.status().revision, 6);
 });
 
-test('empty server + meaningful local → import-choice; importLocal uploads', async (t) => {
+test('completed local onboarding wins over an incomplete server state and is uploaded', async (t) => {
+  const { sync, puts, ls, setState } = setup(t);
+  const local = {
+    profile: { name: '', body: { goal: 'maintain' } },
+    settings: { onboarded: true, kcalTarget: 2200 },
+    memory: { notes: ['onboarding answer'] },
+  };
+  setState({ revision: 8, updated_at: 'now', data: {
+    profile: { name: '' }, settings: { onboarded: false }, economy: { xp: 14 },
+  } });
+  ls.setItem(KEY, JSON.stringify(local));
+
+  await sync.start({ username: 'arman' });
+
+  assert.equal(puts.length, 1, 'the completed local onboarding is immediately persisted');
+  assert.equal(puts[0].base, 8);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(puts[0].data.profile.body.goal, 'maintain');
+  assert.deepEqual(puts[0].data.economy, { xp: 14 }, 'server-only fields are retained');
+  assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, true);
+  assert.equal(sync.status().revision, 9);
+});
+
+test('completed local onboarding uploads when the server has no state row', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, quests: [{ id: 'q1' }] }));
+  ls.setItem(KEY, JSON.stringify({ profile: { name: 'مینا' }, settings: { onboarded: true } }));
+  let choice = false;
+  sync.on('import-choice', () => { choice = true; });
+
+  await sync.start({ username: 'arman' });
+
+  assert.equal(choice, false);
+  assert.equal(puts.length, 1);
+  assert.equal(puts[0].base, 0);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(sync.status().importPending, false);
+});
+
+test('empty server + meaningful but not onboarded local data → import-choice', async (t) => {
+  const { sync, puts, ls } = setup(t);
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   let choice = false;
   sync.on('import-choice', () => { choice = true; });
   await sync.start({ username: 'arman' });
@@ -163,13 +274,13 @@ test('empty server + meaningful local → import-choice; importLocal uploads', a
   await sync.importLocal();
   assert.equal(puts.length, 1);
   assert.equal(puts[0].base, 0);
-  assert.equal(puts[0].data.profile.name, 'قدیمی');
+  assert.deepEqual(puts[0].data.quests, [{ id: 'q1' }]);
   assert.equal(sync.status().importPending, false);
 });
 
 test('startFresh clears local to defaults and pushes empty doc', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' } }));
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   await sync.start({ username: 'arman' });
   await sync.startFresh();
   assert.equal(ls.getItem(KEY), '{}');
@@ -191,15 +302,16 @@ test('AI fetch is redirected to same-origin proxy without embedded key', async (
   assert.equal(calls[0].opts.credentials, 'same-origin');
   assert.equal(calls[0].opts.headers.get('Authorization'), null);
   assert.equal(calls[0].opts.headers.get('X-CSRFToken'), 'csrf-tok');
-  // کلید شخصی کاربر → درخواست مستقیم (بدون پروکسی) با کلید خودش
+  // کلید شخصی کاربر فقط از مسیر هم‌مبدأ عبور می‌کند، نه درخواست مستقیم.
   globalThis.AOPAiKey.set('my-own-key');
   assert.equal(globalThis.AOPAiKey.has(), true);
   await globalThis.fetch('https://coarena.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: 'Bearer my-own-key' },
   });
-  assert.equal(calls[1].url, 'https://coarena.ai/api/v1/chat/completions');
+  assert.equal(calls[1].url, '/api/v1/ai/chat/completions');
   assert.equal(new Headers(calls[1].opts.headers).get('Authorization'), 'Bearer my-own-key');
+  assert.equal(calls[1].opts.credentials, 'same-origin');
   globalThis.AOPAiKey.clear();
   assert.equal(globalThis.AOPAiKey.has(), false);
   // مسیر غیر AI دست‌نخورده
@@ -293,13 +405,16 @@ test('no AI key literal is embedded in the shipped bundle', () => {
   assert.equal(/aop\.coarena\.key\.v2"\s*\|\|\s*"coa_/.test(app), false, 'embedded fallback key');
 });
 
-test('AI proxy off → fetch passes through unchanged', async (t) => {
+test('AI proxy off → external model requests fail closed without direct network', async (t) => {
   const { sync } = setup(t);
   const calls = [];
   globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true }; };
   sync.configure({ backend: true, aiProxy: false });
-  await globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } });
-  assert.equal(calls[0].url, 'https://coarena.ai/api/v1/models');
+  await assert.rejects(
+    () => globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } }),
+    /refusing direct external request/,
+  );
+  assert.equal(calls.length, 0);
 });
 
 test('stop with clearLocal removes state and notifies reset', async (t) => {

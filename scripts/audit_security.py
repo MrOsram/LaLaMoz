@@ -15,8 +15,8 @@ navigation and injection policy documented in docs/reports/security-hardening.md
   6. Every target="_blank" anchor carries rel="noopener noreferrer".
   7. Every navigation sink (location.replace/assign/href) is a known, same-origin
      flow from the allowlist below.
-  8. Every external host mentioned anywhere is documented with a reason, and the
-     hosts that are actually fetched are exactly the ones the CSP allows.
+  8. Every external host mentioned anywhere is documented with a reason; the browser
+     only uses same-origin APIs, local media, and the official eNamad image.
   9. Service workers: none registered from a non-first-party URL.
 
 Usage
@@ -41,17 +41,10 @@ GUARD = "assets/js/security-guard.js"
 
 # --------------------------------------------------------------------------- policy
 
-CONNECT_HOSTS = [
-    # Trailing slash: CSP path matching is prefix-based only for "/"-terminated
-    # sources, and the app calls both /api/v1/chat/completions and /api/v1/models.
-    ("https://coarena.ai/api/v1/", "existing AI gateway used by app.js (AIBase)"),
-    ("https://translate.google.com", "existing cloud-TTS fallback (aop-workout.js speakCloud)"),
-    ("https://translate.googleapis.com", "existing cloud-TTS fallback (second endpoint)"),
-]
-MEDIA_HOSTS = [
-    ("https://translate.google.com", "cloud-TTS audio element (media-src)"),
-    ("https://translate.googleapis.com", "cloud-TTS audio element (media-src)"),
-]
+# AI chat and local voice STT/TTS use same-origin HTTPS endpoints on LaLaMoz.
+# No remote model vendor or cloud-TTS host is permitted in browser CSP.
+CONNECT_HOSTS = []
+MEDIA_HOSTS = []
 # استثنای رسمی نماد اعتماد الکترونیکی (اینماد): لوگوی داینامیک از سامانه رسمی بارگذاری
 # می‌شود و کپی محلی/استاتیک طبق ضوابط اینماد مجاز نیست.
 ENAMAD_ID = "9122725"
@@ -69,14 +62,6 @@ SELF_ORIGIN = "https://armannia125-ship-it.github.io"
 EXPECTED_REQUESTS = [
     ("connect-src", SELF_ORIGIN + "/Arman-Of-Polaris-/assets/data/release.json",
      "release check (platform-updates.js)"),
-    ("connect-src", "https://coarena.ai/api/v1/chat/completions",
-     "AI chat completion (app.js)"),
-    ("connect-src", "https://coarena.ai/api/v1/models",
-     "AI model list (app.js)"),
-    ("media-src", "https://translate.google.com/translate_tts?ie=UTF-8&q=x&tl=fa&client=tw-ob",
-     "cloud-TTS audio element (aop-workout.js)"),
-    ("media-src", "https://translate.googleapis.com/translate_tts?ie=UTF-8&q=x&tl=fa&client=gtx",
-     "cloud-TTS audio element, second endpoint"),
     ("media-src", SELF_ORIGIN + "/Arman-Of-Polaris-/VID_20261201_113305_613.mp4",
      "onboarding video"),
     ("media-src", SELF_ORIGIN + "/Arman-Of-Polaris-/WATER.mp4",
@@ -111,6 +96,7 @@ TEXT_ONLY_HOSTS = {
     "tailwindcss.com": "MIT licence banner comment in app.css (string only)",
     "www.w3.org": "SVG/MathML/XHTML namespace identifiers used by katex, lottie and React (never fetched)",
     "lalamoz.ir": "the site's own apex domain — canonical/og:url metadata only, never fetched as an asset",
+    "coarena.ai": "legacy AI URL marker in backend-sync.js; requests are rewritten to same-origin LaLaMoz, and CSP forbids direct browser connections",
 }
 
 # Vendored libraries: third-party code kept byte-for-byte, with the reason it is safe.

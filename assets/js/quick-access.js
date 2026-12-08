@@ -23,14 +23,13 @@
 
   /* ── ناوبری: اول API عمومی، بعد hash (همان قرارداد app.js) ── */
   function goto(id) {
-    close(true);
     if (id === 'commitment') {
-      /* تعهد روزانه یک مدال است، نه مسیر؛ با API خودش باز می‌شود. */
-      try {
-        if (root.AOPCommitment && typeof root.AOPCommitment.open === 'function') { root.AOPCommitment.open(); return; }
-      } catch (_) {}
+      /* مسیر UI تعهد از رویداد عمومی می‌گذرد تا وضعیت قفل موقت همه‌جا یکسان باشد. */
+      close();
+      try { root.dispatchEvent(new root.CustomEvent('aop:commitment-open')); } catch (_) {}
       return;
     }
+    close(true);
     try {
       if (root.AOP && typeof root.AOP.go === 'function') { root.AOP.go(id); return; }
     } catch (_) {}
@@ -162,10 +161,12 @@
             '<span class="aop-qa-card-t">جعبهٔ جادویی</span>' +
             '<span class="aop-qa-card-s">آمادهٔ تصویر</span>' +
           '</button>' +
-          '<button type="button" class="aop-qa-card" data-go="commitment" aria-label="تعهد روزانه">' +
+          '<button type="button" class="aop-qa-card aop-qa-card--locked" data-go="commitment" ' +
+            'aria-label="تعهد روزانه، در به‌روزرسانی بعدی اضافه می‌شود" aria-haspopup="dialog">' +
             '<span class="aop-qa-card-veil" aria-hidden="true"></span>' +
+            '<span class="aop-qa-card-lock" aria-hidden="true">' + svg('lock', 16) + '</span>' +
             '<span class="aop-qa-card-t">تعهد روزانه</span>' +
-            '<span class="aop-qa-card-s">قرار امروز، بدون جریمهٔ خودکار</span>' +
+            '<span class="aop-qa-card-s">در به‌روزرسانی بعدی</span>' +
           '</button>' +
         '</section>' +
 

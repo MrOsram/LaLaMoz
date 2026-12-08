@@ -23,9 +23,64 @@
   if (shell !== 'main') return;
 
   var started = false;
+  /* یک تلاش ناموفقِ /health/ (بستهٔ گم‌شده در مسیر VPN، سرد بودن سرور) نباید
+     AI/همگام‌سازی را تا رفرش بعدی خاموش کند؛ تا سه بار با فاصله دوباره تلاش
+     می‌شود. بدون این، «سایت با فیلترشکن کار نمی‌کند» با یک قطعیِ لحظه‌ای برمی‌گشت. */
+  var probeAttempts = 0;
+  var probeTimer = null;
+  var probing = false;
+  var PROBE_DELAYS = [2500, 7000, 20000];
+  /* بعد از نردبان سریع، تا موفقیت با فاصلهٔ آرام ادامه می‌دهیم؛ قطعیِ VPN
+     که از ~۳۲ ثانیه بگذرد نباید چت/همگام‌سازی را تا رفرش بعدی مرده نگه دارد. */
+  var SLOW_PROBE_DELAY = 60000;
 
   function silentConfigure(backend, aiProxy) {
     try { root.AOPSync.configure({ backend: !!backend, aiProxy: !!aiProxy }); } catch (_) {}
+  }
+
+  function scheduleProbe() {
+    if (probeTimer) return;
+    var delay;
+    if (probeAttempts < PROBE_DELAYS.length) {
+      delay = PROBE_DELAYS[probeAttempts];
+      probeAttempts += 1;
+    } else {
+      delay = SLOW_PROBE_DELAY;
+    }
+    probeTimer = root.setTimeout(function () {
+      probeTimer = null;
+      detect();
+    }, delay);
+  }
+
+  async function detect() {
+    if (probing) return;
+    probing = true;
+    try {
+      var health = null;
+      try { health = await root.AOPApi.health(5000); } catch (_) { health = null; }
+      if (!health || health.status !== 'ok') { silentConfigure(false, false); scheduleProbe(); return; }
+      probeAttempts = 0;
+
+    var me = null;
+      try { me = await root.AOPApi.me(); } catch (_) { me = null; }
+
+      // پروکسی AI به نشست وابسته نیست: بازدیدکنندهٔ ناشناس هم باید از کلید سرور
+      // استفاده کند (بدون ثبت‌نام/ورود). سینک state فقط برای کاربرِ نشست‌دار روشن می‌شود.
+      var aiProxy = !!health.ai_proxy;
+      if (me && me.user) {
+        try {
+          await root.AOPSync.start(me.user);
+          silentConfigure(true, aiProxy);
+        } catch (_) {
+          silentConfigure(false, aiProxy);
+        }
+      } else {
+        silentConfigure(false, aiProxy);
+      }
+    } finally {
+      probing = false;
+    }
   }
 
   async function boot() {
@@ -40,26 +95,16 @@
       });
     } catch (_) {}
 
-    var health = null;
-    try { health = await root.AOPApi.health(4000); } catch (_) { health = null; }
-    if (!health || health.status !== 'ok') { silentConfigure(false, false); return; }
+    /* برگشت شبکه (روشن‌شدن VPN، تغییر Wi-Fi): بیدرنگ دوباره بررسی کن، نه تا رفرش. */
+    try {
+      root.addEventListener('online', function () {
+        if (probeTimer) { try { root.clearTimeout(probeTimer); } catch (_) {} probeTimer = null; }
+        probeAttempts = 0;
+        detect();
+      });
+    } catch (_) {}
 
-    var me = null;
-    try { me = await root.AOPApi.me(); } catch (_) { me = null; }
-
-    // پروکسی AI به نشست وابسته نیست: بازدیدکنندهٔ ناشناس هم باید از کلید سرور
-    // استفاده کند (بدون ثبت‌نام/ورود). سینک state فقط برای کاربرِ نشست‌دار روشن می‌شود.
-    var aiProxy = !!health.ai_proxy;
-    if (me && me.user) {
-      try {
-        await root.AOPSync.start(me.user);
-        silentConfigure(true, aiProxy);
-      } catch (_) {
-        silentConfigure(false, aiProxy);
-      }
-    } else {
-      silentConfigure(false, aiProxy);
-    }
+    await detect();
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

@@ -96,6 +96,7 @@
       if (ended) return;
       ended = true;
       clearTimeout(watchdog); clearTimeout(startTimer); clearTimeout(fadeTimer);
+      window.removeEventListener('keydown', blockKey, true);
       document.removeEventListener('keydown', blockKey, true);
       if (video) {
         video.dataset.closing = '1';
@@ -114,95 +115,131 @@
       }, fade);
     };
 
+    window.addEventListener('keydown', blockKey, true);
     document.addEventListener('keydown', blockKey, true);
 
-    requestAnimationFrame(() => {
-      if (ended) return;
-      layer.classList.add('is-visible');
-      // Wait for full black fade, then 100ms before requesting playback.
-      fadeTimer = setTimeout(() => {
-        startTimer = setTimeout(() => {
-          if (ended) return;
-          video = document.createElement('video');
-          video.className = 'aop-quest-reward-video';
-          video.playsInline = true;
-          video.setAttribute('playsinline', '');
-          video.setAttribute('webkit-playsinline', '');
-          video.preload = 'none';
-          video.controls = false;
-          video.setAttribute('disablepictureinpicture', '');
-          video.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback noplaybackrate');
+    const mountVideo = () => {
+      video = document.createElement('video');
+      video.className = 'aop-quest-reward-video';
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.preload = opts.mandatory ? 'auto' : 'none';
+      video.controls = false;
+      video.setAttribute('disablepictureinpicture', '');
+      video.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback noplaybackrate');
 
-          if (opts.mandatory) {
-            video.addEventListener('contextmenu', e => e.preventDefault());
-            video.addEventListener('dblclick', e => e.preventDefault());
-            ['requestFullscreen', 'webkitRequestFullscreen', 'webkitEnterFullscreen', 'webkitEnterFullScreen'].forEach(m => {
-              try { video[m] = function () { return Promise.resolve(); }; } catch (_) {}
-            });
-            video.addEventListener('pause', () => {
-              if (ended || video.ended || video.dataset.closing || !started) return;
-              requestAnimationFrame(() => {
-                if (ended || video.ended || video.dataset.closing) return;
-                const p = video.play();
-                if (p?.catch) p.catch(() => {
+      if (opts.mandatory) {
+        video.addEventListener('contextmenu', e => e.preventDefault());
+        video.addEventListener('dblclick', e => e.preventDefault());
+        ['requestFullscreen', 'webkitRequestFullscreen', 'webkitEnterFullscreen', 'webkitEnterFullScreen'].forEach(m => {
+          try { video[m] = function () { return Promise.resolve(); }; } catch (_) {}
+        });
+        video.addEventListener('pause', () => {
+          if (ended || video.ended || video.dataset.closing || !started) return;
+          requestAnimationFrame(() => {
+            if (ended || video.ended || video.dataset.closing) return;
+            const p = video.play();
+            if (p?.catch) p.catch(() => {
+              if (!video.muted && !ended) {
+                video.muted = true;
+                const retry = video.play();
+                if (retry?.catch) retry.catch(() => {
                   clearTimeout(watchdog);
                   watchdog = setTimeout(finish, 5000);
                 });
-              });
+                return;
+              }
+              clearTimeout(watchdog);
+              watchdog = setTimeout(finish, 5000);
             });
-          }
-
-          video.addEventListener('playing', () => {
-            started = true;
-            opts.onStarted?.();
-            try { localStorage.setItem(opts.storageKey, 'played'); } catch (_) {}
-            clearTimeout(watchdog);
           });
-          video.addEventListener('ended', finish);
-          video.addEventListener('error', finish);
-          const stalled = () => {
-            if (!started) return;
-            clearTimeout(watchdog);
-            watchdog = setTimeout(finish, 10000);
-          };
-          video.addEventListener('waiting', stalled);
-          video.addEventListener('stalled', stalled);
+        });
+      }
 
-          video.src = opts.src;
-          layer.appendChild(video);
-          watchdog = setTimeout(finish, 10000);
+      video.addEventListener('playing', () => {
+        started = true;
+        video.classList.add('is-playing');
+        opts.onStarted?.();
+        try { localStorage.setItem(opts.storageKey, 'played'); } catch (_) {}
+        clearTimeout(watchdog);
+      });
+      video.addEventListener('ended', finish);
+      video.addEventListener('error', finish);
+      const stalled = () => {
+        if (!started) return;
+        clearTimeout(watchdog);
+        watchdog = setTimeout(finish, 10000);
+      };
+      video.addEventListener('waiting', stalled);
+      video.addEventListener('stalled', stalled);
 
-          const startPlayback = () => {
-            const play = video.play();
-            if (play?.catch) {
-              play.catch(() => {
-                if (opts.mandatory && !video.muted && !ended) {
-                  // Mandatory playback fallback when unmuted autoplay is blocked by browser policy.
-                  video.muted = true;
-                  const retry = video.play();
-                  if (retry?.catch) retry.catch(finish);
-                } else {
-                  finish();
-                }
-              });
+      video.src = opts.src;
+      layer.appendChild(video);
+      watchdog = setTimeout(finish, 10000);
+
+      const startPlayback = () => {
+        if (ended) return;
+        const play = video.play();
+        if (play?.catch) {
+          play.catch(() => {
+            if (opts.mandatory && !video.muted && !ended) {
+              video.muted = true;
+              const retry = video.play();
+              if (retry?.catch) retry.catch(finish);
+            } else {
+              finish();
             }
-          };
-          startPlayback();
-        }, 100);
-      }, fade);
-    });
+          });
+        }
+      };
+      startPlayback();
+    };
+
+    if (opts.mandatory) {
+      // Mount and call video.play() synchronously inside the user's click/tap gesture
+      // so Safari/iOS/mobile browsers grant unmuted autoplay! CSS fades the black shadow
+      // and video smoothly without breaking the user-activation token.
+      mountVideo();
+      requestAnimationFrame(() => {
+        if (!ended) layer.classList.add('is-visible');
+      });
+    } else {
+      requestAnimationFrame(() => {
+        if (ended) return;
+        layer.classList.add('is-visible');
+        // Wait for full black fade, then 100ms before requesting playback.
+        fadeTimer = setTimeout(() => {
+          startTimer = setTimeout(() => {
+            if (!ended) mountVideo();
+          }, 100);
+        }, fade);
+      });
+    }
     return true;
   }
 
-  function evaluate(state) {
+  function evaluate(state, opts) {
     if (!state || typeof state !== 'object') return;
+    const silent = !!(opts && opts.silent);
     if (!baselineKnown) seedWaterBaseline(state);
 
     const currentWater = totalWaterOf(state);
+    if (silent) {
+      prevTotalWater = currentWater;
+      if (currentWater > 0 && !waterPlayed) {
+        waterPlayed = true;
+        waterAttempted = true;
+        try { localStorage.setItem(WATER_KEY, 'played'); } catch (_) {}
+      }
+      return;
+    }
+
     const crossedFirstWater = prevTotalWater === 0 && currentWater >= 1;
     prevTotalWater = currentWater;
 
-    if (!state.settings?.onboarded) return;
+    const isOnboarded = !!(state.settings?.onboarded || state.profile?.name);
+    if (!isOnboarded) return;
 
     // 1) First glass of water ever recorded in the site (mandatory WATER.mp4).
     if (!running && !waterPlayed && !waterAttempted && crossedFirstWater) {
@@ -232,16 +269,62 @@
     }
   }
 
-  // Subscribe directly to window.AOP.store when available so water registration triggers immediately
-  // even before debounced localStorage persistence or React effects settle.
+  // Handle cross-tab or backend-sync hydration silently so server pull updates baseline
+  // without mistaking historical server water for a live click, and resets cleanly if storage is cleared.
+  let hydratingFromStorage = false;
+  window.addEventListener('storage', e => {
+    if (e && e.key && e.key !== 'aop.state.v1' && e.key !== WATER_KEY && e.key !== QUEST_KEY) return;
+    if (!e || e.key === null || (e.key === 'aop.state.v1' && !e.newValue)) {
+      waterPlayed = false;
+      waterAttempted = false;
+      questAttempted = false;
+      baselineKnown = true;
+      prevTotalWater = 0;
+      return;
+    }
+    if (e.key === 'aop.state.v1' && e.newValue) {
+      hydratingFromStorage = true;
+      try { evaluate(JSON.parse(e.newValue), { silent: true }); } catch (_) {}
+      setTimeout(() => { hydratingFromStorage = false; }, 0);
+    }
+  }, true);
+
+  let syncSubscribed = false;
+  function attachSync() {
+    if (syncSubscribed) return;
+    const sync = window.AOPSync;
+    if (sync && typeof sync.on === 'function') {
+      syncSubscribed = true;
+      sync.on('hydrated', () => {
+        try {
+          const store = window.AOP && window.AOP.store;
+          const st = store && typeof store.get === 'function' ? store.get() : JSON.parse(localStorage.getItem('aop.state.v1') || 'null');
+          if (st) evaluate(st, { silent: true });
+        } catch (_) {}
+      });
+    }
+  }
+
+  // Subscribe directly to window.AOP.store when available so water registration triggers
+  // synchronously inside the click/tap gesture (preserving browser autoplay user-activation).
   let storeSubscribed = false;
   function attachStore() {
+    attachSync();
     if (storeSubscribed) return;
     const store = window.AOP && window.AOP.store;
     if (store && typeof store.subscribe === 'function' && typeof store.get === 'function') {
       storeSubscribed = true;
       store.subscribe(() => {
-        try { evaluate(store.get()); } catch (_) {}
+        try {
+          const next = store.get();
+          // Detect full app reset (`AOP.store.reset()` wipes `aop.*` keys)
+          if (waterPlayed && !localStorage.getItem(WATER_KEY) && totalWaterOf(next) === 0) {
+            waterPlayed = false;
+            waterAttempted = false;
+            questAttempted = false;
+          }
+          evaluate(next, { silent: hydratingFromStorage });
+        } catch (_) {}
       });
     }
   }
@@ -251,7 +334,7 @@
   window.AopQuestReward = {
     update(state) {
       attachStore();
-      evaluate(state);
+      evaluate(state, { silent: hydratingFromStorage });
     }
   };
 })();

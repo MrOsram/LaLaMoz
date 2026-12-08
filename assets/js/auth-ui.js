@@ -1,7 +1,12 @@
-/* حساب کاربری: ورود / ساخت حساب — فقط از کلاینت API موجود (AOPApi) استفاده می‌کند.
-   نشست از طریق کوکی HttpOnly است؛ هیچ توکن یا رمزی در JS ذخیره یا چاپ نمی‌شود.
-   چرا اینجا؟ آرمان پشت IsAuthenticated است و محصول تا امروز هیچ دری ورودی نداشت
-   (گزارش کاربر: «اتصال به آرمان برقرار نشد» ← 401 بدون ورود). */
+/* حساب کاربری: ورود با شماره، ساخت حساب در آنبوردینگ.
+   ------------------------------------------------------------------
+   سیاست محصول: «برای ورود به سایت باید حساب ساخته شود». ساخت حساب همان
+   آنبوردینگ است (نام + شماره، بدون هیچ کد یک‌بارمصرف). این فایل فقط یک کار
+   دارد: اگر نشست لازم است و وجود ندارد، کارتِ «ورود» را با نام و شماره نشان
+   می‌دهد تا همین کاربر روی همین مرورگر دوباره نشست بگیرد — بدون رمز، بدون
+   پیامک، بدون گام تأیید.
+   نشست کوکی HttpOnly است؛ هیچ توکن یا رمزی در JS ذخیره یا چاپ نمی‌شود.
+   اتصال‌ها: AOPAuthUI.open(cb) و AOPAuthUI.requireSession(). */
 (function () {
   'use strict';
 
@@ -15,19 +20,21 @@
   var submitBtn = null;
   var tabLogin = null;
   var tabRegister = null;
+  var tabs = null;
+  var gateShield = null; /* فقط وقتی سرور در دسترس است پوسته inert می‌شود */
   var mode = 'login';
   var busy = false;
   var retry = null;
   var healthChecked = false;
 
   var TEXT = {
-    title: 'حساب کاربری',
+    title: 'ورود به حساب',
     login: 'ورود',
     register: 'ساخت حساب',
-    user: 'نام کاربری',
-    pass: 'گذرواژه',
+    user: 'نام',
+    pass: 'شمارهٔ موبایل',
     name: 'نام نمایشی (اختیاری)',
-    note: 'با ورود، گفتگوها و برنامهٔ شخصی‌ات به حسابت متصل می‌شود.',
+    note: 'همان نام و شماره‌ای را وارد کن که در آنبوردینگ ثبت کردی.',
     loginBtn: 'ورود',
     registerBtn: 'ساخت حساب و ورود',
     busy: 'لطفاً صبر کنید…',
@@ -55,14 +62,13 @@
     errBox.hidden = !msg;
   }
 
-  function setMode(next) {
-    mode = next === 'register' ? 'register' : 'login';
+  /* یک حالت: ورود با نام + شماره. هیچ تب/رمزی نیست. */
+  function setMode() {
+    mode = 'login';
     if (!card) return;
-    tabLogin.setAttribute('aria-selected', mode === 'login' ? 'true' : 'false');
-    tabRegister.setAttribute('aria-selected', mode === 'register' ? 'true' : 'false');
-    if (nameInput) nameInput.hidden = mode !== 'register';
-    submitBtn.textContent = mode === 'register' ? TEXT.registerBtn : TEXT.loginBtn;
-    if (passInput) passInput.setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+    if (tabs) tabs.hidden = true;
+    if (nameInput) nameInput.hidden = true;
+    if (submitBtn) submitBtn.textContent = TEXT.loginBtn;
     showErr('');
   }
 
@@ -90,9 +96,10 @@
     title.className = 'aop-auth-title';
     title.textContent = TEXT.title;
 
-    var tabs = document.createElement('div');
+    tabs = document.createElement('div');
     tabs.className = 'aop-auth-tabs';
     tabs.setAttribute('role', 'tablist');
+    tabs.hidden = true;
     tabLogin = document.createElement('button');
     tabLogin.type = 'button';
     tabLogin.className = 'aop-auth-tab';
@@ -131,8 +138,11 @@
       return input;
     }
 
-    userInput = field(TEXT.user, 'text', 'username', 'aop-auth-user');
-    passInput = field(TEXT.pass, 'password', 'current-password', 'aop-auth-pass');
+    userInput = field(TEXT.user, 'text', 'given-name', 'aop-auth-user');
+    passInput = field(TEXT.pass, 'tel', 'tel', 'aop-auth-phone');
+    passInput.inputMode = 'numeric';
+    passInput.dir = 'ltr';
+    passInput.maxLength = 16;
     nameInput = field(TEXT.name, 'text', 'nickname', 'aop-auth-name');
     nameInput.required = false;
     nameInput.hidden = true;
@@ -172,30 +182,66 @@
     setMode('login');
   }
 
+  function toLatinDigits(value) {
+    return String(value || '')
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(d)); })
+      .replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
+  }
+
+  /* همان قاعدهٔ سرور: ۰۹۱۲… / +۹۸… / 0098… → «+98912…» */
+  function normalizePhone(value) {
+    var digits = toLatinDigits(value).replace(/[^0-9]/g, '');
+    if (digits.indexOf('0098') === 0) digits = digits.slice(4);
+    else if (digits.length === 12 && digits.indexOf('98') === 0) digits = digits.slice(2);
+    else if (digits.charAt(0) === '0') digits = digits.slice(1);
+    return digits.length === 10 && digits.charAt(0) === '9' ? '+98' + digits : '';
+  }
+
+  function randomPassword() {
+    try {
+      var bytes = new Uint8Array(24);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    } catch (e) {
+      var out = '';
+      while (out.length < 48) out += Math.random().toString(16).slice(2);
+      return out.slice(0, 48);
+    }
+  }
+
+  /* نام + شماره → نشست. یک مسیر روشن: endpoint سرور خودش تشخیص می‌دهد حساب
+     هست (نشست قبلی) یا باید ساخته شود؛ برای کاربر یک دکمه است، نه دو. */
+  function signIn(name, phone) {
+    var api = window.AOPApi;
+    if (typeof api.loginByPhone === 'function') {
+      return api.loginByPhone({ display_name: name, phone_number: phone });
+    }
+    return api.register({ username: 'u' + phone.replace(/[^0-9]/g, ''), password: randomPassword(), display_name: name, phone_number: phone });
+  }
+
   function submit() {
     if (busy) return;
     build();
-    var username = (userInput.value || '').trim();
-    var password = passInput.value || '';
-    if (!username || !password) { showErr('نام کاربری و گذرواژه را کامل وارد کنید.'); return; }
-    if (password.length < 8) { showErr('گذرواژه باید دست‌کم ۸ نویسه باشد.'); return; }
+    var name = (userInput.value || '').trim();
+    var phone = normalizePhone(passInput.value || '');
+    if (!name) { showErr('نامت رو وارد کن.'); try { userInput.focus(); } catch (e) {} return; }
+    if (!phone) { showErr('شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).'); try { passInput.focus(); } catch (e) {} return; }
 
     busy = true;
     submitBtn.disabled = true;
     submitBtn.textContent = TEXT.busy;
     showErr('');
 
-    var payload = { username: username, password: password };
-    if (mode === 'register') payload.display_name = (nameInput.value || '').trim();
     var api = window.AOPApi;
     if (!api || typeof api.login !== 'function') {
-      busy = false; submitBtn.disabled = false; setMode(mode);
+      busy = false; submitBtn.disabled = false; setMode();
       showErr('دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.');
       return;
     }
-    var call = mode === 'register' ? api.register(payload) : api.login(payload);
-    call.then(function () {
+    signIn(name, phone).then(function () {
       busy = false;
+      submitBtn.disabled = false;
+      setMode();
       var done = retry;
       retry = null;
       close();
@@ -205,30 +251,84 @@
     }, function (err) {
       busy = false;
       submitBtn.disabled = false;
-      setMode(mode); /* بازنویسی متن دکمه */
+      setMode();
       showErr(extractErr(err));
     });
   }
 
-  function hideRegisterTab() {
+  /* لایهٔ لازم برای «ورود به سایت فقط با حساب»: اگر سرور در دسترس است و نشست
+     نداریم، کارت ورود را باز می‌کنیم و بعد از ورود callback را صدا می‌زنیم. */
+  function requireSession(cb, onSkip) {
     var api = window.AOPApi;
-    if (!healthChecked && api && api.health) {
-      healthChecked = true;
-      api.health(3000).then(function (h) {
-        if (h && h.registration === false && tabRegister) {
-          tabRegister.hidden = true;
-          if (mode === 'register') setMode('login');
-        }
-      }, function () { /* بی‌خطر: تب می‌ماند؛ خطای ثبت‌نام از سرور می‌آید */ });
+    function skip() { if (typeof onSkip === 'function') onSkip(); }
+    if (!api || typeof api.me !== 'function') { skip(); return; } /* میزبان استاتیک: فقط محلی */
+    /* ۵ ثانیه + یک تلاش مجدد (داخل AOPApi.health): مسیر کند/پرافت‌وخیز فیلترشکن
+       نباید کارت ورود را پنهان کند. */
+    var health = typeof api.health === 'function' ? api.health(5000) : Promise.resolve({ status: 'ok' });
+    health.then(function (h) {
+      /* بک‌اند نیست / سلامت نامعلوم: چیزی برای ورود نیست و کاربر نباید قفل شود. */
+      if (!h || h.status !== 'ok') { skip(); return; }
+      return api.me().then(function (me) {
+        if (me && me.user) { if (typeof cb === 'function') cb(me.user); return; }
+        open(cb);
+      }, function (err) {
+        /* 401 = نشست نیست → کارت ورود. خطای شبکه/5xx = «نمی‌دانیم»؛ قفل کردن
+           کاربر پشت کارتی که نمی‌تواند کار کند بدتر از باز گذاشتن است. */
+        if (err && (err.status === 401 || err.status === 403)) open(cb);
+        else skip();
+      });
+    }, function () { skip(); });
+  }
+
+  /* «ورود به سایت فقط با حساب»: تا نشست برقرار نشود، پوستهٔ اصلی دیده نمی‌شود.
+     محتوای پوسته نمایشی inert می‌شود (نه پنهان) تا بعد از ورود هیچ‌چیز دوباره
+     mount نشود و رفتار برنامه دست‌نخورده بماند. اگر بک‌اند در دسترس نباشد
+     (میزبان استاتیک/آفلاین) رفتار قبلی حفظ می‌شود و چیزی مسدود نمی‌شود. */
+  function gateMainShell() {
+    var api = window.AOPApi;
+    var main = document.getElementById('aop-main');
+    if (!api || !main || typeof api.health !== 'function') return;
+    var opened = false;
+    function shield() {
+      if (opened) return;
+      opened = true;
+      main.inert = true;
+      main.setAttribute('aria-hidden', 'true');
     }
+    function release() {
+      opened = false;
+      main.inert = false;
+      main.removeAttribute('aria-hidden');
+    }
+    var visitor = false;
+    try { visitor = sessionStorage.getItem('aop.visitor.v1') === '1'; } catch (e) { visitor = false; }
+    if (!visitor) {
+      /* پوسته فقط وقتی inert می‌شود که مطمئن باشیم کارت ورود واقعاً بالای آن
+         می‌آید (سرور در دسترس است). روی میزبان استاتیک/آفلاین هیچ‌چیز مسدود
+         نمی‌شود — وگرنه کاربرِ بدون بک‌اند یک پوستهٔ مرده می‌دید. */
+      gateShield = shield;
+      requireSession(function () { release(); }, function () { gateShield = null; release(); });
+    }
+    /* بازدیدکنندهٔ آگاه («ادامهٔ مهمان») از دفعهٔ بعد در همین تب پوسته را می‌بیند. */
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !opened || !isOpen()) return;
+      try { sessionStorage.setItem('aop.visitor.v1', '1'); } catch (e) {}
+      close();
+      release();
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gateMainShell, { once: true });
+    else gateMainShell();
   }
 
   function open(retryFn) {
+    if (typeof gateShield === 'function') { try { gateShield(); } catch (e) {} }
     build();
     retry = typeof retryFn === 'function' ? retryFn : null;
     showErr('');
     gate.hidden = false;
-    hideRegisterTab();
     window.setTimeout(function () { try { userInput.focus({ preventScroll: true }); } catch (e) { userInput.focus(); } }, 40);
   }
 
@@ -244,5 +344,5 @@
 
   function isOpen() { return !!gate && !gate.hidden; }
 
-  window.AOPAuthUI = { open: open, close: close, isOpen: isOpen };
+  window.AOPAuthUI = { open: open, close: close, isOpen: isOpen, requireSession: requireSession };
 })();

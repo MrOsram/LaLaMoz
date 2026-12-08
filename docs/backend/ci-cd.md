@@ -124,6 +124,28 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
 `Actions → Deploy to VPS → Run workflow` (workflow_dispatch) و لاگ را ببینید.
 بعد از موفقیت، سایت: `https://DOMAIN/api/v1/health/` (باید `status":"ok"` بدهد).
 
+## ۳-الف) ری‌استارت امن سرویس‌های VPS
+
+خطای `Unit gunicorn.service not found` به این دلیل است که نام واحد systemd در این پروژه
+`aop-gunicorn.service` است؛ سرویس عمومی‌ای با نام `gunicorn.service` نصب نشده است.
+برای جلوگیری از اشتباه و بررسی واقعی سلامت برنامه، از اسکریپت خود پروژه استفاده کنید:
+
+```bash
+sudo bash /opt/aop/current/deploy/restart-vps.sh
+```
+
+این اسکریپت در صورت نیاز فایل واحد صحیح Gunicorn را از ریپو نصب/به‌روزرسانی می‌کند،
+پیکربندی Nginx را با `nginx -t` اعتبارسنجی می‌کند، سرویس `aop-gunicorn.service` را
+ری‌استارت و Nginx را reload می‌کند؛ سپس تا ۶۰ ثانیه بررسی می‌کند که API سلامت با
+`status=ok` و `db=true` پاسخ دهد. برای دیدن فرمان‌های مورد اجرا بدون تغییر سیستم:
+
+```bash
+sudo bash /opt/aop/current/deploy/restart-vps.sh --dry-run
+```
+
+از `systemctl restart gunicorn.service` استفاده نکنید؛ نام صحیح
+`systemctl restart aop-gunicorn.service` است.
+
 ## ۴) از این پس
 
 - merge به `main` → ریلیز خودکار (بدون کار دستی).

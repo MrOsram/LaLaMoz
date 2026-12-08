@@ -179,6 +179,14 @@ function createDomEnv(initialStorage = {}) {
       if (!winListeners.has(type)) winListeners.set(type, []);
       winListeners.get(type).push(fn);
     },
+    removeEventListener(type, fn) {
+      if (!winListeners.has(type)) return;
+      winListeners.set(type, winListeners.get(type).filter(f => f !== fn));
+    },
+    dispatchStorage(evProps) {
+      const ev = new FakeEvent('storage', evProps);
+      for (const fn of [...(winListeners.get('storage') || [])]) fn(ev);
+    },
     setTimeout(fn, ms) {
       const id = timerSeq++;
       timers.push({ id, fn, ms: Number(ms) || 0, done: false });
@@ -271,19 +279,16 @@ function createDomEnv(initialStorage = {}) {
   assert.equal(layer.getAttribute('role'), null, 'Mandatory overlay must NOT have role=dialog so dialog-accessibility Escape cannot close it');
   assert.equal(env.rootEl.inert, true, 'Background site is made inert during transition');
   assert.equal(env.document.body.style.overflow, 'hidden', 'Page scroll is locked');
-  assert.equal(layer.children.length, 0, 'No buttons or video mounted before black fade finishes');
-
-  // Advance past 800ms fade + 100ms delay (but not 10s watchdog)
-  env.flushTimers(900);
-  assert.equal(layer.children.length, 1, 'Exactly 1 child (the video) — zero buttons or controls');
+  assert.equal(layer.children.length, 1, 'Video mounted synchronously inside gesture with zero buttons or controls');
   const video = layer.children[0];
   assert.equal(video.tagName, 'VIDEO');
   assert.equal(video.src, './WATER.mp4');
   assert.equal(video.controls, false, 'Video controls must be false');
-  assert.equal(video.playCalls, 1, 'Video playback started automatically');
+  assert.equal(video.playCalls, 1, 'video.play() invoked synchronously inside user click/tap gesture');
 
   // Simulate playing
   video.dispatchEvent(new env.FakeEvent('playing'));
+  assert.ok(video.classList.contains('is-playing'), 'Video fades in smoothly once playing');
   assert.equal(env.localStorage.getItem('aop.reward.first-water.v1'), 'played', 'Marked played once playback starts');
 
   // Mandatory enforcement: Escape, Space, K must be intercepted and MUST NOT close the overlay
@@ -362,4 +367,20 @@ function createDomEnv(initialStorage = {}) {
   assert.equal(layer.isConnected, true, 'Overlay stays open playing muted fallback');
 }
 
-console.log('PASS — WATER.mp4 optimization, first-ever water trigger, mandatory buttonless black overlay, Escape/pause lock, and clean return to site');
+// Scenario D: Server hydration via storage event updates historical water silently without playing
+{
+  const env = createDomEnv({ 'aop.state.v1': JSON.stringify({ settings: { onboarded: true }, quests: [], health: {} }) });
+  const hydratedRaw = JSON.stringify({
+    settings: { onboarded: true },
+    quests: [],
+    health: { '2026-12-02': { date: '2026-12-02', water: 3 } }
+  });
+  env.localStorage.setItem('aop.state.v1', hydratedRaw);
+  env.window.dispatchStorage({ key: 'aop.state.v1', newValue: hydratedRaw });
+  env.window.AOP.store.setState(JSON.parse(hydratedRaw));
+  env.flushTimers(10);
+  assert.equal(env.document.body.children.filter(el => el.classList.contains('aop-quest-reward')).length, 0, 'Server hydration does not falsely trigger video');
+  assert.equal(env.localStorage.getItem('aop.reward.first-water.v1'), 'played', 'Hydrated water marks played');
+}
+
+console.log('PASS — WATER.mp4 optimization, synchronous user-gesture playback, mandatory buttonless black overlay, Escape/pause lock, hydration safety, and clean return to site');

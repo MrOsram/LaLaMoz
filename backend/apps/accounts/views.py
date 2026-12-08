@@ -18,6 +18,7 @@ from rest_framework.throttling import SimpleRateThrottle
 
 from .models import User
 from .serializers import (
+    LoginByPhoneSerializer,
     LoginSerializer,
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
@@ -36,16 +37,64 @@ class _FixedScopeThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
-class LoginThrottle(_FixedScopeThrottle):
+# فیلدهایی که «هویت حساب» را در بدنهٔ درخواست حمل می‌کنند (به ترتیب اولویت).
+_SUBJECT_FIELDS = ("phone_number", "username", "email")
+
+
+def _subject(request) -> str:
+    """شناسهٔ حسابِ هدفِ درخواست (شماره/نام کاربری/ایمیل) — اگر در بدنه باشد."""
+    data = getattr(request, "data", None)
+    if not isinstance(data, dict):
+        return ""
+    for field in _SUBJECT_FIELDS:
+        value = data.get(field)
+        if isinstance(value, str) and value.strip():
+            return value.strip().lower()[:64]
+    return ""
+
+
+class _SubjectThrottle(_FixedScopeThrottle):
+    """سهمیهٔ ورود/ثبت‌نام به‌ازای «IP + حساب»، نه IP تنها.
+
+    چرا: هر خروجیِ VPN، NAT اپراتور موبایل یا شبکهٔ مشترک یک IP بین صدها نفر
+    است. با کلیدِ فقط-IP، ده تلاش ورودِ *کاربران دیگر* سهمیهٔ این کاربر را تمام
+    می‌کرد و او با پیام 429 («درخواست بیش از حد») پشت صفحهٔ ورود گیر می‌افتاد —
+    یعنی «سایت با فیلترشکن کار نمی‌کند». با کلید ترکیبی، حملهٔ حدسِ رمز روی یک
+    حساب همچنان محدود می‌ماند، ولی حساب‌های مختلف سهمیهٔ جدا دارند. سقف
+    کلیِ هر IP در کلاس‌های `*IpThrottle` (و با نرخی بسیار بازتر) حفظ شده است.
+    """
+
+    def get_cache_key(self, request, view):
+        ip = self.get_ident(request)
+        subject = _subject(request)
+        ident = f"{ip}|{subject}" if subject else ip
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+class LoginThrottle(_SubjectThrottle):
     scope = "login"
 
 
-class RegisterThrottle(_FixedScopeThrottle):
+class LoginIpThrottle(_FixedScopeThrottle):
+    """سقف کلیِ هر IP برای ورود — فقط دیوارِ سوءاستفاده، بسیار بازتر از سهمیهٔ حساب."""
+
+    scope = "login_ip"
+
+
+class RegisterThrottle(_SubjectThrottle):
     scope = "register"
 
 
-class ResetThrottle(_FixedScopeThrottle):
+class RegisterIpThrottle(_FixedScopeThrottle):
+    scope = "register_ip"
+
+
+class ResetThrottle(_SubjectThrottle):
     scope = "password_reset"
+
+
+class ResetIpThrottle(_FixedScopeThrottle):
+    scope = "password_reset_ip"
 
 
 @api_view(["GET"])
@@ -58,7 +107,7 @@ def csrf(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
-@throttle_classes([RegisterThrottle])
+@throttle_classes([RegisterThrottle, RegisterIpThrottle])
 def register(request):
     if not settings.ALLOW_SIGNUP:  # تنظیم سرور؛ دروازهٔ ورود هم تب ثبت‌نام را پنهان می‌کند
         return Response(
@@ -74,7 +123,7 @@ def register(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
-@throttle_classes([LoginThrottle])
+@throttle_classes([LoginThrottle, LoginIpThrottle])
 def login_view(request):
     ser = LoginSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
@@ -90,6 +139,51 @@ def login_view(request):
         )
     login(request, user)
     return Response({"user": UserSerializer(user).data})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([LoginThrottle, LoginIpThrottle])
+def login_by_phone(request):
+    """ورود/ساخت حساب با «نام + شمارهٔ موبایل» — بدون رمز و بدون کد یک‌بارمصرف.
+
+    سیاست محصول: ورود به سایت فقط با حساب است و ساختن حساب همان آنبوردینگ.
+    اگر شمارهٔ عادی‌شده حساب داشته باشد و نام هم همان باشد → همان نشست قبلی.
+    اگر شماره حساب نداشته باشد → حساب ساخته می‌شود (ثبت‌نام بسته نباشد).
+    همیشه با throttle «login» و الزام CSRF (احراز هویت نشست‌محور) اجرا می‌شود.
+    """
+    ser = LoginByPhoneSerializer(data=request.data)
+    ser.is_valid(raise_exception=True)
+    phone = ser.validated_data["phone_number"]
+    name = ser.validated_data["display_name"]
+
+    user = User.objects.filter(phone_number=phone, is_active=True).first()
+    if user is not None:
+        if (user.display_name or "").strip() != name:
+            return Response(
+                {
+                    "detail": "نام با این شماره نمی‌خواند. همان نامی را وارد کن که با این شماره ثبت شد.",
+                    "code": "name_mismatch",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        login(request, user)
+        return Response({"user": UserSerializer(user).data, "created": False})
+
+    if not settings.ALLOW_SIGNUP:
+        return Response(
+            {"detail": "ساخت حساب روی این سرور بسته است. با مدیر تماس بگیرید.", "code": "signup_closed"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    user = User.objects.create_user(
+        username="u" + phone.lstrip("+"),
+        display_name=name,
+        phone_number=phone,
+    )
+    user.set_unusable_password()  # ورود با رمز برای این حساب معنا ندارد
+    user.save(update_fields=["password"])
+    login(request, user)
+    return Response({"user": UserSerializer(user).data, "created": True}, status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])
@@ -128,7 +222,7 @@ def password_change(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
-@throttle_classes([ResetThrottle])
+@throttle_classes([ResetThrottle, ResetIpThrottle])
 def password_reset(request):
     ser = PasswordResetRequestSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
@@ -152,7 +246,7 @@ def password_reset(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
-@throttle_classes([ResetThrottle])
+@throttle_classes([ResetThrottle, ResetIpThrottle])
 def password_reset_confirm(request):
     ser = PasswordResetConfirmSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
