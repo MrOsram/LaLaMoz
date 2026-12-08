@@ -94,6 +94,7 @@ TEXT_ONLY_HOSTS = {
     "tailwindcss.com": "MIT licence banner comment in app.css (string only)",
     "www.w3.org": "SVG/MathML/XHTML namespace identifiers used by katex, lottie and React (never fetched)",
     "lalamoz.ir": "the site's own apex domain — canonical/og:url metadata only, never fetched as an asset",
+    "coarena.ai": "legacy AI URL marker in backend-sync.js; requests are rewritten to same-origin LaLaMoz, and CSP forbids direct browser connections",
 }
 
 # Vendored libraries: third-party code kept byte-for-byte, with the reason it is safe.
