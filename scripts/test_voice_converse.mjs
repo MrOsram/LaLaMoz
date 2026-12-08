@@ -2,12 +2,19 @@
  * اجرا: node scripts/test_voice_converse.mjs
  * موتور با mock کردنِ stt/chat/tts و محیطِ مرورگر، از نظر رفتار تأیید می‌شود.
  */
-import { createRequire } from 'module';
+import { readFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 import assert from 'assert';
 
-const require = createRequire(import.meta.url);
-const mod = require('../assets/js/voice-converse.js');
-const { createVoiceConverse, collectSentences, hasStopPhrase } = mod;
+/* This repo ships a temporary package.json with "type":"module" for the ESM test pass,
+ * so a .js file cannot be require()d there. Load the browser file the way a <script>
+ * does (a plain function scope with a `module` shim) — no bundler, no globals leak. */
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const source = readFileSync(join(ROOT, 'assets/js/voice-converse.js'), 'utf8');
+const mod = { exports: {} };
+new Function('module', 'exports', 'window', source)(mod, mod.exports, undefined);
+const { createVoiceConverse, collectSentences, hasStopPhrase } = mod.exports;
 
 let passed = 0;
 let failed = 0;
