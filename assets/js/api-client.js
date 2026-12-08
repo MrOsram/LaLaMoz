@@ -161,8 +161,12 @@
     emit: emit,
     isOnline: function () { return online; },
     ApiError: ApiError,
+    /* بررسی سلامت باید بخشنده باشد: یک بستهٔ گم‌شده در مسیر فیلترشکن نباید
+     * کل نشست را «بک‌اند در دسترس نیست» علامت بزند و AI/همگام‌سازی را تا
+     * رفرش بعدی خاموش کند. یک تلاش مجدد + مهلت ۵ ثانیه، بدترین حالت را
+     * حدود ۱۰ ثانیه نگه می‌دارد (قبلاً ۴ ثانیه و بدون تلاش مجدد بود). */
     health: function (timeout) {
-      return request('health/', { timeout: timeout || 4000, retries: 0, skipAuthEvents: true, noDedupe: true });
+      return request('health/', { timeout: timeout || 5000, retries: 1, skipAuthEvents: true, noDedupe: true });
     },
     register: function (payload) {
       return request('auth/register/', { method: 'POST', body: payload, skipAuthEvents: true })

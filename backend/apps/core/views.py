@@ -1,6 +1,7 @@
 """Health-check و (فقط در توسعه) سرو فایل‌های فرانت‌اند."""
 import mimetypes
 import re
+import secrets
 from pathlib import Path
 
 from django.conf import settings
@@ -10,6 +11,31 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 SERVICE_VERSION = "1.0.0"
+
+# شناسهٔ بازدیدکنندهٔ ناشناس — سهمیهٔ رایگان را از IP جدا می‌کند.
+# چرا کوکی و نه IP: بیشتر کاربران ایرانی از فیلترشکن می‌آیند و یک IP خروجی
+# بین صدها نفر مشترک است؛ با سهمیهٔ per-IP، سهمیهٔ بقیه، بازدیدکنندهٔ تازه را
+# قفل می‌کرد. این کوکی نمی‌تواند هویت کاربر را افشا کند (۱۶ بایت تصادفی،
+# بدون هیچ دادهٔ شخصی) و فقط «همین مرورگر» را از بقیه جدا می‌کند.
+VISITOR_COOKIE = "aop_vid"
+_VISITOR_COOKIE_RE = re.compile(r"^[a-f0-9]{32}$")
+
+
+def ensure_visitor_cookie(request, response):
+    """اگر مرورگر شناسهٔ بازدیدکننده ندارد، یکی بده (یک‌ساله، HttpOnly)."""
+    if _VISITOR_COOKIE_RE.match(str(request.COOKIES.get(VISITOR_COOKIE, ""))):
+        return response
+    response.set_cookie(
+        VISITOR_COOKIE,
+        secrets.token_hex(16),
+        max_age=60 * 60 * 24 * 365,
+        httponly=True,
+        samesite="Lax",
+        secure=bool(getattr(settings, "SESSION_COOKIE_SECURE", False)),
+        path="/",
+    )
+    return response
+
 
 # فقط این مسیرها از ریشهٔ ریپو قابل سرو شدن‌اند؛ بک‌اند/اسکریپت‌ها/داک‌ها هرگز.
 _FRONTEND_FILES = {
@@ -108,7 +134,11 @@ def health(request):
         # برای بازبینی سریع: curl /api/v1/health/ → session_days باید 3650 باشد اگر «ابد» فعال است
         "session_days": round(int(getattr(settings, "SESSION_COOKIE_AGE", 0)) / 86400),
     }
-    return JsonResponse(payload, status=200 if db_ok else 503)
+    # /health/ اولین درخواستِ هر بازدید است؛ همان‌جا شناسهٔ بازدیدکننده را
+    # می‌نشانیم تا سهمیهٔ AI/صدا از «IP مشترک» جدا شود.
+    return ensure_visitor_cookie(
+        request, JsonResponse(payload, status=200 if db_ok else 503)
+    )
 
 
 @require_GET

@@ -262,7 +262,9 @@
     var api = window.AOPApi;
     function skip() { if (typeof onSkip === 'function') onSkip(); }
     if (!api || typeof api.me !== 'function') { skip(); return; } /* میزبان استاتیک: فقط محلی */
-    var health = typeof api.health === 'function' ? api.health(4000) : Promise.resolve({ status: 'ok' });
+    /* ۵ ثانیه + یک تلاش مجدد (داخل AOPApi.health): مسیر کند/پرافت‌وخیز فیلترشکن
+       نباید کارت ورود را پنهان کند. */
+    var health = typeof api.health === 'function' ? api.health(5000) : Promise.resolve({ status: 'ok' });
     health.then(function (h) {
       /* بک‌اند نیست / سلامت نامعلوم: چیزی برای ورود نیست و کاربر نباید قفل شود. */
       if (!h || h.status !== 'ok') { skip(); return; }

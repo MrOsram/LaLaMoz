@@ -524,6 +524,7 @@
     {
       "text": "آمار",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
@@ -717,6 +718,12 @@
       ]
     },
     {
+      "text": "ابزار نامعتبر",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "ابزارها",
       "sources": [
         "assets/js/quick-access.js"
@@ -858,6 +865,7 @@
     {
       "text": "ارتقای",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js"
       ]
     },
@@ -1098,6 +1106,12 @@
       ]
     },
     {
+      "text": "افزایش",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "افزایش تدریجی",
       "sources": [
         "aop-entry.html"
@@ -1149,6 +1163,12 @@
       "text": "افزودن فعالیت به تعهد",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "افزودن مرحله",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -1209,6 +1229,7 @@
     {
       "text": "انبار",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
@@ -1322,6 +1343,7 @@
     {
       "text": "اهداف",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
@@ -1808,6 +1830,7 @@
     {
       "text": "بازیکن",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -2038,6 +2061,12 @@
       "text": "برای دیدن مسیر، یک هدف انتخاب کن.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "برای دیکته اجازهٔ میکروفون داده نشد.",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -2604,6 +2633,12 @@
       ]
     },
     {
+      "text": "به‌روزرسانی",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "بودجه",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -2829,6 +2864,12 @@
       ]
     },
     {
+      "text": "تبدیل گره",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "تبدیل گره موجود نقشه ذهنی به هدف مرتبط؛ با شناسه واقعی گره از وضعیت نقشه.",
       "sources": [
         "assets/js/app.js"
@@ -2892,6 +2933,12 @@
       "text": "تحمل بیشتر و نفس‌های بهتر",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "تخصیص",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -3159,6 +3206,12 @@
       ]
     },
     {
+      "text": "تنظیم سختی",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "تنظیم فوکوس",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3304,6 +3357,12 @@
       ]
     },
     {
+      "text": "تکمیل",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "تکمیل طبقه",
       "sources": [
         "assets/js/app.js"
@@ -3375,6 +3434,12 @@
       "text": "ثبت روزانهٔ من",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ثبت سلامت",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -3987,6 +4052,12 @@
       ]
     },
     {
+      "text": "خطای ابزار",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "خطای اتصال به سرور",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -4055,6 +4126,7 @@
     {
       "text": "خواندن اطلاعات بخش",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js"
       ]
     },
@@ -4225,6 +4297,12 @@
       "text": "در انتظار تایید تو",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "در انتظار تایید:",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -4728,6 +4806,12 @@
       ]
     },
     {
+      "text": "دیدن",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "دیروز",
       "sources": [
         "assets/js/voice-commands.js"
@@ -5228,7 +5312,20 @@
     {
       "text": "ساخت ماموریت",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "ساخت هدف",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
+      "text": "ساخت پروژه",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -5511,6 +5608,7 @@
     {
       "text": "سلامت",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/aop-workout-integration.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
@@ -6375,6 +6473,7 @@
     {
       "text": "غیرفعال",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/arman.js"
       ]
     },
@@ -7059,6 +7158,7 @@
     {
       "text": "ماموریت‌ها",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-vocabulary.js"
@@ -7581,6 +7681,7 @@
     {
       "text": "مهارت‌ها",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js"
       ]
@@ -7949,6 +8050,7 @@
     {
       "text": "نقشهٔ ذهنی",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js"
       ]
     },
@@ -8149,6 +8251,12 @@
       ]
     },
     {
+      "text": "هدف از گره",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "هدف اصلی‌ت چیه؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -8169,6 +8277,7 @@
     {
       "text": "هدف موجود",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js"
       ]
     },
@@ -8641,6 +8750,7 @@
     {
       "text": "وعده",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js"
       ]
     },
@@ -9130,6 +9240,7 @@
     {
       "text": "پروژه‌ها",
       "sources": [
+        "assets/js/aop-chat-refs-patch.js",
         "assets/js/quick-access.js"
       ]
     },
@@ -9330,9 +9441,27 @@
       ]
     },
     {
+      "text": "پیشنهاد کلاس",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
+      "text": "پیشنهاد:",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "پیشنهادم رو ببین. اگر قبول داری تأیید کن؛ اگر نه، برنامه‌های دیگه رو نشونت می‌دم.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پیشنهادها",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {
@@ -9770,6 +9899,12 @@
       ]
     },
     {
+      "text": "کسر",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "کش مقاومتی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -9987,6 +10122,12 @@
       ]
     },
     {
+      "text": "گره نقشهٔ ذهنی",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "گره پیدا نشد",
       "sources": [
         "assets/js/app.js"
@@ -10023,6 +10164,12 @@
       ]
     },
     {
+      "text": "گزارش روزانه",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
       "text": "گزارش روزانه فقط پیشنهاده. تا وقتی خودت تأیید نکنی، بدهی ثبت نمی‌شه؛ بستن پنجره هم تصمیمی نیست.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -10032,6 +10179,12 @@
       "text": "گزارش من",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "گزارش هفتگی",
+      "sources": [
+        "assets/js/aop-chat-refs-patch.js"
       ]
     },
     {

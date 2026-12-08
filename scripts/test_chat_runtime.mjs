@@ -144,6 +144,8 @@ await send();
 await page.waitForFunction(()=>document.querySelector('.aop-text table'));
 let count=await page.evaluate(()=>JSON.parse(localStorage.getItem('aop.state.v1')).quests.length);
 if(count!==1)throw new Error('Mission not created: '+count);
+// aop-chat-refs-patch: پاسخی که ماموریت ساخت باید دکمهٔ «دیدن ماموریت‌ها» داشته باشد
+await page.waitForFunction(()=>document.querySelectorAll('.aop-msg-ai .aop-ref[data-aop-ref="quests"]').length>0);
 for(const next of ['invalid','unknown','read','spend','create']){
  mode=next;await send();
  await new Promise(r=>setTimeout(r,900));

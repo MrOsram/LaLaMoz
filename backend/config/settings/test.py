@@ -20,13 +20,19 @@ REST_FRAMEWORK = {  # noqa: F405
     "DEFAULT_THROTTLE_CLASSES": [],
     "DEFAULT_THROTTLE_RATES": {
         scope: "100000/min"
-        for scope in ("anon", "user", "login", "register", "password_reset", "state_write", "ai", "arman", "arman_audio", "arman_speech")
+        for scope in (
+            "anon", "user", "login", "login_ip", "register", "register_ip",
+            "password_reset", "password_reset_ip", "state_write", "ai",
+            "arman", "arman_audio", "arman_speech",
+        )
     },
 }
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 # سهمیه‌ها در تست عملاً خاموش؛ تست‌های محدودیت خودشان override_settings می‌کنند.
 AI_RATE_LIMIT_PER_MINUTE = 100000
 AI_RATE_LIMIT_PER_DAY = 1000000
+AI_IP_MINUTE_LIMIT = 100000
+AI_IP_DAILY_LIMIT = 1000000
 AI_GLOBAL_MINUTE_LIMIT = 1000000
 AI_GLOBAL_DAILY_LIMIT = 1000000
 AI_DUPLICATE_WINDOW = 0
