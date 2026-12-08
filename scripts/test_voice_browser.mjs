@@ -159,7 +159,7 @@ try {
     const panel = document.querySelector('.vc-panel');
     if (!panel || panel.hidden) return false;
     const rect = panel.getBoundingClientRect();
-    if (panel.getAttribute('role') !== 'dialog' || panel.getAttribute('aria-modal') !== 'true') return false;
+    if (panel.tagName !== 'DIALOG' || !panel.open || panel.getAttribute('role') !== 'dialog' || panel.getAttribute('aria-modal') !== 'true') return false;
     return {
       x: rect.x, y: rect.y, width: rect.width, height: rect.height,
       viewportWidth: innerWidth, viewportHeight: innerHeight,
