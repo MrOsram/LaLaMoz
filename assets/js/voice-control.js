@@ -432,7 +432,6 @@ async function start(){
   try{const policy=document.permissionsPolicy||document.featurePolicy;if(policy?.allowsFeature&&!policy.allowsFeature('microphone')){showManual('این قاب اجازهٔ استفاده از میکروفون ندارد؛ سایت را مستقیماً در مرورگر باز کن.');return;}}catch(_){}
   const token=++generation;
   active=true;manualMode=false;$('.vc-manual').hidden=true;lastCommand='';lastAt=0;lastActivity=performance.now();
-  let firstStart=true;
   localRecognizer=createLocalVoiceRecognizer({
     onActivity:()=>{if(token===generation&&active)lastActivity=performance.now();},
     onTranscript:phrase=>{
@@ -445,12 +444,7 @@ async function start(){
       setStatus(message);
       if(message.includes('در حال شنیدن فرمان فارسی با تشخیص محلی')) {
         clearTimeout(startupTimer);startupTimer=0;
-        if(firstStart){
-          firstStart=false;
-          const wasFocused=panel.contains(document.activeElement);
-          panel.hidden=true;
-          if(wasFocused)document.querySelector('.aop-menu-trigger')?.focus({preventScroll:true});
-        }
+        /* مودال وسط صفحه هنگام شنیدن باز می‌ماند تا وضعیت و دکمهٔ توقف دیده شوند. */
         if(dictation)dictationState(dictation.el,'دیکته روشن است؛ متن را بگویید و برای پایان بگویید «پایان دیکته».');
       }
     },
@@ -575,7 +569,7 @@ function askConsentForTap(){
   if(accept&&typeof accept.focus==='function'){try{accept.focus({preventScroll:true});}catch(_){}}
 }
 window.addEventListener('aop:voice-open',()=>{
-  if(active){stop('میکروفون خاموش شد.');return;}
+  if(active){stop('میکروفون خاموش شد.');panel.hidden=true;restoreFocus();return;}
   finishPrompt();               // رضایت پیشین را ببند
   if(needsConsent()){           // اولین بار: فقط حالا و فقط به‌خاطر این لمس بپرس
     consent.hidden=true;
