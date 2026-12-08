@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-IR5eZNObTuCn/FNcHsgdfxqa4lx00ZAUyZEEVPzfEoI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-raeZBCcBozCHMWIxR5bkDgF4VgRcMdVfcxjE5HzVvg4=' 'sha256-G34Gs5RM7HpvFNhjUpiV3GKxDjqt3wohyk1/xbNZ0Sk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-IR5eZNObTuCn/FNcHsgdfxqa4lx00ZAUyZEEVPzfEoI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-raeZBCcBozCHMWIxR5bkDgF4VgRcMdVfcxjE5HzVvg4=' 'sha256-1M16oAHgZAI6wSoL8M3yFNKcx68sG4W4KslqJ6Yc2MM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://coarena.ai/api/v1/ https://translate.google.com https://translate.googleapis.com; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -21,7 +21,7 @@
 <script src="./assets/js/entry-restore.js?v=4"></script>
 <script src="./assets/js/api-client.js?v=1" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
-<script src="./assets/js/backend-sync.js?v=4" defer></script>
+<script src="./assets/js/backend-sync.js?v=5" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <title>همراه شخصی</title>
 <meta name="description" content="چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.">
@@ -2127,7 +2127,10 @@ $("#btnFinishOnboarding").addEventListener("click", () => finishOnboarding());
 function appOnboarded() {
   try {
     const s = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
-    return !!(s && s.settings && s.settings.onboarded);
+    /* همان شرطی که index.html و entry-restore.js می‌سنجند (بند ۱۳ QA):
+       پروفایلِ نام‌دار هم یعنی «راه‌اندازی‌شده». شرط باریک‌ترِ قبلی باعث می‌شد
+       کاربرِ آنبوردینگ‌شده دوباره از ابتدا شروع کند. */
+    return !!(s && ((s.settings && s.settings.onboarded) || (s.profile && s.profile.name)));
   } catch (e) { return false; }
 }
 function syncToApp(R) {

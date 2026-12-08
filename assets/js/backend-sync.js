@@ -14,13 +14,14 @@
   var PUSH_DEBOUNCE = 1500;
   var INTERVAL = 20000;
   var KEEPALIVE_LIMIT = 55000;
+  var MAX_LOCAL_ADOPTIONS = 3; /* سد حلقه در برابر پاسخ کهنهٔ کش/سرویس‌ورکر */
 
   var st = {
     backend: false, aiProxy: false,
     active: false, hydrated: false, importPending: false,
     baseRevision: 0, lastHashes: null, lastUser: null,
     dirty: false, pushing: false, pushTimer: null, interval: null,
-    lastSaved: null, lastError: null
+    lastSaved: null, lastError: null, localAdoptions: 0
   };
   var origSetItem = null, origRemoveItem = null, aiInstalled = false;
   var listeners = Object.create(null);
@@ -205,7 +206,41 @@
     }
   }
 
-  async function pull() {
+  /* ── نگهبان آنبوردینگ (باگ: رفرش، کاربر را به آنبوردینگ برمی‌گرداند) ──
+     چرا؟ چرخهٔ بوت این طور است: index.html با شرط
+     «settings.onboarded || profile.name» تصمیم می‌گیرد؛ بعد account-sync →
+     AOPSync.start → pull() سند سرور را روی localStorage می‌نشاند. اگر سند
+     سرور قدیمی‌تر از آنبوردینگِ تازه‌ثبت‌شده باشد (سرویس‌ورکر/کش، اسنپ‌شات
+     نیمه‌کاره، یا سندی که پیش از تکمیل آنبوردینگ نوشته شده)، settings.onboarded
+     پاک می‌شد و همان گارد کاربر را به aop-entry.html برمی‌گرداند.
+     حالا: سند «آنبوردینگ‌نشدهٔ» سرور روی دادهٔ آنبوردینگ‌شدهٔ محلی نمی‌نشیند. */
+  function isOnboardedData(data) {
+    if (!data || typeof data !== 'object') return false;
+    return !!((data.settings && data.settings.onboarded) || (data.profile && data.profile.name));
+  }
+  function serverBehindLocal(serverData, localData) {
+    if (!isOnboardedData(localData)) return false; /* برش باریک، نه هر داده‌ای */
+    return !isOnboardedData(serverData);
+  }
+
+  /* سند محلی را معتبر اعلام می‌کند و روی سرور می‌نشاند (بدون پاک‌کردن چیزی). */
+  async function adoptLocal(localData, serverData, baseRevision) {
+    var data = localData && typeof localData === 'object' ? localData : {};
+    st.baseRevision = baseRevision || 0;
+    /* مبنای مقایسه = سند سرور، نه سند محلی؛ وگرنه push خودش را «بدون تغییر» می‌بیند. */
+    st.lastHashes = hashesOf(serverData || {});
+    st.hydrated = true;
+    st.dirty = true;
+    st.localAdoptions += 1;
+    await push();
+    emit('hydrated', { revision: st.baseRevision });
+    return st.baseRevision;
+  }
+
+  /* بوت: سند قدیمی‌تر از دادهٔ محلی روی آن نمی‌نشاند.
+     pull({force:true}) = رفتار صریح قبلی (همیشه نسخهٔ سرور). */
+  async function pull(opts) {
+    var force = !!(opts && opts.force);
     var res = await root.AOPApi.getState();
     if (res.data == null) {
       var local = readLocal();
@@ -213,9 +248,17 @@
         st.importPending = true;
         st.hydrated = true;
         emit('import-choice', { local: local });
+        /* سند محلی دست‌نخورده می‌ماند (هیچ آپلود خودکاری روی حساب تازه انجام
+           نمی‌شود؛ تصمیمِ import با کاربر است). localStorage همین سند را نگه
+           می‌دارد، پس رفرش بعدی هم کاربر را به آنبوردینگ برنمی‌گرداند. */
         return;
       }
       hydrate({}, 0);
+      return;
+    }
+    var localNow = readLocal();
+    if (!force && serverBehindLocal(res.data, localNow) && st.localAdoptions < MAX_LOCAL_ADOPTIONS) {
+      await adoptLocal(localNow, res.data, res.revision);
       return;
     }
     hydrate(res.data, res.revision);
