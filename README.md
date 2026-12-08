@@ -90,6 +90,11 @@ sudo bash deploy/setup-domain.sh --ip-only
 سپس ۳ Secret و ۱ Variable در GitHub — از آن پس هر merge به `main` خودکار روی VPS می‌رود:
 [docs/backend/ci-cd.md](docs/backend/ci-cd.md).
 
+**بروزرسانی خودکار VPS از GitHub (pull-based، بدون توکن):** سیستمی مستقل که سرور خودش
+آخرین کد را از شاخهٔ `main` می‌گیرد و بدون قطعی نصب می‌کند — با وب‌هوک GitHub (HMAC)،
+تایمر ایمنی ۱۵ دقیقه‌ای، و دکمهٔ «بروزرسانی از GitHub» در پنل. یک‌بار راه‌اندازی:
+`sudo bash deploy/setup-auto-pull.sh`. راهنما: [docs/backend/self-update.md](docs/backend/self-update.md).
+
 ## ⚠️ نکتهٔ امنیتی / Security
 
 هیچ کلید API‌ای در باندل فرانت‌اند نیست. کلید `coa_…` که پیش‌تر در `assets/js/app.js`
