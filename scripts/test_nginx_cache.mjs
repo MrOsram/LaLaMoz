@@ -62,6 +62,15 @@ assert.match(conf, /location\s+=\s+\/\s*\{\s*expires\s+-1;/, 'the root document 
 assert.match(conf, /location\s+\/assets\/data\/\s*\{[^}]*max-age=3600/,
   '/assets/data/ must use a short cache');
 
+/* 7b) چک نسخه باید همیشه تازه باشد؛ کش یک‌ساعتهٔ /assets/data/ انتشار تازه را
+   یک ساعت دیرتر نشان می‌داد (تازه‌سازی «دقیق» بی‌فایده می‌شد). */
+const release = conf.match(/location\s+=\s+\/assets\/data\/release\.json\s*\{([^}]*)\}/);
+assert.ok(release, 'the release probe must have its own location block');
+assert.match(release[1], /no-store/, 'the release probe must never be served from cache');
+assert.match(release[1], /expires\s+off;/, 'nginx must not add its own Expires to the probe');
+assert.equal([...conf.matchAll(/location\s+=\s+\/assets\/data\/release\.json/g)].length, 1,
+  'the probe location must be declared exactly once');
+
 /* 8) Django admin is restricted at the edge to the explicitly authorized IPv4. */
 const admin = conf.match(/location\s+\/admin\/\s*\{([^}]*)\}/);
 assert.ok(admin, 'location /admin/ not found in deploy/nginx/aop.conf');
