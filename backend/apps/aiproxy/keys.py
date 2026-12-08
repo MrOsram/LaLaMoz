@@ -21,6 +21,7 @@ import hashlib
 import logging
 import threading
 import time
+import uuid
 
 from django.conf import settings
 
@@ -71,6 +72,60 @@ class KeyPool:
             self._fails.pop(key, None)
             self._until.pop(key, None)
         self.shared.reward(key)
+
+    def reserve(
+        self,
+        key: str,
+        *,
+        max_inflight: int = 2,
+        lease_seconds: float = 35.0,
+    ) -> str | None:
+        """رزرو اتمیک یک جایگاه کلید بین همهٔ workerها و کاربران.
+
+        ردیف AiKeyState قفل هماهنگی است؛ در PostgreSQL، select_for_update
+        اجازه نمی‌دهد دو worker هم‌زمان از سقف عبور کنند. در صورت خرابی DB
+        fail-closed می‌کنیم؛ چون fallback حافظه‌ای سقف سراسری را تضمین نمی‌کند.
+        """
+        if max_inflight < 1:
+            return None
+        try:
+            from django.db import transaction
+            from .models import AiKeyLease, AiKeyState
+
+            slot = key_slot(key)
+            AiKeyState.objects.get_or_create(slot=slot)
+            now = time.time()
+            with transaction.atomic():
+                AiKeyState.objects.select_for_update().get(slot=slot)
+                AiKeyLease.objects.filter(
+                    key_slot=slot, expires_at__lte=now
+                ).delete()
+                active = AiKeyLease.objects.filter(
+                    key_slot=slot, expires_at__gt=now
+                ).count()
+                if active >= max_inflight:
+                    return None
+                token = uuid.uuid4().hex
+                AiKeyLease.objects.create(
+                    key_slot=slot,
+                    token=token,
+                    expires_at=now + max(5.0, float(lease_seconds)),
+                )
+                return token
+        except Exception:  # noqa: BLE001 — بدون DB سقف سراسری قابل تضمین نیست
+            logger.exception("AI key pool: concurrency reservation failed")
+            return None
+
+    def release(self, token: str | None) -> None:
+        """آزادسازی رزرو؛ توکن تصادفی است و مقدار کلید را افشا نمی‌کند."""
+        if not token:
+            return
+        try:
+            from .models import AiKeyLease
+
+            AiKeyLease.objects.filter(token=token).delete()
+        except Exception:  # noqa: BLE001
+            logger.exception("AI key pool: concurrency reservation release failed")
 
     def available(self, keys: list[str], *, sync: bool = True) -> list[str]:
         """کلیدهای گرم. پیش‌فرض هم‌ترازی با وضعیت مشترک دارد تا worker دیگر
@@ -232,7 +287,12 @@ class DbSharedState:
         try:
             from .models import AiKeyState
 
-            AiKeyState.objects.filter(slot=key_slot(key)).delete()
+            # ردیف وضعیت، قفل هماهنگی رزروهای هم‌زمان است؛ حذف آن می‌تواند
+            # قفل بین دو درخواست را بشکند. وضعیت سالم را در همان ردیف ثبت کن.
+            AiKeyState.objects.update_or_create(
+                slot=key_slot(key),
+                defaults={"fails": 0, "cooldown_until": 0.0, "last_status": 200},
+            )
         except Exception:  # noqa: BLE001
             logger.warning("AI key pool: shared state reset failed", exc_info=True)
 
