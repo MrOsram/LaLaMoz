@@ -36,6 +36,8 @@ async function fixture({standalone=false,shell='main',session={},local={}}={}){
  const signup=()=>page.evaluate(()=>{localStorage.setItem('aop.install.invited-at.v1',String(Date.now()));dispatchEvent(new Event('aop:auth-signed-in'));});
  const deferred=(outcome)=>page.evaluate(outcome=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.preventDefault=()=>{};e.prompt=()=>{window.__prompts++;return Promise.resolve();};e.userChoice=Promise.resolve({outcome});dispatchEvent(e);},outcome);
  const prompts=()=>page.evaluate(()=>window.__prompts);
+ /* A real page always has a focused opener (the button the user last tapped). */
+ await page.evaluate(()=>document.querySelector('#trigger').focus());
  /* The card waits for the page to settle after load (no jump mid-render). */
  await tick(0);await tick(6000);
  return {page,tick,signup,deferred,prompts};
@@ -44,7 +46,6 @@ async function fixture({standalone=false,shell='main',session={},local={}}={}){
 /* ── 1) Nothing before signup; 30 s after signup the modal appears once ── */
 {
  const {page,tick,signup}=await fixture();
- await page.evaluate(()=>document.querySelector('#trigger').focus());
  await tick(120000);
  assert.equal(await page.$('dialog'),null,'no install card before signup');
  await signup();
