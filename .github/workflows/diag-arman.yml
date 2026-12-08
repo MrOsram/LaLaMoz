@@ -284,3 +284,39 @@ jobs:
           fi
           echo "::notice title=diag-post::vid=$VID health=[$HCODE] apex_first=$AFD checkhost=$SUM"
           exit 0
+
+      - name: Infra audit (TLS depth + VPS layer)
+        run: |
+          set +e
+          echo "== TLS handshake detail (runner → lalamoz.ir) =="
+          TLSINFO=$(echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir -showtls 2>/dev/null | grep -E "Protocol|Cipher is|ALPN|Verify return" | head -6 | tr '\n' '|')
+          echo "tls13: $TLSINFO"
+          T12=$(echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir -tls1_2 2>/dev/null | grep -E "Protocol|Cipher is" | head -2 | tr '\n' '|')
+          echo "tls12: ${T12:-FAILED}"
+          CHAIN=$(echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir -showcerts 2>/dev/null | grep -E "s:|i:|Verify return code" | head -8 | tr '\n' '|')
+          echo "chain: $CHAIN"
+          SAN=$(echo | timeout 15 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir 2>/dev/null | openssl x509 -noout -text 2>/dev/null | grep -A1 "Subject Alternative Name" | tail -1 | sed 's/^ *//')
+          echo "san: $SAN"
+          H2=$(curl -sS -o /dev/null -w 'http2=%{http_code} ver=%{http_version} t=%{time_total}' --http2 --max-time 15 https://lalamoz.ir/ 2>/dev/null)
+          H1=$(curl -sS -o /dev/null -w 'http11=%{http_code} ver=%{http_version}' --http1.1 --max-time 15 https://lalamoz.ir/ 2>/dev/null)
+          RED=$(curl -sS -o /dev/null -w '%{http_code}→%{redirect_url}' --max-time 10 http://lalamoz.ir/ 2>/dev/null)
+          echo "$H2 | $H1 | redirect=$RED"
+          CODES=$(for p in / /api/v1/health/ /assets/css/app.css /assets/js/app.js /assets/images/icon-192.png; do curl -sS -o /dev/null -w "%{http_code}:%{time_total} " --max-time 12 "https://lalamoz.ir$p" 2>/dev/null; done)
+          echo "asset_matrix: $CODES"
+          echo "::notice title=diag-tls::v13=[${TLSINFO}] v12=[${T12:-FAILED}] $H2 $H1 redirect=$RED san=${SAN:-?}"
+          echo "::notice title=diag-assets::$CODES"
+          echo "== VPS layer (read-only, no sudo) =="
+          echo "ipv6_global=$(ip -6 addr show scope global 2>/dev/null | grep -c inet6 || echo0)"
+          echo "ipv6_default=$(ip -6 route show default 2>/dev/null | head -1 || echo none)"
+          echo "mtu=$(ip link show 2>/dev/null | grep -oE 'mtu [0-9]+' | sort -u | tr '\n' ',' )"
+          echo "ufw_conf=$(cat /etc/ufw/ufw.conf 2>/dev/null | tr '\n' ' ' | cut -c1-160 || echo unreadable)"
+          echo "nginx_site_readable=$(test -r /etc/nginx/sites-available/aop.conf && echo yes || echo no)"
+          if [ -r /etc/nginx/sites-available/aop.conf ]; then
+            grep -nE "ssl_protocols|ssl_ciphers|ssl_prefer|listen |http2|server_name|limit_req|access_log|gzip " /etc/nginx/sites-available/aop.conf | head -20
+          fi
+          echo "services: nginx=$(systemctl is-active nginx 2>/dev/null) gunicorn=$(systemctl is-active aop-gunicorn 2>/dev/null)"
+          echo "cert_files=$(ls /etc/letsencrypt/live/ 2>/dev/null | tr '\n' ',' || echo none)"
+          OUT2=$(journalctl -u aop-gunicorn --since '-12 hours' --no-pager 2>/dev/null | grep -cE '" (4[0-9][0-9]|5[0-9][0-9]) ')
+          echo "gunicorn_4xx5xx_12h=${OUT2:-unreadable}"
+          echo "::notice title=diag-vps-layer::ipv6_global=$(ip -6 addr show scope global 2>/dev/null | grep -c inet6 || echo0) mtu=$(ip link show 2>/dev/null | grep -oE 'mtu [0-9]+' | sort -u | tr '\n' ',') ufw=$(head -1 /etc/ufw/ufw.conf 2>/dev/null || echo unreadable) site_conf=$(test -r /etc/nginx/sites-available/aop.conf && echo readable || echo no) nginx=$(systemctl is-active nginx 2>/dev/null) gunicorn=$(systemctl is-active aop-gunicorn 2>/dev/null) err12h=${OUT2:-na}"
+          exit 0
