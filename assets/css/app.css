@@ -5,6 +5,21 @@
        Spacing base: 4px grid · Motion: 150–250ms · Depth: single hue,
        lighten/darken surfaces only. Highlight-moment gold uses the
        deliberate var(--gold) literals (meal / XP), brand gold is var(--gold).    */
+    /* ── palette contract (default = system/dark) ────────────────────────────
+       Every stylesheet in the app reads these tokens. appearance.css overrides
+       them per [data-theme] (sage / navy / dawn); the values below are the
+       baseline so a page that only loads app.css still paints correctly. */
+    --t-s0: #090f1a; --t-s0-rgb: 9, 15, 26;
+    --t-s1: #0d1522; --t-s1-rgb: 13, 21, 34;
+    --t-s2: #121c2b; --t-s2-rgb: 18, 28, 43;
+    --t-s3: #0d1522; --t-s4: #172335;
+    --t-line: #304158; --t-line-rgb: 48, 65, 88;
+    --t-line2: #63829e; --t-line-strong: #63829e;
+    --t-ink: #e6edf7; --t-mute: #a8b6ca; --t-faint: #8ea0b8;
+    --t-on-accent: #08131c;
+    --t-glow: rgba(59, 232, 255, .35);
+    --t-grid: rgba(48, 65, 88, .35);
+    --t-grad-from: #0e1524; --t-grad-to: #0a0f1b;
     --font-persian: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'IRANSans', 'B Yekan', Tahoma, system-ui, sans-serif;
 
     /* surfaces & structure */
