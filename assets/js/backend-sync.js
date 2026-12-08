@@ -374,13 +374,13 @@
         var isAiOrigin = url.indexOf(AI_ORIGIN) === 0;
         var isAiSelf = url.indexOf('/api/v1/ai/') === 0;
         if ((isAiOrigin || isAiSelf) && root.AOPApi) {
-          /* ترتیب تصمیم: کلید شخصی کاربر > پروکسی سرور > درخواست مستقیم.
-             (هیچ کلید جاسازی‌شده‌ای در باندل نیست.) */
-          var bypass = root.AOPAiKey ? !!root.AOPAiKey.has() : false;
-          /* مسیر نسبیِ هم‌مبدأ (R4): بدون IP/دومین خارجی؛ با کلید شخصی، هدر خودِ
-             کاربر می‌رود، و بدون کلید به پروکسی سمت‌سرور می‌رسد (CSRF در ادامه). */
-          var target = isAiSelf ? url : (!bypass && st.aiProxy ? '/api/v1/ai' + url.slice(AI_ORIGIN.length) : null);
-          if (!target) return origFetch(input, init);
+          /* همهٔ درخواست‌های مدل فقط از مسیر هم‌مبدأ و HTTPS عبور می‌کنند. */
+          if (isAiOrigin && !st.aiProxy) {
+            return Promise.reject(new TypeError('AI proxy unavailable; refusing direct external request'));
+          }
+          /* کلید شخصی اختیاری فقط در هدر HTTPS به سرور خودمان فرستاده می‌شود؛
+             در غیر این صورت سرور کلید محرمانهٔ خودش را انتخاب می‌کند. */
+          var target = isAiSelf ? url : '/api/v1/ai' + url.slice(AI_ORIGIN.length);
           var opts = {};
           var src = init || {};
           for (var key in src) opts[key] = src[key];
@@ -429,7 +429,7 @@
   function configure(opts) {
     st.backend = !!opts.backend;
     st.aiProxy = !!opts.aiProxy;
-    if (st.aiProxy) installAiProxy();
+    if (root.AOPApi) installAiProxy();
     emit('configured', status());
   }
 

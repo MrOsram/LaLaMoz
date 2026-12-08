@@ -309,8 +309,9 @@ test('AI fetch is redirected to same-origin proxy without embedded key', async (
     method: 'POST',
     headers: { Authorization: 'Bearer my-own-key' },
   });
-  assert.equal(calls[1].url, 'https://coarena.ai/api/v1/chat/completions');
+  assert.equal(calls[1].url, '/api/v1/ai/chat/completions');
   assert.equal(new Headers(calls[1].opts.headers).get('Authorization'), 'Bearer my-own-key');
+  assert.equal(calls[1].opts.credentials, 'same-origin');
   globalThis.AOPAiKey.clear();
   assert.equal(globalThis.AOPAiKey.has(), false);
   // مسیر غیر AI دست‌نخورده
@@ -404,13 +405,16 @@ test('no AI key literal is embedded in the shipped bundle', () => {
   assert.equal(/aop\.coarena\.key\.v2"\s*\|\|\s*"coa_/.test(app), false, 'embedded fallback key');
 });
 
-test('AI proxy off → fetch passes through unchanged', async (t) => {
+test('AI proxy off → external model requests fail closed without direct network', async (t) => {
   const { sync } = setup(t);
   const calls = [];
   globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return { ok: true }; };
   sync.configure({ backend: true, aiProxy: false });
-  await globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } });
-  assert.equal(calls[0].url, 'https://coarena.ai/api/v1/models');
+  await assert.rejects(
+    () => globalThis.fetch('https://coarena.ai/api/v1/models', { headers: { Authorization: 'Bearer k' } }),
+    /refusing direct external request/,
+  );
+  assert.equal(calls.length, 0);
 });
 
 test('stop with clearLocal removes state and notifies reset', async (t) => {

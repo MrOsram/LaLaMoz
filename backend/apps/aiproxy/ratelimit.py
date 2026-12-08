@@ -187,6 +187,47 @@ def check_tts_ip(request) -> JsonResponse | None:
     )
 
 
+
+def check_stt_ip(request) -> JsonResponse | None:
+    """سهمیهٔ مستقل STT خودمیزبان؛ برای محافظت از CPU و صف Whisper."""
+    _maybe_cleanup()
+    ip = client_ip(request)
+    resp = _minute_check(
+        f"stt:min:{ip}",
+        int(getattr(settings, "AI_STT_RATE_LIMIT_PER_MINUTE", 12)),
+        ip,
+        code="stt_rate_limited",
+        detail="درخواست‌های تشخیص گفتار این آدرس در این دقیقه تمام شده است.",
+    )
+    if resp:
+        return resp
+    resp = _day_check(
+        f"stt:day:{ip}",
+        int(getattr(settings, "AI_STT_RATE_LIMIT_PER_DAY", 100)),
+        ip,
+        code="stt_daily_limit",
+        detail="سهمیهٔ روزانهٔ تشخیص گفتار این آدرس تمام شده است.",
+    )
+    if resp:
+        return resp
+    resp = _minute_check(
+        "stt:gmin",
+        int(getattr(settings, "AI_STT_GLOBAL_MINUTE_LIMIT", 30)),
+        ip="stt-global",
+        code="stt_capacity",
+        detail="ظرفیت پردازش Whisper محلی پر است؛ کمی بعد دوباره تلاش کن.",
+    )
+    if resp:
+        return resp
+    return _day_check(
+        "stt:gday",
+        int(getattr(settings, "AI_STT_GLOBAL_DAILY_LIMIT", 250)),
+        ip="stt-global",
+        code="stt_capacity",
+        detail="سهمیهٔ روزانهٔ Whisper محلی VPS تمام شده است.",
+    )
+
+
 def check_global(*, uses_server_key: bool) -> JsonResponse | None:
     """سقف سراسری سرور — مستقل از IP، فقط برای مصرف‌کنندهٔ کلید سرور."""
     if not uses_server_key:
