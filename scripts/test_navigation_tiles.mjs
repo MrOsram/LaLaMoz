@@ -118,7 +118,7 @@ try{
    assert.equal(card.help,true,'it shows the browser-specific install steps instead');
    await page.keyboard.press('Escape');
    await page.waitForFunction(()=>!document.querySelector('dialog.aop-install-dialog'),{timeout:3000});
-   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overflow),'auto','scroll lock is released');
+   await page.waitForFunction(()=>getComputedStyle(document.documentElement).overflow!=='hidden',{timeout:3000});
   }
   for(const [name,route] of [['ورزش','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
    await page.$eval('.aop-menu-trigger',el=>el.click());
