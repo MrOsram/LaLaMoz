@@ -65,7 +65,7 @@ test('۵ · هیچ font-size زیر ۱۲px در CSS‌ها نمانده', () => 
   }
 });
 test('۵ · هیچ font-size زیر 0.75rem در CSS و آنبوردینگ نمانده', () => {
-  for (const txt of [css, rux, entry]) {
+  for (const txt of [css, rux, onboardingCss, entry]) {
     const bad = [...txt.matchAll(/font-size\s*:\s*(0?\.)(\d+)rem/g)]
       .filter((m) => parseFloat('0.' + m[2]) < 0.75);
     assert.equal(bad.length, 0, bad.map((m) => m[0]).join(', '));
@@ -147,7 +147,8 @@ test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن 
 test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کرد و مسیر خنثی pace و target را ندارد', () => {
   assert.match(entry, /btnSkip\.textContent = name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
-  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; beginOptionalSetup\(\); \}/);
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}\s*openOptionalGate\(\);/);
+  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\)/);
 });
 test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و ورود خودکار طبق مشخصات نسخهٔ ۳ است', () => {
   // نسخهٔ ۳: بدون کنترل بومی (توقف/بزرگ‌کردن) و بدون PiP — الزام صاحب محصول

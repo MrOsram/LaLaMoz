@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-nGDYrP5P93J612wr/9ii+okdhBb7X5YK3AQwqMtapBU=' 'sha256-aboHRX/RcqcUrmMVqCE2DQHHoJHiTnwhyId34UlMlNM=' 'sha256-DyFWg/hxSUvEq2bwUqs5gkcs+NlNI3v3k6Q1plgWnD8=' 'sha256-LJceAAzliATCPbIpkhMun79Msw0mI2GCKCHuElnBt/s=' 'sha256-elkLdby6F5AD5Ze4ESVZeo410+suWj6OFpSy3wvGToc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-Lwy0+MMGNROHXJTE5ljnDhC0LmXo7tIEqV3u2cdUHlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -172,12 +172,13 @@
   /* بدون fill-mode بعد از پایان انیمیشن: transform باقی‌مانده، position:fixed
      را به خودِ صفحه قید می‌کند و نوار دکمه را می‌برد زیر نوار بالا */
   .screen.active{display:flex;animation:rise .4s var(--ease) backwards}
-  @keyframes rise{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes rise{0%{opacity:0}to{opacity:1}}
   /* ورود پلکانی ملایم آیتم‌های شبکه‌ای — بدون وابستگی (الهام از motion-primitives)،
      با prefers-reduced-motion در همان قاعدهٔ سراسری بالا خنثی می‌شود. */
-  @keyframes riseSm{0%{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes riseSm{0%{opacity:0}to{opacity:1}}
   @keyframes selectPop{0%{transform:scale(.985)}60%{transform:scale(1.01)}to{transform:none}}
   .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*{animation:riseSm .4s var(--ease) backwards}
+  .screen.active.is-settled,.screen.active.is-settled :is(.card-grid,.opt-grid,.chips,.goal-list)>*{animation:none!important}
   .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(2){animation-delay:.05s}
   .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(3){animation-delay:.1s}
   .screen.active :is(.card-grid,.opt-grid,.chips,.goal-list)>*:nth-child(4){animation-delay:.15s}
@@ -561,7 +562,7 @@
   .path-time span{direction:rtl}
   /* ارتفاع ثابت + overflow:hidden دُنبالهٔ حروف فارسی (ی/ن/ج) را نصفه می‌برید — line-height جای کافی می‌دهد */
   .path-caption{min-height:1.6em;overflow:hidden;color:var(--mute);font-size:.75rem;line-height:1.6;white-space:nowrap;text-overflow:ellipsis}
-  .pace-kg{direction:ltr;background:rgba(var(--blue-rgb),.14);border:1px solid rgba(var(--blue-rgb),.45);color:var(--ink);font-size:.75rem;font-weight:800;padding:4px 12px;white-space:nowrap;font-family:var(--font-tech);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+  .pace-kg{direction:ltr;background:rgba(var(--blue-rgb),.14);border:1px solid rgba(var(--blue-rgb),.45);color:var(--ink);font-size:.75rem;font-weight:800;padding:4px 10px;white-space:nowrap;font-family:var(--font-tech);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
   /* نشان «پیشنهاد» در گوشهٔ کارت، هم‌راستا با خط عنوان — نه شناور روی حاشیه */
   /* نشان «پیشنهاد» یک ردیف مستقل بالای کارت می‌گیرد تا نه با تیک و نه با عنوان برخورد کند */
   .pace-card:has(.reco){flex-wrap:wrap;row-gap:10px}
@@ -569,8 +570,10 @@
   .reco{background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.5);
     color:var(--accent);font-size:12px;font-weight:800;padding:2px 10px;line-height:1.8;
     clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
-  .pace-card{flex-wrap:wrap;row-gap:8px;margin-top:6px;padding-top:18px}
-  .pace-card .g-txt{flex:1 1 150px}
+  .pace-card{flex-wrap:wrap;row-gap:8px;gap:10px;margin-top:6px;padding:14px 16px;padding-inline-end:48px}
+  .pace-card .g-txt{flex:1 1 110px}
+  .pace-card .check{top:50%;inset-inline-end:12px;transform:translateY(-50%) scale(.6)}
+  .pace-card.selected .check{transform:translateY(-50%) scale(1)}
 
   .target-info{display:grid;grid-template-columns:1fr;gap:8px;margin:16px auto 0;width:100%;max-width:none}
   /* هر چیپ: برچسب و مقدار در یک ردیف، سه چیپ یک عرض — بدون شکست وسط عبارت */
@@ -643,10 +646,8 @@
      margin-top لیست و margin-bottom پیش‌نمایش auto دوم و سوم می‌ساخت و Δ را به ۸۳ می‌رساند. */
 
   [data-screen="pace"] .goal-list{margin-block:auto 0!important}
-  [data-screen="target"] .stepper-row{margin-top:auto!important}
-  [data-screen="target"] .target-info{margin-bottom:auto}
-  [data-screen="target"]:has(.warn-chip.show) .target-info{margin-bottom:0}
-  [data-screen="target"] .warn-chip.show{margin-bottom:auto}
+  [data-screen="target"] .target-info{margin-bottom:0}
+  [data-screen="target"] .warn-chip.show{margin-bottom:0}
   [data-screen="name"] .identity-name-field{margin-block:auto 0}
   [data-screen="diet"] .sec-lbl:first-of-type{margin-top:0}
   [data-screen="work"] .sec-lbl:first-of-type,[data-screen="mind"] .sec-lbl:first-of-type,[data-screen="rest"] .sec-lbl:first-of-type,[data-screen="habits"] .sec-lbl:first-of-type,[data-screen="social"] .sec-lbl:first-of-type{margin-top:0}
@@ -756,7 +757,7 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=9" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=10" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=3" />
@@ -1012,7 +1013,7 @@ screensEl.innerHTML = `
 <!-- ۱. جنسیت -->
 <section class="screen" data-screen="gender">
   <div class="q-head">
-    <h1 class="q-title">جنسیتت چیه؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">جنسیتت چیه<span class="accent">؟</span></h1>
     <p class="q-sub">جنسیتت رو برای برنامهٔ شخصی‌تر انتخاب کن.</p>
   </div>
   <div class="card-grid grid-2 gender-grid">
@@ -1122,7 +1123,7 @@ screensEl.innerHTML = `
 <!-- ۶. سبک غذایی -->
 <section class="screen" data-screen="diet">
   <div class="q-head">
-    <h1 class="q-title">ترجیح غذایی‌ات چیه؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">ترجیح غذایی‌ات چیه<span class="accent">؟</span></h1>
     <p class="q-sub">پیشنهادها دقیق‌تر می‌شن؛ از اینجا به بعد اختیاریه و هر بخش را می‌تونی رد کنی.</p>
   </div>
   <div class="opt-section">
@@ -1140,7 +1141,7 @@ screensEl.innerHTML = `
 <!-- ۶ب. کار و پول -->
 <section class="screen" data-screen="work">
   <div class="q-head">
-    <h1 class="q-title">کار و درآمد؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">کار و درآمد<span class="accent">؟</span></h1>
     <p class="q-sub">کار و پول هم بخشی از زندگی توئه.</p>
   </div>
   <div class="opt-section">
@@ -1158,7 +1159,7 @@ screensEl.innerHTML = `
 <!-- ۶پ. ذهن و یادگیری -->
 <section class="screen" data-screen="mind">
   <div class="q-head">
-    <h1 class="q-title">چی یاد بگیری؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">چی یاد بگیری<span class="accent">؟</span></h1>
     <p class="q-sub">مهارت‌های تازه، به رشدت کمک می‌کنن.</p>
   </div>
   <div class="opt-section">
@@ -1205,7 +1206,7 @@ screensEl.innerHTML = `
 <!-- ۶ث. عادت‌ها -->
 <section class="screen" data-screen="habits">
   <div class="q-head">
-    <h1 class="q-title">چه عادت‌هایی؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">چه عادت‌هایی<span class="accent">؟</span></h1>
     <p class="q-sub">عادت‌های روزانه، ماموریت‌هات رو می‌سازن.</p>
   </div>
   <div class="opt-section">
@@ -1259,7 +1260,7 @@ screensEl.innerHTML = `
 <!-- ۸. سرعت -->
 <section class="screen" data-screen="pace">
   <div class="q-head">
-    <h1 class="q-title" id="paceTitle">سرعت تغییر؟<span class="accent">؟</span></h1>
+    <h1 class="q-title" id="paceTitle">سرعت تغییر<span class="accent">؟</span></h1>
     <p class="q-sub" id="paceSub"></p>
   </div>
   <div class="goal-list" id="paceList" style="margin-top:6px"></div>
@@ -1269,7 +1270,7 @@ screensEl.innerHTML = `
 <!-- ۹. وزن هدف -->
 <section class="screen" data-screen="target">
   <div class="q-head">
-    <h1 class="q-title">وزن هدفت چقدره؟<span class="accent">؟</span></h1>
+    <h1 class="q-title">وزن هدفت چقدره<span class="accent">؟</span></h1>
     <p class="q-sub" id="targetSub"></p>
   </div>
   <div class="stepper-row" style="margin-top:18px">
@@ -1455,7 +1456,7 @@ function paintProgress(name) {
 const NOBAR = ["welcome", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
-const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
+const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
 let current = null, trail = [];
 const enterHooks = {};
 
@@ -1463,10 +1464,12 @@ function go(name, opts = {}) {
   const { push = true } = opts;
   if (current === name) return;
   if (push && current && !["welcome", "done"].includes(current)) trail.push(current);
-  if (current) scr(current).classList.remove("active");
+  if (current) { const prev = scr(current); prev.classList.remove("active", "is-settled"); }
   current = name; S.step = name; save();
   const el = scr(name);
+  el.classList.remove("is-settled");
   el.classList.add("active");
+  setTimeout(() => { if (current === name) el.classList.add("is-settled"); }, 420);
   window.scrollTo(0, 0);
   topbar.classList.toggle("hidden", NOBAR.includes(name));
   btnSkip.classList.toggle("hidden", !SKIPPABLE[name]);
@@ -1865,7 +1868,7 @@ function showBodyConfirm() {
   bodyConfirmEl.classList.remove("is-error");
   bodyConfirmChk.checked = false;
   bodyConfirmMsg.textContent = "این مقدارها هنوز تأیید نشدن: " + list.join("، ") +
-    "برنامهٔ کالری بر پایهٔ همین مقدارهاست؛ تغییرشون بده یا تأییدشون کن.";
+    ". برنامهٔ کالری بر پایهٔ همین مقدارهاست؛ تغییرشون بده یا تأییدشون کن.";
   bodyConfirmChk.focus({ preventScroll: true });
 }
 $("#nextWeight").addEventListener("click", () => {
@@ -2190,12 +2193,13 @@ btnSkip.addEventListener("click", () => {
     if (accountReady()) go("done");
     else go("name");
   } else if (current === "pace") {
+    S.pace = S.pace || "mid";
+    save();
     go("target");
   } else if (current === "target") {
     if (S.optionalStarted) go("diet");
     else openOptionalGate();
-  } else if (current === "name") finishOnboarding();
-  else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
+  } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
 /* =============== Calculation =============== */
@@ -2582,6 +2586,7 @@ function initFromHash() {
   go(step, { push: false });
   return true;
 }
+window.addEventListener("hashchange", () => { if (AOP_LOCAL_DEMO) initFromHash(); });
 function boot() {
   restoreUI();
   if (initFromHash()) return;
@@ -2666,10 +2671,6 @@ function applyTier(t, s) {
   appEl.dataset.fit = String(t);
   s.classList.remove("is-long");
   if (REFLOW[current]) { try { REFLOW[current](); } catch (e) {} }
-  /* Flush واقعی استایل: خواندنِ صرفاً layout (offsetHeight) داخل همان تسک،
-     cascade وابسته به data-fit را تازه نمی‌کرد و اندازهٔ «کهنهٔ» پلهٔ قبلی
-     سنجیده می‌شد (پلهٔ ۰ِ غلط + پرش چیدمان بعد از tap). toggle نمایش،
-     recalc کامل را در همان تسک وادار می‌کند؛ قبل از paint است، پس چشمک نمی‌زند. */
   const prevDisplay = s.style.display;
   s.style.display = "none";
   void s.offsetHeight;

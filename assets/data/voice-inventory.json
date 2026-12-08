@@ -212,6 +212,12 @@
       ]
     },
     {
+      "text": ". برنامهٔ کالری بر پایهٔ همین مقدارهاست؛ تغییرشون بده یا تأییدشون کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": ". تصمیم با شماست.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -1339,6 +1345,12 @@
       ]
     },
     {
+      "text": "انتخاب مسیر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "انتخاب نمودارها",
       "sources": [
         "assets/js/app.js"
@@ -2313,12 +2325,6 @@
       "text": "برنامهٔ سالانه",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "برنامهٔ کالری بر پایهٔ همین مقدارهاست؛ تغییرشون بده یا تأییدشون کن.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
