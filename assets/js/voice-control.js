@@ -322,7 +322,7 @@ function beginDictation(el){
      کلیک دوم می‌گفت به‌جای نوشتن در کادر، فرمان سایت حساب می‌شد. */
   dictationState(el,'میکروفون روشن می‌شود؛ دیکته به‌محض آماده‌شدن شنیدن، در همین کادر شروع می‌شود.');
   window.dispatchEvent(new CustomEvent('aop:voice-open',{detail:{forDictation:true}}));
-  if(active)return; /* روی «شنیدن» رفت؛ ادامه در onstart */
+  if(active||!consent.hidden)return; /* شنیدن فعال شد یا منتظر رضایت صریح میکروفون هستیم. */
   clearTimeout(dictationArmTimer);dictationArmTimer=0;
   endDictation(manualMode?'تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.':'میکروفون فعال نشد؛ دوباره دکمهٔ دیکته را بزنید.');
 }
