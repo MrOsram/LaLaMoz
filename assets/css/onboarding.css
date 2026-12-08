@@ -283,6 +283,15 @@ body[data-aop-shell="entry"] .identity-name-field input {
   font-size: 16px;
 }
 
+/* نام و شمارهٔ حساب زیر هم و فشرده؛ هیچ‌کدام زیر ۴۴px لمس نمی‌شوند. */
+body[data-aop-shell="entry"] .screen[data-screen="name"] .field + .field {
+  margin-block-start: 10px;
+}
+body[data-aop-shell="entry"] .screen[data-screen="name"] .field label span {
+  color: #8aa0bf;
+  font-weight: 500;
+}
+
 body[data-aop-shell="entry"] .field-hint {
   margin-block-start: 6px;
   color: #a8b6ca;

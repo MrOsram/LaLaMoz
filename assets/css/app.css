@@ -4052,6 +4052,7 @@ header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{o
   gap: 8px;
   margin-bottom: 18px;
 }
+.aop-auth-tabs[hidden] { display: none; }
 .aop-auth-tab {
   min-height: 46px;
   border: 1px solid rgba(var(--line-deep-rgb, 148, 163, 184), 0.7);

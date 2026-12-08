@@ -15,8 +15,12 @@ The **frontend** has no build step, no framework tooling, and no new runtime dep
 it stays Vanilla HTML/CSS/JS (the bundled React app inside `app.js` is untouched).
 The **backend** (`backend/`) is Django 5.2 + DRF + PostgreSQL, served by Gunicorn behind Nginx.
 Frontend connects via `assets/js/api-client.js`, `backend-sync.js`, `account-sync.js` (Session + CSRF).
-There is **no login/register modal and no account chip**: signup == onboarding (`aop-entry.html`),
-and `account-sync.js` only resumes sync when a session cookie already exists.
+**Signing in requires an account** (2026-12-08): the dashboard shell asks for one through
+`assets/js/auth-ui.js` when `/api/v1/auth/me/` says there is no session (it stays inert until the
+session exists; a backend-less/static host is never locked). **Signup == onboarding**
+(`aop-entry.html`): name + mobile number → `POST /api/v1/auth/login-phone/`, which creates the
+account on first use and re-attaches the session afterwards. There is **no password field, no
+one-time-code/SMS step and no account chip**, and none may be added to the UI.
 See `docs/backend/` for architecture, API, deployment, security and test reports.
 
 ## Hard constraints (violating these = broken deliverable)

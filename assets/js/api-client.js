@@ -164,6 +164,11 @@
       return request('auth/login/', { method: 'POST', body: payload, skipAuthEvents: true })
         .then(function (res) { csrfToken = null; return res; });
     },
+    /* ورود/ساخت حساب با نام + شماره (بدون رمز، بدون کد یک‌بارمصرف). */
+    loginByPhone: function (payload) {
+      return request('auth/login-phone/', { method: 'POST', body: payload, skipAuthEvents: true })
+        .then(function (res) { csrfToken = null; return res; });
+    },
     logout: function () { return request('auth/logout/', { method: 'POST' }); },
     me: function () { return request('auth/me/', { skipAuthEvents: true }); },
     updateMe: function (payload) { return request('auth/me/', { method: 'PATCH', body: payload }); },
