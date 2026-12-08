@@ -206,7 +206,19 @@ try {
   await page.evaluate(() => document.querySelector('.vc-close')?.click());
   await page.waitForFunction(() => !document.querySelector('.vc-panel')?.open && !!window.AOPControlState?.voice);
   await speak('جعبه جادویی');
-  await page.waitForSelector('.aop-magic-cell.is-open');
+  await page.waitForFunction(() => !!document.querySelector('.aop-magic-cell.is-open'), { timeout: 8000 }).catch(async () => {
+    const state = await page.evaluate(() => ({
+      hash: location.hash,
+      appRoute: window.AOP?.route || null,
+      magicboxMounted: !!document.querySelector('.aop-route-magicbox'),
+      openCell: !!document.querySelector('.aop-magic-cell.is-open'),
+      voiceMessage: window.AOPControlState?.voiceMessage || '',
+      dialogs: [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+        .filter(e => !e.closest('[hidden],[inert]') && e.getClientRects().length)
+        .map(e => ({ className: e.className, text: (e.textContent || '').slice(0, 100) })),
+    }));
+    throw new Error('Voice route did not open magic box: ' + JSON.stringify(state));
+  });
   await speak('آینده نگری');
   await page.waitForSelector('.aop-fs-page');
   await page.evaluate(()=>document.querySelector('#aop-fs-instruction').focus());
