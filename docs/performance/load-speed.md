@@ -22,7 +22,7 @@ node scripts/test_fast_load_runtime.mjs  # اجرای واقعی warm-up و high
 | صفحهٔ نشستن بازی (landing) | پیکربندی‌ها بعد از **~940 KB JS** (three 535KB + بازی 404KB) | پیش‌بارگذاری موازی `modulepreload` + کش سرویس‌ورکر (stale-while-revalidate) | `test_fast_load` |
 | تصویرهای ماسکوت قدم/وزن | از اولین رنگ دانلود می‌شدند | `loading="lazy"` — لحظه‌ای که به آن مرحله رسیدی | `test_fast_load` |
 | دادهٔ تمرین در صفحهٔ تمرین | `<script>` ۷۲KB gzip **+ کامپایل و اجرای ۱۷۲KB به‌عنوان کد** | `fetch` + `JSON.parse` — همان ۲۸KB gzip، بدون کامپایل؛ فقط یک‌بار و مشترک بین مصرف‌کننده‌ها | `test_sharded_anims` |
-| ویدئوی پایان آنبوردینگ | دانلود فقط وقتی باید پخش شود | warm-up در زمان بیکاری، با احترام به saveData/2g | `test_fast_load_runtime` |
+| ویدئوی پایان آنبوردینگ | `<video preload="auto">` از همان اول دانلود می‌شد | بدون تغییر: همان `preload="auto"` کافی است و warm-up جداگانه حذف شد تا دانلود دوباره نشود | `test_fast_load_runtime` |
 | جشن اولین لیوان آب / دو مأموریت | شروع دانلود وقتی پرده سیاه بالا آمده بود | warm-up زمان بیکاری، یک‌بار، بدون تغییر فایل | `test_fast_load_runtime` |
 
 جمع صفحهٔ اول دقیقاً اندازه‌گیری شده (`scripts/measure_load.py`، هر دو درخت با
@@ -69,10 +69,10 @@ node scripts/test_fast_load_runtime.mjs  # اجرای واقعی warm-up و high
 |---|---|
 | `assets/data/workout-lottie/index.js` + `shard-1..6.js` | همان ۱۳۳ انیمیشن، بر اساس ترتیب واقعی حرکت در برنامه‌ها تقسیم‌شده تا هر روز تمرین به کمترین shard بخورد (هر shard ~1.12MB خام / ۱۳۴–۱۵۳KB gzip) |
 | `assets/data/workout-lottie/manifest.json` | اثر انگشت sha256 هر انیمیشن — اثبات نبود افت کیفیت |
-| `assets/js/aop-idle-warmup.js` | warm-up ویدئوی آنبوردینگ + هستهٔ تمرین در زمان بیکاری |
+| `assets/js/aop-idle-warmup.js` | warm-up هستهٔ تمرین در زمان بیکاری + نگه‌داشتن یک نسخهٔ parse‌شده برای اولین فریم داشبورد |
 | `assets/js/aop-workout.js` (`warmWorkoutAnimations`) | shardهای همان برنامهٔ کاربر را سریال و بی‌صدا گرم می‌کند؛ با اولین تقاضای واقعی متوقف می‌شود |
 | `assets/images/parts/*.webp` | ۱۴ تصویر بخش تمرین به‌جای base64 |
-| `assets/js/aop-idle-warmup.js` | warm-up ویدئوی آنبوردینگ + هستهٔ تمرین در زمان بیکاری |
+| `assets/js/aop-idle-warmup.js` | warm-up هستهٔ تمرین در زمان بیکاری + نگه‌داشتن یک نسخهٔ parse‌شده برای اولین فریم داشبورد |
 | `scripts/perf_externalize_workout_images.mjs` | بازتولید تصویرهای جدا (idempotent) |
 | `scripts/perf_shard_workout_lottie.mjs` | بازتولید shardها + چاپ `LOTTIE_DATA_VERSION` |
 | `scripts/measure_load.py` | اندازه‌گیری واقعی بار اول |
