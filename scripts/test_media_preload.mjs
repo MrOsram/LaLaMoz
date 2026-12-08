@@ -7,13 +7,19 @@
    - Save-Data / 2g فقط عکس‌ها را می‌گیرند.
    - هیچ عنصر DOM ساخته نمی‌شود و localStorage فقط خوانده می‌شود، هرگز نوشته نمی‌شود. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const source = readFileSync(join(ROOT, 'assets/js/media-preload.js'), 'utf8');
+
+// موسیقی Crusader باید کنار ویدئوها گرم شود؛ فایل فشرده‌شده (opus) و سبک است
+const musicPath = join(ROOT, 'S.opus');
+assert.ok(existsSync(musicPath), 'S.opus must exist at repository root');
+const musicSize = statSync(musicPath).size;
+assert.ok(musicSize > 500_000 && musicSize < 3_600_000, `S.opus must stay small (got ${musicSize} B)`);
 
 const IMAGES = [
   './assets/images/aop-male.webp?v=8',
@@ -26,6 +32,7 @@ const IMAGES = [
 const ONBOARDING_VIDEO = './VID_20261201_113305_613.mp4';
 const WATER_VIDEO = './WATER.mp4';
 const QUEST_VIDEO = './VID_20261202_192047_882.mp4';
+const MUSIC = './S.opus';
 
 function flush() {
   return new Promise((r) => setImmediate(r));
@@ -96,13 +103,14 @@ async function runModule(env = {}) {
   assert.ok(urls.includes(ONBOARDING_VIDEO), 'onboarding video should warm for a fresh profile');
   assert.ok(urls.includes(WATER_VIDEO));
   assert.ok(urls.includes(QUEST_VIDEO));
-  assert.equal(calls.length, IMAGES.length + 3);
+  assert.ok(urls.includes(MUSIC), 'music should warm for a fresh profile');
+  assert.equal(calls.length, IMAGES.length + 4);
   for (const c of calls) {
     assert.equal(c.init.cache, 'force-cache');
     assert.equal(c.init.credentials, 'same-origin');
   }
   assert.equal(storageWrites.length, 0, 'storage must remain read-only');
-  assert.ok(AopMediaPreload && Array.isArray(AopMediaPreload.urls) && AopMediaPreload.urls.length === IMAGES.length + 3);
+  assert.ok(AopMediaPreload && Array.isArray(AopMediaPreload.urls) && AopMediaPreload.urls.length === IMAGES.length + 4);
 }
 
 // ── ۲) پاداش‌هایی که دیده شده‌اند دوباره دانلود نمی‌شوند ──
@@ -111,7 +119,7 @@ async function runModule(env = {}) {
   const urls = calls.map((c) => c.url);
   assert.ok(!urls.includes(WATER_VIDEO));
   assert.ok(!urls.includes(QUEST_VIDEO));
-  assert.equal(calls.length, IMAGES.length + 1); // فقط ویدئوی آنبوردینگ
+  assert.equal(calls.length, IMAGES.length + 2); // ویدئوی آنبوردینگ + موسیقی
 }
 
 // ── ۳) کاربر onboarded: ویدئوی آنبوردینگ لازم نیست ──
@@ -120,7 +128,7 @@ async function runModule(env = {}) {
   const urls = calls.map((c) => c.url);
   assert.ok(!urls.includes(ONBOARDING_VIDEO));
   assert.ok(urls.includes(WATER_VIDEO) && urls.includes(QUEST_VIDEO));
-  assert.equal(calls.length, IMAGES.length + 2);
+  assert.equal(calls.length, IMAGES.length + 3);
 }
 
 // ── ۴) خودِ صفحهٔ آنبوردینگ: ویدئو عنصر <video preload=auto> دارد؛ دانلود دوم ممنوع ──
@@ -128,7 +136,7 @@ async function runModule(env = {}) {
   const { calls } = await runModule({ elements: { onboardingVideo: { id: 'onboardingVideo' } } });
   const urls = calls.map((c) => c.url);
   assert.ok(!urls.includes(ONBOARDING_VIDEO));
-  assert.equal(calls.length, IMAGES.length + 2);
+  assert.equal(calls.length, IMAGES.length + 3);
 }
 
 // ── ۵) Save-Data / شبکهٔ 2g: فقط عکس‌ها (ویدئو نه) ──
@@ -136,6 +144,7 @@ for (const connection of [{ saveData: true }, { effectiveType: '2g' }, { effecti
   const { calls } = await runModule({ connection });
   const urls = calls.map((c) => c.url);
   assert.ok(!urls.some((u) => u.endsWith('.mp4')), 'videos must be skipped on constrained networks');
+  assert.ok(!urls.some((u) => u.endsWith('.opus')), 'music must be skipped on constrained networks');
   assert.equal(calls.length, IMAGES.length);
 }
 

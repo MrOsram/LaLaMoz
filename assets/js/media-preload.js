@@ -1,15 +1,17 @@
 /* Background media warm-up — silent, cache-only.
  *
- * From the moment the user enters the site (both entry pages), the photos and
- * videos the app will need are fetched in the background with the user's own
- * connection so they are already in the browser HTTP cache when playback or
- * display happens. Nothing is shown, announced, played, or saved anywhere:
- * no <a download>, no blob URL handed to the OS, no gallery / downloads /
- * localStorage copy — the response body is drained and discarded, only the
- * ordinary HTTP cache keeps the bytes for the next <img>/<video> use.
+ * From the moment the user enters the site (both entry pages), the photos,
+ * videos and music the app will need are fetched in the background with the
+ * user's own connection so they are already in the browser HTTP cache when
+ * playback or display happens. Nothing is shown, announced, played, or saved
+ * anywhere: no <a download>, no blob URL handed to the OS, no gallery /
+ * downloads / localStorage copy — the response body is drained and discarded,
+ * only the ordinary HTTP cache keeps the bytes for the next <img>/<video>/
+ * <audio> use. Repeat visits reuse that same cached copy (`force-cache`), so
+ * each file is fetched over the network only once.
  *
  * - Starts after `load` + idle (never competes with first paint / bundle).
- * - One item at a time, low priority, `cache: 'force-cache'`.
+ * - One item at a time, low priority, `cache: 'force-cache'` (network fetch happens once).
  * - Already-played reward videos and the onboarding clip for onboarded users
  *   are skipped; `Save-Data` / 2G connections get photos only.
  * - Failures are silent and never break the page.
@@ -25,6 +27,9 @@
     './assets/images/icon-512.png?v=17',
     './assets/images/apple-touch-icon.png?v=17'
   ];
+  var AUDIO = [
+    './S.opus'
+  ];
   var VIDEOS = [
     { url: './VID_20261201_113305_613.mp4', skip: 'onboarding' },
     { url: './WATER.mp4', skip: 'water' },
@@ -32,7 +37,8 @@
   ];
 
   var LIST = IMAGES.map(function (url) { return { url: url, type: 'image' }; })
-    .concat(VIDEOS.map(function (v) { return { url: v.url, type: 'video', skip: v.skip }; }));
+    .concat(VIDEOS.map(function (v) { return { url: v.url, type: 'video', skip: v.skip }; }))
+    .concat(AUDIO.map(function (url) { return { url: url, type: 'audio' }; }));
 
   var started = false;
   var running = false;
@@ -68,7 +74,7 @@
     try { return window.navigator && window.navigator.connection; } catch (_) { return null; }
   }
 
-  function videosWanted() {
+  function mediaWanted() {
     var c = connection();
     if (c && c.saveData) return false;
     var t = c && c.effectiveType;
@@ -93,11 +99,11 @@
   function run() {
     if (running) return Promise.resolve();
     running = true;
-    var wantVideos = videosWanted();
+    var wantHeavy = mediaWanted();
     var chain = Promise.resolve();
     LIST.forEach(function (item) {
       chain = chain.then(function () {
-        if (item.type === 'video' && !wantVideos) return null;
+        if ((item.type === 'video' || item.type === 'audio') && !wantHeavy) return null;
         if (shouldSkip(item)) return null;
         return fetchOne(item.url);
       });
