@@ -318,5 +318,12 @@ jobs:
           echo "cert_files=$(ls /etc/letsencrypt/live/ 2>/dev/null | tr '\n' ',' || echo none)"
           OUT2=$(journalctl -u aop-gunicorn --since '-12 hours' --no-pager 2>/dev/null | grep -cE '" (4[0-9][0-9]|5[0-9][0-9]) ')
           echo "gunicorn_4xx5xx_12h=${OUT2:-unreadable}"
-          echo "::notice title=diag-vps-layer::ipv6_global=$(ip -6 addr show scope global 2>/dev/null | grep -c inet6 || echo0) mtu=$(ip link show 2>/dev/null | grep -oE 'mtu [0-9]+' | sort -u | tr '\n' ',') ufw=$(head -1 /etc/ufw/ufw.conf 2>/dev/null || echo unreadable) site_conf=$(test -r /etc/nginx/sites-available/aop.conf && echo readable || echo no) nginx=$(systemctl is-active nginx 2>/dev/null) gunicorn=$(systemctl is-active aop-gunicorn 2>/dev/null) err12h=${OUT2:-na}"
+          echo "::notice title=diag-vps-layer::ipv6_global=$(ip -6 addr show scope global 2>/dev/null | grep -c inet6 || echo0) mtu=$(ip link show 2>/dev/null | grep -oE 'mtu [0-9]+' | sort -u | tr '\n' ',') ufw=$(grep -E '^ENABLED=' /etc/ufw/ufw.conf 2>/dev/null || echo unreadable) site_conf=$(test -r /etc/nginx/sites-available/aop.conf && echo readable || echo no) nginx=$(systemctl is-active nginx 2>/dev/null) gunicorn=$(systemctl is-active aop-gunicorn 2>/dev/null) err12h=${OUT2:-na}"
+          echo "== procs (ps) =="
+          ps aux2>/dev/null | grep -E "nginx: worker|gunicorn" | grep -v grep | head -4 | awk '{print $11,$12,$13}' | tr '\n' '|'
+          echo
+          echo "== TLS1.3 explicit =="
+          T13=$(echo | timeout 12 openssl s_client -connect lalamoz.ir:443 -servername lalamoz.ir -tls1_3 2>&1 | grep -E "Protocol *:|Cipher is|alert|no protocols" | head -3 | tr '\n' '|')
+          echo "tls13: ${T13:-empty}"
+          echo "::notice title=diag-followup::tls13=[${T13:-empty}] procs=$(ps aux 2>/dev/null | grep -E 'nginx: worker|gunicorn' | grep -v grep | wc -l) ufw=$(grep -E '^ENABLED=' /etc/ufw/ufw.conf 2>/dev/null || echo na)"
           exit 0
