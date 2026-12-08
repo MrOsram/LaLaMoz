@@ -50,6 +50,12 @@ jobs:
         working-directory: backend
         run: python manage.py test apps -v 2
 
+      - name: ARMAN Persian STT installer and fallback checks
+        run: |
+          bash -n backend/arman_speech/install_vps.sh
+          python3 -m py_compile backend/arman_speech/service.py
+          python3 scripts/test_arman_speech_fallback.py
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
