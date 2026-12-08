@@ -47,7 +47,11 @@ def _ai_model_chain():
     try:
         from apps.aiproxy.keys import default_model_chain
 
-        preferred = getattr(settings, "AI_PREFERRED_MODEL", "") or ""
+        preferred = (
+            getattr(settings, "AI_MODEL", "")
+            or getattr(settings, "AI_PREFERRED_MODEL", "")
+            or ""
+        )
         explicit = list(getattr(settings, "AI_MODEL_FALLBACKS", []) or [])
         chain = ([preferred] if preferred else []) + (explicit or [])
         if not explicit:
@@ -79,7 +83,11 @@ def health(request):
         "auth": "required",
         "ai_proxy": bool(
             settings.AI_PROXY_ENABLED
-            and (getattr(settings, "AI_UPSTREAM_KEYS", []) or settings.AI_UPSTREAM_KEY)
+            and (
+                getattr(settings, "AI_API_KEY", "")
+                or getattr(settings, "AI_UPSTREAM_KEYS", [])
+                or settings.AI_UPSTREAM_KEY
+            )
         ),
         # تعداد کلیدهای استخر و چندتا «گرم» هستند (فقط عدد و ۴ کاراکتر آخر، هرگز کلید کامل)
         "ai_keys": _ai_key_health(),
