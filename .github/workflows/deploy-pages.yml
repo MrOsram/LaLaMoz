@@ -52,11 +52,12 @@ jobs:
         run: |
           echo "node=$(node --version) python=$(python3 --version)"
           rc=0
-          python3 scripts/ux.py check 2>&1 | tee /tmp/ux-check.log || rc=1
+          python3 scripts/ux.py check >/tmp/ux-check.log 2>&1 || rc=1
+          cat /tmp/ux-check.log
           grep '^FAIL' /tmp/ux-check.log | sed 's|^|::error::|' || true
-          grep '^CHECK' /tmp/ux-check.log || true
           python3 scripts/update_voice_inventory.py --check \
-            2>&1 | tee /tmp/inv-check.log || rc=1
+            >/tmp/inv-check.log 2>&1 || rc=1
+          cat /tmp/inv-check.log
           grep stale /tmp/inv-check.log | sed 's|^|::error::|' || true
           exit $rc
 
