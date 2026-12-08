@@ -61,7 +61,7 @@ try{
   await page.setBypassCSP(true);await page.setCacheEnabled(false);await page.setRequestInterception(true);page.on('request',req=>(req.url().includes('/chat/completions')||req.url().startsWith('https://trustseal.enamad.ir/'))?req.abort():req.continue());}
  await newPage();
  const base=`http://127.0.0.1:${server.address().port}`;
- const instrumented=source.replace('views: { FocusWizard','__cacheTest: {ensureLottie, ensureAnimations, lottieCache}, views: { FocusWizard');
+ const instrumented=source.replace('views: { FocusWizard','__cacheTest: {ensureLottie, ensureAnimations, lottieCache, lottieCacheFlush}, views: { FocusWizard');
  assert.notEqual(instrumented,source);
  /* New document. Animation data is only requested by the calls below: the page's
     own idle warm-up covers just the workout dataset, which is not counted here. */
@@ -95,6 +95,9 @@ try{
  const first=await page.evaluate(async()=>{
   const map=await AopWorkout.__cacheTest.ensureLottie();
   if(!map)throw Error('map load failed');
+  /* Writes are fire-and-forget by design; a test that reloads immediately has to
+     wait for them the same way a slow navigation would. */
+  await AopWorkout.__cacheTest.lottieCacheFlush();
   return {count:Object.keys(map).length,sample:JSON.stringify(map[Object.keys(map)[0]])};
  });
  assert(first.count>0);

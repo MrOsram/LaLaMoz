@@ -356,6 +356,19 @@
      animations that are actually about to be displayed are fetched. The animation
      itself is untouched: same frames, same speed, same SVG output. */
   const lottieShards = {};        // shard number -> {id: animation} (or a promise)
+  /* Writes are fire-and-forget so playback never waits on the disk, but they are
+     tracked: a page that navigates away right after the first exercise would
+     otherwise drop the record and force the next visit to download it again. */
+  const lottieWrites = new Set();
+  function writeCache(key, value) {
+    const pending = lottieCache('write', key, value).then(() => true, () => false);
+    lottieWrites.add(pending);
+    pending.then(() => lottieWrites.delete(pending));
+    return pending;
+  }
+  function lottieCacheFlush() {
+    return Promise.all(Array.from(lottieWrites)).then(() => true, () => true);
+  }
   const lottieShardWait = {};     // shard number -> callbacks waiting for it
   const LOTTIE_SHARD_TIMEOUT_MS = 45000;   // one shard, not the 7.7 MB bundle
   let lottieIndexPromise = null;
@@ -381,7 +394,7 @@
         }
         return scriptChunk('./assets/data/workout-lottie/index.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieIndex', () => window.AopWorkoutLottieIndex)
           .then((entries) => {
-            void lottieCache('write', 'index', {entries});
+            void writeCache('index', {entries});
             return entries;
           });
       }).catch((err) => {
@@ -410,7 +423,7 @@
       if (cached) return cached;
       return scriptChunk('./assets/data/workout-lottie/' + name + '.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieShard', () => window.AopWorkoutLottieShard)
         .then((payload) => {
-          void lottieCache('write', name, payload);
+          void writeCache(name, payload);
           return payload;
         });
     }).then((payload) => {
@@ -3215,6 +3228,7 @@
     decoratePlans,
     loadWorkoutData,
     warmWorkoutAnimations,
+    lottieCacheFlush,
     PART_KEYS,
     PART_FA,
     LEVEL_FA,
