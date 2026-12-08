@@ -589,10 +589,98 @@
       });
     }
 
+    async speakLocal(text, item, gen) {
+      const engine = window.AOPTinyAva;
+      if (!engine) return false;
+      this.current = { kind: 'local-loading', cancel: () => engine.cancel() };
+      try {
+        const result = await engine.synthesize(text, { voice: 'parisa', speed: this.rate });
+        if (gen !== this.gen || !result || !result.audio || !result.audio.length) return false;
+        if (this.paused) await this.waitResume(gen);
+        if (gen !== this.gen) return false;
+
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        if (!this.audioCtx) this.audioCtx = new Ctx();
+        const ctx = this.audioCtx;
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (gen !== this.gen) return false;
+
+        const samples = result.audio instanceof Float32Array ? result.audio : new Float32Array(result.audio);
+        const sampleRate = Math.max(8000, Number(result.sampleRate) || 24000);
+        const buffer = ctx.createBuffer(1, samples.length, sampleRate);
+        buffer.copyToChannel(samples, 0);
+
+        return await new Promise((resolve) => {
+          let source = null;
+          let offset = 0;
+          let startedAt = 0;
+          let paused = false;
+          let finished = false;
+
+          const finish = (ok) => {
+            if (finished) return;
+            finished = true;
+            if (this.current === playback) this.current = null;
+            resolve(ok);
+          };
+          const start = () => {
+            if (finished || gen !== this.gen) { finish(false); return; }
+            if (offset >= buffer.duration) { finish(true); return; }
+            try {
+              source = ctx.createBufferSource();
+              source.buffer = buffer;
+              source.connect(ctx.destination);
+              startedAt = ctx.currentTime;
+              source.onended = () => { if (!paused) finish(true); };
+              source.start(0, offset);
+              this.kick(item);
+            } catch (e) {
+              finish(false);
+            }
+          };
+          const playback = {
+            kind: 'webaudio',
+            pause: () => {
+              if (finished || paused || !source) return;
+              paused = true;
+              offset = Math.min(buffer.duration, offset + Math.max(0, ctx.currentTime - startedAt));
+              source.onended = null;
+              try { source.stop(); } catch (e) { /* already stopped */ }
+            },
+            resume: () => {
+              if (finished || !paused) return;
+              paused = false;
+              start();
+            },
+            cancel: () => {
+              if (finished) return;
+              if (source) {
+                source.onended = null;
+                try { source.stop(); } catch (e) { /* already stopped */ }
+              }
+              finish(false);
+            }
+          };
+          this.current = playback;
+          start();
+        });
+      } catch (e) {
+        return false;
+      } finally {
+        if (this.current && this.current.kind === 'local-loading') this.current = null;
+      }
+    }
+
     async speakChunk(text, item, gen) {
       if (this.muted) return false;
       let ok = false;
-      if (this.canUseDevice(item.lang)) {
+      /* Persian first goes through the on-device ONNX voice. System and online
+         voices remain fallbacks only when local synthesis is unavailable. */
+      if (item.lang === 'fa' && window.AOPTinyAva) {
+        ok = await this.speakLocal(text, item, gen);
+      }
+      if (!ok && gen === this.gen && this.canUseDevice(item.lang)) {
         ok = await this.speakDevice(text, item, gen);
         /* برخی موتورهای گویا (Chrome/Android) اولین utterance بعد از cancel را بی‌صدا می‌اندازند؛ یک‌بار دیگر */
         if (!ok && gen === this.gen && this._fastFail) {
@@ -604,7 +692,7 @@
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
-          if (typeof notify === 'function') notify(item.lang === 'fa' ? 'صدا پخش نشد. صدای فارسی روی این سیستم نصب نیست؛ متن روی صفحه می‌ماند.' : 'Audio could not be played. Install a voice or check network.', 'err');
+          if (typeof notify === 'function') notify(item.lang === 'fa' ? 'صدای فارسی در دسترس نیست. اتصال، فضای ذخیره‌سازی و مجوز پخش را بررسی کن.' : 'Audio could not be played. Install a voice or check network.', 'err');
         } catch (e) { /* ignore */ }
       }
       return ok;
@@ -736,13 +824,15 @@
     pause() {
       this.paused = true;
       if (HAS_SPEECH) window.speechSynthesis.pause();
-      if (this.current && this.current.audio) this.current.audio.pause();
+      if (this.current && typeof this.current.pause === 'function') this.current.pause();
+      else if (this.current && this.current.audio) this.current.audio.pause();
     }
 
     resume() {
       this.paused = false;
       if (HAS_SPEECH) window.speechSynthesis.resume();
-      if (this.current && this.current.audio) {
+      if (this.current && typeof this.current.resume === 'function') this.current.resume();
+      else if (this.current && this.current.audio) {
         const played = this.current.audio.play();
         if (played && typeof played.catch === 'function') played.catch(() => {});
       }
@@ -2591,6 +2681,17 @@
   /* --------------------------------------------------------- voice panel */
   function TTSPanel({ settings, sample }) {
     const [open, setOpen] = useState(false);
+    const [localVoiceStatus, setLocalVoiceStatus] = useState(() =>
+      window.AOPTinyAva ? window.AOPTinyAva.getStatus() : { state: 'idle', progress: 0, message: 'مدل فارسی هنوز دریافت نشده است.' }
+    );
+    useEffect(() => {
+      const onLocalStatus = (event) => setLocalVoiceStatus(event.detail || window.AOPTinyAva.getStatus());
+      window.addEventListener('aop:tiny-ava-status', onLocalStatus);
+      if (window.AOPTinyAva) {
+        window.AOPTinyAva.checkCache().then(() => setLocalVoiceStatus(window.AOPTinyAva.getStatus()));
+      }
+      return () => window.removeEventListener('aop:tiny-ava-status', onLocalStatus);
+    }, []);
     const lang = settings.ttsLang === 'en' ? 'en' : 'fa';
     const enabled = settings.ttsEnabled !== false;
     const autoPlay = settings.ttsAutoPlay !== false;
@@ -2610,6 +2711,29 @@
       tts.unlock();
       tts.say(VOICE[lang].test, { lang });
     }
+    function prepareLocal() {
+      const local = window.AOPTinyAva;
+      if (!local) {
+        if (typeof notify === 'function') notify('موتور گفتار فارسی محلی بارگذاری نشد؛ صفحه را تازه‌سازی کن.', 'err');
+        return;
+      }
+      tts.unlock();
+      local.load()
+        .then(() => tts.say(VOICE.fa.test, { lang: 'fa' }))
+        .catch((error) => {
+          if (typeof notify === 'function') notify('دریافت موتور فارسی ناموفق بود؛ صدای جایگزین امتحان می‌شود. ' + (error && error.message ? error.message : ''), 'err');
+        });
+    }
+    const localVoiceLabel = localVoiceStatus.state === 'ready'
+      ? 'موتور فارسی روی همین دستگاه آماده است.'
+      : localVoiceStatus.state === 'cached'
+        ? 'مدل قبلاً روی این دستگاه ذخیره شده؛ برای بارگذاری و شنیدن نمونه لمس کن.'
+        : localVoiceStatus.state === 'loading'
+          ? (localVoiceStatus.message || 'در حال دریافت و آماده‌سازی مدل فارسی…') +
+            (Number.isFinite(localVoiceStatus.progress) ? ' · ' + faNum(Math.round(localVoiceStatus.progress * 100)) + '٪' : '')
+          : localVoiceStatus.state === 'error'
+            ? 'بارگذاری محلی موفق نشد؛ صدای نصب‌شدهٔ دستگاه و مسیر جایگزین امتحان می‌شوند.'
+            : (localVoiceStatus.message || 'برای بار اول حدود ۴۶ مگابایت دریافت می‌شود؛ بعد از آن فایل‌های مدل در کش مرورگر می‌مانند.');
     function simulate() {
       if (!sample) return;
       tts.unlock();
@@ -2651,6 +2775,17 @@
                 h('option', { value: 'fa' }, 'فارسی'),
                 h('option', { value: 'en' }, 'English')
               )
+            ),
+            h(
+              'div',
+              { className: 'aw-stack' },
+              h('p', { className: 'aw-note', role: 'status' }, localVoiceLabel),
+              h(Btn, {
+                tone: 'ghost',
+                onClick: prepareLocal,
+                disabled: localVoiceStatus.state === 'loading'
+              }, localVoiceStatus.state === 'ready' ? 'شنیدن نمونهٔ فارسی آفلاین' : 'دریافت و فعال‌سازی صدای فارسی روی دستگاه'),
+              h('p', { className: 'aw-note' }, 'گفتار فارسی با CPU همین دستگاه تولید می‌شود؛ برای دریافت نخستین مدل حدود ۴۶ مگابایت لازم است. Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0.')
             ),
             h(
               'label',
