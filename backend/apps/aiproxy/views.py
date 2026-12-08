@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 import httpx
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
-from django.views.decorators.csrf import csrf_protect
+from django.middleware.csrf import CsrfViewMiddleware
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
@@ -52,6 +52,14 @@ def _secure_ai_base(value: str) -> str:
     except ValueError:
         return ""
     return ""
+
+
+def _public_speech_csrf_rejection(request):
+    """DRF api_view is csrf_exempt by design; explicitly protect anonymous speech POSTs."""
+    django_request = getattr(request, "_request", request)
+    middleware = CsrfViewMiddleware(lambda inner_request: None)
+    middleware.process_request(django_request)
+    return middleware.process_view(django_request, lambda inner_request: None, (), {})
 
 
 def _enforce_persian_language_policy(payload: dict) -> None:
@@ -938,10 +946,13 @@ def chat_completions(request):
 def models(request):
     return _proxy(request, "models", "GET")
 
-@csrf_protect
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def speech_synthesis(request):
+    csrf_response = _public_speech_csrf_rejection(request)
+    if csrf_response is not None:
+        return csrf_response
+
     """تبدیل متن به گفتار با موتور محلی فارسی روی VPS؛ بدون کلید یا سرویس ابری."""
     text = request.data.get("text") if hasattr(request.data, "get") else None
     if not isinstance(text, str) or not text.strip():
@@ -987,10 +998,13 @@ def speech_synthesis(request):
     return response
 
 
-@csrf_protect
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def speech_transcription(request):
+    csrf_response = _public_speech_csrf_rejection(request)
+    if csrf_response is not None:
+        return csrf_response
+
     """تشخیص گفتار فارسی با Whisper خودمیزبان؛ فایل فقط به سرویس localhost می‌رسد."""
     upload = request.FILES.get("audio")
     if upload is None:
