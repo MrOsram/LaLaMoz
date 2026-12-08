@@ -236,12 +236,6 @@
       ]
     },
     {
-      "text": "LaLaMoz رو مثل یه برنامه باز کن؛ برای نصب، درخواست مرورگر رو تأیید کن.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
       "text": "LaLaMoz؛ همراه هوشمند مدیریت زندگی، از هدف‌ها و مهارت‌ها تا سلامت و برنامه‌های روزانه.",
       "sources": [
         "index.html"
@@ -349,6 +343,18 @@
         "aop-entry.html",
         "assets/js/ai-fast-chat.js",
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "؛",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
+      "text": "؟",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -1434,12 +1440,6 @@
       ]
     },
     {
-      "text": "اگه مرورگرت پشتیبانی کنه، می‌تونی LaLaMoz رو به صفحهٔ اصلی اضافه کنی.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
       "text": "ایجاد ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1856,6 +1856,12 @@
       "text": "بازیکن و رشد شخصیت",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "باشه، خودم انجام می‌دهم",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -2433,6 +2439,12 @@
       "text": "برگشت",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "بس کن",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -3021,6 +3033,12 @@
       ]
     },
     {
+      "text": "تشخیص گفتار ناموفق بود؛ دوباره بگو.",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
       "text": "تعادل بین سرعت و ماندگاری",
       "sources": [
         "aop-entry.html"
@@ -3281,6 +3299,12 @@
       ]
     },
     {
+      "text": "تو دستیار فارسی‌زبان و صمیمیِ «لالاموز» هستی. پاسخ را همیشه به فارسی معیار،",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
       "text": "توصیه",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -3321,6 +3345,7 @@
       "sources": [
         "assets/js/app.js",
         "assets/js/voice-commands.js",
+        "assets/js/voice-converse.js",
         "assets/js/voice-vocabulary.js"
       ]
     },
@@ -3347,6 +3372,18 @@
       "text": "توقف پخش صدا",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "توقف گفت‌وگو",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
+      "text": "توقف گفت‌وگو.",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -4398,6 +4435,12 @@
       ]
     },
     {
+      "text": "در حال باز کردن…",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "در حال برآورد ارزش غذایی…",
       "sources": [
         "assets/js/app.js"
@@ -4473,6 +4516,12 @@
       "text": "در دسترس نیست",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "در مرورگر سامسونگ منوی ≡ را باز کن و «Add page to» → «Home screen» را بزن.",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -4576,6 +4625,12 @@
       "text": "دسترسی میکروفون داده نشد؛ از تنظیمات مرورگر اجازه بده.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "دسترسی میکروفون رد شد؛ از تنظیمات مرورگر اجازه بده.",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -5097,6 +5152,12 @@
       ]
     },
     {
+      "text": "روان و نسبتاً کوتاه بنویس (معمولاً ۱ تا ۴ جمله)، مثل دوستی که گوش می‌دهد و همراهی می‌کند.",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
       "text": "روتین",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -5148,12 +5209,6 @@
       "text": "روزه",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روش نصب",
-      "sources": [
-        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -5986,6 +6041,12 @@
       ]
     },
     {
+      "text": "شروع گفت‌وگوی صوتی پیوسته با آرمان",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
       "text": "شریک زندگی",
       "sources": [
         "aop-entry.html"
@@ -6692,6 +6753,12 @@
       ]
     },
     {
+      "text": "فعلاً نه",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "فقط با اقدام خودت؛ برداشت خودکار نداریم",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -6911,6 +6978,12 @@
       "text": "قطع میکروفون",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "قطع کن",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -8025,7 +8098,20 @@
       ]
     },
     {
+      "text": "نصب",
+      "sources": [
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
       "text": "نصب برنامه",
+      "sources": [
+        "assets/js/install-prompt.js",
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "نصب در این مرورگر نیست",
       "sources": [
         "assets/js/install-prompt.js"
       ]
@@ -8970,6 +9056,12 @@
       ]
     },
     {
+      "text": "پاسخ دریافت نشد؛ دوباره بگو.",
+      "sources": [
+        "assets/js/voice-converse.js"
+      ]
+    },
+    {
       "text": "پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
@@ -9097,6 +9189,12 @@
         "assets/js/app.js",
         "assets/js/voice-control.js",
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "پایان گفتگو",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
@@ -9340,7 +9438,7 @@
       ]
     },
     {
-      "text": "پنجرهٔ نصب باز نشد؛ از منوی مرورگر گزینهٔ نصب یا افزودن به صفحهٔ اصلی را انتخاب کن.",
+      "text": "پنجرهٔ نصب باز نشد.",
       "sources": [
         "assets/js/install-prompt.js"
       ]
@@ -10330,6 +10428,12 @@
       "sources": [
         "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "گفت‌وگوی صوتی",
+      "sources": [
+        "assets/js/voice-converse.js"
       ]
     },
     {
