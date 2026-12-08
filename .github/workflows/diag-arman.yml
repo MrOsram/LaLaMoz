@@ -32,25 +32,38 @@ jobs:
           set +e
           OUT=$(ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" -o BatchMode=yes -o ConnectTimeout=15 \
                "$VPS_USER@$VPS_HOST" 'bash -s' 2>&1 <<'REMOTE'
+          echo "==0 path forensics (diag access) =="
+          id
+          umask
+          ls -ld /opt /opt/aop /opt/aop/current /opt/aop/shared 2>&1
+          ls -l /opt/aop/shared/update.log /opt/aop/shared/.env /opt/aop/shared/arman-diag.log 2>&1
+          readlink -f /opt/aop/shared 2>&1
           echo "==1 endpoint unauth (local gunicorn) =="
           curl -s -o /dev/null -w '%{http_code}\n' --max-time 8 -X POST \
             -H 'Content-Type: application/json' -H 'X-Forwarded-Proto: https' \
             -d '{"text":"x"}' http://127.0.0.1:8001/api/v1/arman/message/
           echo "==2 coarena from VPS =="
           curl -s -o /dev/null -w '%{http_code}\n' --max-time 8 https://coarena.ai/api/v1/models
-          echo "==3 brain config =="
-          cd /opt/aop/current/backend 2>/dev/null || cd /opt/aop/current || { echo cd_fail; exit 0; }
-          set -a; . /opt/aop/shared/.env 2>/dev/null; set +a
-          PY=/opt/aop/venv/bin/python
-          [ -x "$PY" ] || PY=python3
-          "$PY" manage.py shell -c "from django.conf import settings; from apps.arman import brain; print('cfg', getattr(settings,'ARMAN_ENABLED',None), getattr(settings,'AI_PROXY_ENABLED',None), len(brain._keys()), brain.available())" 2>&1 | tail -3
-          echo "==4 one real brain call =="
-          "$PY" manage.py shell -c "from apps.arman import brain
-          try:
-              out = brain.complete('فقط کلمه سلام را برگردان.', [{'role':'user','content':'سلام'}], temperature=0)
-              print('brain_call OK', len(out))
-          except Exception as e:
-              print('brain_call FAIL', type(e).__name__, str(e)[:100])" 2>&1 | tail -3
+          echo "==3 brain: deploy-user .env access =="
+          if [ -r /opt/aop/shared/.env ]; then
+            echo "env_readable=yes (unusual — .env should be 600 root)"
+            cd /opt/aop/current/backend 2>/dev/null || cd /opt/aop/current || { echo cd_fail; exit 0; }
+            set -a; . /opt/aop/shared/.env; set +a
+            PY=/opt/aop/venv/bin/python
+            [ -x "$PY" ] || PY=python3
+            "$PY" manage.py shell -c "from django.conf import settings; from apps.arman import brain; print('cfg', getattr(settings,'ARMAN_ENABLED',None), getattr(settings,'AI_PROXY_ENABLED',None), len(brain._keys()), brain.available())" 2>&1 | tail -3
+            echo "==4 one real brain call =="
+            "$PY" manage.py shell -c "from apps.arman import brain
+            try:
+                out = brain.complete('فقط کلمه سلام را برگردان.', [{'role':'user','content':'سلام'}], temperature=0)
+                print('brain_call OK', len(out))
+            except Exception as e:
+                print('brain_call FAIL', type(e).__name__, str(e)[:100])" 2>&1 | tail -3
+          else
+            echo "env_readable=no (expected: .env is 600 root)"
+            echo "-- brain status from root-written diag (arman-diag.log) --"
+            tail -8 /opt/aop/shared/arman-diag.log 2>&1 | cut -c1-220
+          fi
           echo "==5 recent arman log lines =="
           timeout 20 journalctl -u aop-gunicorn --since '-3 days' --no-pager 2>/dev/null | grep -aiE 'arman|brain' | tail -10 | cut -c1-200
           echo "==6 recent arman request statuses =="
@@ -74,6 +87,12 @@ jobs:
               print('health_parse_fail', type(e).__name__)"
           echo "==7e arman 4xx/5xx =="
           grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | grep -aE ' (4[0-9][0-9]|5[0-9][0-9]) ' | tail -10 | cut -c1-240
+          echo "==8 update.log arman_diag (root-written) =="
+          awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -45 | cut -c1-240
+          echo "==9 files (shared dir) =="
+          ls -la /opt/aop/shared/ 2>&1 | head -14
+          echo "==diagfile tail=="
+          tail -c 500 /opt/aop/shared/arman-diag.log 2>&1 | tr '\n' '|' | cut -c1-500
           exit 0
           REMOTE
           )
@@ -82,9 +101,6 @@ jobs:
           echo "diag_rc=$RC"
           echo "$FLAT"
           echo "::notice title=diag-armans::rc=$RC | $FLAT"
-          DIAG=$( { awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/arman-diag.log 2>/dev/null | tail -50; echo "--update.log--"; awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -30; } | tr '\n' '|' | tr -s '|' | cut -c1-1700)
-          META=$( { echo "==9 files =="; ls -la /opt/aop/shared/ 2>&1 | head -14; echo "==diagfile=="; tail -c 700 /opt/aop/shared/arman-diag.log 2>&1 | tr '\n' '|' | cut -c1-700; } | tr '\n' '|' | tr -s '|' | cut -c1-900)
-          echo "::notice title=diag-armans-log::$META $DIAG"
           exit 0
 
       - name: Probe public endpoint from runner
@@ -96,6 +112,15 @@ jobs:
           [ -n "$code" ] || code=000
           echo "public_post_status=$code (403=csrf/auth gate normal, 401=auth, 5xx=server)"
           echo "::notice title=diag-armans-public::POST /api/v1/arman/message/ status=$code"
-          echo "==8 update.log arman_diag =="
-          awk '/=== arman_diag /,/=== end arman_diag ===/' /opt/aop/shared/update.log 2>/dev/null | tail -45 | cut -c1-240
+          echo "== public GET matrix (runner → lalamoz.ir) =="
+          CODES=""
+          for path in "/" "/api/v1/health/" "/api/v1/auth/csrf/" "/api/v1/auth/me/" "/api/v1/state/" "/assets/js/api-client.js?v=1" "/assets/js/arman.js?v=6" "/assets/css/app.css"; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 12 "https://lalamoz.ir${path}")
+            echo "GET ${path} → ${c}"
+            CODES="${CODES} ${path}=${c}"
+          done
+          echo "::notice title=diag-public-matrix::$CODES"
+          echo -n "health body: "
+          curl -s --max-time 12 -H 'X-Forwarded-Proto: https' "https://lalamoz.ir/api/v1/health/" | head -c 300
+          echo
           exit 0
