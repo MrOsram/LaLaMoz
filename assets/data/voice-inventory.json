@@ -3208,6 +3208,12 @@
       ]
     },
     {
+      "text": "تم رنگی سایت",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "تمام بدن",
       "sources": [
         "assets/js/aop-workout.js",
@@ -11091,6 +11097,12 @@
       "text": "۳ تا ۱۲ ماه تمرین منظم",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "۳ نمونهٔ آماده؛ با یک کلیک کل سایت همان پالت می‌شود.",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
