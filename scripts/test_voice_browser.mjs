@@ -179,6 +179,9 @@ try {
     await page.waitForFunction(t => document.querySelector('.vc-toast-transcript')?.textContent===t, {timeout:12000}, text);
   };
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
+  // The dialog is intentionally modal while visible; close it explicitly before operating the page by voice.
+  await page.evaluate(() => document.querySelector('.vc-close')?.click());
+  await page.waitForFunction(() => !document.querySelector('.vc-panel')?.open && !!window.AOPControlState?.voice);
   if(process.env.AOP_SCREENSHOT)await (await page.$('.aop-voice-header-trigger')).screenshot({path:process.env.AOP_SCREENSHOT});
   const activeColor=await page.$eval('.aop-voice-header-trigger',el=>({background:getComputedStyle(el).backgroundColor,animation:getComputedStyle(el).animationName}));
   if(activeColor.background!=='rgba(239, 68, 68, 0.1)'||activeColor.animation!=='none')throw new Error('Active voice button is not subtle static red');
@@ -200,6 +203,8 @@ try {
   await page.evaluate(()=>document.querySelector('.aop-voice-header-trigger').click());
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
+  await page.evaluate(() => document.querySelector('.vc-close')?.click());
+  await page.waitForFunction(() => !document.querySelector('.vc-panel')?.open && !!window.AOPControlState?.voice);
   await speak('جعبه جادویی');
   await page.waitForSelector('.aop-magic-cell.is-open');
   await speak('آینده نگری');
