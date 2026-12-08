@@ -226,14 +226,28 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
     def attempt(key, model):
+        lease_token = pool.reserve(
+            key,
+            max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+            lease_seconds=float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30) + 10.0,
+        )
+        if lease_token is None:
+            return {"key": key, "model": model, "busy": True}
         headers, send_body = _send_headers(key, model, body)
         try:
             response, content = _send_once(client, method, url, send_body, headers)
+            # پاسخ کامل خوانده شده است؛ فقط SSE تا بسته‌شدن جریان رزرو را نگه می‌دارد.
+            if content is not None:
+                pool.release(lease_token)
+                lease_token = None
             return {"key": key, "model": model, "response": response,
-                    "content": content, "status": response.status_code}
+                    "content": content, "status": response.status_code,
+                    "lease_token": lease_token}
         except httpx.TimeoutException:
+            pool.release(lease_token)
             return {"key": key, "model": model, "timeout": True}
         except httpx.HTTPError:
+            pool.release(lease_token)
             return {"key": key, "model": model, "connect": True}
 
     queue = [(k, m) for m in models for k in keys]
@@ -283,6 +297,8 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
                 results.append(outcome)
                 label = _key_label(key)
 
+                if outcome.get("busy"):
+                    continue
                 if outcome.get("timeout"):
                     if key:
                         pool.penalize(key, 504, cooldown=settings.AI_KEY_COOLDOWN,
@@ -323,6 +339,7 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
                         response.close()
                     except Exception:  # noqa: BLE001
                         pass
+                    pool.release(outcome.get("lease_token"))
 
             if queue and len(pending) < window:
                 launch()
@@ -481,11 +498,13 @@ def _proxy(request, path: str, method: str):
                 key = winner.get("key") or ""
                 model = winner.get("model")
                 if content is None:  # SSE از این مسیر عبور نمی‌کند (stream=True پیام ابزار دارد)
+                    lease_token = winner.get("lease_token")
                     def stream_race():
                         try:
                             yield from upstream.iter_bytes(chunk_size=4096)
                         finally:
                             upstream.close()
+                            pool.release(lease_token)
                     resp = StreamingHttpResponse(stream_race(), status=upstream.status_code,
                                                  content_type=ctype)
                     resp["Cache-Control"] = "no-cache"
@@ -549,9 +568,20 @@ def _proxy(request, path: str, method: str):
                 if model:
                     send_body = _with_model(body, model)
             label = f"key…{key[-4:]}" if key else "no-key"
+            lease_token = None
+            if key and not client_key:
+                lease_token = pool.reserve(
+                    key,
+                    max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+                    lease_seconds=total + 10.0,
+                )
+                if lease_token is None:
+                    tried.append({"key": label, "model": model, "busy": True})
+                    continue
             try:
                 upstream, content = _send_once(client, method, url, send_body, headers)
             except httpx.TimeoutException:
+                pool.release(lease_token)
                 last_kind = "timeout"
                 tried.append({"key": label, "model": model, "status": 504})
                 if key and not client_key:
@@ -559,6 +589,7 @@ def _proxy(request, path: str, method: str):
                                   cap=settings.AI_KEY_COOLDOWN_MAX)
                 continue
             except httpx.HTTPError:
+                pool.release(lease_token)
                 logger.warning("AI upstream connection error", exc_info=True)
                 last_kind = "connect"
                 tried.append({"key": label, "code": "connect"})
@@ -567,6 +598,10 @@ def _proxy(request, path: str, method: str):
                                   cap=settings.AI_KEY_COOLDOWN_MAX)
                 continue
 
+            # پاسخ‌های غیرجریانی همین‌جا کامل خوانده شده‌اند؛ رزرو آزاد شود.
+            if content is not None:
+                pool.release(lease_token)
+                lease_token = None
             status = upstream.status_code
 
             # ── پاسخ موفق: کلید گرم می‌شود و پاسخ (جریانی یا کامل) به کاربر می‌رود ──
@@ -580,6 +615,7 @@ def _proxy(request, path: str, method: str):
                             yield from upstream.iter_bytes(chunk_size=4096)
                         finally:
                             upstream.close()
+                            pool.release(lease_token)
                     resp = StreamingHttpResponse(stream(), status=status, content_type=ctype)
                     resp["Cache-Control"] = "no-cache"
                     resp["X-Accel-Buffering"] = "no"
@@ -597,8 +633,11 @@ def _proxy(request, path: str, method: str):
                 return resp
 
             # ── خطا: تصمیم بگیر تلاش بعدی؟ ──
-            error_body = content if content is not None else upstream.read()
-            upstream.close()
+            try:
+                error_body = content if content is not None else upstream.read()
+            finally:
+                upstream.close()
+                pool.release(lease_token)
             last_response = (status, error_body, upstream.headers.get("content-type", "application/json"))
             tried.append({"key": label, "model": model, "status": status})
             if client_key:
