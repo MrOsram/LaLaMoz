@@ -103,9 +103,37 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          # Keep long-running deploy sessions alive; use bounded connection timeouts.
+          cat > ~/.ssh/config <<'SSH_CONFIG'
+          Host *
+            BatchMode yes
+            ConnectTimeout 20
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+            TCPKeepAlive yes
+            IdentitiesOnly yes
+          SSH_CONFIG
+          chmod 600 ~/.ssh/config
+          # Retry transient DNS/network failures while collecting the host key.
+          scan_file=$(mktemp)
+          for attempt in 1 2 3; do
+            if ssh-keyscan -T 15 -p "$VPS_PORT" -H "$VPS_HOST" > "$scan_file" 2>/dev/null && [ -s "$scan_file" ]; then
+              cat "$scan_file" >> ~/.ssh/known_hosts
+              rm -f "$scan_file"
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              rm -f "$scan_file"
+              echo "::error::Could not retrieve VPS SSH host key after 3 attempts; check host, port, and firewall."
+              exit 1
+            fi
+            sleep $((attempt * 3))
+          done
 
       - name: Verify SSH access (actionable error)
         env:
@@ -134,8 +162,18 @@ jobs:
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
         run: |
           set -euo pipefail
-          ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "mkdir -p '$APP_DIR/incoming'"
-          scp -i ~/.ssh/id_deploy -P "$VPS_PORT" /tmp/aop-release.tar.gz \
+          retry_ssh() {
+            local attempt rc=0
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              rc=$?
+              echo "SSH transfer/setup attempt $attempt/3 failed (exit $rc)." >&2
+              [ "$attempt" -lt 3 ] && sleep $((attempt * 4))
+            done
+            return "$rc"
+          }
+          retry_ssh ssh -i ~/.ssh/id_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "mkdir -p '$APP_DIR/incoming'"
+          retry_ssh scp -i ~/.ssh/id_deploy -P "$VPS_PORT" /tmp/aop-release.tar.gz \
             "$VPS_USER@$VPS_HOST:$APP_DIR/incoming/aop-release-${{ github.sha }}.tar.gz"
 
       # نکته: sudoers کاربر دیپلوی فقط اجازهٔ اجرای $APP_DIR/current/deploy/update.sh و
