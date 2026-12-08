@@ -166,3 +166,10 @@ network inventory. The app still has no custom backend or server synchronization
 
 Public workout animation data is also kept in versioned IndexedDB across Chrome
 restarts; see [animation cache behavior and limits](docs/workout-animation-cache.md).
+
+
+## صدای فارسی محلی
+
+موتور گفتار فارسی در مرورگر از [tiny-ava](https://github.com/mallahyari/tiny-ava) استفاده می‌کند. در نخستین استفاده، مدل و بخش تبدیل حروف به واج (حدود ۴۶ مگابایت) دریافت و در کش مرورگر ذخیره می‌شوند؛ پس از آن تولید گفتار فارسی با ONNX Runtime Web و CPU دستگاه انجام می‌شود و به API هوش مصنوعی یا موتور TTS سرور LaLaMoz وابسته نیست. اجرای محلی به پشتیبانی مرورگر از Web Worker، WebAssembly، AudioContext و فضای ذخیره‌سازی کافی نیاز دارد.
+
+انتساب مدل: **Powered by tiny-ava (Mehdi Allahyari / OncillaAI)** — مدل با مجوز [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) و کد worker با [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). جزئیات و نسخهٔ دقیق وابستگی‌ها در [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) آمده است.
