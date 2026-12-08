@@ -249,3 +249,38 @@ jobs:
             echo "::notice title=diag-checkhost::request_failed"
           fi
           exit 0
+
+      - name: Post-fix verification (cookie + apex-first + check-host)
+        run: |
+          set +e
+          echo "== health cookie =="
+          HDRS=$(curl -sS -D - -o /dev/null --max-time 12 https://lalamoz.ir/api/v1/health/ 2>/dev/null)
+          HAS_VID=$(printf '%s' "$HDRS" | grep -ci 'set-cookie: aop_vid=' || true)
+          HCODE=$(printf '%s' "$HDRS" | head -1 | tr -d '\r')
+          VID=$([ "${HAS_VID:-0}" -gt 0 ] && echo present || echo absent)
+          echo "aop_vid=$VID $HCODE"
+          echo "== apex-first dig (rate-limit vs filter disambiguation) =="
+          AFD=""
+          for d in 37.156.145.229 80.191.40.41 213.176.123.5 217.218.155.155; do
+            dn=$(echo "$d" | tr '.' '_')
+            ans=$(dig +time=4 +tries=1 +short @"$d" lalamoz.ir A 2>/dev/null | head -2 | tr '.' '_' | tr '\n' ',')
+            sleep 4
+            ctrl=$(dig +time=4 +tries=1 +short @"$d" google.com A 2>/dev/null | head -1 | tr '.' '_')
+            echo "$dn first_apex=[${ans:-none}] then_ctrl=[${ctrl:-none}]"
+            AFD="$AFD $dn:first=${ans:-x}/ctrl=${ctrl:-x};"
+          done
+          echo "== check-host debug =="
+          RAW=$(curl -sS --max-time 15 -H 'Accept: application/json' 'https://check-host.net/check-http?host=https%3A%2F%2Flalamoz.ir%2F&max_nodes=8' 2>/dev/null)
+          RID=$(printf '%s' "$RAW" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("request_id",""))' 2>/dev/null)
+          CHEAD=$(printf '%s' "$RAW" | head -c 120)
+          echo "rid=${RID:-none} head=$CHEAD"
+          SUM="rid=${RID:-none}"
+          if [ -n "$RID" ]; then
+            sleep 15
+            CHRES=$(curl -sS --max-time 15 -H 'Accept: application/json' "https://check-host.net/check-result/$RID" 2>/dev/null)
+            PART=$(printf '%s' "$CHRES" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(", ".join((nid + "=pending" if not vals else (nid + "=err" if (vals[0] or {}).get("error") else nid + "=" + str((vals[0] or {}).get("status_code") or "?"))) for nid, vals in d.items())[:700])' 2>/dev/null)
+            echo "CH: $PART"
+            SUM="$SUM | $PART"
+          fi
+          echo "::notice title=diag-post::vid=$VID health=[$HCODE] apex_first=$AFD checkhost=$SUM"
+          exit 0

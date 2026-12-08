@@ -58,7 +58,7 @@ jobs:
       - name: Frontend API/sync unit tests
         run: |
           printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
-          node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs
+          node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs scripts/test_account_sync.mjs
           node scripts/test_voice_commands.mjs
           node scripts/test_voice_local.mjs
           rm -f package.json
