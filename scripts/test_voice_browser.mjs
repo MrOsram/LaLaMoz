@@ -212,7 +212,7 @@ try {
   await page.waitForSelector('.aop-fs-page');
   await speak('برو به خانه');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page'));
-  await page.waitForFunction(()=>location.hash.replace(/^#\\/?/,'')==='home'&&document.querySelector('.vc-panel')?.open===true, {timeout:8000});
+  await page.waitForFunction(()=>location.hash.replace(/^#\/?/,'')==='home'&&document.querySelector('.vc-panel')?.open===true, {timeout:8000});
   await speak('برو به سلامت سپس ثبت خوراک را بزن');
   await page.waitForFunction(() => location.hash==='#/health');
   await new Promise(r=>setTimeout(r,900));
