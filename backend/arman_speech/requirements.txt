@@ -15,3 +15,8 @@ av==18.1.1
 numpy==2.4.6
 # جایگزین STT (اختیاری، مدل ggml از releaseهای ggml-org/whisper.cpp):
 # pywhispercpp==1.5.1
+
+# جریان جزئی STT از طریق WebSocket (فقط وقتی ARMAN_STT_WS=1 فعال باشد لازم است؛
+# در غیر این صورت سرویس بدون آن اجرا می‌شود و کد به نبودش مقاوم است).
+# websockets==12.0
+
