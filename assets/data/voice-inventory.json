@@ -1626,7 +1626,7 @@
       ]
     },
     {
-      "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند.",
+      "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -4720,6 +4720,7 @@
     {
       "text": "ده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -4734,6 +4735,7 @@
     {
       "text": "دو",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -4754,6 +4756,7 @@
     {
       "text": "دوازده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5683,6 +5686,7 @@
     {
       "text": "سه",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -5781,6 +5785,7 @@
     {
       "text": "سیزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5824,6 +5829,7 @@
     {
       "text": "شانزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5982,6 +5988,7 @@
     {
       "text": "شش",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -6264,6 +6271,12 @@
       "text": "صفحه‌های برنامه",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "صفر",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -8136,6 +8149,7 @@
     {
       "text": "نه",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8150,6 +8164,7 @@
     {
       "text": "نوزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8234,6 +8249,7 @@
     {
       "text": "هجده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8392,6 +8408,7 @@
     {
       "text": "هشت",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8406,6 +8423,7 @@
     {
       "text": "هفت",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8432,6 +8450,7 @@
     {
       "text": "هفده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8995,6 +9014,7 @@
     {
       "text": "پانزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js"
       ]
@@ -9295,6 +9315,7 @@
     {
       "text": "پنج",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -9672,6 +9693,7 @@
     {
       "text": "چهار",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -9680,6 +9702,7 @@
     {
       "text": "چهارده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -10399,6 +10422,7 @@
     {
       "text": "یازده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -10441,6 +10465,7 @@
     {
       "text": "یک",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"

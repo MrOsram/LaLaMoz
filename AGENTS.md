@@ -26,6 +26,14 @@ request to translate one phrase is **not** such a request. The single sources of
 persona). Do not re-declare a per-file language table or a language `<select>`; call the
 shared policy and keep the spoken language equal to the language of the reply text.
 Tests: `node scripts/test_reply_language.mjs` (+ `scripts/test_voice_local.mjs`).
+
+**Workout coach voice (2026-12-08).** In «ورزش با وزن بدن» the spoken guidance is a
+Persian sentence whose *movement name is English* (`«تمرین بعدی. بخش اصلی. PLANK. سی ثانیه»`),
+because that is how the movement names are written everywhere in the UI. Numbers/units in a
+spoken cue are Persian **words** (a Latin name makes the engine read «۳۰» as “thirty”), and
+`coachRuns()` splits the cue so the Latin name plays through the English voice while the rest
+keeps the Persian voice (`tts.say(cue, {segments})`). The animation still starts on the first
+`onstart`. Test: `node scripts/test_workout_voice_language.mjs`.
 **Signing in requires an account** (2026-12-08): the dashboard shell asks for one through
 `assets/js/auth-ui.js` when `/api/v1/auth/me/` says there is no session (it stays inert until the
 session exists; a backend-less/static host is never locked). **Signup == onboarding**
