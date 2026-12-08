@@ -337,11 +337,27 @@
     if (anchor.classList && anchor.classList.contains("frame")) {
       var cardHeader = anchor.querySelector(".tech");
       if (cardHeader && cardHeader.textContent.trim().toUpperCase() === "APPEARANCE") {
-        /* drop the duplicated title block; keep the rule + body */
+        /* The outer card already says APPEARANCE / ظاهر سیستم, so the inner
+           block becomes an explicit SUB-section: a titled row, not a pile of
+           unlabelled swatch cards floating under the accent picker. */
         var head = sec.querySelector(".aop-appearance-head");
-        if (head) head.remove();
+        if (head) {
+          head.style.padding = "14px 16px 0";
+          head.innerHTML = "";
+          var titles = el("div", "aop-appearance-titles");
+          titles.appendChild(el("span", "aop-appearance-eyebrow", "SITE THEME"));
+          var h3 = el("h3", "aop-appearance-title", "تم رنگی سایت");
+          h3.id = "aop-appearance-title";
+          titles.appendChild(h3);
+          var sub = el("p", "aop-appearance-subtitle",
+            "۳ نمونهٔ آماده؛ با یک کلیک کل سایت همان پالت می‌شود.");
+          sub.style.cssText = "margin:4px 0 0;font-size:12px;line-height:1.9;color:var(--t-mute)";
+          titles.appendChild(sub);
+          head.appendChild(titles);
+          sec.setAttribute("aria-labelledby", "aop-appearance-title");
+        }
         var rule = sec.querySelector('[role="presentation"]');
-        if (rule) rule.style.margin = "14px 16px 10px";
+        if (rule) rule.style.margin = "12px 16px 10px";
         anchor.appendChild(sec);
         return true;
       }
