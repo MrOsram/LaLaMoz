@@ -2779,13 +2779,13 @@
             h(
               'div',
               { className: 'aw-stack' },
-              h('p', { className: 'aw-note', role: 'status' }, localVoiceLabel),
+              h('p', { className: 'aw-sub', role: 'status' }, localVoiceLabel),
               h(Btn, {
                 tone: 'ghost',
                 onClick: prepareLocal,
                 disabled: localVoiceStatus.state === 'loading'
               }, localVoiceStatus.state === 'ready' ? 'شنیدن نمونهٔ فارسی آفلاین' : 'دریافت و فعال‌سازی صدای فارسی روی دستگاه'),
-              h('p', { className: 'aw-note' }, 'گفتار فارسی با CPU همین دستگاه تولید می‌شود؛ برای دریافت نخستین مدل حدود ۴۶ مگابایت لازم است. Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0.')
+              h('p', { className: 'aw-sub' }, 'گفتار فارسی با CPU همین دستگاه تولید می‌شود؛ برای دریافت نخستین مدل حدود ۴۶ مگابایت لازم است. Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0.')
             ),
             h(
               'label',
