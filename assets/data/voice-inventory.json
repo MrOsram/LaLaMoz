@@ -2563,18 +2563,6 @@
       ]
     },
     {
-      "text": "به‌روزرسانی خودکار در دسترس نیست؛ اتصال یا انتشار نسخه را بررسی می‌کنیم.",
-      "sources": [
-        "assets/js/platform-updates.js"
-      ]
-    },
-    {
-      "text": "به‌روزرسانی در حال تلاش مجدد خودکار است.",
-      "sources": [
-        "assets/js/platform-updates.js"
-      ]
-    },
-    {
       "text": "بودجه",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -7788,18 +7776,6 @@
       "text": "نرمی گوشه‌ها",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "نسخهٔ تازه آماده است؛ برای حفظ اطلاعات، پس از پایان کار جاری خودکار به‌روز می‌شود.",
-      "sources": [
-        "assets/js/platform-updates.js"
-      ]
-    },
-    {
-      "text": "نسخهٔ تازه آماده است؛ پس از پایان کار جاری، سایت خودکار به‌روز می‌شود.",
-      "sources": [
-        "assets/js/platform-updates.js"
       ]
     },
     {
