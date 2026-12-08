@@ -31,7 +31,7 @@ html,body{background-color:var(--void);color:var(--ink)}
 :is(input,textarea)::placeholder{color:#a8b6ca;opacity:1}
 :is(.inp,.aop-meal-input,.aop-fs-prompt):focus-visible{outline:2px solid #7cc7ee;outline-offset:2px}
 /* Primary actions are readable filled controls, not flashing neon outlines. */
-.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-install-dialog [data-install],.aop-site-tour-actions [data-action="next"]{background:#17384d!important;border-color:#63829e!important;color:#e6edf7!important}
+.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:#17384d!important;border-color:#63829e!important;color:#e6edf7!important}
 .aop-meal-submit:hover:not(:disabled),.aop-activity-submit:hover:not(:disabled){background:#21475e!important;border-color:#7cc7ee!important}
 .aop-meal-card,.aop-daily-activity,.aop-smart-activity{background:#121c2b!important;border-color:#304158!important}
 .aop-meal-heading-icon,.aop-meal-total-card,.aop-meal-form,.aop-meal-macro-card{background:#0d1522!important;border-color:#304158!important}
@@ -52,7 +52,7 @@ html,body{background-color:var(--void);color:var(--ink)}
 .aop-bottom-five button[aria-current="page"]{color:#7cc7ee}
 .aop-checkin-action.is-done{border-color:#8ac8ac;color:#8ac8ac}
 /* Guide remains a high-contrast instruction surface, with precise existing geometry. */
-.aop-site-tour-tip,.aop-install-dialog{background:#121c2b;color:#e6edf7;border-color:#63829e}
+.aop-site-tour-tip{background:#121c2b;color:#e6edf7;border-color:#63829e}
 .aop-site-tour-pointer{background:#121c2b;border-color:#63829e}
 .aop-site-tour-body{color:#e6edf7}
 .aop-site-tour-count,.aop-site-tour-status{color:#a8b6ca}

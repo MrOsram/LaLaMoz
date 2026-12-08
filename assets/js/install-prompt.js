@@ -99,21 +99,88 @@
   }
 
   /* ── متن‌ها ── */
+  /* گام‌های عینی، به‌ترتیب منوی همان مرورگر. هیچ ادعای «نصب خودکار» نداریم. */
   function guidance() {
     var b = browser();
     if (b === 'ios-safari') {
-      return 'در سافاری دکمهٔ اشتراک‌گذاری (مربع با فلش رو به بالا) را بزن، «Add to Home Screen» را انتخاب کن و Add را بزن. اگر گزینهٔ «Open as Web App» آمد، روشن بگذار.';
+      return {
+        summary: 'راهنمای Safari',
+        steps: [
+          'دکمهٔ اشتراک‌گذاری (مربع با فلش رو به بالا) را پایین صفحه بزن.',
+          'در فهرست، «Add to Home Screen» را انتخاب کن.',
+          'بالا سمت راست «Add» (افزودن) را بزن؛ آیکون LaLaMoz روی صفحهٔ اصلی می‌آید.',
+        ],
+        note: 'در نسخه‌های تازه iOS، اگر «Open as Web App» آمد، روشن بگذار.',
+      };
     }
     if (b === 'ios-other') {
-      return 'این صفحه در مرورگر داخلی باز شده. برای نصب، آدرس را در Safari باز کن، دکمهٔ اشتراک‌گذاری را بزن و «Add to Home Screen» را انتخاب کن.';
+      return {
+        summary: 'باز کردن در Safari',
+        steps: [
+          'نشانی سایت را کپی کن (یا «Open in Safari» را بزن).',
+          'آن را در Safari باز کن.',
+          'دکمهٔ اشتراک‌گذاری ← «Add to Home Screen» ← Add.',
+        ],
+        note: 'نصب از داخل مرورگر اینستاگرام/تلگرام انجام نمی‌شود.',
+      };
     }
     if (b === 'firefox') {
-      return 'در فایرفاکس منوی ⋮ را باز کن و «Add to Home screen» یا «Install» را انتخاب کن. اگر نبود، سایت را در کروم باز کن تا پنجرهٔ نصب مستقیم بیاید.';
+      return {
+        summary: 'راهنمای Firefox',
+        steps: [
+          'منوی سه‌نقطهٔ مرورگر را باز کن.',
+          '«Add to Home screen» یا «Install» را انتخاب کن.',
+        ],
+        note: 'اگر این گزینه نبود، سایت را در Chrome باز کن تا دکمهٔ نصب مستقیم بیاید.',
+      };
     }
     if (b === 'samsung') {
-      return 'در مرورگر سامسونگ منوی ≡ را باز کن و «Add page to» → «Home screen» را بزن.';
+      return {
+        summary: 'راهنمای مرورگر سامسونگ',
+        steps: [
+          'منوی همبرگری مرورگر را باز کن.',
+          '«Add page to» و بعد «Home screen» را بزن.',
+        ],
+        note: '',
+      };
     }
-    return 'منوی ⋮ مرورگر (بالا سمت راست) را باز کن و «Install and create shortcut» یا «Install app» را انتخاب کن. اگر نبود، «Create shortcut» یا «Add to Home screen» را ببین؛ در مرورگر داخلی اپ‌ها (اینستاگرام، تلگرام، …) اول سایت را در Chrome باز کن.';
+    if (b === 'chrome' || b === 'chromium' || b === 'edge' || b === 'opera') {
+      return {
+        summary: 'راهنمای همین مرورگر',
+        steps: [
+          'منوی سه‌نقطهٔ مرورگر (بالا سمت راست) را باز کن.',
+          '«Install and create shortcut» یا «Install app» را انتخاب و تأیید کن.',
+        ],
+        note: 'اگر این گزینه نبود، «Create shortcut» یا «Add to Home screen» را ببین.',
+      };
+    }
+    return {
+      summary: 'راهنمای همین مرورگر',
+      steps: [
+        'منوی مرورگر را باز کن.',
+        '«Install»، «Install app» یا «Add to Home screen» را انتخاب کن.',
+      ],
+      note: 'در مرورگر داخلی اپ‌ها (اینستاگرام، تلگرام، …) اول سایت را در Chrome باز کن.',
+    };
+  }
+
+  /* متن فارسی + نام‌های لاتین: هر عبارت داخل «…» جدا (bdi) می‌شود تا جهت‌نمایی
+     دوطرفه، عبارت لاتین را نصف نکند (همان چیزی که باعث می‌شد «Add to Home screen»
+     به دو نیمهٔ بی‌ربط بشکند). */
+  function fillText(el, text) {
+    el.textContent = '';
+    String(text || '').split(/(«[^»]*»)/).forEach(function (part) {
+      if (!part) return;
+      if (part.charAt(0) === '«' && part.charAt(part.length - 1) === '»') {
+        var bdi = document.createElement('bdi');
+        bdi.textContent = part.slice(1, -1);
+        el.appendChild(document.createTextNode('«'));
+        el.appendChild(bdi);
+        el.appendChild(document.createTextNode('»'));
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
   }
 
   function render() {
@@ -122,16 +189,46 @@
     var button = dialog.querySelector('[data-install]');
     var help = dialog.querySelector('[data-help]');
     var message = dialog.querySelector('[data-message]');
-    button.disabled = busy || !canInstall;
-    button.textContent = busy ? 'در حال باز کردن…' : (canInstall ? 'نصب برنامه' : 'نصب در این مرورگر نیست');
-    dialog.querySelector('[data-later]').textContent = canInstall ? 'فعلاً نه' : 'باشه، خودم انجام می‌دهم';
+    var later = dialog.querySelector('[data-later]');
     var never = dialog.querySelector('[data-never]');
-    if (never) never.hidden = manualMode || !releaseName();
-    message.textContent = canInstall
-      ? 'با یک تأیید کوچک، LaLaMoz مثل یک برنامه روی دستگاهت نصب می‌شود؛ از صفحهٔ اصلی بازش کن، بدون نوار آدرس و سریع‌تر از همیشه.'
-      : 'مرورگرت پنجرهٔ نصب خودکار را برای این صفحه نمی‌دهد. راه دقیق نصب در همین مرورگر را پایین گذاشتم — ۱۰ ثانیه بیشتر طول نمی‌کشد.';
+    var eyebrow = dialog.querySelector('.aop-install-eyebrow');
+
+    button.disabled = busy || !canInstall;
+    button.innerHTML = busy
+      ? '<span>در حال باز کردن…</span>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg><span>نصب برنامه</span>';
+    later.textContent = canInstall ? 'فعلاً نه' : 'باشه، خودم انجام می‌دهم';
+    eyebrow.textContent = canInstall ? 'نصب روی این دستگاه' : 'نصب دستی';
+    /* «دیگر نشانم نده» فقط وقتی معنا دارد که «نسخه» شناخته شده باشد و کاربر خودش
+       کارت را باز نکرده باشد؛ حالت دستی، راهنمای بی‌مزاحمت است. */
+    if (never) never.hidden = !!manualMode || !releaseName();
+
+    fillText(message, canInstall
+      ? 'با یک تأیید کوچک، LaLaMoz مثل یک برنامه روی دستگاهت نصب می‌شود: از صفحهٔ اصلی بازش می‌کنی، بدون نوار آدرس و سریع‌تر از همیشه.'
+      : 'مرورگرت پنجرهٔ نصب خودکار برای این صفحه نمی‌دهد؛ نصب دستی هم کار سختی نیست.');
+
     help.hidden = canInstall;
-    if (!canInstall) help.textContent = guidance();
+    if (!canInstall) {
+      var g = guidance();
+      var title = help.querySelector('summary');
+      var list = help.querySelector('ol');
+      var note = help.querySelector('[data-help-note]');
+      if (title) title.textContent = g.summary;
+      if (list) {
+        list.textContent = '';
+        g.steps.forEach(function (step) {
+          var li = document.createElement('li');
+          fillText(li, step);
+          list.appendChild(li);
+        });
+      }
+      if (note) {
+        fillText(note, g.note || '');
+        note.hidden = !g.note;
+      }
+      /* راهنما در حالت «نصب دستی» باز است: کاربر همان‌جا جواب را می‌بیند. */
+      if (!help.open) help.open = true;
+    }
     dialog.setAttribute('data-ready', canInstall ? '1' : '0');
   }
 
@@ -150,22 +247,33 @@
     el.setAttribute('aria-labelledby', 'aop-install-title');
     el.setAttribute('aria-describedby', 'aop-install-message');
     el.tabIndex = -1;
+    var icon = './assets/images/icon-192.png?v=17';
     el.innerHTML =
-      '<div class="aop-install-head">' +
-        '<span class="aop-install-mark" lang="en">INSTALL · LaLaMoz</span>' +
-        '<button type="button" data-close aria-label="بستن پیشنهاد نصب">بستن</button>' +
+      '<div class="aop-install-top">' +
+        '<img class="aop-install-appicon" src="' + icon + '" alt="" width="44" height="44" decoding="async">' +
+        '<div>' +
+          '<span class="aop-install-eyebrow">نصب LaLaMoz</span>' +
+          '<h2 id="aop-install-title">LaLaMoz را نصب کن</h2>' +
+        '</div>' +
+        '<button type="button" class="aop-install-close" data-close aria-label="بستن پیشنهاد نصب">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
       '</div>' +
-      '<h2 id="aop-install-title">LaLaMoz را روی دستگاهت نصب کن</h2>' +
       '<p id="aop-install-message" data-message></p>' +
       '<div class="aop-install-actions">' +
-        '<button type="button" data-install>نصب برنامه</button>' +
-        '<button type="button" data-later>فعلاً نه</button>' +
+        '<button type="button" data-install></button>' +
+        '<button type="button" data-later></button>' +
       '</div>' +
-      '<p data-help class="aop-install-help" hidden></p>' +
-      '<p class="aop-install-revoke" data-revoke hidden>LaLaMoz همین حالا نصب‌شده اجرا می‌شود؛ برای برداشتن، آیکون برنامه را از صفحهٔ اصلی/فهرست برنامه‌ها حذف کن.</p>' +
-      '<button type="button" data-never class="aop-install-never" hidden>دیگر نشانم نده</button>' +
-      '<p class="aop-install-note">همان چیزی است که با «Install and create shortcut» در منوی مرورگر می‌شود؛ تأیید نهایی همیشه با خودت است.</p>';
+      '<details class="aop-install-help" data-help hidden>' +
+        '<summary></summary>' +
+        '<ol></ol>' +
+        '<p class="aop-install-help-note" data-help-note></p>' +
+      '</details>' +
+      '<p class="aop-install-revoke" data-revoke hidden>LaLaMoz همین حالا نصب‌شده اجرا می‌شود؛ برای برداشتن، آیکون برنامه را از صفحهٔ اصلی یا فهرست برنامه‌ها حذف کن.</p>' +
+      '<p class="aop-install-note">تأیید نهایی همیشه با خودت است؛ تا خودت تأیید نکنی چیزی نصب نمی‌شود.</p>' +
+      '<button type="button" data-never class="aop-install-never">دیگر نشانم نده</button>';
     el.querySelector('[data-close]').onclick = function () { close(true); };
+    el.querySelector('[data-later]').classList.add('aop-install-later');
     el.querySelector('[data-later]').onclick = function () { close(true); };
     el.querySelector('[data-install]').onclick = onInstallClick;
     el.querySelector('[data-never]').onclick = dismissForever;
@@ -254,11 +362,9 @@
     /* اگر همین مرورگر/دستگاه پیش‌تر نصب شده باشد، همان را توضیح می‌دهیم. */
     if (revoke) revoke.hidden = !installed();
     render();
-    /* فوکوس روی اولین اقدامِ ممکن: دکمهٔ نصب اگر مرورگر آماده است، وگرنه «باشه». */
-    var first = dialog.getAttribute('data-ready') === '1' ? '[data-install]' : '[data-later]';
-    try { dialog.querySelector(first).focus({ preventScroll: true }); } catch (e) {
-      try { dialog.focus(); } catch (e2) { /* ignore */ }
-    }
+    /* فوکوس روی خودِ دیالوگ: صفحه‌خوان عنوان و متن را می‌خواند و هیچ دکمه‌ای
+       به‌اشتباه «انتخاب‌شده» دیده نمی‌شود. Tab از همین‌جا داخل کارت می‌چرخد. */
+    try { dialog.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     return true;
   }
 
@@ -288,6 +394,33 @@
     close(true);
   }
 
+  /* وضعیت قابل‌خواندن برای عیب‌یابی: با `AOPInstall.debug()` در کنسول یا
+     `?install-debug=1` در نشانی، دقیقاً معلوم می‌شود چرا کارت نیامده است. */
+  function diagnose() {
+    var blocked = [];
+    if (standaloneNow) blocked.push('standalone');
+    if (installed()) blocked.push('installed');
+    if (readLocal(NEVER_KEY)) blocked.push('opted-out:' + readLocal(NEVER_KEY));
+    if (readLocal(DISMISSED_KEY)) blocked.push('browser-dialog-dismissed');
+    if (!onMainShell()) blocked.push('not-main-shell:' + (document.body && document.body.getAttribute('data-aop-shell')));
+    if (read(SESSION_SHOWN) === '1') blocked.push('shown-this-session');
+    if (overlayUp()) blocked.push('overlay-up');
+    if (!invitedAt()) blocked.push('no-signup-time');
+    var left = invitedAt() ? Math.max(0, DELAY_MS - (Date.now() - invitedAt())) : null;
+    var settle = Math.max(0, SETTLE_MS - (Date.now() - readyAt));
+    return {
+      delayMs: DELAY_MS,
+      msSinceSignup: invitedAt() ? Date.now() - invitedAt() : null,
+      msUntilOffer: left,
+      settleLeftMs: settle,
+      blockedBy: blocked,
+      canPrompt: !!deferred,
+      browser: browser(),
+      mainShell: onMainShell(),
+      shownThisSession: read(SESSION_SHOWN) === '1',
+    };
+  }
+
   /* ── زمان‌بندی: ۳۰ ثانیهٔ مفید پس از ثبت‌نام ── */
   function invitedAt() {
     return Number(readLocal(INVITE_KEY) || 0) || 0;
@@ -299,9 +432,34 @@
     if (!onMainShell()) return false;
     if (read(SESSION_SHOWN) === '1') return false;
     if (!document.body) return false;
-    if (document.querySelector('#aop-boot,.aop-site-tour,.vc-consent-layer:not([hidden])')) return false;
-    if (document.querySelector('.aop-fullscreen-required, #aop-fullscreen-gate:not([hidden])')) return false;
+    if (overlayUp()) return false;
     return true;
+  }
+
+  /* آیا عنصری واقعاً روی صفحه است؟ (نه فقط در DOM یا بدون صفت hidden)
+     گیت تمام‌صفحه پس از «ادامه بدون تمام‌صفحه» همچنان در DOM می‌ماند، صفت hidden
+     ندارد و فقط display:none است؛ همین باعث می‌شد کارت نصب هرگز باز نشود. */
+  function shown(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.hidden) return false;
+    if (typeof el.checkVisibility === 'function') {
+      try { if (!el.checkVisibility({checkVisibilityCSS: true})) return false; } catch (e) { /* قدیمی */ }
+    }
+    var style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+    if (typeof el.getClientRects === 'function' && !el.getClientRects().length) return false;
+    return true;
+  }
+
+  /* لایه‌هایی که اجازه نداریم هم‌زمان با آن‌ها مودال باز کنیم. */
+  function overlayUp() {
+    if (document.querySelector('.aop-site-tour, .aop-tour-ask, .aop-menu-layer, .aop-quest-reward')) return true;
+    var nodes = document.querySelectorAll('#aop-boot, .vc-consent-layer, #aop-fullscreen-gate, [role="dialog"][aria-modal="true"], dialog[open]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i] === dialog) continue;
+      if (shown(nodes[i])) return true;
+    }
+    return false;
   }
 
   function tick() {
@@ -408,6 +566,16 @@
     startClock();
     tick();
   }
+  /* عیب‌یابی صریح: ?install-debug=1 وضعیت را در کنسول چاپ می‌کند (بدون هیچ دادهٔ
+     کاربری) و `AOPInstall.debug()` همیشه در دسترس است. */
+  try {
+    if (/[?&]install-debug=1/.test(window.location.search)) {
+      window.setTimeout(function () {
+        try { console.info('[AOP install]', diagnose()); } catch (e) { /* ignore */ }
+      }, SETTLE_MS + 1000);
+    }
+  } catch (e) { /* ignore */ }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 
@@ -428,6 +596,8 @@
       };
     },
     /* فقط برای تست/دیباگ: عدم وجود این تابع رفتاری را عوض نمی‌کند. */
+    /* «نصب» فقط وقتی معنادار است که مرورگر پنجرهٔ نصب دهد (یا کاربر راهنما بخواهد). */
     delayMs: function () { return DELAY_MS; },
+    debug: diagnose,
   };
 })();

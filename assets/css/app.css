@@ -3818,27 +3818,7 @@ html.aop-tour-active nav.fixed.bottom-0{display:block!important;z-index:1000}
 .aop-site-tour-picker span{white-space:normal;overflow-wrap:anywhere}
 .aop-site-tour-top{grid-template-columns:minmax(0,1fr) minmax(44px,auto) minmax(44px,auto)}
 @media(max-width:360px){.aop-site-tour-tip[data-mode="step"] .aop-site-tour-count{grid-column:1/-1}.aop-site-tour-tip[data-mode="step"] .aop-site-tour-top{grid-template-columns:1fr 1fr}}
-.aop-install-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:calc(100% - 32px);max-width:380px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:20px;border:1px solid #38536c;border-radius:14px;background:#0c1726;color:#e0edfa;overflow:auto;overscroll-behavior:contain;font:inherit;line-height:1.9;overflow-wrap:anywhere}
-.aop-install-dialog::backdrop{background:#020711bd}
-.aop-install-dialog *{box-sizing:border-box;min-width:0;max-width:100%}
-.aop-install-head,.aop-install-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.aop-install-head span{font-size:12px;color:#9ae7f6}
-.aop-install-dialog h2{font-size:18px;line-height:1.7;margin:12px 0 8px}
-.aop-install-dialog p{font-size:14px;margin:8px 0 16px}
-.aop-install-dialog button{min-height:44px;padding:8px 12px;border:1px solid #38536c;border-radius:8px;background:#112237;color:#e0edfa;font:inherit;font-size:14px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
-.aop-install-actions button{flex:1 1 120px}
-.aop-install-dialog [data-install]{background:#124052;border-color:#51c5db}
-.aop-install-dialog button:focus-visible{outline:2px solid #a3f0ff;outline-offset:2px}
-.aop-install-dialog button:disabled{opacity:.6;cursor:wait}
-.aop-install-dialog .aop-install-note{font-size:12px;color:#a6bcd0;margin:12px 0 0}
-/* مودال نصب v3: راهنمای مرورگر، «دیگر نشانم نده» و حالت نصب‌شده */
-.aop-install-dialog .aop-install-mark{font-size:12px;letter-spacing:.06em;color:#9ae7f6}
-.aop-install-dialog .aop-install-help{font-size:13px;line-height:1.95;color:#cfe3f5;border:1px solid #2b4a63;background:#0a1524;padding:10px 12px;margin:0 0 12px}
-.aop-install-dialog .aop-install-revoke{font-size:13px;color:#9beefa;border:1px solid #2b5a6b;background:#08131f;padding:10px 12px;margin:0 0 12px}
-.aop-install-dialog [data-never]{width:100%;background:transparent;border-color:#2b3f57;color:#a6bcd0;font-size:13px;margin-top:8px}
-.aop-install-dialog [data-install][disabled]{background:#1a2635;border-color:#38536c;color:#c3d3e4;cursor:default;opacity:1}
-.aop-install-dialog[data-ready="0"] [data-install]{display:none}
-@media(prefers-reduced-motion:reduce){.aop-install-dialog{scroll-behavior:auto}}
+/* کارت نصب: استایل‌هایش در assets/css/install-prompt.css است (مشترک هر دو صفحه). */
 
 /* Fixed visual order: فرمان صوتی | microphone, independent of page bidi. */
 header.sticky .aop-topbar .aop-voice-header-trigger{direction:ltr;flex-direction:row;gap:6px}

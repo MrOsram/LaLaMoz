@@ -284,6 +284,30 @@
       ]
     },
     {
+      "text": "«Add page to» و بعد «Home screen» را بزن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "«Add to Home screen» یا «Install» را انتخاب کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "«Install and create shortcut» یا «Install app» را انتخاب و تأیید کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "«Install»، «Install app» یا «Add to Home screen» را انتخاب کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "«خرید خانه تا پنج سال دیگر»",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -588,6 +612,12 @@
       "text": "آموزش کنترل صوتی",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "آن را در Safari باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -1428,6 +1458,18 @@
       ]
     },
     {
+      "text": "اگر این گزینه نبود، «Create shortcut» یا «Add to Home screen» را ببین.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "اگر این گزینه نبود، سایت را در Chrome باز کن تا دکمهٔ نصب مستقیم بیاید.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "اگر تمرین داشتی",
       "sources": [
         "assets/js/app.js"
@@ -1734,6 +1776,12 @@
       ]
     },
     {
+      "text": "باز کردن در Safari",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "باز کردن فرم ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1886,6 +1934,12 @@
       "text": "بالا رفتن از پله",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "بالا سمت راست «Add» (افزودن) را بزن؛ آیکون LaLaMoz روی صفحهٔ اصلی می‌آید.",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -4435,12 +4489,6 @@
       ]
     },
     {
-      "text": "در حال باز کردن…",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
       "text": "در حال برآورد ارزش غذایی…",
       "sources": [
         "assets/js/app.js"
@@ -4519,7 +4567,19 @@
       ]
     },
     {
-      "text": "در مرورگر سامسونگ منوی ≡ را باز کن و «Add page to» → «Home screen» را بزن.",
+      "text": "در فهرست، «Add to Home Screen» را انتخاب کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "در مرورگر داخلی اپ‌ها (اینستاگرام، تلگرام، …) اول سایت را در Chrome باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "در نسخه‌های تازه iOS، اگر «Open as Web App» آمد، روشن بگذار.",
       "sources": [
         "assets/js/install-prompt.js"
       ]
@@ -4882,6 +4942,18 @@
       ]
     },
     {
+      "text": "دکمهٔ اشتراک‌گذاری (مربع با فلش رو به بالا) را پایین صفحه بزن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "دکمهٔ اشتراک‌گذاری ← «Add to Home Screen» ← Add.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "دیدن",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -4996,6 +5068,18 @@
       ]
     },
     {
+      "text": "راهنمای Firefox",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "راهنمای Safari",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "راهنمای استفاده",
       "sources": [
         "assets/js/app.js"
@@ -5026,9 +5110,21 @@
       ]
     },
     {
+      "text": "راهنمای مرورگر سامسونگ",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "راهنمای مرورگر مناسب",
       "sources": [
         "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "راهنمای همین مرورگر",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -7584,6 +7680,12 @@
       ]
     },
     {
+      "text": "مرورگرت پنجرهٔ نصب خودکار برای این صفحه نمی‌دهد؛ نصب دستی هم کار سختی نیست.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "مرکز کنترل",
       "sources": [
         "assets/js/app.js"
@@ -7743,6 +7845,30 @@
       "text": "منها|تفریق",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "منوی سه‌نقطهٔ مرورگر (بالا سمت راست) را باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "منوی سه‌نقطهٔ مرورگر را باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "منوی مرورگر را باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "منوی همبرگری مرورگر را باز کن.",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -8092,6 +8218,12 @@
       ]
     },
     {
+      "text": "نشانی سایت را کپی کن (یا «Open in Safari» را بزن).",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "نشانی نامعتبر یا خارج از محدوده در پاسخ AI.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -8104,14 +8236,25 @@
       ]
     },
     {
+      "text": "نصب از داخل مرورگر اینستاگرام/تلگرام انجام نمی‌شود.",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "نصب برنامه",
       "sources": [
-        "assets/js/install-prompt.js",
         "assets/js/quick-access.js"
       ]
     },
     {
-      "text": "نصب در این مرورگر نیست",
+      "text": "نصب دستی",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "نصب روی این دستگاه",
       "sources": [
         "assets/js/install-prompt.js"
       ]
