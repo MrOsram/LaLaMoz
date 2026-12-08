@@ -151,9 +151,47 @@ test('409 conflict merges server data and retries once', async (t) => {
   assert.equal(sync.status().revision, 6);
 });
 
-test('empty server + meaningful local → import-choice; importLocal uploads', async (t) => {
+test('completed local onboarding wins over an incomplete server state and is uploaded', async (t) => {
+  const { sync, puts, ls, setState } = setup(t);
+  const local = {
+    profile: { name: '', body: { goal: 'maintain' } },
+    settings: { onboarded: true, kcalTarget: 2200 },
+    memory: { notes: ['onboarding answer'] },
+  };
+  setState({ revision: 8, updated_at: 'now', data: {
+    profile: { name: '' }, settings: { onboarded: false }, economy: { xp: 14 },
+  } });
+  ls.setItem(KEY, JSON.stringify(local));
+
+  await sync.start({ username: 'arman' });
+
+  assert.equal(puts.length, 1, 'the completed local onboarding is immediately persisted');
+  assert.equal(puts[0].base, 8);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(puts[0].data.profile.body.goal, 'maintain');
+  assert.deepEqual(puts[0].data.economy, { xp: 14 }, 'server-only fields are retained');
+  assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, true);
+  assert.equal(sync.status().revision, 9);
+});
+
+test('completed local onboarding uploads when the server has no state row', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, quests: [{ id: 'q1' }] }));
+  ls.setItem(KEY, JSON.stringify({ profile: { name: 'مینا' }, settings: { onboarded: true } }));
+  let choice = false;
+  sync.on('import-choice', () => { choice = true; });
+
+  await sync.start({ username: 'arman' });
+
+  assert.equal(choice, false);
+  assert.equal(puts.length, 1);
+  assert.equal(puts[0].base, 0);
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(sync.status().importPending, false);
+});
+
+test('empty server + meaningful but not onboarded local data → import-choice', async (t) => {
+  const { sync, puts, ls } = setup(t);
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   let choice = false;
   sync.on('import-choice', () => { choice = true; });
   await sync.start({ username: 'arman' });
@@ -163,13 +201,13 @@ test('empty server + meaningful local → import-choice; importLocal uploads', a
   await sync.importLocal();
   assert.equal(puts.length, 1);
   assert.equal(puts[0].base, 0);
-  assert.equal(puts[0].data.profile.name, 'قدیمی');
+  assert.deepEqual(puts[0].data.quests, [{ id: 'q1' }]);
   assert.equal(sync.status().importPending, false);
 });
 
 test('startFresh clears local to defaults and pushes empty doc', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' } }));
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   await sync.start({ username: 'arman' });
   await sync.startFresh();
   assert.equal(ls.getItem(KEY), '{}');

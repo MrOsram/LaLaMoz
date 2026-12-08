@@ -244,6 +244,8 @@ try {
     assert.equal(preVideo.onboarding?.optionalStarted, false, 'skipping optional setup clears its route flag');
 
     await finishVideo(page);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => /\/index\.html$/.test(location.pathname), null, { timeout: 8000 });
     const saved = await page.evaluate(() => ({
       state: JSON.parse(localStorage.getItem('aop.state.v1') || 'null'),
       onboarding: localStorage.getItem('aop_onboarding_v1'),

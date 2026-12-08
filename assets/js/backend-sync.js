@@ -134,6 +134,11 @@
       (data.health && Object.keys(data.health).length));
   }
 
+  function isOnboarded(data) {
+    return !!(data && ((data.settings && data.settings.onboarded) ||
+      (data.profile && data.profile.name)));
+  }
+
   /* ── merge در تداخل: تغییرات محلی روی سند سرور ── */
   function merge(serverData, localData, lastHashes) {
     var merged = {};
@@ -205,10 +210,33 @@
     }
   }
 
+  async function keepCompletedLocalOnboarding(local, serverData, revision) {
+    var baseline = serverData && typeof serverData === 'object' ? serverData : {};
+    /* The server has no completed onboarding yet. Treat the locally completed
+       setup as the source of truth, while retaining any server-only top-level
+       fields. This avoids turning a successful setup back into a first visit
+       during startup hydration. */
+    var data = merge(baseline, local || {}, null);
+    var old = null;
+    try { old = storage().getItem(KEY); } catch (_) {}
+    writeLocalRaw(JSON.stringify(data));
+    st.baseRevision = revision || 0;
+    st.lastHashes = hashesOf(baseline);
+    st.hydrated = true;
+    st.dirty = true;
+    if (old !== JSON.stringify(data)) notifyApp(old, JSON.stringify(data));
+    await push();
+    emit('hydrated', { revision: st.baseRevision, onboardingPreserved: true });
+  }
+
   async function pull() {
     var res = await root.AOPApi.getState();
+    var local = readLocal();
     if (res.data == null) {
-      var local = readLocal();
+      if (isOnboarded(local)) {
+        await keepCompletedLocalOnboarding(local, {}, res.revision);
+        return;
+      }
       if (hasMeaningfulData(local)) {
         st.importPending = true;
         st.hydrated = true;
@@ -216,6 +244,10 @@
         return;
       }
       hydrate({}, 0);
+      return;
+    }
+    if (isOnboarded(local) && !isOnboarded(res.data)) {
+      await keepCompletedLocalOnboarding(local, res.data, res.revision);
       return;
     }
     hydrate(res.data, res.revision);
