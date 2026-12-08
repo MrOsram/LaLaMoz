@@ -53,67 +53,6 @@ def _client() -> httpx.Client:
     return client
 
 
-def _local_http() -> httpx.Client:
-    client = getattr(_local, "local_client", None)
-    if client is None:
-        timeout = httpx.Timeout(float(getattr(settings, "LOCAL_LLM_TIMEOUT", 18.0) or 18.0))
-        client = httpx.Client(timeout=timeout, follow_redirects=False)
-        _local.local_client = client
-    return client
-
-
-def _local_complete(system: str, messages: list[dict], *, temperature: float) -> str | None:
-    """پشتیبان محلی: مدل Qwen روی همین سرور (llama.cpp، فقط 127.0.0.1).
-
-    فقط وقتی صدا زده می‌شود که بالادست جواب نداده باشد؛ شکست آن همیشه
-    به‌صورت None برمی‌گردد تا فراخواننده همان خطای صادقانهٔ قبلی را بدهد.
-    """
-    if not getattr(settings, "LOCAL_LLM_ENABLED", False):
-        return None
-    base = str(getattr(settings, "LOCAL_LLM_URL", "") or "").rstrip("/")
-    if not base:
-        return None
-    body = {
-        "model": str(getattr(settings, "LOCAL_LLM_MODEL", "qwen2.5-0.5b-instruct") or "qwen2.5-0.5b-instruct"),
-        "messages": [{"role": "system", "content": system}] + list(messages),
-        "temperature": temperature,
-        "max_tokens": int(getattr(settings, "LOCAL_LLM_MAX_TOKENS", 400) or 400),
-        "stream": False,
-    }
-    started = time.monotonic()
-    try:
-        resp = _local_http().post(f"{base}/chat/completions", json=body)
-    except httpx.HTTPError as exc:
-        logger.warning("local llm transport error: %s", type(exc).__name__)
-        return None
-    if resp.status_code != 200:
-        logger.warning("local llm unexpected status %s", resp.status_code)
-        return None
-    try:
-        data = resp.json()
-        content = data["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError):
-        logger.warning("local llm returned an invalid payload")
-        return None
-    if isinstance(content, str) and content.strip():
-        elapsed_ms = int((time.monotonic() - started) * 1000)
-        logger.info(
-            "local llm completed (model=%s, elapsed_ms=%s)",
-            body["model"], elapsed_ms,
-        )
-        return content
-    logger.warning("local llm returned an empty payload")
-    return None
-
-
-def _finish_or_local(system: str, messages: list[dict], *, temperature: float) -> str:
-    """آخرین شانس: مدل محلی؛ در شکست، همان خطای صادقانهٔ قبلی."""
-    content = _local_complete(system, messages, temperature=temperature)
-    if content is not None:
-        return content
-    raise BrainUnavailable("brain_unavailable")
-
-
 def _plan() -> list[tuple[str, str]]:
     """برنامهٔ تلاش: همهٔ کلیدها برای مدل اول، سپس مدل‌های پشتیبان.
 
@@ -196,7 +135,7 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
     plan = _plan()
     limit = _attempt_limit(plan)
     if not plan or limit <= 0:
-        return _finish_or_local(system, messages, temperature=temperature)
+        raise BrainUnavailable("brain_unavailable")
 
     client = _client()
     index = 0
@@ -310,10 +249,10 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
 
     elapsed_ms = int((time.monotonic() - started) * 1000)
     logger.warning(
-        "arman brain exhausted plan (last=%s, attempts=%s, elapsed_ms=%s) → trying local llm",
+        "arman brain exhausted plan (last=%s, attempts=%s, elapsed_ms=%s)",
         last_status, attempts, elapsed_ms,
     )
-    return _finish_or_local(system, messages, temperature=temperature)
+    raise BrainUnavailable("brain_unavailable")
 
 
 def extract_json(text: str) -> dict:

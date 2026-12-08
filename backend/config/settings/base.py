@@ -207,14 +207,6 @@ ARMAN_MAX_AUDIO_BYTES = env.int("ARMAN_MAX_AUDIO_BYTES", default=2_000_000)
 ARMAN_SPEECH_URL = env("ARMAN_SPEECH_URL", default="http://127.0.0.1:8765")
 ARMAN_STT_TIMEOUT = env.int("ARMAN_STT_TIMEOUT", default=45)
 ARMAN_TTS_TIMEOUT = env.int("ARMAN_TTS_TIMEOUT", default=30)
-# مدل زبانی محلی روی همین سرور (Qwen2.5-0.5B اپن‌سورس با llama.cpp) — فقط
-# پشتیبانِ مغز آرمان وقتی بالادست (Coarena) در دسترس نیست. فقط روی 127.0.0.1،
-# بدون کلید جدید و بدون خروجی از سرور؛ در صورت نبودِ سرویس، همان خطای قبلی برمی‌گردد.
-LOCAL_LLM_ENABLED = env.bool("LOCAL_LLM_ENABLED", default=True)
-LOCAL_LLM_URL = env("LOCAL_LLM_URL", default="http://127.0.0.1:8080/v1")
-LOCAL_LLM_TIMEOUT = env.float("LOCAL_LLM_TIMEOUT", default=18.0)
-LOCAL_LLM_MAX_TOKENS = env.int("LOCAL_LLM_MAX_TOKENS", default=400)
-LOCAL_LLM_MODEL = env("LOCAL_LLM_MODEL", default="qwen2.5-0.5b-instruct")
 # زنجیرهٔ پشتیبان: اگر خالی باشد، فهرست رسمی Coarena (۳۳ مدل) به‌ترتیب اولویت استفاده
 # می‌شود — از apps.aiproxy.keys.default_model_chain. اگر پر باشد، همان اولویت است.
 AI_MODEL_FALLBACKS = [m.strip() for m in env("AI_MODEL_FALLBACKS", default="").split(",") if m.strip()]

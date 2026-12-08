@@ -74,23 +74,6 @@ jobs:
               print('health_parse_fail', type(e).__name__)"
           echo "==7e arman 4xx/5xx =="
           grep -a 'arman' /var/log/nginx/aop.access.log 2>/dev/null | grep -aE ' (4[0-9][0-9]|5[0-9][0-9]) ' | tail -10 | cut -c1-240
-          echo "==8 env: os/ram/cpu/disk =="
-          . /etc/os-release 2>/dev/null && echo "os=${PRETTY_NAME:-unknown}"
-          free -m 2>/dev/null | awk '/^Mem:/{print "mem_total_mb="$2" mem_available_mb="$7}'
-          lscpu 2>/dev/null | grep -E '^(Model name|CPU\(s\))' | head -2
-          df -BM --output=avail /opt 2>/dev/null | tail -1 | awk '{print "opt_avail="$1}'
-          echo "==9 aop-llm =="
-          systemctl is-active aop-llm 2>/dev/null || echo "aop-llm=inactive"
-          if curl -fsS --max-time 3 http://127.0.0.1:8080/health >/dev/null 2>&1; then
-            echo "llm_health=ok"
-            curl -fsS --max-time 20 http://127.0.0.1:8080/v1/chat/completions \
-              -H 'Content-Type: application/json' \
-              -d '{"messages":[{"role":"user","content":"فقط کلمه سلام را بگو"}],"max_tokens":8,"temperature":0}' \
-              2>/dev/null | head -c 300 || echo "llm_call=fail"
-            echo ""
-          else
-            echo "llm_health=down"
-          fi
           exit 0
           REMOTE
           )
