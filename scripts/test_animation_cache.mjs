@@ -100,8 +100,12 @@ try{
  assert(first.count>0);
  const phase2=takePhase();
  assert.equal(phase2.index,0,'the index is already loaded; it must not be fetched again');
- assert.equal(new Set(phase2.shards).size,expectedFiles-1,
-   'the rest of the map is the remaining shards, one each, got '+JSON.stringify(phase2.all));
+ /* phase 1 already loaded the first exercise's shard, so "everything else" is
+    every shard except that one — each fetched exactly once. */
+ assert.equal(new Set(phase2.shards).size,shardCount-1,
+   'the rest of the map is the remaining '+(shardCount-1)+' shards, got '+JSON.stringify(phase2.all));
+ assert.equal(phase2.shards.length,shardCount-1,
+   'each remaining shard must be fetched once, got '+JSON.stringify(phase2.all));
  /* Reload destroys window globals; disabling HTTP cache forces proof of IndexedDB reuse. */
  await mount();
  assert.equal(await page.evaluate(()=>!!window.AopWorkoutLottie),false);
@@ -146,9 +150,14 @@ try{
  await mount();
  await page.evaluate(()=>Object.defineProperty(window,'indexedDB',{configurable:true,get(){throw new DOMException('Denied','SecurityError');}}));
  assert.equal(await page.evaluate(async()=>Object.keys(await AopWorkout.__cacheTest.ensureLottie()).length),first.count);
+ /* Fresh document + denied storage: the whole map must come from the network,
+    index first, then every shard exactly once — no crash, no blank screen. */
  const phase6=takePhase();
- assert.equal(phase6.index,1,'blocked storage must fall back to the network for the index');
- assert.equal(new Set(phase6.shards).size,expectedFiles-1,'blocked storage must fall back to the network for every shard');
+ assert.equal(phase6.index,1,'denied storage must fetch the index once, got '+JSON.stringify(phase6.all));
+ assert.equal(new Set(phase6.shards).size,shardCount,
+   'denied storage must fetch every shard from the network, got '+JSON.stringify(phase6.all));
+ assert.equal(phase6.shards.length,shardCount,
+   'denied storage must fetch each shard once, got '+JSON.stringify(phase6.all));
  console.log('PASS real sharded animation map: one exercise = 1 index + 1 shard; reload and Chrome restart +0; stale records +2; denied IndexedDB falls back successfully');
 }catch(err){
  failed=true;
