@@ -27,7 +27,7 @@ VPS restart plan:
 2. Validate Nginx configuration with: nginx -t
 3. Restart the Django service: systemctl restart $GUNICORN_UNIT
 4. Reload or start Nginx: systemctl reload-or-restart $NGINX_UNIT
-5. Restart $AOP speech service only when its unit is installed
+5. Restart optional aop-arman-speech.service only when its unit is installed
 6. Verify JSON health at $HEALTH_URL (status=ok and db=true)
 The legacy unit name "gunicorn.service" is not used.
 PLAN
