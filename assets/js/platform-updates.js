@@ -37,9 +37,6 @@
     var last=msgs.lastElementChild;
     return !!(last&&last.classList&&last.classList.contains('aop-msg-user'));
   }
-  // به‌روزرسانی کاملاً بی‌صداست؛ هیچ اعلان، بنر یا کنترل دستی ساخته نمی‌شود.
-  function show(){}
-  function hide(){}
   // حلقهٔ محافظ: reloadهای ناموفق ابتدا با فاصلهٔ ۴۵ ثانیه و سپس هر ۵ دقیقه
   // خودکار تکرار می‌شوند؛ به دخالت کاربر نیاز ندارند و امکان ردکردن نسخه نیست.
   var ATTEMPT_COOLDOWN=45000, ATTEMPT_MAX=3, AUTO_RETRY_MS=300000;
@@ -102,7 +99,6 @@
   function accept(version){
     if(version!==current){pending=version;return;}
     pending='';
-    hide();
     // The reload landed: release the loop guard so a failed CDN reload can retry.
     // (قالب جدید JSON است و با رشتهٔ نسخه قابل‌مقایسه نیست → هر دو قالب پاک می‌شوند)
     try{sessionStorage.removeItem('aop.update.attempt');}catch(_){}
