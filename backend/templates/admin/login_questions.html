@@ -6,18 +6,17 @@
 {% block content %}
 <div id="content-main">
   {% if form.errors %}
-    <p class="errornote">{% translate "Please enter the correct username and password for a staff account. Note that both fields may be case-sensitive." %}</p>
+    <p class="errornote">گذرواژه نادرست است یا حساب مدیریت به‌درستی پیکربندی نشده است.</p>
   {% endif %}
   <form action="{{ app_path }}" method="post" id="login-form">
     {% csrf_token %}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    {% for field in form %}
-      <div class="form-row{% if field.errors %} errors{% endif %}">
-        {{ field.errors }}
-        {{ field.label_tag }}
-        {{ field }}
-      </div>
-    {% endfor %}
+    {{ form.username }}
+    <div class="form-row{% if form.password.errors %} errors{% endif %}">
+      {{ form.password.errors }}
+      {{ form.password.label_tag }}
+      {{ form.password }}
+    </div>
     <div class="submit-row">
       <input type="submit" value="{% translate 'Log in' %}">
     </div>
