@@ -6,78 +6,23 @@
 <div id="content-main">
   <h1>مدیریت</h1>
   <section aria-labelledby="account-count-heading" class="module">
-    <h2 id="account-count-heading">تعداد حساب‌های ساخته‌شده</h2>
+    <h2 id="account-count-heading">حساب‌های ساخته‌شده</h2>
     <p style="font-size: 2rem; font-weight: 700; margin: 1rem;" aria-live="polite">
       {% registered_account_count %}
     </p>
-  </section>
-
-  <section aria-labelledby="deploy-heading" class="module">
-    <h2 id="deploy-heading">بروزرسانی خودکار از GitHub</h2>
-    <p style="margin: .5rem 1rem; color: #444;">
-      سرور خودش آخرین کد را از شاخهٔ <code>main</code> می‌گیرد و بدون قطعی نصب می‌کند
-      (بکاپ → مهاجرت → ری‌استارت → بررسی سلامت → بازگشت خودکار در شکست).
-    </p>
-    <p style="margin: .5rem 1rem;">
-      <button id="aop-deploy-btn" type="button" class="button">بروزرسانی از GitHub</button>
-      <span id="aop-deploy-status" aria-live="polite" style="margin-inline-start:.5rem;"></span>
-    </p>
+    {% registered_account_names as account_names %}
+    {% if account_names %}
+      <p style="margin: .25rem 1rem;">نام‌های ثبت‌شده:</p>
+      <div style="max-height: 50vh; overflow: auto; margin: .25rem 1rem 1rem;
+                  border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem;
+                  columns: 2; column-gap: 2rem;">
+        <ul style="margin: 0; list-style: disc inside;">
+          {% for name in account_names %}<li>{{ name }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <p style="margin: .25rem 1rem 1rem; color: #666;">هنوز حسابی ساخته نشده است.</p>
+    {% endif %}
   </section>
 </div>
-
-{# تضمینِ ست‌شدن کوکی CSRF روی این صفحه #}
-<form style="display:none">{% csrf_token %}</form>
-
-<script>
-(function () {
-  var btn = document.getElementById('aop-deploy-btn');
-  var status = document.getElementById('aop-deploy-status');
-  var labels = {
-    running: 'در حال بروزرسانی…',
-    done: 'به‌روز (نسخهٔ تازه نصب شد)',
-    idle: 'به‌روز است',
-    available: 'نسخهٔ تازه در دسترس است',
-    failed: 'ناموفق بود',
-    checking: 'در حال بررسی…',
-    error: 'خطا در بررسی'
-  };
-
-  function refresh() {
-    fetch('{% url "deploy-status" %}', {credentials: 'same-origin'})
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var label = labels[d.state] || d.state || '';
-        status.textContent = label + (d.message ? ' — ' + d.message : '');
-      })
-      .catch(function () {});
-  }
-
-  btn.addEventListener('click', function () {
-    btn.disabled = true;
-    status.textContent = 'درخواست ثبت شد…';
-    var m = document.cookie.match(/csrftoken=([^;]+)/);
-    var csrftoken = m ? m[1] : '';
-    fetch('{% url "deploy-trigger" %}', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {'X-CSRFToken': csrftoken}
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        status.textContent = d.ok
-          ? 'درخواست ثبت شد؛ بروزرسانی آغاز می‌شود.'
-          : ('خطا: ' + (d.error || ''));
-        refresh();
-      })
-      .catch(function () { status.textContent = 'خطا در ارتباط با سرور.'; })
-      .finally(function () {
-        btn.disabled = false;
-        setTimeout(refresh, 2000);
-      });
-  });
-
-  refresh();
-  setInterval(refresh, 15000);
-})();
-</script>
 {% endblock %}

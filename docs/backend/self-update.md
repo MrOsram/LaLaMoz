@@ -20,8 +20,6 @@
 | `deploy/systemd/aop-deploy-webhook.service` | گیرندهٔ وب‌هوک GitHub (HMAC) روی `127.0.0.1:8766`. |
 | `deploy/webhook-receiver.py` | تأیید امضای GitHub و لمس فایل درخواست (فقط loopback). |
 | `deploy/nginx/aop.conf` | `location = /.well-known/aop-deploy` → پروکسی به گیرنده. |
-| `backend/apps/core/views.py` + `urls.py` | انتهای‌پوینت‌های پنل: `POST /api/v1/deploy/trigger/` و `GET /api/v1/deploy/status/`. |
-| `backend/templates/admin/index.html` | دکمهٔ «بروزرسانی از GitHub» + نمایش وضعیت زنده. |
 | `deploy/update.sh` (تابع `install_pull_tooling`) | مکانیزم بروزرسانی خودش را با کد هم‌گام می‌کند (self-upgrading). |
 
 ## چرا ایمن است
