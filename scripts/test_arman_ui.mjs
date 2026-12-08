@@ -64,6 +64,23 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'skip-entry', { waitUntil: 'networkidle2', timeout: 60000 });
+  /* سیاست «ورود فقط با حساب»: در حالت بک‌اند، کارت ورود روی پوسته می‌افتد.
+     این تست دربارهٔ آرمان است، نه دربارهٔ همان کارت (که E2E جداگانه دارد)؛ پس
+     یا حساب آزمایشی می‌سازیم یا (حالت استاتیک) کارت را جابه‌جا می‌کنیم. */
+  await page.evaluate(async () => {
+    try {
+      if (!window.AOPApi || !window.AOPApi.loginByPhone) return;
+      const h = await window.AOPApi.health(4000);
+      if (!h || h.status !== 'ok') return;
+      if (h.registration !== false) {
+        await window.AOPApi.loginByPhone({ display_name: 'آزمون آرمان', phone_number: '09120000123' }).catch(() => {});
+      }
+      const g = document.querySelector('.aop-auth-gate');
+      if (g) g.remove();
+      const main = document.getElementById('aop-main');
+      if (main) { main.inert = false; main.removeAttribute('aria-hidden'); }
+    } catch (e) { /* استاتیک/آفلاین: کارتی در کار نیست */ }
+  });
   await page.waitForFunction(() => !!(window.AOPArman && window.AOPCommitment), { timeout: 15000 });
 
   // ── 1) بدون کاشی جداگانه (دستور کاربر): ورود از Chat/صدا/کد ──
