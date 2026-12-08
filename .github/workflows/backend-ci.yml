@@ -63,6 +63,11 @@ jobs:
           node scripts/test_voice_local.mjs
           rm -f package.json
 
+      - name: VPS restart helper regression check
+        run: |
+          bash -n deploy/restart-vps.sh
+          node scripts/test_vps_restart.mjs
+
       - name: Skillbox contracts + anonymous-AI E2E (mock upstream, no real keys)
         run: |
           printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
