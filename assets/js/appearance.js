@@ -1,43 +1,66 @@
 /* =============================================================================
    appearance.js — APPEARANCE / ظاهر سیستم
-   User-selectable color themes for LaLaLaMoz.
+   User-selectable colour themes for LaLaLaMoz.
 
-   - Applies a [data-theme] attribute on <html> as early as possible (this file
-     is loaded synchronously in <head>) so the chosen theme paints with no flash.
-   - Persists the choice in localStorage under a NEW ui-pref key (it does NOT
-     touch the aop.state.v1 schema or any app business logic).
-   - Injects an "APPEARANCE / ظاهر سیستم" section into the Settings dialog, and
-     keeps it alive across React re-renders via a MutationObserver.
+   Responsibilities
+     1. Paint the saved theme as early as possible (this file is synchronous in
+        <head>) so there is no flash of the wrong palette.
+     2. Render the three preset cards inside the real Settings page.
+     3. Keep the user's own accent choice (settings.accent in the app state)
+        working with every theme: while a theme is active the app's accent is
+        re-derived from the theme, and when the user later picks cyan/blue/gold
+        the theme is released instead of silently ignoring the click.
 
-   Presentation only. The bundled React app (app.js) is never modified.
+   Themes are pure presentation: the palette itself lives in appearance.css and
+   nothing here touches the aop.state.v1 schema or any app business logic.
    ========================================================================== */
 (function () {
   "use strict";
 
   var KEY = "aop.appearance.v1";
-  var SECTION_CLASS = "aop-appearance-section";
+  var ACCENT_KEY = "aop.appearance.accentOverride.v1";
+  var SECTION_ID = "aopAppearanceSection";
+  var SECTION_CLASS = "aop-appearance";
 
-  /* The three preset samples. `swatches` are the exact palette chips shown on
-     each card (theme 1 + 2 use the colors the owner supplied; theme 3 is the
-     research-backed "deep focus" indigo/violet palette). */
+  /* Preset samples. `swatches` are the exact chips drawn on each card and
+     `preview` paints the miniature UI so the choice is visible before it is
+     applied (a colour chip alone does not show what a page will look like). */
   var THEMES = [
     {
       id: "sage",
       name: "نعناعی آرام",
-      desc: "سبز نعناعی ملایم، الهام‌گرفته از طبیعت؛ برای آرامش و تمرکز روزانه.",
-      swatches: ["#A8B5A0", "#C7D3C1", "#F2F5EF", "#FAFAF7"]
+      latin: "CALM SAGE",
+      desc: "سبز ملایم روی کاغذ گرم؛ برای کار روزانه با نور طبیعی.",
+      scheme: "light",
+      swatches: ["#A8B5A0", "#C7D3C1", "#F2F5EF", "#FAFAF7"],
+      preview: {
+        canvas: "#FAFAF7", bar: "#F2F5EF", card: "#FFFFFF", line: "#DDE5D8",
+        ink: "#2C352A", accent: "#43603F"
+      }
     },
     {
       id: "navy",
       name: "شبِ ناو و ماسه",
-      desc: "پس‌زمینهٔ سرمه‌ای تیره با تأکید شنیِ گرم؛ کنتراست بالا برای کار شبانه.",
-      swatches: ["#24344D", "#FCF3B2", "#2C3F5E", "#F4F1E4"]
+      latin: "NAVY & SAND",
+      desc: "سرمه‌ای تیره و تأکید شنی؛ کنتراست بالا برای شب.",
+      scheme: "dark",
+      swatches: ["#24344D", "#FCF3B2", "#2C3F5E", "#F4F1E4"],
+      preview: {
+        canvas: "#1B2740", bar: "#141D33", card: "#24344D", line: "#55719C",
+        ink: "#F4F1E4", accent: "#FCF3B2"
+      }
     },
     {
-      id: "focus",
-      name: "تمرکز بنفش",
-      desc: "بنفشِ تیرهٔ تمرکز؛ طبق روان‌شناسی رنگ برای عمق‌کار، خلاقیت و کاهش فشار ذهنی.",
-      swatches: ["#15122B", "#221E3D", "#B8A6F5", "#ECEAFF"]
+      id: "dawn",
+      name: "سپیدهٔ گرم",
+      latin: "WARM DAWN",
+      desc: "کرم گرم با نشانهٔ فیروزه‌ای؛ آرام برای چشم در مطالعهٔ طولانی.",
+      scheme: "light",
+      swatches: ["#F7F2E9", "#FFFDF7", "#0F5F5C", "#8A5A0B"],
+      preview: {
+        canvas: "#F7F2E9", bar: "#F1EADE", card: "#FFFDF7", line: "#CFBFA9",
+        ink: "#2B211B", accent: "#0F5F5C"
+      }
     }
   ];
 
@@ -61,110 +84,220 @@
     return isValid(v) ? v : "";
   }
 
-  function applyTheme(id) {
-    var html = document.documentElement;
-    if (!id || id === "system") html.removeAttribute("data-theme");
-    else html.setAttribute("data-theme", id);
-    /* keep the mobile browser chrome in sync with the page background */
+  /* ── the user's own accent (settings.accent: cyan | blue | gold) ────────── */
+  var APP_ACCENT = { cyan: "#3BE8FF", blue: "#4F8BFF", gold: "#F2B33D" };
+  var APP_ACCENT_RGB = { cyan: "59, 232, 255", blue: "79, 139, 255", gold: "242, 179, 61" };
+
+  function readAppAccent() {
+    try {
+      var raw = localStorage.getItem("aop.state.v1");
+      var st = raw ? JSON.parse(raw) : null;
+      var k = st && st.settings && st.settings.accent;
+      return APP_ACCENT[k] ? k : "cyan";
+    } catch (e) { return "cyan"; }
+  }
+
+  function syncMetaColor(theme) {
     try {
       var meta = document.querySelector('meta[name="theme-color"]');
-      var t = byId(id);
-      if (meta && t) meta.setAttribute("content", t.swatches[0]);
+      if (meta && theme && theme.preview && theme.preview.canvas) {
+        meta.setAttribute("content", theme.preview.canvas);
+      }
     } catch (e) {}
   }
 
-  /* Apply immediately — runs in <head> before first paint. */
+  /* Paint. A theme owns the accent; with no theme the app's accent wins. */
+  function applyTheme(id) {
+    var html = document.documentElement;
+    var theme = byId(id);
+    if (!theme) {
+      /* keep data-theme="system" so the token layer stays active (removing the
+         attribute would silently drop every --t-* token) */
+      html.setAttribute("data-theme", "system");
+      var k = readAppAccent();
+      applyAccentVars(APP_ACCENT[k], APP_ACCENT_RGB[k]);
+      try {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#090F1A");
+      } catch (e) {}
+      if (typeof refreshLegibleVars === "function") refreshLegibleVars();
+      return;
+    }
+    html.setAttribute("data-theme", theme.id);
+    syncMetaColor(theme);
+    if (typeof refreshLegibleVars === "function") refreshLegibleVars();
+  }
+
+  function applyAccentVars(hex, rgb) {
+    var s = document.documentElement.style;
+    s.setProperty("--accent", hex);
+    s.setProperty("--accent-rgb", rgb);
+    s.setProperty("--color-cyan", hex);
+  }
+  window.AopAppearanceApplyAccent = applyAccentVars;
+
+  /* Run immediately (this file is in <head>, before first paint). */
   applyTheme(getSaved());
 
+  /* The chat overlay starts below the app header. Measure the real header
+     height instead of guessing it, so the ≡ row is never covered on phones
+     (where the header wraps to two rows) and the composer is never pushed off
+     screen. */
+  function syncHeaderHeight() {
+    var hdr = document.querySelector("header.sticky");
+    if (!hdr) return;
+    var h = Math.round(hdr.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty("--aop-header-h", h + "px");
+      /* the sticky header is the only thing that may sit above the chat
+         overlay; keep the panel's offset equal to its measured height */
+      document.documentElement.style.setProperty("--aop-chat-top", h + "px");
+    }
+  }
+  if (typeof ResizeObserver !== "undefined") {
+    var watched = null;
+    var observeHeader = function () {
+      var hdr = document.querySelector("header.sticky");
+      if (!hdr || hdr === watched) return;
+      watched = hdr;
+      new ResizeObserver(syncHeaderHeight).observe(hdr);
+      syncHeaderHeight();
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", observeHeader, { once: true });
+    } else {
+      observeHeader();
+    }
+    window.addEventListener("resize", syncHeaderHeight);
+    window.addEventListener("orientationchange", syncHeaderHeight);
+  }
+
+
+  /* app.js re-writes the accent from settings.accent on every mount. When a
+     theme is chosen we take the accent back, otherwise the theme's own accent
+     would be overwritten by the app's cyan and the palette would half-apply. */
+  if (typeof MutationObserver !== "undefined") {
+    var guard = function () {
+      if (!currentId()) return;
+      var inline = document.documentElement.style.getPropertyValue("--accent").trim().toUpperCase();
+      if (inline && inline !== "#3BE8FF") return;         /* someone else set it: leave it */
+      if (!inline) return;
+      applyTheme(currentId());
+    };
+    new MutationObserver(guard).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["style"]
+    });
+  }
+
+  /* ── Settings section ──────────────────────────────────────────────────── */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function buildPreview(t) {
+    var wrap = el("span", "aop-appearance-preview");
+    wrap.style.background = t.preview.canvas;
+    wrap.setAttribute("aria-hidden", "true");
+    function box(cls, bg, extra) {
+      var b = el("i", cls);
+      b.style.background = bg;
+      if (extra) for (var k in extra) b.style[k] = extra[k];
+      wrap.appendChild(b);
+    }
+    box("ap-bar", t.preview.bar, { borderBottom: "1px solid " + t.preview.line });
+    box("ap-card", t.preview.card, { border: "1px solid " + t.preview.line });
+    box("ap-dot", t.preview.accent);
+    box("ap-dot2", t.preview.ink, { opacity: ".35" });
+    return wrap;
+  }
+
   function buildSection() {
-    var sec = document.createElement("section");
-    sec.className = "frame anim-rise " + SECTION_CLASS;
+    var sec = el("section", SECTION_CLASS);
+    sec.id = SECTION_ID;
     sec.setAttribute("aria-labelledby", "aop-appearance-title");
 
-    var head = document.createElement("div");
-    head.className = "aop-appearance-head";
-    var titles = document.createElement("div");
-    titles.className = "aop-appearance-titles";
-    var eyebrow = document.createElement("span");
-    eyebrow.className = "aop-appearance-eyebrow";
-    eyebrow.textContent = "APPEARANCE · ظاهر سیستم";
-    var h2 = document.createElement("h2");
+    /* header, mirroring the surrounding Settings cards */
+    var head = el("header", "aop-appearance-head");
+    head.style.padding = "14px 16px 0";
+    var titles = el("div", "aop-appearance-titles");
+    titles.appendChild(el("span", "aop-appearance-eyebrow", "APPEARANCE"));
+    var h2 = el("h2", "aop-appearance-title", "ظاهر سیستم");
     h2.id = "aop-appearance-title";
-    h2.className = "aop-appearance-title";
-    h2.textContent = "ظاهر سیستم";
-    titles.appendChild(eyebrow);
     titles.appendChild(h2);
     head.appendChild(titles);
+    var meta = el("span", "tech aop-appearance-meta", "THEME");
+    meta.style.cssText = "font-size:12px;letter-spacing:.18em;color:var(--t-mute)";
+    head.appendChild(meta);
     sec.appendChild(head);
 
-    var desc = document.createElement("p");
-    desc.className = "aop-appearance-desc";
-    desc.textContent = "یک تم رنگی برای سایت انتخاب کن؛ انتخابت روی این دستگاه ذخیره می‌شود.";
-    sec.appendChild(desc);
+    var rule = el("div");
+    rule.style.cssText = "margin:8px 16px 10px;height:1px;background:var(--t-line)";
+    rule.setAttribute("role", "presentation");
+    sec.appendChild(rule);
 
-    var grid = document.createElement("div");
-    grid.className = "aop-appearance-grid";
+    var body = el("div");
+    body.style.cssText = "padding:0 16px 16px";
+
+    var desc = el("p", "aop-appearance-desc",
+      "یک تم رنگی انتخاب کن؛ کل سایت با همان پالت رنگ می‌شود و انتخابت روی همین دستگاه ذخیره می‌ماند.");
+    body.appendChild(desc);
+
+    var grid = el("div", "aop-appearance-grid");
     grid.setAttribute("role", "group");
     grid.setAttribute("aria-label", "نمونهٔ تم‌های رنگی");
 
-    var active = currentId();
     THEMES.forEach(function (t) {
-      var card = document.createElement("button");
+      var card = el("button", "aop-appearance-card");
       card.type = "button";
-      card.className = "aop-appearance-card" + (t.id === active ? " is-selected" : "");
       card.setAttribute("data-theme-id", t.id);
-      card.setAttribute("aria-pressed", t.id === active ? "true" : "false");
+      card.setAttribute("aria-label", t.name + " — " + t.desc);
 
-      var check = document.createElement("span");
-      check.className = "aop-appearance-check";
+      var check = el("span", "aop-appearance-check", "✓");
       check.setAttribute("aria-hidden", "true");
-      check.textContent = "✓";
 
-      var sw = document.createElement("span");
-      sw.className = "aop-appearance-swatches";
+      var sw = el("span", "aop-appearance-swatches");
+      sw.setAttribute("aria-hidden", "true");
       t.swatches.forEach(function (c) {
-        var dot = document.createElement("span");
-        dot.className = "aop-appearance-swatch";
+        var dot = el("span", "aop-appearance-swatch");
         dot.style.background = c;
         sw.appendChild(dot);
       });
 
-      var name = document.createElement("span");
-      name.className = "aop-appearance-card-name";
-      name.textContent = t.name;
-
-      var cd = document.createElement("span");
-      cd.className = "aop-appearance-card-desc";
-      cd.textContent = t.desc;
-
       card.appendChild(check);
+      card.appendChild(buildPreview(t));
       card.appendChild(sw);
-      card.appendChild(name);
-      card.appendChild(cd);
+      card.appendChild(el("span", "aop-appearance-card-name", t.name));
+      card.appendChild(el("span", "aop-appearance-card-desc", t.desc));
       card.addEventListener("click", function () { selectTheme(t.id); });
       grid.appendChild(card);
     });
-    sec.appendChild(grid);
+    body.appendChild(grid);
 
-    var reset = document.createElement("button");
+    var reset = el("button", "aop-appearance-reset", "بازگشت به تم پیش‌فرض سیستم");
     reset.type = "button";
-    reset.className = "aop-appearance-reset";
-    reset.textContent = "بازگشت به پیش‌فرض سیستم";
     reset.addEventListener("click", function () { selectTheme("system"); });
-    sec.appendChild(reset);
+    body.appendChild(reset);
 
+    sec.appendChild(body);
+    syncSelection(sec);
     return sec;
   }
 
   function selectTheme(id) {
     if (id !== "system" && !isValid(id)) return;
-    applyTheme(id);
     save(id);
+    applyTheme(id);
     syncSelection();
+    try {
+      window.dispatchEvent(new CustomEvent("aop:theme", { detail: { theme: id } }));
+    } catch (e) {}
   }
 
-  function syncSelection() {
-    var sec = document.querySelector("." + SECTION_CLASS);
+  function syncSelection(root) {
+    var sec = root || document.getElementById(SECTION_ID);
     if (!sec) return;
     var active = currentId();
     var cards = sec.querySelectorAll(".aop-appearance-card");
@@ -175,63 +308,264 @@
     }
   }
 
-  var rafPending = false;
-  function scheduleInject() {
-    if (rafPending) return;
-    rafPending = true;
+  /* The Settings screen is a normal page (it used to be a dialog, which is why
+     the picker silently disappeared once it became a page). React owns that
+     subtree, so the section is re-asserted after every render: find the
+     real APPEARANCE card by its eyebrow text, then insert right after it — or
+     after the settings header when that card is not rendered. */
+  function findAppearanceAnchor() {
+    var heads = document.querySelectorAll(".aop-settings-head");
+    if (!heads.length) return null;
+    var scope = heads[0].parentElement || document;
+    var frames = scope.querySelectorAll(".frame");
+    for (var i = 0; i < frames.length; i++) {
+      var eyebrow = frames[i].querySelector(".tech");
+      if (eyebrow && eyebrow.textContent.trim().toUpperCase() === "APPEARANCE") return frames[i];
+      if (frames[i].querySelector(".aop-corner-settings")) return frames[i];
+    }
+    return heads[0];
+  }
+
+  /* The Settings page already has an APPEARANCE card (corner radius + accent
+     picker). Rendering a second card with the same title read as a duplicate,
+     so the theme picker is appended INSIDE that card, under its accent row. */
+  function ensureInjected() {
+    if (document.getElementById(SECTION_ID)) { syncSelection(); return true; }
+    var anchor = findAppearanceAnchor();
+    if (!anchor) return false;
+    var sec = buildSection();
+    if (anchor.classList && anchor.classList.contains("frame")) {
+      var cardHeader = anchor.querySelector(".tech");
+      if (cardHeader && cardHeader.textContent.trim().toUpperCase() === "APPEARANCE") {
+        /* drop the duplicated title block; keep the rule + body */
+        var head = sec.querySelector(".aop-appearance-head");
+        if (head) head.remove();
+        var rule = sec.querySelector('[role="presentation"]');
+        if (rule) rule.style.margin = "14px 16px 10px";
+        anchor.appendChild(sec);
+        return true;
+      }
+    }
+    anchor.insertAdjacentElement("afterend", sec);
+    return true;
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
     requestAnimationFrame(function () {
-      rafPending = false;
+      scheduled = false;
       ensureInjected();
     });
   }
 
-  /* The settings dialog is owned by React, which removes any DOM node it does
-     not manage. A trailing node (LAST child of the dialog) is the React-safe
-     spot; a watchdog then keeps re-asserting the section while Settings is open
-     so it survives every re-render. */
-  var watchdog = null;
-  function startWatchdog() {
-    if (watchdog) return;
-    watchdog = setInterval(ensureInjected, 350);
-  }
-  function stopWatchdog() {
-    if (watchdog) { clearInterval(watchdog); watchdog = null; }
-  }
-
-  function ensureInjected() {
-    var headEl = document.querySelector(".aop-settings-head");
-    if (!headEl) { stopWatchdog(); return; } /* settings dialog not open */
-    var dialog = headEl.closest('[role="dialog"]');
-    if (!dialog) { stopWatchdog(); return; }
-    startWatchdog();
-    if (dialog.querySelector("." + SECTION_CLASS)) { syncSelection(); return; }
-    /* Insert right after the settings header so it is visible without scrolling.
-       A trailing/leading alien can be pulled mid-reconcile by React, but the
-       watchdog (below) re-asserts the section on every Settings re-render. */
-    headEl.after(buildSection());
-  }
-
-  /* React owns the settings dialog; re-inject on mount/re-render.
-     The observer is created after <body> exists (this file runs in <head>). */
-  var watching = false;
-  function startWatching() {
-    if (!watching && typeof MutationObserver !== "undefined" && document.body) {
-      watching = true;
-      new MutationObserver(scheduleInject).observe(document.body, { childList: true, subtree: true });
-    }
-    scheduleInject();
+  function start() {
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    schedule();
   }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startWatching, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-    startWatching();
+    start();
   }
 
-  /* Public API (handy for quick-access / future hooks). */
+  /* Resolve a semantic chart colour for the *active* theme, so canvas/SVG
+     charts and their legends never paint a dark-theme neon on paper. */
+  var COLOR_TOKEN = {
+    accent: "--accent", ink: "--t-ink", mute: "--t-mute", faint: "--t-faint",
+    gold: "--gold", violet: "--shadow-violet", success: "--success",
+    danger: "--danger", warning: "--warning", line: "--t-line2", surface: "--t-s2"
+  };
+  function themeColor(name, fallback) {
+    var prop = COLOR_TOKEN[name] || name;
+    var v = "";
+    try {
+      v = getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+    } catch (e) { v = ""; }
+    return v || fallback || "";
+  }
+  /* ── legibility helper ────────────────────────────────────────────────────
+     Canvas/SVG charts carry literal hex values that were chosen for the dark
+     shell. Instead of hand-picking 11 extra colours per theme, darken a literal
+     just enough to reach the WCAG ratio against the current card surface. On
+     dark themes the input is already legible and returned unchanged, so the
+     default look is untouched. */
+  function hexToRgb(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function relLum(c) {
+    var f = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+  function contrast(a, b) {
+    var la = relLum(a), lb = relLum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function rgbToHex(c) {
+    return "#" + c.map(function (v) {
+      var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }).join("");
+  }
+  function toHsl(c) {
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, sat = 0;
+    if (max !== min) {
+      var d = max - min;
+      sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    return [h, sat, l];
+  }
+  function fromHsl(hsl) {
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    if (!s) return [l * 255, l * 255, l * 255];
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var conv = function (t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    return [conv(h + 1 / 3) * 255, conv(h) * 255, conv(h - 1 / 3) * 255];
+  }
+  var legibleCache = {};
+  var legibleRegistry = {};   /* input hex -> css var that must be refreshed */
+
+  function computeLegible(hex, target) {
+    var rgb = hexToRgb(hex);
+    if (!rgb) return hex;
+    var surf = hexToRgb(themeColor("surface", "#121c2b")) || [18, 28, 43];
+    /* s4 is the largest step away from s2, so clearing the ratio against both
+       guarantees the colour works on every card step */
+    var surf2 = hexToRgb(themeColor("surface4", "#172335")) || surf;
+    var worst = function (c) { return Math.min(contrast(c, surf), contrast(c, surf2)); };
+    if (worst(rgb) >= target) return hex;
+    var hsl = toHsl(rgb);
+    var goDarker = relLum(surf) > 0.35;   /* light canvas: walk the colour down */
+    var out = hex;
+    for (var i = 0; i < 60; i++) {
+      hsl[2] = Math.max(0, Math.min(1, hsl[2] + (goDarker ? -0.02 : 0.02)));
+      var cand = fromHsl(hsl);
+      out = rgbToHex(cand);
+      if (worst(cand) >= target) break;
+      if (hsl[2] === 0 || hsl[2] === 1) break;
+    }
+    return out;
+  }
+
+  function legible(hex, min, asVar) {
+    var target = min || 4.5;
+    var themeId = document.documentElement.getAttribute("data-theme") || "system";
+    var cacheKey = themeId + "|" + hex + "|" + target;
+    if (!legibleCache[cacheKey]) legibleCache[cacheKey] = computeLegible(hex, target);
+    var out = legibleCache[cacheKey];
+    if (!asVar) return out;
+    /* A CSS variable keeps the colour correct even when React re-renders an
+       element with an inline style captured under a previous theme; the
+       variable is refreshed whenever the theme changes. */
+    var cname = "--aop-r-" + String(hex).replace("#", "") + "-" + String(target).replace(".", "");
+    legibleRegistry[cname] = { hex: hex, target: target };
+    document.documentElement.style.setProperty(cname, out);
+    return "var(" + cname + ", " + out + ")";
+  }
+
+  function refreshLegibleVars() {
+    legibleCache = {};
+    for (var cname in legibleRegistry) {
+      var entry = legibleRegistry[cname];
+      document.documentElement.style.setProperty(cname, computeLegible(entry.hex, entry.target));
+    }
+  }
+
+  /* Resolve a semantic chart colour for the *active* theme, so canvas/SVG
+     charts and their legends never paint a dark-theme neon on paper. */
+  var COLOR_TOKEN = {
+    accent: "--accent", ink: "--t-ink", mute: "--t-mute", faint: "--t-faint",
+    gold: "--gold", violet: "--shadow-violet", success: "--success",
+    danger: "--danger", warning: "--warning", line: "--t-line2", surface: "--t-s2"
+  };
+  function themeColor(name, fallback) {
+    var prop = COLOR_TOKEN[name] || name;
+    var v = "";
+    try {
+      v = getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+    } catch (e) { v = ""; }
+    return v || fallback || "";
+  }
+  /* ── legibility helper ────────────────────────────────────────────────────
+     Canvas/SVG charts carry literal hex values that were chosen for the dark
+     shell. Instead of hand-picking 11 extra colours per theme, darken a literal
+     just enough to reach the WCAG ratio against the current card surface. On
+     dark themes the input is already legible and returned unchanged, so the
+     default look is untouched. */
+  function hexToRgb(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function relLum(c) {
+    var f = function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+  function contrast(a, b) {
+    var la = relLum(a), lb = relLum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function rgbToHex(c) {
+    return "#" + c.map(function (v) {
+      var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }).join("");
+  }
+  function toHsl(c) {
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, sat = 0;
+    if (max !== min) {
+      var d = max - min;
+      sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    return [h, sat, l];
+  }
+  function fromHsl(hsl) {
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    if (!s) return [l * 255, l * 255, l * 255];
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var conv = function (t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    return [conv(h + 1 / 3) * 255, conv(h) * 255, conv(h - 1 / 3) * 255];
+  }
   window.AopAppearance = {
-    apply: function (id) { applyTheme(id); save(id); syncSelection(); },
+    apply: function (id) { selectTheme(id || "system"); },
+    legible: legible,
     get: currentId,
     list: THEMES,
-    refresh: ensureInjected
+    color: themeColor,
+    refresh: ensureInjected,
+    /* called by the app when the user picks cyan/blue/gold in Settings */
+    syncAppAccent: function () {
+      if (currentId()) return;   /* a theme owns the accent */
+      var k = readAppAccent();
+      applyAccentVars(APP_ACCENT[k], APP_ACCENT_RGB[k]);
+    }
   };
 })();

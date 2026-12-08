@@ -190,7 +190,7 @@ html.aop-kb .aop-menu-panel.is-shell { max-height: calc(var(--aop-vh, 100dvh) - 
   overflow-wrap: anywhere;
 }
 .btn:focus-visible, button:focus-visible, [role="button"]:focus-visible {
-  outline: 2px solid var(--color-cyan, #3be8ff);
+  outline: 2px solid var(--color-cyan, var(--accent));
   outline-offset: 3px;
 }
 @media (max-width: 420px) {
