@@ -263,6 +263,13 @@ try {
   // ── پل فرمان صوتی → آرمان: عبارت ناشناخته به جای رد شدن، به آرمان می‌رود ──
   await page.evaluate(() => {
     window.__armanVoiceCalls = 0;
+    window.__armanVoiceTtsCalls = [];
+    window.__armanSavedTts = window.AOP && window.AOP.TTS;
+    window.AOP = window.AOP || {};
+    window.AOP.TTS = {
+      isEnabled: () => false,
+      speakVoiceReply: (text, lang) => window.__armanVoiceTtsCalls.push({ text, lang }),
+    };
     const readyBridge = window.AOPArman;
     window.AOPArman = null; // شبیه‌سازی اجرای زودتر voice-control نسبت به arman.js
     const realFetch = window.fetch.bind(window);
@@ -294,6 +301,10 @@ try {
   }, { timeout: 6000 });
   const voiceCalls = await page.evaluate(() => window.__armanVoiceCalls);
   ok(voiceCalls === 1, 'فرمان صوتی ناشناخته → POST /api/v1/arman/message/ (یک بار)');
+  const spokenReply = await page.evaluate(() => window.__armanVoiceTtsCalls[0] || null);
+  ok(spokenReply && spokenReply.text === 'پاسخ آرمان از مسیر صوتی' && spokenReply.lang === 'fa',
+    'پاسخ آرمان با TTS فارسی پخش می‌شود حتی وقتی autoplay چت خاموش است');
+  await page.evaluate(() => { if (window.AOP) window.AOP.TTS = window.__armanSavedTts; });
   ok(true, 'پاسخ آرمان در وضعیت صوتی نمایش داده شد');
 
   // ── اندازه‌ها (زیر 768px) ──

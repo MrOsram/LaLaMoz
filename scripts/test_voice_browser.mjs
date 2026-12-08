@@ -50,6 +50,7 @@ await page.evaluateOnNewDocument(() => {
     configurable: true,
     value: { getUserMedia: async () => {
       window.__voiceMicStarted = true;
+      await new Promise(resolve => setTimeout(resolve, 320));
       return { getTracks: () => [{ stop() {} }] };
     } },
   });
@@ -154,6 +155,22 @@ try {
     },
     { timeout: 8000 },
   );
+  const panelHandle = await page.waitForFunction(() => {
+    const panel = document.querySelector('.vc-panel');
+    if (!panel || panel.hidden) return false;
+    const rect = panel.getBoundingClientRect();
+    if (panel.tagName !== 'DIALOG' || !panel.open || panel.getAttribute('role') !== 'dialog' || panel.getAttribute('aria-modal') !== 'true') return false;
+    return {
+      x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      viewportWidth: innerWidth, viewportHeight: innerHeight,
+    };
+  }, { timeout: 3000 });
+  const panelMetrics = await panelHandle.jsonValue();
+  if (Math.abs(panelMetrics.x + panelMetrics.width / 2 - panelMetrics.viewportWidth / 2) > 4 ||
+      Math.abs(panelMetrics.y + panelMetrics.height / 2 - panelMetrics.viewportHeight / 2) > 4 ||
+      panelMetrics.height >= panelMetrics.viewportHeight * 0.9) {
+    throw new Error('Voice control panel is not a centered compact modal: ' + JSON.stringify(panelMetrics));
+  }
   await page.waitForFunction(() => !!window.__voiceMicStarted && !!window.AOPControlState?.voice);
   const speak = async text => {
     const before = await page.evaluate(() => window.__voiceTranscribeCount);

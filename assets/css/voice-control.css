@@ -1,8 +1,10 @@
 #aop-voice-control{font-family:inherit;color:#e6f1ff}
 #aop-voice-control *{box-sizing:border-box}
 #aop-voice-control [hidden]{display:none!important}
-.vc-panel{position:fixed;inset-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px);inset-inline-start:12px;width:min(440px,calc(100vw - 24px));z-index:2147483202;overflow-y:auto;overscroll-behavior:contain;background:#080f1c;border:1px solid #385275;box-shadow:0 20px 70px #000b;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.9}
+.vc-panel{position:fixed;top:50%;left:50%;right:auto;bottom:auto;inset-block:auto;inset-inline:auto;transform:translate(-50%,-50%);margin:0;width:min(560px,calc(100vw - 28px));max-height:min(82dvh,720px);z-index:2147483202;overflow-y:auto;overscroll-behavior:contain;background:#080f1c;border:1px solid #385275;border-radius:18px;box-shadow:0 20px 70px #000b;padding:clamp(14px,3vw,22px);display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.9}
+.vc-panel::backdrop{background:rgba(2,5,12,.76);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .vc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #263550}.vc-head h2{margin:0;font-size:17px;line-height:1.6;font-weight:800}.vc-kicker{font-size:12px;color:var(--accent);letter-spacing:.08em}
+@media(max-height:600px){.vc-panel{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}}
 .vc-panel p{margin:0;line-height:1.9}.vc-note,.vc-result{font-size:12px;color:#afbdd2}.vc-result span{overflow-wrap:anywhere;color:#e6f1ff}.vc-status{padding:10px;background:#050a12;border:1px solid #263550;color:#9beefa;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
 .vc-panel button,.vc-open,.vc-emergency,.aop-voice-menu-entry{font:inherit;font-size:13px;font-weight:700;line-height:1.6;min-height:44px;border:1px solid #385275;border-radius:0;background:#0e1b2d;color:#e6f1ff;padding:8px 12px;cursor:pointer}
 .vc-close{width:44px;flex:0 0 44px}.vc-actions{display:flex;flex-wrap:wrap;gap:8px}.vc-actions button{flex:1 1 auto}.vc-start{border-color:var(--accent)!important;color:var(--accent)!important}.vc-panel button:disabled{opacity:.48;cursor:not-allowed}
