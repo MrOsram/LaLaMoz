@@ -114,7 +114,8 @@ function runArman(phrase){
         }
         return;
       }
-      feedback(data.reply);
+      /* پاسخ محلی (مدل روی دستگاه) با پیشوند صریح برچسب می‌خورد. */
+      feedback((data && data.source === 'local' ? 'پاسخ محلی: ' : '') + data.reply);
     });
   }catch(_){
     armanBusy=false;
@@ -148,6 +149,11 @@ function askArman(phrase){
     feedback('ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
   },10000);
 }
+/* پیشرفت دانلود/بارگذاری مدل محلی — فقط وقتی همین فرمان busy است. */
+window.addEventListener('aop:arman-local', function (ev) {
+  var d = ev && ev.detail;
+  if (armanBusy && d && d.message) feedback(d.message);
+});
 /* پیام صادقانهٔ علت خطا (بدون افشای جزئیات داخلی) — قرارداد «شکست صادقانه». */
 function armanErrText(err){
   var code=(err&&(err.code||(err.data&&err.data.code)))||'';
