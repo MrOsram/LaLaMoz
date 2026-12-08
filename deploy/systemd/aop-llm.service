@@ -8,7 +8,7 @@ Type=simple
 User=aop
 Group=aop
 WorkingDirectory=/opt/aop/shared/llm
-ExecStart=/opt/aop/shared/llm/bin/llama-server --host 127.0.0.1 --port 8080 --model /opt/aop/shared/llm/qwen2.5-0.5b-instruct-q8_0.gguf --ctx-size 2048 --threads 4
+ExecStart=/opt/aop/shared/llm/bin/llama-server --host 127.0.0.1 --port 8080 --model /opt/aop/shared/llm/qwen2.5-0.5b-instruct-q8_0.gguf --ctx-size 2048 --threads 2
 Restart=on-failure
 RestartSec=5
 # سقف منابع تا مدل هرگز سایت اصلی را از کار نیندازد (مانند aop-arman-speech)
