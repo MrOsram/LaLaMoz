@@ -88,7 +88,7 @@ def _load_stt():
                     n_threads=threads,
                     language="fa",
                     params_sampling_strategy=1,
-                    beam_search={"beam_size": 5},
+                    beam_search={"beam_size": 5, "patience": -1.0},
                     initial_prompt=(
                         "رونویسی دقیق گفتار فارسی محاوره‌ای ایران. "
                         "نام‌ها: لالاموز، آرمان، سلامت، خوراک، ماموریت‌ها."
