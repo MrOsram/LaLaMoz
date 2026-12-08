@@ -1,0 +1,16 @@
+[Unit]
+Description=AOP — pull latest code from GitHub and deploy (no token)
+Documentation=file:/opt/aop/current/docs/backend/ci-cd.md
+After=network-online.target postgresql.service
+Wants=network-online.target
+# هرگز دو بروزرسانی هم‌زمان نباشد
+Conflicts=aop-pull-latest.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/aop/current/deploy/pull-latest.sh --from-request
+TimeoutStartSec=1800
+Nice=5
+# اسکریپت خودش وضعیت را در update-status.json می‌نویسد؛ اینجا فقط لاگ journal
+StandardOutput=journal
+StandardError=journal

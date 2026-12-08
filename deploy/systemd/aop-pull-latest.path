@@ -1,0 +1,11 @@
+[Unit]
+Description=AOP — trigger pull-latest when the admin panel drops a request file
+
+[Path]
+# دکمهٔ پنل مدیریت این فایل را می‌سازد؛ systemd (با root) اسکریپت را اجرا می‌کند.
+# هیچ توکنی در کار نیست و وب‌سرور هرگز دستور shell اجرا نمی‌کند.
+PathExists=/opt/aop/shared/requests/update.request
+Unit=aop-pull-latest.service
+
+[Install]
+WantedBy=paths.target

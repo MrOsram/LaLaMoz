@@ -352,63 +352,93 @@ curl -s http://127.0.0.1/api/v1/health/ | python3 -m json.tool
 
 ## ۷) دکمهٔ «بروزرسانی از GitHub» در پنل مدیریت
 
-در `/admin/` (پنل مدیریت) کارت **«بروزرسانی از GitHub»** اضافه شده است: با یک کلیک،
-همان workflow دیپلوی (`deploy-vps.yml`) روی شاخهٔ `main` اجرا می‌شود و آخرین تغییرات
-گیت‌هاب روی VPS منتشر می‌شود. این کارت فقط برای **ابرمسئول/ابرمدیر (`is_superuser`)**
-دیده می‌شود؛ کاربر staff معمولی نه دکمه را می‌بیند و نه می‌تواند endpoint آن را صدا بزند.
+در `/admin/` کارت **«بروزرسانی از GitHub»** هست: با یک کلیک، آخرین تغییرات شاخهٔ
+`main` روی VPS منتشر می‌شود. فقط **ابرمدیر (`is_superuser`)** دکمه را می‌بیند و
+می‌تواند از آن استفاده کند.
 
-### چرا `git pull` روی سرور نیست؟
-سرور عمداً به GitHub دسترسی ندارد و کد به‌صورت آرشیو ریلیز می‌رسد. دکمه فقط
-`workflow_dispatch` را روشن می‌کند، پس همان زنجیرهٔ اثبات‌شده اجرا می‌شود:
-
-```
-دکمه در پنل → GitHub API (workflow_dispatch) → CI (تست‌ها) → ساخت ریلیز
-            → SSH به سرور → update.sh (بکاپ → migrate → restart → health → rollback)
-```
-
-هیچ دستور shell‌ای از داخل وب اجرا نمی‌شود و ورودی کاربر به URL/دستور تبدیل نمی‌شود.
-
-### فعال‌سازی (یک‌بار، روی سرور)
-
-۱) در GitHub یک توکن **fine-grained** بسازید:
-   - Repository access: فقط همین مخزن (`MrOsram/LaLaMoz`)
-   - Permissions → **Actions: Read and write** (برای dispatch و خواندن وضعیت)
-   - Expiration: کوتاه‌ترین بازهٔ قابل‌قبول (مثلاً ۹۰ روز) و در تقویم یادآوری بگذارید.
-
-۲) دو مقدار را در `/opt/aop/shared/.env` بنویسید (روی سرور، با root — همان روش بخش ۲):
+### فعال‌سازی (یک‌بار، بدون هیچ توکن)
 
 ```bash
-sudo bash deploy/write-env.sh \
+sudo bash /opt/aop/current/deploy/setup-auto-pull.sh
+```
+
+همین. اسکریپت این‌ها را نصب می‌کند:
+
+| مورد | نقش |
+|---|---|
+| `deploy/pull-latest.sh` | کد تازه را از GitHub می‌گیرد و `update.sh` را اجرا می‌کند |
+| `aop-pull-latest.path` | با ساخته‌شدن فایل درخواست (توسط پنل) فعال می‌شود |
+| `aop-pull-latest.service` | اجرای اسکریپت با root (one-shot) |
+| `/opt/aop/shared/deploy-source.env` | مخزن و شاخه (`REPO=` / `BRANCH=`) |
+| `/opt/aop/shared/deployed-sha` | نسخهٔ فعلی، برای ردکردن دیپلوی تکراری |
+
+پیش‌نیاز: دسترسی **خروجی** سرور به `github.com` و `codeload.github.com` (HTTPS).
+مخزن عمومی است، پس هیچ کلید/توکنی لازم نیست. اگر سرور پشت فیلترینگ است،
+`https_proxy` سیستم را تنظیم کنید یا از `DEPLOY_MODE=dispatch` استفاده کنید.
+
+### چرا این‌طور امن است؟
+
+```
+مرورگر → POST /admin/deploy/trigger/ (CSRF، فقط ابرمدیر)
+        → ساخت فایل ثابت /opt/aop/shared/requests/update.request
+        → systemd path unit (root) → pull-latest.sh
+        → curl از codeload.github.com → update.sh (بکاپ → migrate → restart → health → rollback)
+```
+
+- وب‌سرور (کاربر `aop`) **هیچ دستور shell‌ای اجرا نمی‌کند**؛ فقط یک فایل خالی می‌سازد.
+- نام فایل درخواست **ثابت** است؛ هیچ ورودی کاربر در آن نمی‌نشیند (تست‌شده).
+- اسکریپت اجراشده هم ثابت است (`pull-latest.sh`)، پس تزریق دستور ممکن نیست.
+- هیچ توکن یا کلیدی روی سرور ذخیره نمی‌شود.
+- پوشهٔ درخواست‌ها `1777` است: کاربر `aop` می‌تواند فایل بسازد، ولی فایل دیگران را پاک/جایگزین نکند.
+
+### دکمه چه می‌کند؟
+
+1. SHA شاخه را از API عمومی GitHub می‌گیرد (بدون توکن).
+2. اگر همان نسخه نصب است: «سرور از قبل به‌روزترین نسخه است» — بدون دیپلوی بی‌مورد.
+3. آرشیو را دانلود و مهر نسخه (`release.json` + متای صفحه) را می‌زند.
+4. `update.sh` را اجرا می‌کند: **بکاپ → migrate → restart → health → rollback در شکست**.
+5. وضعیت را در `update-status.json` می‌نویسد؛ پنل هر ۱۵ ثانیه آن را تازه می‌کند.
+
+| وضعیت در پنل | معنا |
+|---|---|
+| در صف اجرا | فایل درخواست ساخته شد، systemd هنوز شروع نکرده |
+| در حال اجرا | `pull-latest.sh` در حال کار است |
+| موفّق | نسخهٔ تازه نصب و health تأیید شد |
+| ناموفق | rollback انجام شد؛ لاگ در `/opt/aop/shared/update.log` |
+| بی‌پاسخ (stale) | بیش از ۴۵ دقیقه در حال اجرا مانده — `journalctl -u aop-pull-latest` را ببینید |
+
+### دستورهای عملیاتی
+
+```bash
+# بروزرسانی دستی از ترمینال (بدون پنل) — برای اولین آزمون
+sudo bash /opt/aop/current/deploy/pull-latest.sh
+
+# وضعیت آخرین اجرا
+cat /opt/aop/shared/update-status.json
+
+# لاگ کامل
+tail -80 /opt/aop/shared/update.log
+
+# تغییر شاخهٔ منبع (مثلاً main → production)
+sudo sed -i 's/^BRANCH=.*/BRANCH=production/' /opt/aop/shared/deploy-source.env
+
+# خاموش‌کردن موقت دکمه
+sudo systemctl disable --now aop-pull-latest.path
+```
+
+### حالت جایگزین: `dispatch` (روشن‌کردن GitHub Actions)
+
+اگر مخزن خصوصی شد یا می‌خواهید دیپلوی از سمت GitHub اجرا شود (مثلاً سرور خروجی
+محدود دارد)، `DEPLOY_MODE=dispatch` بگذارید و توکن ریزدقت با دسترسی
+**Actions: Read and write** را در `.env` بنویسید:
+
+```bash
+sudo bash /opt/aop/current/deploy/write-env.sh \
+  DEPLOY_MODE=dispatch \
   DEPLOY_GITHUB_REPO=MrOsram/LaLaMoz \
   DEPLOY_GITHUB_TOKEN=github_pat_xxx \
   --restart
 ```
 
-مقدارهای اختیاری: `DEPLOY_GITHUB_REF` (پیش‌فرض `main`)،
-`DEPLOY_GITHUB_WORKFLOW` (پیش‌فرض `deploy-vps.yml`)، `DEPLOY_ENABLED=0` برای
-خاموش‌کردن کامل دکمه. توکن هرگز در گیت، لاگ یا پاسخ HTTP چاپ نمی‌شود.
-
-۳) پیش‌نیاز عملی: `VPS_DEPLOY_ENABLED=true` و Secretهای `VPS_HOST`/`VPS_USER`/`VPS_SSH_KEY`
-(بخش ۲). بدون آن‌ها workflow اجرا می‌شود ولی job دیپلوی skip می‌شود و چیزی روی سرور عوض نمی‌شود.
-
-> اگر این دو مقدار ست نشوند، کارت به‌جای دکمه، همین دستور راه‌اندازی را نشان می‌دهد؛
-> هیچ درخواستی به GitHub نمی‌رود.
-
-### رفتار دکمه
-
-| وضعیت | چه می‌بینید |
-|---|---|
-| کلیک موفق | پیام «بروزرسانی شروع شد» + لینک اجرای GitHub؛ وضعیت هر ۱۵ ثانیه تازه می‌شود |
-| اجرای در جریان | «یک بروزرسانی همین حالا در جریان است» — dispatch تکراری ساخته نمی‌شود |
-| کلیک پشت‌سرهم | قفل ۲ دقیقه‌ای: «چند لحظه پیش ثبت شده است» |
-| توکن غلط/ناقص | «GitHub درخواست را رد کرد…» (کد ۴۰۱/۴۰۳/۴۰۴) |
-| شاخهٔ ناموجود | «شاخهٔ تنظیم‌شده را پیدا نکرد» (کد ۴۲۲) |
-| قطعی شبکه | «ارتباط با GitHub برقرار نشد» — چیزی روی سرور تغییر نکرده است |
-
-### نکته‌های عملیاتی
-
-- `/admin/` در Nginx فقط برای IP مجاز باز است؛ این دکمه همان محدودیت را دارد.
-- چون `deploy-vps.yml` روی `push` به `main` هم اجرا می‌شود، معمولاً merge خودش دیپلوی
-  می‌کند و این دکمه برای «اجرای دوباره/اطمینان» است. اگر دیپلوی خودکار می‌خواهید متوقف شود،
-  `VPS_DEPLOY_ENABLED` را بردارید و فقط با دکمه منتشر کنید.
-- گزارش کامل اجرا: `/opt/aop/shared/update.log` و تب Actions همان workflow.
+در این حالت دکمه، workflow `deploy-vps.yml` را با `workflow_dispatch` روشن می‌کند و
+پیش‌نیاز آن `VPS_DEPLOY_ENABLED=true` و Secretهای `VPS_HOST`/`VPS_USER`/`VPS_SSH_KEY` است.
