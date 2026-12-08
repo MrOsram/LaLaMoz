@@ -290,29 +290,6 @@ AI_CACHE_TTL = env.int("AI_CACHE_TTL", default=172800)          # ۴۸ ساعت
 AI_CACHE_MAX_BODY = env.int("AI_CACHE_MAX_BODY", default=32_768)  # ~۳۲KB هر پاسخ
 AI_CACHE_MAX_ROWS = env.int("AI_CACHE_MAX_ROWS", default=5000)    # سقف ردیف (قدیمی‌ها حذف)
 
-# ── دکمهٔ «بروزرسانی از GitHub» در پنل مدیریت ──
-# حالت پیش‌فرض و توصیه‌شده: "pull" — بدون هیچ توکنی. دکمه یک فایل درخواست
-# می‌سازد، systemd آن را می‌بیند و deploy/pull-latest.sh کد تازه را از GitHub
-# می‌گیرد و update.sh (بکاپ → migrate → restart → health → rollback) را اجرا
-# می‌کند. وب‌سرور هرگز دستور shell اجرا نمی‌کند.
-# حالت جایگزین: "dispatch" — روشن‌کردن workflow دیپلوی در GitHub Actions
-# (نیازمند DEPLOY_GITHUB_TOKEN؛ برای مخزن خصوصی یا کنترل از راه دور).
-# راهنما: docs/backend/ci-cd.md بخش ۷.
-DEPLOY_MODE = env("DEPLOY_MODE", default="pull")
-DEPLOY_ENABLED = env.bool("DEPLOY_ENABLED", default=True)
-# مسیرهای حالت pull (پیش‌فرض‌ها همان استقرار استاندارد /opt/aop است)
-DEPLOY_AUTO_PULL = env.bool("DEPLOY_AUTO_PULL", default=True)
-DEPLOY_REQUEST_DIR = env("DEPLOY_REQUEST_DIR", default="/opt/aop/shared/requests")
-DEPLOY_STATUS_FILE = env("DEPLOY_STATUS_FILE", default="/opt/aop/shared/update-status.json")
-DEPLOY_STALE_SECONDS = env.int("DEPLOY_STALE_SECONDS", default=45 * 60)
-DEPLOY_GITHUB_TOKEN = env("DEPLOY_GITHUB_TOKEN", default="")
-DEPLOY_GITHUB_REPO = env("DEPLOY_GITHUB_REPO", default="")  # owner/repo
-DEPLOY_GITHUB_WORKFLOW = env("DEPLOY_GITHUB_WORKFLOW", default="deploy-vps.yml")
-DEPLOY_GITHUB_REF = env("DEPLOY_GITHUB_REF", default="main")
-# اگر api.github.com از سرور در دسترس نیست (فیلترینگ/شبکهٔ محدود)، آدرس API
-# (یا یک پروکسی سازگار) را اینجا بگذارید؛ فقط https پذیرفته می‌شود.
-DEPLOY_GITHUB_API = env("DEPLOY_GITHUB_API", default="https://api.github.com")
-
 # ── سرو فرانت‌اند توسط جنگو (فقط dev/preview؛ در production با Nginx) ──
 SERVE_FRONTEND = env.bool("SERVE_FRONTEND", default=False)
 FRONTEND_ROOT = env("FRONTEND_ROOT", default=str(REPO_ROOT))
