@@ -126,7 +126,8 @@ function openSubtitle(){
     subtitleReturnFocus=document.activeElement;
     el.hidden=false;
     const close=$('.vc-toast-close');
-    if(close)try{close.focus({preventScroll:true});}catch(_){}
+    /* زیرنویس نباید فوکوس کادر دیکته را بگیرد. */
+    if(close&&!dictation)try{close.focus({preventScroll:true});}catch(_){}
   }
   el.classList.remove('is-out');
   clearTimeout(toast.timer);
@@ -309,13 +310,18 @@ function endDictation(message='دیکته تمام شد؛ متن را بررسی
 function beginDictation(el){
   if(targetState||tutorialStep){feedback('ابتدا پنجرهٔ فعال را ببندید.');return;}
   const scope=currentScope();if(!canDictate(el)||!scope.contains(el)){feedback('ابتدا یک کادر نوشتاری قابل ویرایش را انتخاب کنید.');return;}
-  dictation={el,scope};el.focus({preventScroll:true});
-  if(active){dictationState(el,'دیکته روشن است؛ متن را بگویید و برای پایان «پایان دیکته» بگویید.');return;}
+  dictation={el,scope};
+  if(active){
+    /* مودال کنترل، ورودی خارج از خودش را از فوکوس می‌اندازد؛ در حالت دیکته جمعش کن. */
+    closeVoicePanel();el.focus({preventScroll:true});
+    dictationState(el,'دیکته روشن است؛ متن را بگویید و برای پایان «پایان دیکته» بگویید.');return;
+  }
+  el.focus({preventScroll:true});
   /* میکروفون خاموش بود: همین یک کلیک هم میکروفون را روشن می‌کند و هم دیکته را
      مسلح می‌کند. قبلاً کلیک اول فقط میکروفون را روشن می‌کرد و هر چه کاربر تا
      کلیک دوم می‌گفت به‌جای نوشتن در کادر، فرمان سایت حساب می‌شد. */
   dictationState(el,'میکروفون روشن می‌شود؛ دیکته به‌محض آماده‌شدن شنیدن، در همین کادر شروع می‌شود.');
-  window.dispatchEvent(new Event('aop:voice-open'));
+  window.dispatchEvent(new CustomEvent('aop:voice-open',{detail:{forDictation:true}}));
   if(active)return; /* روی «شنیدن» رفت؛ ادامه در onstart */
   clearTimeout(dictationArmTimer);dictationArmTimer=0;
   endDictation(manualMode?'تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.':'میکروفون فعال نشد؛ دوباره دکمهٔ دیکته را بزنید.');
@@ -565,8 +571,15 @@ function closePromptAndRestoreFocus(){
 }
 /* هیچ شمارنده/ناظری برای بازکردن خودکار رضایت‌نامه وجود ندارد (بند ۲ گزارش QA). */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPrompt();});
-$('.vc-consent-dismiss').addEventListener('click',()=>{writeConsent('dismissed');closePromptAndRestoreFocus();});
-$('.vc-consent-accept').addEventListener('click',()=>{writeConsent('accepted');finishPrompt();openVoicePanel();start();const s=$('.vc-start');if(s&&typeof s.focus==='function'){try{s.focus({preventScroll:true});}catch(_){}}});
+$('.vc-consent-dismiss').addEventListener('click',()=>{writeConsent('dismissed');closePromptAndRestoreFocus();if(dictation)endDictation('برای دیکته اجازهٔ میکروفون داده نشد.');});
+$('.vc-consent-accept').addEventListener('click',()=>{
+  writeConsent('accepted');finishPrompt();
+  const dictationLaunch=!!dictation;
+  if(!dictationLaunch)openVoicePanel();
+  start();
+  const focusTarget=dictationLaunch?dictation?.el:$('.vc-start');
+  if(focusTarget&&typeof focusTarget.focus==='function'){try{focusTarget.focus({preventScroll:true});}catch(_){}}
+});
 /* دکمهٔ «فرمان صوتی» در هدر یک کلید دوحالته است: یک بار زدن = روشن، دفعهٔ بعد = خاموش.
    کاربرها اینجا هیچ مودالی نباید ببینند — نه رضایت‌نامهٔ قبلی، نه پنل کنترل.
    (پنل و رضایت‌نامه فقط از مسیرهای صریح قبلی مثل دکمه‌های منو باز می‌شوند.) */
@@ -584,8 +597,12 @@ function askConsentForTap(){
   const accept=$('.vc-consent-accept');
   if(accept&&typeof accept.focus==='function'){try{accept.focus({preventScroll:true});}catch(_){}}
 }
-window.addEventListener('aop:voice-open',()=>{
-  if(active){stop('میکروفون خاموش شد.');closeVoicePanel();restoreFocus();return;}
+window.addEventListener('aop:voice-open',(event)=>{
+  const forDictation=event?.detail?.forDictation===true;
+  if(active){
+    if(forDictation&&dictation?.el){closeVoicePanel();dictation.el.focus({preventScroll:true});return;}
+    stop('میکروفون خاموش شد.');closeVoicePanel();restoreFocus();return;
+  }
   finishPrompt();               // رضایت پیشین را ببند
   if(needsConsent()){           // اولین بار: فقط حالا و فقط به‌خاطر این لمس بپرس
     consent.hidden=true;
@@ -593,8 +610,12 @@ window.addEventListener('aop:voice-open',()=>{
     return;
   }
   consent.hidden=true;
-  if(!everStarted)openVoicePanel();
+  if(!forDictation)openVoicePanel(); // در دیکته باید فوکوس ورودی حفظ شود.
   start();
+  if(forDictation){
+    const field=dictation?.el;
+    if(field)try{field.focus({preventScroll:true});}catch(_){}
+  }
 });
 $('.vc-close').addEventListener('click',()=>{closeVoicePanel();restoreFocus();});
 startButton.addEventListener('click',start);stopButton.addEventListener('click',()=>stop());
