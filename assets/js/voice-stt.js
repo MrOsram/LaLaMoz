@@ -21,7 +21,7 @@ function secureOrigin() {
 
 function cookieToken() {
   try {
-    const match = String(document.cookie || '').match(/(?:^|;\\s*)csrftoken=([^;]+)/);
+    const match = String(document.cookie || '').match(/(?:^|;\s*)csrftoken=([^;]+)/);
     return match ? decodeURIComponent(match[1]) : '';
   } catch (_) {
     return '';
@@ -62,7 +62,6 @@ export function createLocalVoiceRecognizer({
   let started = false;
   let stopped = false;
   let generation = 0;
-  let tokenPromise = null;
   let mimeType = '';
 
   function current(token) {
