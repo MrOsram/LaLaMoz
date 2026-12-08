@@ -530,17 +530,19 @@
 
     voiceFor(lang) {
       const list = this.voices || [];
-      const prefix = lang === 'fa' ? 'fa' : 'en';
+      const prefix = String(lang || 'fa').toLowerCase().split('-')[0];
       const byLang = list.find((v) => String(v.lang || '').toLowerCase().indexOf(prefix) === 0);
       if (byLang) return byLang;
-      const byName = list.find((v) => new RegExp(lang === 'fa' ? 'persian|farsi|\\bfa\\b' : 'english|\\ben\\b', 'i').test(String(v.name || v.voiceURI || '')));
-      if (byName) return byName;
-      /* last resort: any voice exists — let the device pick its default voice for this lang tag */
-      return null;
+      const names = {
+        fa: 'persian|farsi|\\bfa\\b', en: 'english', fr: 'french',
+        de: 'german', es: 'spanish', ar: 'arabic', ru: 'russian',
+        tr: 'turkish', zh: 'chinese', ja: 'japanese', it: 'italian',
+      };
+      const pattern = names[prefix] || ('\\b' + prefix + '\\b');
+      const byName = list.find((v) => new RegExp(pattern, 'i').test(String(v.name || v.voiceURI || '')));
+      return byName || null;
     }
 
-    // Always try the device voice first (it handles en everywhere and fa on hosts with a Persian/Arabic voice
-    // or a default voice that approximates it); only fall through to the cloud TTS if device playback fails.
     canUseDevice(lang) {
       if (!HAS_SPEECH) return false;
       if (lang !== 'fa') return true;
@@ -562,7 +564,10 @@
       }
       this.queue.push({
         text: clean,
-        lang: opts.lang === 'en' ? 'en' : 'fa',
+        lang: (() => {
+          const code = String(opts.lang || 'fa').trim().toLowerCase().split('-')[0];
+          return /^[a-z]{2}$/.test(code) ? code : 'fa';
+        })(),
         onStart: opts.onStart || null,
         started: false,
       });
@@ -647,7 +652,8 @@
         } catch (e) { /* ignore */ }
         const utter = new window.SpeechSynthesisUtterance(text);
         const voice = this.voiceFor(item.lang);
-        utter.lang = item.lang === 'fa' ? 'fa-IR' : 'en-US';
+        const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
+        utter.lang = locales[item.lang] || item.lang;
         if (voice) utter.voice = voice;
         utter.rate = this.rate;
         utter.volume = 1;
