@@ -445,3 +445,31 @@ class AiProxyTests(TestCase):
                 self.assertEqual(resp.status_code, 200)
             elapsed = _time.monotonic() - start
         self.assertLess(elapsed, 15.0, f"15 anonymous requests took {elapsed:.2f}s")
+
+
+    def test_global_key_concurrency_cap_is_shared_across_pool_instances(self):
+        """دو worker شبیه‌سازی‌شده نباید بیش از دو درخواست هم‌زمان روی یک کلید بفرستند."""
+        from apps.aiproxy.keys import KeyPool
+        from apps.aiproxy.models import AiKeyLease
+
+        key = "shared-upstream-key-for-test"
+        worker_a = KeyPool()
+        worker_b = KeyPool()
+
+        first = worker_a.reserve(key, max_inflight=2, lease_seconds=60)
+        second = worker_b.reserve(key, max_inflight=2, lease_seconds=60)
+        third = worker_a.reserve(key, max_inflight=2, lease_seconds=60)
+
+        self.assertIsNotNone(first)
+        self.assertIsNotNone(second)
+        self.assertIsNone(third)
+        self.assertEqual(AiKeyLease.objects.filter(expires_at__gt=time.time()).count(), 2)
+
+        worker_a.release(first)
+        third = worker_b.reserve(key, max_inflight=2, lease_seconds=60)
+        self.assertIsNotNone(third)
+        self.assertEqual(AiKeyLease.objects.filter(expires_at__gt=time.time()).count(), 2)
+
+        worker_b.release(second)
+        worker_b.release(third)
+        self.assertEqual(AiKeyLease.objects.count(), 0)
