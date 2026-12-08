@@ -253,11 +253,13 @@ try {
   await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('دو قاشق بستنی خوردم');
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-meal-input'&&document.querySelector('.vc-toast-card')?.getAttribute('aria-modal')==='false',{timeout:3000});
   await page.waitForFunction(()=>document.querySelector('#aop-meal-input').value.includes('بستنی'),{timeout:8000});
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-activity-text"]').click());
   await page.waitForFunction(()=>window.AOPControlState.dictationTarget==='aop-activity-text',{timeout:8000});
   await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&!document.querySelector('.vc-panel')?.open,{timeout:3000});
   await speak('سی دقیقه پیاده روی کردم');
+  await page.waitForFunction(()=>document.activeElement?.id==='aop-activity-text'&&document.querySelector('.vc-toast-card')?.getAttribute('aria-modal')==='false',{timeout:3000});
   await page.waitForFunction(()=>document.querySelector('#aop-activity-text').value.includes('پیاده'),{timeout:8000});
   if(aiRequests)throw new Error('Voice interpretation made AI requests');
   if(errors.length)throw new Error('JavaScript error in voice browser test');
