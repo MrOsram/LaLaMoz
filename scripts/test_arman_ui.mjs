@@ -296,8 +296,8 @@ try {
     }, 180);
   });
   await page.waitForFunction(() => {
-    const st = document.querySelector('.vc-status');
-    return st && st.textContent.includes('پاسخ آرمان از مسیر صوتی');
+    const reply = document.querySelector('.vc-toast-text');
+    return reply && reply.textContent.includes('پاسخ آرمان از مسیر صوتی');
   }, { timeout: 6000 });
   const voiceCalls = await page.evaluate(() => window.__armanVoiceCalls);
   ok(voiceCalls === 1, 'فرمان صوتی ناشناخته → POST /api/v1/arman/message/ (یک بار)');
