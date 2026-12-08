@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-7I4ynV3xfYduAG4ojHkFZOjhLIogE2HQmgLJCK5i6d8=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-w5Z2QXQeITkGQDh8YtygII+MyxR3El1ScAgBVkpRdLo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-Nes5gBzwAUqiUUhilrNBcu15smKifFlSxLR+HqJh8jE=' 'sha256-1lG4hRittkX/8Xz+OJjftTsFXTTOOe6TivN+8qHI37g=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-J2cZyRu/71MZ0ZKvER7IwUA8oScYmJ4l2pcXKz79XdI=' 'sha256-w5Z2QXQeITkGQDh8YtygII+MyxR3El1ScAgBVkpRdLo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -111,6 +111,20 @@
     min-width:76px;min-height:24px;padding:0 10px;font-size:12px;line-height:1;color:var(--mute);letter-spacing:0;
     white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(var(--blue-rgb),.10);border:1px solid var(--line);
     clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+  /* چیپ «الزامی/اختیاری» کنار شمارندهٔ مرحله: همان قاب تکنیکالِ شمارنده با رنگ معنایی.
+     سوالات ۱ تا۶ الزامی‌اند؛ ازسوال۷ به بعد (سرعت/هدف وزن و دم اختیاری) اختیاری. */
+  .req-chip{flex:0 0 auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+    min-height:24px;padding:0 9px;font-size:12px;line-height:1;font-weight:800;letter-spacing:0;
+    white-space:nowrap;background:rgba(var(--blue-rgb),.10);border:1px solid var(--line);color:var(--mute);
+    clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+  .req-chip[data-kind="req"]{color:var(--accent);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.12)}
+  .req-chip[data-kind="opt"]{color:var(--mute);border-color:var(--line2);background:transparent}
+  @media(max-width:400px){.req-chip{padding:0 6px}}
+  /* چیپ‌های صفحهٔ خوش‌آمد: اعلام شفاف سیاست «۶ سوال اجباری، بقیه اختیاری» */
+  .wlc-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .wlc-pill{font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;
+    border:1px solid var(--line2);color:var(--mute);background:var(--panel)}
+  .wlc-pill--req{color:var(--accent);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.1)}
   .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
   /* تیترها فقط با تمرکز برنامه‌ای (tabindex=-1 پس از ورود مرحله) فوکوس می‌گیرند تا
      کاربران صفحه‌خوان عنوان مرحلهٔ جدید را بشنوند؛ چون هرگز در تب‌گردش کیبورد قرار
@@ -762,6 +776,7 @@
     <div class="tb-meter">
       <div id="progress" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="مرحلهٔ ۱ از ۱"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <span class="step-count" id="stepCount" aria-hidden="true">۱ از ۱</span>
+      <span class="req-chip" id="reqChip" data-kind="req" aria-hidden="true" hidden></span>
     </div>
   </div>
   <main id="screens"></main>
@@ -937,7 +952,11 @@ screensEl.innerHTML = `
 
     <div class="wlc-copy">
       <h1 class="wlc-title">دستیار خونگیِ <span class="hl">هوشمندِت</span></h1>
-      <p class="wlc-sub">چند سؤال کوتاه جواب بده؛ برنامه‌ات آماده می‌شه و بعد ویدئوی پایانی رو می‌بینی.</p>
+      <p class="wlc-sub">چند سؤال کوتاه جواب بده؛ ۶ سوال اول الزامیه و بقیهٔ بخش‌ها اختیاری — برنامه‌ات آماده می‌شه و بعد ویدئوی پایانی رو می‌بینی.</p>
+      <div class="wlc-pills">
+        <span class="wlc-pill wlc-pill--req">۶ سوال اول · الزامی</span>
+        <span class="wlc-pill">بقیه · اختیاری</span>
+      </div>
     </div>
     </div>
     <div class="wlc-spacer" aria-hidden="true"></div>
@@ -1075,7 +1094,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="diet">
   <div class="q-head">
     <h1 class="q-title">ترجیح غذایی‌ات چیه؟<span class="accent">؟</span></h1>
-    <p class="q-sub">با این اطلاعات پیشنهادهای غذایی دقیق‌تر می‌شن؛ می‌تونی ردش کنی.</p>
+    <p class="q-sub">پیشنهادها دقیق‌تر می‌شن؛ از اینجا به بعد اختیاریه و هر بخش را می‌تونی رد کنی.</p>
   </div>
   <div class="opt-section">
     <p class="sec-lbl">سبک غذایی</p>
@@ -1343,6 +1362,9 @@ window.scr = scr;
 const topbar = $("#topbar"), btnBack = $("#btnBack"), btnSkip = $("#btnSkip");
 
 const OPTIONAL_STEPS = ["diet", "work", "mind", "rest", "habits", "social", "name"];
+/* سوالات ۱ تا۶ اجباری‌اند (جنسیت، سن، قد، وزن، تحرک، هدف)؛ ازسوال۷ به بعد
+   (سرعت و هدف وزنِ اهداف وزنی + دم اختیاری) اختیاری و قابل رد شدن‌اند. */
+const REQUIRED_QUESTIONS = ["gender", "age", "height", "weight", "activity", "goal"];
 function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
   if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
@@ -1369,7 +1391,23 @@ function paintProgress(name) {
   const progress = $("#progress");
   progress.setAttribute("aria-valuemax", String(total));
   progress.setAttribute("aria-valuenow", String(now));
-  const label = `مرحلهٔ ${fa(pos < 0 ? 1 : now)} از ${fa(total)}`;
+  /* چیپ «الزامی/اختیاری» کنار شمارنده + همان متن در aria-valuetext تا صفحه‌خوان
+     هم «مرحلهٔ ۳ از ۸ — الزامی» را بشنود. */
+  const chip = $("#reqChip");
+  let kind = "";
+  if (chip) {
+    if (REQUIRED_QUESTIONS.includes(name) || name === "name") kind = "الزامی";
+    else if (SKIPPABLE[name]) kind = "اختیاری";
+    if (kind) {
+      chip.hidden = false;
+      chip.dataset.kind = kind === "الزامی" ? "req" : "opt";
+      chip.textContent = kind;
+    } else {
+      chip.hidden = true;
+      chip.textContent = "";
+    }
+  }
+  const label = `مرحلهٔ ${fa(pos < 0 ? 1 : now)} از ${fa(total)}${kind ? ` — ${kind}` : ""}`;
   progress.setAttribute("aria-valuetext", label);
   const counter = $("#stepCount");
   /* شمارندهٔ مرحله باید «۴ از ۸» بخواند، نه «۸ / ۴».
@@ -1383,7 +1421,9 @@ function paintProgress(name) {
   }
 }
 const NOBAR = ["welcome", "done"];
-const SKIPPABLE = { activity: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
+/* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
+   حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
+const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, name: 1 };
 let current = null, trail = [];
 const enterHooks = {};
 
@@ -2077,9 +2117,9 @@ btnSkip.addEventListener("click", () => {
     save();
     if (accountReady()) go("done");
     else go("name");
-  } else if (current === "activity") {
-    if (!S.activity) { S.activity = "light"; S.activityAuto = true; save(); }
-    go("goal");
+  } else if (current === "target") {
+    /* رد کردن هدف وزن → شروع فاز اختیاری (سرعت هم با LIFE_NEXT از اینجا رد می‌شود). */
+    beginOptionalSetup();
   } else if (current === "name") finishOnboarding();
   else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });

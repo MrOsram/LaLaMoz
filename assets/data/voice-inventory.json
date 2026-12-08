@@ -809,6 +809,12 @@
       ]
     },
     {
+      "text": "اختیاری",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ادامه",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1185,6 +1191,12 @@
     },
     {
       "text": "الان وقت خوبیه برای ساخت عادت سالم",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "الزامی",
       "sources": [
         "aop-entry.html"
       ]
