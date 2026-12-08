@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import logging
+import secrets
 import uuid
 
 from django.conf import settings
 from django.http import HttpResponse
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework.decorators import (
     api_view,
@@ -125,6 +127,62 @@ def _message_payload(msg: ArmanMessage, *, extra: dict | None = None) -> dict:
     return payload
 
 
+def _admin_chat_flow(request, user, session, text: str, *, kind: str, transcript: str,
+                     idem_key: str, request_id: str):
+    """Staff-only, short-lived chat shortcut; never sends protocol text to an LLM."""
+    first_phrase = "موز ویژه روشن"
+    second_phrase = "آرمان یه موز برام بیار"
+    code = str(getattr(settings, "ARMAN_ADMIN_UNLOCK_CODE", "") or "")
+    normalized = context.normalize_fa(text)
+    state_key = "arman_admin_unlock"
+    state = request.session.get(state_key, {})
+    now = int(timezone.now().timestamp())
+    if not isinstance(state, dict) or int(state.get("expires", 0) or 0) < now:
+        state = {}
+        request.session.pop(state_key, None)
+
+    is_protocol = normalized in (first_phrase, second_phrase) or bool(state)
+    if not is_protocol:
+        return None
+
+    is_secret_attempt = state.get("stage") == "code" and normalized not in (first_phrase, second_phrase)
+    _store(user, session, "user", "[مقدار محرمانه حذف شد]" if is_secret_attempt else text,
+           kind=kind, transcript="" if is_secret_attempt else transcript,
+           meta={"request_id": request_id, "sensitive_flow": "admin_unlock"})
+    reply, ui_action = "این قابلیت فقط برای مدیران مجاز است.", None
+
+    # Do not disclose whether an account is staff or whether the feature is configured.
+    if user.is_active and user.is_staff and code and len(code) >= 5:
+        if normalized == first_phrase:
+            request.session[state_key] = {"stage": "armed", "expires": now + 90, "attempts": 0}
+            request.session.modified = True
+            reply = "باشه."
+        elif normalized == second_phrase and state.get("stage") == "armed":
+            request.session[state_key] = {"stage": "code", "expires": now + 90, "attempts": 0}
+            request.session.modified = True
+            reply = "رمز؟"
+        elif state.get("stage") == "code":
+            attempts = int(state.get("attempts", 0)) + 1
+            request.session.pop(state_key, None)
+            request.session.modified = True
+            if attempts <= 3 and secrets.compare_digest(text.strip(), code):
+                reply = "دسترسی مدیریت تأیید شد."
+                ui_action = "admin-open"
+            elif attempts < 3:
+                reply = "رمز نادرست است."
+                request.session[state_key] = {"stage": "code", "expires": now + 90, "attempts": attempts}
+                request.session.modified = True
+
+    assistant = _store(user, session, "assistant", reply,
+        meta={"request_id": request_id, "ui_action": ui_action, "sensitive_flow": "admin_unlock"},
+        idem_key=idem_key)
+    execution.audit(user, "admin_unlock_attempt", session=session,
+                    detail={"accepted": ui_action == "admin-open"}, request_id=request_id)
+    _touch(session)
+    extra = {"admin_url": reverse("admin:index")} if ui_action == "admin-open" else None
+    return Response(_message_payload(assistant, extra=extra))
+
+
 # ── پاسخ کوتاه‌رویداد بدون مغز (عبارت‌های allow-list صوتی) ────────────
 
 COMMITMENT_REPLY = (
@@ -178,6 +236,7 @@ def _bad_output(user, session, request_id: str) -> Response:
 # ── هستهٔ پیام (مشترک متن/صوت) ──────────────────────────────────────
 
 def _handle_text(
+    request,
     user,
     text: str,
     *,
@@ -208,6 +267,13 @@ def _handle_text(
         )
         if prior is not None:
             return Response(_message_payload(prior, extra={"duplicate": True}))
+
+    admin_flow = _admin_chat_flow(
+        request, user, session, text, kind=kind, transcript=transcript,
+        idem_key=idem_key, request_id=request_id,
+    )
+    if admin_flow is not None:
+        return admin_flow
 
     shortcut = _try_shortcut(
         user, session, text, kind=kind, transcript=transcript, idem_key=idem_key, request_id=request_id
@@ -349,6 +415,7 @@ def message(request):
     if idem_key and not _IDEM_RE.match(idem_key):
         idem_key = ""
     return _handle_text(
+        request,
         request.user,
         ser.validated_data["text"],
         session_id=ser.validated_data.get("session_id"),
@@ -398,6 +465,7 @@ def audio(request):
     if idem_key and not _IDEM_RE.match(idem_key):
         idem_key = ""
     return _handle_text(
+        request,
         request.user,
         transcript,
         kind="audio",

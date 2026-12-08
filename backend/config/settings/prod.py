@@ -1,11 +1,21 @@
 """Production (VPS): امنیت کامل، بدون دیباگ، پشت Nginx با TLS."""
 from .base import *  # noqa: F401,F403
 from .base import env
+from django.core.exceptions import ImproperlyConfigured
 
 DEBUG = False
-ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
-SECRET_KEY = env("DJANGO_SECRET_KEY")  # بدون پیش‌فرض؛ اگر ست نشده باشد بالا نمی‌آید
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="").strip()  # بدون پیش‌فرض امن؛ نبود آن باید deploy را متوقف کند
+
+# Fail closed: Django's deployment checks are easy to ignore; reject unsafe
+# production configuration before serving a request instead.
+if len(SECRET_KEY) < 50 or SECRET_KEY in {"dev-insecure-key-change-me", "__GENERATE_ME__"}:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a unique, random value of at least 50 characters.")
+if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must contain explicit hostnames; wildcards are unsafe in production.")
+if ARMAN_ADMIN_UNLOCK_CODE and len(ARMAN_ADMIN_UNLOCK_CODE) < 5:
+    raise ImproperlyConfigured("ARMAN_ADMIN_UNLOCK_CODE must be at least 5 characters; leave it unset to disable chat unlock.")
 
 # Nginx TLS را خاتمه می‌دهد و X-Forwarded-Proto می‌فرستد
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

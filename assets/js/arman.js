@@ -411,6 +411,15 @@
     if (data.session_id) saveSession(data.session_id);
     if (data.transcript) addBubble('user', data.transcript, 'صوتی');
     if (data.reply) addBubble('assistant', data.reply);
+    if (data.ui_action === 'admin-open' && typeof data.admin_url === 'string') {
+      try {
+        var adminUrl = new URL(data.admin_url, window.location.href);
+        if (adminUrl.origin === window.location.origin && adminUrl.pathname.charAt(0) === '/') {
+          window.location.assign(adminUrl.href);
+          return;
+        }
+      } catch (e) { /* Reject malformed or cross-origin server responses. */ }
+    }
     if (data.reply && data.transcript && data.message_id && !(data.pending && data.pending.token)) speak(data.message_id, null);
     if (data.ui_action === 'commitment-open') {
       // همان مسیر P4: صوت/متن → باز شدن تعهد روزانه (بدون دکمه نمایشی)
