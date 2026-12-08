@@ -238,10 +238,15 @@
       showErr('دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.');
       return;
     }
-    signIn(name, phone).then(function () {
+    signIn(name, phone).then(function (session) {
       busy = false;
       submitBtn.disabled = false;
       setMode();
+      /* فقط ثبت‌نام تازه (created:true): مودال نصب PWA ۳۰ ثانیه پس از آن پیشنهاد
+         می‌شود. هیچ نام یا شماره‌ای در رخداد نیست؛ فقط زمان. */
+      if (session && session.created === true) {
+        try { window.dispatchEvent(new Event('aop:auth-signed-in')); } catch (e) {}
+      }
       var done = retry;
       retry = null;
       close();

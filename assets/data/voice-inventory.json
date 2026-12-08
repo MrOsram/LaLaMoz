@@ -236,12 +236,6 @@
       ]
     },
     {
-      "text": "LaLaMoz رو مثل یه برنامه باز کن؛ برای نصب، درخواست مرورگر رو تأیید کن.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
       "text": "LaLaMoz؛ همراه هوشمند مدیریت زندگی، از هدف‌ها و مهارت‌ها تا سلامت و برنامه‌های روزانه.",
       "sources": [
         "index.html"
@@ -1422,12 +1416,6 @@
       ]
     },
     {
-      "text": "اگه مرورگرت پشتیبانی کنه، می‌تونی LaLaMoz رو به صفحهٔ اصلی اضافه کنی.",
-      "sources": [
-        "assets/js/install-prompt.js"
-      ]
-    },
-    {
       "text": "ایجاد ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1844,6 +1832,12 @@
       "text": "بازیکن و رشد شخصیت",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "باشه، خودم انجام می‌دهم",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -4386,6 +4380,12 @@
       ]
     },
     {
+      "text": "در حال باز کردن…",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "در حال برآورد ارزش غذایی…",
       "sources": [
         "assets/js/app.js"
@@ -4461,6 +4461,12 @@
       "text": "در دسترس نیست",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "در مرورگر سامسونگ منوی ≡ را باز کن و «Add page to» → «Home screen» را بزن.",
+      "sources": [
+        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -5136,12 +5142,6 @@
       "text": "روزه",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روش نصب",
-      "sources": [
-        "assets/js/install-prompt.js"
       ]
     },
     {
@@ -6680,6 +6680,12 @@
       ]
     },
     {
+      "text": "فعلاً نه",
+      "sources": [
+        "assets/js/install-prompt.js"
+      ]
+    },
+    {
       "text": "فقط با اقدام خودت؛ برداشت خودکار نداریم",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -8015,6 +8021,13 @@
     {
       "text": "نصب برنامه",
       "sources": [
+        "assets/js/install-prompt.js",
+        "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "نصب در این مرورگر نیست",
+      "sources": [
         "assets/js/install-prompt.js"
       ]
     },
@@ -9328,7 +9341,7 @@
       ]
     },
     {
-      "text": "پنجرهٔ نصب باز نشد؛ از منوی مرورگر گزینهٔ نصب یا افزودن به صفحهٔ اصلی را انتخاب کن.",
+      "text": "پنجرهٔ نصب باز نشد.",
       "sources": [
         "assets/js/install-prompt.js"
       ]

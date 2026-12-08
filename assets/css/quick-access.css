@@ -202,7 +202,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 
 /* ── ۶. ردیف دوم ── */
 .aop-qa-minis {
-  flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(5px, 1dvh, 9px);
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(0,1fr)); gap: clamp(5px, 1dvh, 9px);
   height: clamp(52px, 8.6dvh, 76px);
 }
 .aop-qa-mini {
