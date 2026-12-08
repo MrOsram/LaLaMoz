@@ -2,6 +2,15 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 
+from .admin_forms import AdminPasswordLoginForm
+
+# Keep Django's staff/password authentication; the login form exposes only password.
+admin.site.login_form = AdminPasswordLoginForm
+admin.site.login_template = "admin/login_questions.html"
+admin.site.index_template = "admin/index.html"
+# This panel is intentionally read-only and limited to the account count.
+admin.site._registry.clear()
+
 urlpatterns = [
     path(getattr(settings, "ADMIN_URL", "admin/"), admin.site.urls),
     path("api/v1/", include("apps.core.urls")),

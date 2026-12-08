@@ -7,11 +7,13 @@
 const ENDPOINT = '/api/v1/ai/transcribe/';
 const CSRF_ENDPOINT = '/api/v1/auth/csrf/';
 const MAX_AUDIO_BYTES = 1_500_000;
-const MIN_SEGMENT_MS = 250;   // 320 → 250: shorter commands are accepted sooner (still above any voice-onset blip)
-const MAX_SEGMENT_MS = 10_000;
-const SILENCE_MS = 500;        // 950 → 500: end-of-speech endpointing fires ~450ms sooner after the user stops talking
-const VAD_THRESHOLD = 0.012;
-const SAMPLE_MS = 60;          // 100 → 60: VAD polls more often, so speech start/stop is detected with less delay
+const MIN_SEGMENT_MS = 260;
+const MAX_SEGMENT_MS = 12_000;
+const SILENCE_MS = 680;
+const VAD_FLOOR = 0.006;
+const VAD_CEILING = 0.035;
+const SAMPLE_MS = 40;
+const MAX_QUEUED_SEGMENTS = 3;
 
 function secureOrigin() {
   if (typeof window === 'undefined' || !window.location) return false;
@@ -57,8 +59,11 @@ export function createLocalVoiceRecognizer({
   let recorder = null;
   let recorderStartedAt = 0;
   let lastVoiceAt = 0;
-  let speechCandidateAt = 0;
+  let noiseFloor = 0.0025;
   let busy = false;
+  let segmentQueue = [];
+  let processingQueue = false;
+  let activeRequest = null;
   let started = false;
   let stopped = false;
   let generation = 0;
@@ -68,7 +73,7 @@ export function createLocalVoiceRecognizer({
     return started && !stopped && token === generation;
   }
 
-  async function getCsrf(forceRefresh = false) {
+  async function getCsrf(forceRefresh = false, signal = undefined) {
     if (!forceRefresh) {
       const currentCookie = cookieToken();
       if (currentCookie) return currentCookie;
@@ -78,6 +83,7 @@ export function createLocalVoiceRecognizer({
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { Accept: 'application/json' },
+      signal,
     });
     if (!response.ok) throw new Error('csrf_unavailable');
     const data = await response.json();
@@ -91,59 +97,72 @@ export function createLocalVoiceRecognizer({
     if (!blob || blob.size < 128) return '';
     if (blob.size > MAX_AUDIO_BYTES) throw new Error('audio_too_large');
 
-    const csrf = await getCsrf();
-    const form = new FormData();
-    form.append('audio', blob, 'voice.' + fileExtension(blob.type || mimeType));
+    const controller = new AbortController();
+    activeRequest = controller;
+    try {
+      const csrf = await getCsrf(false, controller.signal);
+      const form = new FormData();
+      form.append('audio', blob, 'voice.' + fileExtension(blob.type || mimeType));
 
-    let response = await fetch(ENDPOINT, {
-      method: 'POST',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'X-CSRFToken': csrf, Accept: 'application/json' },
-      body: form,
-    });
-
-    if (response.status === 403 && current(token)) {
-      const refreshed = await getCsrf(true);
-      response = await fetch(ENDPOINT, {
+      const send = (tokenValue) => fetch(ENDPOINT, {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
-        headers: { 'X-CSRFToken': refreshed, Accept: 'application/json' },
+        headers: { 'X-CSRFToken': tokenValue, Accept: 'application/json' },
         body: form,
+        signal: controller.signal,
       });
+      let response = await send(csrf);
+      if (response.status === 403 && current(token)) {
+        response = await send(await getCsrf(true, controller.signal));
+      }
+      if (!response.ok) {
+        if (response.status === 429) throw new Error('speech_capacity');
+        if (response.status === 413) throw new Error('audio_too_large');
+        if (response.status === 503) throw new Error('local_stt_unavailable');
+        if (response.status === 403) throw new Error('csrf_forbidden');
+        throw new Error('local_stt_failed');
+      }
+      const data = await response.json();
+      if (!data || typeof data.text !== 'string') throw new Error('bad_transcript');
+      return data.text.trim().slice(0, 2000);
+    } finally {
+      if (activeRequest === controller) activeRequest = null;
     }
-
-    if (!response.ok) {
-      if (response.status === 429) throw new Error('speech_capacity');
-      if (response.status === 413) throw new Error('audio_too_large');
-      if (response.status === 503) throw new Error('local_stt_unavailable');
-      if (response.status === 403) throw new Error('csrf_forbidden');
-      throw new Error('local_stt_failed');
-    }
-    const data = await response.json();
-    if (!data || typeof data.text !== 'string') throw new Error('bad_transcript');
-    return data.text.trim().slice(0, 2000);
   }
 
-  async function sendSegment(blob, type, token) {
-    busy = true;
-    onStatus('در حال تبدیل گفتار با Whisper محلی…');
-    try {
-      const transcript = await upload(blob, token);
-      if (transcript && current(token)) onTranscript(transcript);
-    } catch (error) {
-      if (current(token)) onError(error && error.message ? error.message : 'local_stt_failed');
-    } finally {
-      if (current(token)) {
-        busy = false;
-        onStatus('در حال شنیدن فرمان فارسی…');
+  async function drainSegments() {
+    if (processingQueue) return;
+    processingQueue = true;
+    while (segmentQueue.length) {
+      const item = segmentQueue.shift();
+      if (!current(item.token)) continue;
+      busy = true;
+      onStatus('در حال تبدیل گفتار با Whisper محلی…');
+      try {
+        const transcript = await upload(item.blob, item.token);
+        if (transcript && current(item.token)) onTranscript(transcript);
+      } catch (error) {
+        if (current(item.token)) onError(error && error.message ? error.message : 'local_stt_failed');
       }
     }
+    processingQueue = false;
+    busy = false;
+    if (started && !stopped) onStatus('در حال شنیدن فرمان فارسی…');
+  }
+
+  function enqueueSegment(blob, token) {
+    if (!current(token)) return;
+    if (segmentQueue.length >= MAX_QUEUED_SEGMENTS) {
+      onError('speech_queue_full');
+      return;
+    }
+    segmentQueue.push({ blob, token });
+    void drainSegments();
   }
 
   function beginSegment() {
-    if (!stream || recorder || busy || stopped || typeof MediaRecorder === 'undefined') return;
+    if (!stream || recorder || stopped || typeof MediaRecorder === 'undefined') return;
     let instance;
     try {
       instance = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
@@ -169,7 +188,7 @@ export function createLocalVoiceRecognizer({
       const blob = new Blob(chunks, { type: instance.mimeType || mimeType || 'audio/webm' });
       chunks.length = 0;
       if (Date.now() - recorderStartedAt < MIN_SEGMENT_MS || blob.size < 128) return;
-      void sendSegment(blob, blob.type, token);
+      enqueueSegment(blob, token);
     });
     try {
       instance.start();
@@ -186,7 +205,7 @@ export function createLocalVoiceRecognizer({
   }
 
   function sample() {
-    if (stopped || !analyser || busy) return;
+    if (stopped || !analyser) return;
     const values = new Uint8Array(analyser.fftSize);
     analyser.getByteTimeDomainData(values);
     let sum = 0;
@@ -196,15 +215,18 @@ export function createLocalVoiceRecognizer({
     }
     const rms = Math.sqrt(sum / values.length);
     const now = Date.now();
+    // Adapt the gate to a quiet room or a noisy fan instead of using one brittle
+    // microphone-specific threshold. Start recording on the first voiced frame;
+    // waiting for a long confirmation window used to clip the first syllable.
+    const threshold = Math.min(VAD_CEILING, Math.max(VAD_FLOOR, noiseFloor * 2.8 + 0.003));
 
-    if (rms >= VAD_THRESHOLD) {
+    if (rms >= threshold) {
       onActivity();
-      if (!speechCandidateAt) speechCandidateAt = now;
       lastVoiceAt = now;
-      if (!recorder && now - speechCandidateAt >= 110) beginSegment();
+      if (!recorder) beginSegment();
     } else {
-      speechCandidateAt = 0;
-      if (recorder && now - lastVoiceAt >= SILENCE_MS &&
+      if (!recorder) noiseFloor = noiseFloor * 0.94 + rms * 0.06;
+      if (recorder && rms < threshold * 0.72 && now - lastVoiceAt >= SILENCE_MS &&
           now - recorderStartedAt >= MIN_SEGMENT_MS) {
         finishSegment();
       }
@@ -224,6 +246,8 @@ export function createLocalVoiceRecognizer({
 
     stopped = false;
     started = true;
+    segmentQueue = [];
+    noiseFloor = 0.0025;
     generation += 1;
     const token = generation;
     try {
@@ -261,6 +285,9 @@ export function createLocalVoiceRecognizer({
     stopped = true;
     started = false;
     busy = false;
+    segmentQueue = [];
+    if (activeRequest) { try { activeRequest.abort(); } catch (_) {} }
+    activeRequest = null;
     clearInterval(sampleTimer);
     sampleTimer = 0;
     const activeRecorder = recorder;

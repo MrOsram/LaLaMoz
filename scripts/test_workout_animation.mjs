@@ -50,9 +50,10 @@ try{
  const mod=await readFile(join(ROOT,'assets/js/aop-workout.js'),'utf8');
  // Expose the existing component only in this test, not in the production API.
  await page.addScriptTag({content:mod.replace('views: { FocusWizard','ExerciseAnimation, views: { FocusWizard')});
- const lottieSrc=await readFile(join(ROOT,'assets/data/workout-lottie.js'),'utf8');
- const map=JSON.parse(lottieSrc.slice(lottieSrc.indexOf('{')).replace(/;\s*$/,''));
- const id=Object.keys(map)[0];
+ /* The animations ship as balanced shards; this test only needs one of them. */
+ const shardSrc=await readFile(join(ROOT,'assets/data/workout-lottie/shard-1.js'),'utf8');
+ const shard=JSON.parse(shardSrc.slice(shardSrc.indexOf('{')).replace(/;\s*$/,''));
+ const id=Object.keys(shard)[0];
  await page.evaluate(({id,animation})=>{
   window.AopSiteTour?.close();
   window.AopWorkoutLottie={[id]:animation};
@@ -60,7 +61,7 @@ try{
   const host=document.createElement('div');host.id='animation-regression';host.style.cssText='position:fixed;inset:0;background:white;z-index:2147483647';document.body.append(host);
   window.__root=ReactDOM.createRoot(host);
   __root.render(React.createElement(AopWorkout.ExerciseAnimation,{exercise:__exercise,autoPlay:true}));
- },{id,animation:map[id]});
+ },{id,animation:shard[id]});
  await page.waitForSelector('#animation-regression .aw-lottie svg',{timeout:25000});
  const hasPaths=await page.$eval('#animation-regression svg',e=>e.querySelectorAll('path').length>0);
  if(!hasPaths)throw new Error('Animation SVG has no paths');

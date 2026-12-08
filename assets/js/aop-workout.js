@@ -138,16 +138,23 @@
   let dataPromise = null;
   let dataLoading = false;
   let lottiePromise = null;
-  // Public, bundled animation data only. Change this when the source map changes.
-  const LOTTIE_DATA_VERSION = 'df895e0b1cba7e80';
-  function lottieCache(mode, map) {
+  // Public, bundled animation data only. Change this when the source map changes
+  // (scripts/perf_shard_workout_lottie.mjs prints the new value).
+  const LOTTIE_DATA_VERSION = '1b642afd49c532f6';
+  const LOTTIE_SHARD_COUNT = 6;
+
+  /* Persistent cache: one IndexedDB record PER SHARD, keyed by shard name.
+     The old single record stored the whole 7.7 MB map at once. Per-shard records
+     mean the first exercise only ever writes (and later reads) its own shard, so
+     the cache both fills and loads faster and a partial download stays useful. */
+  function lottieCache(mode, key, value) {
     return new Promise((resolve) => {
       let db = null, tx = null, settled = false;
-      const finish = (value) => {
+      const finish = (result) => {
         if (settled) return;
         settled = true; clearTimeout(timer);
         if (db) db.close();
-        resolve(value);
+        resolve(result);
       };
       const timer = setTimeout(() => {
         try { if (tx) tx.abort(); } catch (_) { /* already complete */ }
@@ -155,8 +162,8 @@
       }, mode === 'read' ? 2000 : 5000);
       try {
         if (!window.indexedDB) { finish(null); return; }
-        const scope = new URL('./assets/data/workout-lottie.js', document.baseURI).pathname;
-        const request = window.indexedDB.open('aop.animations.v1:' + scope, 1);
+        const scope = new URL('./assets/data/workout-lottie/', document.baseURI).pathname;
+        const request = window.indexedDB.open('aop.animations.v2:' + scope, 1);
         request.onupgradeneeded = () => {
           if (!request.result.objectStoreNames.contains('chunks')) request.result.createObjectStore('chunks');
         };
@@ -170,13 +177,13 @@
             tx.onabort = tx.onerror = () => finish(null);
             const store = tx.objectStore('chunks');
             if (mode === 'read') {
-              const get = store.get('map');
+              const get = store.get(key);
               get.onsuccess = () => {
                 const record = get.result, data = record && record.data;
                 finish(record && record.version === LOTTIE_DATA_VERSION && data && typeof data === 'object' && !Array.isArray(data) ? data : null);
               };
             } else {
-              store.put({version: LOTTIE_DATA_VERSION, data: map}, 'map');
+              store.put({version: LOTTIE_DATA_VERSION, data: value}, key);
               tx.oncomplete = () => finish(true); // Commit confirmed, not just put success.
             }
           } catch (_) { finish(null); }
@@ -209,7 +216,9 @@
   function fetchChunk(src, pick) {
     return fetch(src).then((r) => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json().then((j) => pick(j));
+      /* text(), not json(): workout-core.js is a JS wrapper around JSON, so the
+         payload has to be sliced out (extractWorkoutData) before JSON.parse. */
+      return r.text().then((text) => pick(text));
     });
   }
 
@@ -234,9 +243,10 @@
   }
 
   // Works with no backend and even from file:// (script tag only, no fetch needed).
-  // Critical path is the ~300 KB core (plans + exercises without Lottie); the ~7.7 MB
-  // animation chunk is fetched on demand by ensureLottie(). Only the `.js` wrappers
-  // ship: the byte-identical `.json` twins were removed (duplicate weight, ~16 MB).
+  // Critical path is the ~190 KB core (plans + exercises, ~28 KB gzip); part images
+  // are real .webp files now, so the core no longer carries ~101 KB of base64 that
+  // every dashboard visit had to parse. Animations are sharded (~1.1 MB each) and
+  // fetched on demand; only the `.js` wrappers ship.
   /* Warm the ~300 KB core plan data ONLY when the workout route is entered.
      بند ۱۸ گزارش QA: قبلاً این preload موقع رندر شدن ماژول — یعنی تقریباً
      همهٔ صفحه‌ها — اجرا می‌شد و هشدار کنسول/شبکه می‌داد. حالا فقط با #/workout. */
@@ -248,9 +258,49 @@
     const pre = document.createElement('link');
     pre.rel = 'preload';
     pre.as = 'script';
-    pre.href = './assets/data/workout-core.js?v=15';
+    pre.href = './assets/data/workout-core.js?v=16';
     document.head.appendChild(pre);
   }
+  /* Onboarding is done; the dashboard starts with a workout plan, and the shards
+     holding the most-used exercises arrive in idle time instead of on the first
+     screen tap. Same bytes, same URLs, same shards — only earlier. Never blocks
+     anything, and it stops as soon as a real exercise needs the network.
+
+     `ids` lets the caller pass the exercises its plan will actually show first
+     (the entry page already knows the chosen plan); numbers mean "shard N". */
+  function warmWorkoutAnimations(ids, timeout) {
+    try {
+      const list = (Array.isArray(ids) ? ids : [ids]).filter((id) => id !== undefined && id !== null && id !== '');
+      if (!list.length) return;
+      const deadline = timeout || LOTTIE_SHARD_TIMEOUT_MS;
+      const direct = list.every((id) => typeof id === 'number');
+      const ready = direct ? Promise.resolve() : ensureLottieIndex();
+      ready.then(() => {
+        if (warmAborted) return;
+        const keys = [];
+        for (const id of list) {
+          const key = typeof id === 'number' ? id : shardOf(id);
+          if (key >= 0 && key < LOTTIE_SHARD_COUNT && keys.indexOf(key) === -1) keys.push(key);
+        }
+        return warmWanted(keys, deadline);
+      }).catch(() => {});
+    } catch (_) { /* optional */ }
+  }
+  /* Serial and quiet: one shard at a time so the warm-up never competes with a
+     real download; a failed or slow shard ends the run instead of piling up. */
+  function warmWanted(keys, timeout) {
+    let i = 0;
+    const next = () => {
+      if (i >= keys.length || warmAborted) return Promise.resolve();
+      const key = keys[i++];
+      if (lottieShards[key]) return next();
+      return withTimeout(ensureShard(key), timeout, 'LOTTIE_WARM_TIMEOUT').then(next, () => {});
+    };
+    return next();
+  }
+  let warmAborted = false;
+  function abortWarm() { warmAborted = true; }
+
   function workoutRouteActive() {
     try { return /^#\/?workout/.test(window.location.hash || ''); } catch (e) { return false; }
   }
@@ -271,8 +321,8 @@
   function loadRawData() {
     if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(window.AopWorkoutData);
     const chain = [
-      () => scriptChunk('./assets/data/workout-core.js?v=15', 'AopWorkoutData', () => window.AopWorkoutData),
-      () => fetchChunk('./assets/data/workout-core.js?v=15', extractWorkoutData),
+      () => scriptChunk('./assets/data/workout-core.js?v=16', 'AopWorkoutData', () => window.AopWorkoutData),
+      () => fetchChunk('./assets/data/workout-core.js?v=16', extractWorkoutData),
     ];
     return chain.reduce((acc, attempt) => acc.catch(() => attempt()), Promise.reject());
   }
@@ -299,20 +349,137 @@
     return lottieRuntime;
   }
 
+  /* ---------------------------------------------------- sharded animation data
+     One 7.7 MB file used to hold all 133 animations, so showing a single exercise
+     downloaded every animation (~857 KB gzip). The exact same JSON now lives in
+     six balanced shards plus a ~1 KB index (id -> shard); only the shards holding
+     animations that are actually about to be displayed are fetched. The animation
+     itself is untouched: same frames, same speed, same SVG output. */
+  const lottieShards = {};        // shard number -> {id: animation} (or a promise)
+  /* Writes are fire-and-forget so playback never waits on the disk, but they are
+     tracked: a page that navigates away right after the first exercise would
+     otherwise drop the record and force the next visit to download it again. */
+  const lottieWrites = new Set();
+  function writeCache(key, value) {
+    const pending = lottieCache('write', key, value).then(() => true, () => false);
+    lottieWrites.add(pending);
+    pending.then(() => lottieWrites.delete(pending));
+    return pending;
+  }
+  function lottieCacheFlush() {
+    return Promise.all(Array.from(lottieWrites)).then(() => true, () => true);
+  }
+  const lottieShardWait = {};     // shard number -> callbacks waiting for it
+  const LOTTIE_SHARD_TIMEOUT_MS = 45000;   // one shard, not the 7.7 MB bundle
+  let lottieIndexPromise = null;
+  let lottieMap = null;           // id -> animation, grows lazily
+  let lottieComplete = false;     // every shard has been loaded at least once
+  /* window.AopWorkoutLottie stays the single public lookup table the renderer
+     reads; it is the same object that grows as shards arrive. */
+  function lottieStore() {
+    if (!lottieMap) {
+      lottieMap = Object.create(null);
+      window.AopWorkoutLottie = lottieMap;
+    }
+    return lottieMap;
+  }
+
+  function ensureLottieIndex() {
+    if (window.AopWorkoutLottieIndex) return Promise.resolve(window.AopWorkoutLottieIndex);
+    if (!lottieIndexPromise) {
+      lottieIndexPromise = lottieCache('read', 'index').then((cached) => {
+        if (cached && Array.isArray(cached.entries)) {
+          window.AopWorkoutLottieIndex = cached.entries;
+          return cached.entries;
+        }
+        return scriptChunk('./assets/data/workout-lottie/index.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieIndex', () => window.AopWorkoutLottieIndex)
+          .then((entries) => {
+            void writeCache('index', {entries});
+            return entries;
+          });
+      }).catch((err) => {
+        console.warn('[AOP Workout] animation index failed:', err);
+        lottieIndexPromise = null;
+        return null;
+      });
+    }
+    return lottieIndexPromise;
+  }
+
+  function shardOf(id) {
+    const index = window.AopWorkoutLottieIndex;
+    if (!Array.isArray(index)) return -1;
+    const key = String(id);
+    for (const pair of index) if (String(pair[0]) === key) return pair[1];
+    return -1;
+  }
+
+  function ensureShard(n) {
+    if (n < 0 || n >= LOTTIE_SHARD_COUNT) return Promise.resolve(null);
+    const existing = lottieShards[n];
+    if (existing) return Promise.resolve(existing);
+    const name = 'shard-' + (n + 1);
+    const load = lottieCache('read', name).then((cached) => {
+      if (cached) return cached;
+      return scriptChunk('./assets/data/workout-lottie/' + name + '.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieShard', () => window.AopWorkoutLottieShard)
+        .then((payload) => {
+          void writeCache(name, payload);
+          return payload;
+        });
+    }).then((payload) => {
+      lottieShards[n] = payload;
+      const store = lottieStore();
+      for (const k of Object.keys(payload)) store[k] = payload[k];
+      return payload;
+    }).catch((err) => {
+      console.warn('[AOP Workout] animation shard failed:', name, err);
+      delete lottieShards[n];
+      return null;
+    }).then((payload) => {
+      /* Tell onboarding that this shard landed (see afterOnboardingSetup). */
+      const waiters = lottieShardWait[n];
+      if (waiters) {
+        delete lottieShardWait[n];
+        waiters.forEach((fn) => { try { fn(payload); } catch (_) { /* noop */ } });
+      }
+      return payload;
+    });
+    lottieShards[n] = load;
+    return load;
+  }
+
+  /* Fetch just the shards needed for `ids` (used by the player and the guide). */
+  function ensureAnimations(ids) {
+    abortWarm();
+    const list = Array.isArray(ids) ? ids.filter((id) => id !== undefined && id !== null && id !== '') : [];
+    if (!list.length) return Promise.resolve(null);
+    return ensureLottieIndex().then(() => {
+      if (!Array.isArray(window.AopWorkoutLottieIndex)) return null;
+      const store = lottieStore();
+      const wanted = Array.from(new Set(list.map((id) => shardOf(id)).filter((n) => n >= 0)));
+      if (!wanted.length) return store;
+      return Promise.all(wanted.map((n) => ensureShard(n))).then(() => store);
+    }).catch(() => null);
+  }
+
+  /* Backwards-compatible entry point: everything (used by explicit "load all"
+     callers and by the regression tests). Resolves to null when nothing loads. */
   function ensureLottie() {
-    if (window.AopWorkoutLottie) return Promise.resolve(window.AopWorkoutLottie);
+    /* "everything" means everything: a partial map from ensureAnimations() is not
+       a reason to skip the remaining shards. */
+    if (lottieMap && lottieComplete) return Promise.resolve(lottieMap);
     if (!lottiePromise) {
       const attempt = (async () => {
-        const cached = await lottieCache('read');
-        if (cached) { window.AopWorkoutLottie = cached; return cached; }
-        const map = await scriptChunk('./assets/data/workout-lottie.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottie', () => window.AopWorkoutLottie);
-        window.AopWorkoutLottie = map;
-        // Rendering never waits for disk/quota; persistence failure cannot break animation.
-        void lottieCache('write', map);
-        return map;
+        const index = await ensureLottieIndex();
+        if (!Array.isArray(index)) return null;
+        const store = lottieStore();
+        const shards = Array.from(new Set(index.map((pair) => pair[1])));
+        await Promise.all(shards.map((n) => ensureShard(n)));
+        lottieComplete = true;
+        return store;
       })();
       lottiePromise = withTimeout(attempt, LOTTIE_TIMEOUT_MS, 'LOTTIE_TIMEOUT').catch((err) => {
-        console.warn('[AOP Workout] animation chunk failed:', err);
+        console.warn('[AOP Workout] animation data failed:', err);
         lottiePromise = null; // next animation mount retries
         return null;
       });
@@ -320,6 +487,80 @@
     return lottiePromise;
   }
 
+  /* The file is one JSON object inside a `window.AopWorkoutData=…;` wrapper. Fetching
+     it as text and calling JSON.parse sends exactly the same bytes (28 KB gzip) but
+     parses off the script-compilation path and never runs it as code, which keeps
+     the first workout screen responsive while 172 KB of data is decoded. The
+     <script> path stays as the fallback for file:// and fetch-hostile hosts. */
+  function shapeData(raw) {
+    return { ...EMPTY_DATA, ...raw, plans: decoratePlans(raw.plans || {}) };
+  }
+  /* One shared request per document: the idle warm-up, the dashboard card and the
+     workout screen all join this promise instead of each starting a fetch. It is
+     also published so the warm-up can wait for it instead of racing it, and the
+     synchronously-parsed data is kept for the router (see app.js). */
+  const CORE_URL = './assets/data/workout-core.js?v=16';
+  const CORE_COPY_KEY = 'aop.workout-core.v1';
+  const CORE_COPY_MAX = 400 * 1024;
+  let coreFetchPromise = null;
+  function publishCore(raw) {
+    try {
+      const text = JSON.stringify(raw);
+      if (text.length <= CORE_COPY_MAX) window.localStorage.setItem(CORE_COPY_KEY, text);
+    } catch (_) { /* private mode/quota: the HTTP cache still serves the file */ }
+  }
+  function finishCore(raw) {
+    window.AopWorkoutData = raw;
+    publishCore(raw);
+    return shapeData(raw);
+  }
+  function startCoreFetch() {
+    const shared = window.AopWorkoutCoreFetch;
+    let request;
+    /* If the idle warm-up already started this exact request, adopt it — the
+       dataset must never be downloaded twice. Its promise resolves to the raw
+       text; ours resolves to the decorated shape. */
+    if (shared && typeof shared.then === 'function' && !shared.__aopOwnCore) {
+      request = shared.then((payload) => {
+        if (window.AopWorkoutData && window.AopWorkoutData.exercises) return shapeData(window.AopWorkoutData);
+        const raw = typeof payload === 'string' ? extractWorkoutData(payload) : payload;
+        if (!raw || !raw.exercises) throw new Error('EMPTY_WORKOUT_DATA');
+        return finishCore(raw);
+      });
+    } else {
+      request = withTimeout(fetchChunk(CORE_URL, extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
+        .then(finishCore);
+    }
+    const pending = request.catch(() => {
+      coreFetchPromise = null;   // a retry may try again; the script path is next
+      return loadWorkoutData();
+    });
+    try { pending.__aopOwnCore = true; } catch (_) { /* frozen promise: harmless */ }
+    coreFetchPromise = pending;
+    /* hand our own promise to the idle warm-up so it waits instead of fetching again */
+    try { window.AopWorkoutCoreFetch = pending; } catch (_) {}
+    return pending;
+  }
+  function loadWorkoutDataImmediate() {
+    if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(shapeData(window.AopWorkoutData));
+    if (typeof fetch !== 'function') return loadWorkoutData();
+    return coreFetchPromise || startCoreFetch();
+  }
+
+  /* The idle warm-up stores a parsed copy. Reading it is synchronous and local, so
+     a cold dashboard shows the workout card on the first frame while the network
+     request (if any) is still in flight. A bad/corrupt copy is ignored. */
+  function readCoreCopy() {
+    try {
+      if (window.AopWorkoutData && window.AopWorkoutData.exercises) return window.AopWorkoutData;
+      const copy = window.localStorage.getItem(CORE_COPY_KEY);
+      if (!copy || copy.length > CORE_COPY_MAX) return null;
+      const raw = JSON.parse(copy);
+      if (!raw || !raw.exercises || !raw.plans) return null;
+      window.AopWorkoutData = raw;
+      return raw;
+    } catch (_) { return null; }
+  }
   function loadWorkoutData(forceRetry) {
     if (forceRetry && !dataLoading) dataPromise = null;
     if (!dataPromise) {
@@ -388,12 +629,21 @@
   }
 
   function useWorkoutData() {
-    const [data, setData] = useState(null);
+    /* Already parsed (idle warm-up or a previous section visit): render on the
+       first frame instead of flashing a loader. */
+    const [data, setData] = useState(() => {
+      const raw = (window.AopWorkoutData && window.AopWorkoutData.plans) ? window.AopWorkoutData : readCoreCopy();
+      return raw && raw.plans ? shapeData(raw) : null;
+    });
     const [retryNonce, setRetryNonce] = useState(0);
     useEffect(() => {
       let alive = true;
-      setData(null);
-      loadWorkoutData(retryNonce > 0).then((d) => {
+      if (!data) setData(null);
+      /* First load goes through fetch+JSON (a third of the bytes); a retry uses the
+         script path, which also covers file:// and fetch-hostile hosts. */
+      const load = retryNonce > 0 ? loadWorkoutData(true)
+        : (data ? Promise.resolve(data) : loadWorkoutDataImmediate());
+      load.then((d) => {
         if (alive) {
           setData(d);
           // Animation data is loaded by ExerciseAnimation only when displayed.
@@ -500,6 +750,7 @@
       this.current = null;
       this.voices = [];
       this.audioCtx = null;
+      this.requestController = null;
       if (HAS_SPEECH) {
         const load = () => {
           try { this.voices = window.speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; }
@@ -562,12 +813,13 @@
         if (opts.onStart) opts.onStart();
         return;
       }
+      /* `opts.segments` = [{text, lang}] → هر بازه با صدای زبان خودش خوانده
+         می‌شود (جملهٔ فارسی + نام انگلیسی حرکت). */
+      const segments = this.cleanSegments(opts.segments);
       this.queue.push({
         text: clean,
-        lang: (() => {
-          const code = String(opts.lang || 'fa').trim().toLowerCase().split('-')[0];
-          return /^[a-z]{2}$/.test(code) ? code : 'fa';
-        })(),
+        lang: segments.length ? segments[0].lang : this.langCode(opts.lang),
+        segments,
         onStart: opts.onStart || null,
         forceAudio: opts.forceAudio === true,
         started: false,
@@ -576,18 +828,33 @@
       return true;
     }
 
+    langCode(value) {
+      const code = String(value || 'fa').trim().toLowerCase().split('-')[0];
+      return /^[a-z]{2}$/.test(code) ? code : 'fa';
+    }
+
+    cleanSegments(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((run) => ({ text: cleanForSpeech(run && run.text), lang: this.langCode(run && run.lang) }))
+        .filter((run) => run.text);
+    }
+
     async pump() {
       if (this.busy || this.paused) return;
       this.busy = true;
       const gen = this.gen;
       while (this.queue.length && gen === this.gen) {
         const item = this.queue.shift();
-        const chunks = splitForTts(item.text);
-        for (let i = 0; i < chunks.length && gen === this.gen; i += 1) {
-          if (this.paused) await this.waitResume(gen);
-          if (gen !== this.gen) break;
-          // eslint-disable-next-line no-await-in-loop
-          await this.speakChunk(chunks[i], item, gen);
+        const runs = item.segments && item.segments.length ? item.segments : [{ text: item.text, lang: item.lang }];
+        for (let r = 0; r < runs.length && gen === this.gen; r += 1) {
+          const chunks = splitForTts(runs[r].text);
+          for (let i = 0; i < chunks.length && gen === this.gen; i += 1) {
+            if (this.paused) await this.waitResume(gen);
+            if (gen !== this.gen) break;
+            // eslint-disable-next-line no-await-in-loop
+            await this.speakChunk(chunks[i], item, gen, runs[r].lang);
+          }
         }
       }
       if (gen === this.gen) this.busy = false;
@@ -603,22 +870,24 @@
       });
     }
 
-    async speakChunk(text, item, gen) {
+    async speakChunk(text, item, gen, runLang) {
       if (this.muted && !item.forceAudio) return false;
       let ok = false;
+      /* زبان هر بازه جداگانه است؛ item.lang فقط زبان کل جمله را نگه می‌دارد. */
+      const lang = runLang || item.lang;
 
       /* فارسی: اولویت اول Piper خودمیزبان LaLaMoz روی VPS است. */
-      if (item.lang === 'fa') {
+      if (lang === 'fa') {
         ok = await this.speakServerLocal(text, item, gen);
       }
 
-      /* اگر Piper در دسترس نبود، صدای فارسی خود دستگاه را امتحان کن. */
-      if (!ok && gen === this.gen && this.canUseDevice(item.lang)) {
-        ok = await this.speakDevice(text, item, gen);
+      /* اگر Piper در دسترس نبود، صدای همان زبان را از دستگاه بخواه. */
+      if (!ok && gen === this.gen && this.canUseDevice(lang)) {
+        ok = await this.speakDevice(text, item, gen, lang);
         /* برخی موتورهای گویا اولین utterance بعد از cancel را بی‌صدا می‌اندازند؛ یک‌بار دیگر */
         if (!ok && gen === this.gen && this._fastFail) {
           await new Promise((r) => setTimeout(r, 150));
-          if (gen === this.gen) ok = await this.speakDevice(text, item, gen);
+          if (gen === this.gen) ok = await this.speakDevice(text, item, gen, lang);
         }
       }
 
@@ -627,7 +896,7 @@
         this.unavailableNotified = true;
         try {
           if (typeof notify === 'function') notify(
-            item.lang === 'fa'
+            lang === 'fa'
               ? 'صدای فارسی دستگاه و موتور محلی در دسترس نبود؛ متن روی صفحه می‌ماند.'
               : 'Audio could not be played. Check the device voice or network.',
             'err'
@@ -643,9 +912,10 @@
       if (item.onStart) item.onStart();
     }
 
-    speakDevice(text, item) {
+    speakDevice(text, item, gen, runLang) {
       return new Promise((resolve) => {
         const synth = window.speechSynthesis;
+        const lang = runLang || item.lang;
         this._fastFail = false;
         /* فهرست صداها را همین حالا تازه کن — روی iOS/Chrome اولین getVoices خالی است */
         try {
@@ -653,9 +923,9 @@
           if (fresh && fresh.length) this.voices = fresh;
         } catch (e) { /* ignore */ }
         const utter = new window.SpeechSynthesisUtterance(text);
-        const voice = this.voiceFor(item.lang);
+        const voice = this.voiceFor(lang);
         const locales = {fa:'fa-IR',en:'en-US',fr:'fr-FR',de:'de-DE',es:'es-ES',ar:'ar-SA',ru:'ru-RU',tr:'tr-TR',zh:'zh-CN',ja:'ja-JP',it:'it-IT'};
-        utter.lang = locales[item.lang] || item.lang;
+        utter.lang = locales[lang] || lang;
         if (voice) utter.voice = voice;
         utter.rate = this.rate;
         utter.volume = 1;
@@ -721,6 +991,8 @@
       if (item.lang !== 'fa' || gen !== this.gen) return false;
       if (this.localTtsFailureUntil && Date.now() < this.localTtsFailureUntil) return false;
 
+      const controller = new AbortController();
+      this.requestController = controller;
       let csrf = '';
       try {
         const match = String(document.cookie || '').match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -732,6 +1004,7 @@
           const tokenResponse = await fetch('/api/v1/auth/csrf/', {
             credentials: 'same-origin',
             cache: 'no-store',
+            signal: controller.signal,
           });
           if (!tokenResponse.ok) throw new Error('csrf_unavailable');
           const tokenData = await tokenResponse.json();
@@ -747,6 +1020,7 @@
             'X-CSRFToken': csrf,
           },
           body: JSON.stringify({ text: String(text).slice(0, 1800) }),
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error('local_tts_' + response.status);
         const blob = await response.blob();
@@ -763,8 +1037,10 @@
         }
       } catch (e) {
         /* no secret or user text is logged; remote TTS fallback is disabled for privacy */
-        this.localTtsFailureUntil = Date.now() + 15000;
+        if (gen === this.gen) this.localTtsFailureUntil = Date.now() + 15000;
         return false;
+      } finally {
+        if (this.requestController === controller) this.requestController = null;
       }
     }
 
@@ -868,6 +1144,10 @@
     stop() {
       this.gen += 1;
       this.queue = [];
+      if (this.requestController) {
+        try { this.requestController.abort(); } catch (e) { /* already settled */ }
+        this.requestController = null;
+      }
       this.paused = false;
       this.busy = false;
       if (HAS_SPEECH) window.speechSynthesis.cancel();
@@ -971,6 +1251,17 @@
   }
 
   /* ------------------------------------------------------- voice phrases */
+  /* Coach voice: always Persian sentences, but the NAME of the movement is spoken
+     in English (e.g. «شروع می‌کنیم. بخش اصلی. PLANK. ۳۰ ثانیه»). The user asked
+     for the English names explicitly. Three consequences are handled here:
+     1) a Latin name has no Persian pronunciation, so numbers and units inside a
+        cue become Persian WORDS (‎«سی ثانیه»«) and the whole cue is split into
+        runs (`coachRuns`) so the Latin run is pronounced by an English voice
+        while the Persian run keeps the Persian voice (`tts.say(text, {segments})`);
+     2) that split must not break the browser 44px/voice-start contract — the
+        animation still starts on the first `onstart` of the chain;
+     3) when the user picked the English coach (`ttsLang === 'en'`) the names do
+        not need the extra English run and the old behaviour stays. */
   const VOICE = {
     fa: {
       start: 'شروع می‌کنیم',
@@ -980,8 +1271,10 @@
       rest: 'استراحت کن',
       finish: 'جلسه تمرین کامل شد، خسته نباشی',
       sec: (n) => `${numFor(n, 'fa')} ثانیه`,
+      secWords: (n) => `${coachNumberWords(n)} ثانیه`,
       reps: (n) => `${numFor(n, 'fa')} تکرار`,
-      test: 'این یک تست صدا است. صدای راهنما به درستی کار می‌کند.',
+      repsWords: (n) => `${coachNumberWords(n)} تکرار`,
+      test: 'این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.',
     },
     en: {
       start: "Let's start",
@@ -1000,20 +1293,71 @@
     en: { 0: 'Main set', 1: 'Warm-up', 2: 'Cool-down' },
   };
 
-  function cueFor(kind, lang, info) {
+  /* ۰..۹۹۹ → واژهٔ فارسی، تا وقتی جمله با نام انگلیسی خوانده می‌شود «۳« به‌صورت
+     «سه» گفته شود، نه «three». فراتر از سقف، رقم‌ها فارسی می‌مانند. */
+  const COACH_ONES = ['صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+  const COACH_TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+  const COACH_TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+  const COACH_HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+  function coachNumberWords(n) {
+    const value = Math.round(Number(n));
+    if (!Number.isFinite(value) || value < 0 || value > 999) return numFor(n, 'fa');
+    if (value < 10) return COACH_ONES[value];
+    if (value < 20) return COACH_TEENS[value - 10];
+    if (value < 100) {
+      const tens = COACH_TENS[Math.floor(value / 10)];
+      return value % 10 ? `${tens} و ${COACH_ONES[value % 10]}` : tens;
+    }
+    const hundreds = COACH_HUNDREDS[Math.floor(value / 100)];
+    const rest = value % 100;
+    if (!rest) return hundreds;
+    return `${hundreds} و ${coachNumberWords(rest)}`;
+  }
+
+  /* نام حرکت همیشه انگلیسی (همان انتخابی که در UI نمایش داده می‌شود). */
+  function exerciseVoiceName(ex) {
+    if (!ex) return '';
+    return String(ex.en || ex.fa || '');
+  }
+
+  /* `opts.voice` = همین متن برای خواندن ساخته می‌شود: در فارسی، عدد و واحد
+     واژه‌ای می‌شوند («سی ثانیه») چون جمله با نام انگلیسی خوانده می‌شود و «۳۰»
+     را نمی‌توان به فارسی خواند. متنِ نمایشی (بدون opts) دست‌نخورده می‌ماند. */
+  function cueFor(kind, lang, info, opts) {
     const V = VOICE[lang] || VOICE.fa;
     const P = PHASE_VOICE[lang] || PHASE_VOICE.fa;
-    const amount = info.isTime ? V.sec(info.count) : V.reps(info.count);
-    if (kind === 'start') return `${V.start}. ${P[info.phase] || ''}. ${exNameFor(info.ex, lang)}. ${amount}.`;
-    if (kind === 'next') return `${V.next}. ${P[info.phase] || ''}. ${exNameFor(info.ex, lang)}. ${amount}.`;
-    if (kind === 'rest') return `${V.praise}. ${V.rest}. ${V.sec(info.rest)}.`;
+    const voiced = !!(opts && opts.voice) && lang !== 'en' && V.secWords;
+    const sec = voiced ? V.secWords : V.sec;
+    const reps = voiced ? V.repsWords : V.reps;
+    const amount = info.isTime ? sec(info.count) : reps(info.count);
+    if (kind === 'start') return `${V.start}. ${P[info.phase] || ''}. ${exerciseVoiceName(info.ex)}. ${amount}.`;
+    if (kind === 'next') return `${V.next}. ${P[info.phase] || ''}. ${exerciseVoiceName(info.ex)}. ${amount}.`;
+    if (kind === 'rest') return `${V.praise}. ${V.rest}. ${sec(info.rest)}.`;
     if (kind === 'finish') return `${V.finish}.`;
     if (kind === 'resume') return `${V.resume}.`;
     return '';
   }
-  function exNameFor(ex, lang) {
-    if (!ex) return '';
-    return lang === 'en' ? ex.en || ex.fa || '' : ex.fa || ex.en || '';
+
+  /* جمله را به بازه‌های لاتین/غیرلاتین می‌شکند تا هر بازه با صدای خودش خوانده شود. */
+  function coachRuns(text) {
+    const value = String(text || '');
+    const runs = [];
+    const pattern = /[A-Za-z][A-Za-z0-9'&/\-]*(?:\s+[A-Za-z0-9][A-Za-z0-9'&/\-]*)*/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(value))) {
+      if (match.index > last) {
+        const before = value.slice(last, match.index);
+        if (before.trim()) runs.push({ text: before, lang: 'fa' });
+      }
+      runs.push({ text: match[0], lang: 'en' });
+      last = pattern.lastIndex;
+    }
+    if (last < value.length) {
+      const tail = value.slice(last);
+      if (tail.trim()) runs.push({ text: tail, lang: 'fa' });
+    }
+    return runs;
   }
 
   /* -------------------------------------------------------- UI primitives */
@@ -1113,7 +1457,8 @@
   function rawLottieOf(ex) {
     if (!ex) return null;
     if (ex.lottie) return ex.lottie; // full data / legacy files
-    if (window.AopWorkoutLottie && ex.id != null) return window.AopWorkoutLottie[ex.id] || null;
+    const map = window.AopWorkoutLottie;
+    if (map && ex.id != null) return map[ex.id] || null;
     return null;
   }
   function animationOf(ex) {
@@ -1181,7 +1526,12 @@
     useEffect(() => {
       let alive = true;
       setLottieState('pending');
-      Promise.all([ensureLottieRuntime(), ensureLottie()]).then(([, map]) => {
+      /* Only the shard holding this exercise is downloaded here (the old code
+         pulled all 133 animations for the first exercise). */
+      /* The exercise's own payload may be embedded in the data file; only ask the
+         shards when it is not, so an embedded animation needs no download at all. */
+      const hasInline = !!(exercise && exercise.lottie);
+      Promise.all([ensureLottieRuntime(), hasInline ? null : ensureAnimations([exercise?.id])]).then(([, map]) => {
         if (alive) setLottieState((exercise?.lottie || map?.[exercise?.id]) && typeof window.lottie?.loadAnimation === 'function' ? 'ready' : 'failed');
       });
       return () => {
@@ -1533,12 +1883,18 @@
       return () => root.classList.remove('aw-session-live');
     }, [live]);
 
-    function speakCue(text, anim) {
+    /* Coach cue: Persian sentence, English movement name. `speech` is the readable
+       version (Persian number words) and `segments` splits it so the Latin name is
+       pronounced by an English voice; the animation still starts on the first
+       `onstart` of the chain. */
+    function speakCue(cue, anim) {
       const cfg = getState().settings || {};
       if (cfg.ttsEnabled === false || muted) {
         if (anim) dispatch({ type: 'animGo' });
         return;
       }
+      const text = cue && typeof cue === 'object' ? cue.speech : cue;
+      const segments = cue && typeof cue === 'object' ? coachRuns(text) : null;
       let kicked = false;
       let timer = null;
       const kick = () => {
@@ -1549,7 +1905,7 @@
       };
       // The exercise animation starts when the voice starts (onstart); fallback after 1.8s.
       if (anim) timer = setTimeout(kick, 1800);
-      tts.say(text, { lang, onStart: anim ? kick : null });
+      tts.say(text, { lang, segments, onStart: anim ? kick : null });
     }
 
     function isoLocal(d) {
@@ -1614,8 +1970,8 @@
         return;
       }
       const s = steps[c.idx] || {};
-      if (c.type === 'rest') speakCue(cueFor('rest', lang, { rest: s.rest }), false);
-      else speakCue(cueFor(c.type, lang, { ex: s.ex, isTime: s.isTime, count: s.count, phase: s.phase }), !!c.anim);
+      const info = { ex: s.ex, isTime: s.isTime, count: s.count, rest: s.rest, phase: s.phase };
+      speakCue(cueFor(c.type, lang, info, { voice: true }), !!c.anim);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [st.seq]);
 
@@ -2729,7 +3085,8 @@
     function simulate() {
       if (!sample) return;
       tts.unlock();
-      tts.say(cueFor('start', lang, sample), { lang });
+      const cue = cueFor('start', lang, sample, { voice: true });
+      tts.say(cue, { lang, segments: coachRuns(cue) });
     }
 
     return h(
@@ -2967,6 +3324,9 @@
     tts,
     VOICE,
     cueFor,
+    coachRuns,
+    coachNumberWords,
+    exerciseVoiceName,
     cleanForSpeech,
     splitForTts,
     sessionReduce,
@@ -2976,6 +3336,8 @@
     buildProfile,
     decoratePlans,
     loadWorkoutData,
+    warmWorkoutAnimations,
+    lottieCacheFlush,
     PART_KEYS,
     PART_FA,
     LEVEL_FA,

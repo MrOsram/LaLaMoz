@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Log in" %} | {{ site_title }}{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block content %}
+<div id="content-main">
+  {% if form.errors %}
+    <p class="errornote">گذرواژه نادرست است یا حساب مدیریت به‌درستی پیکربندی نشده است.</p>
+  {% endif %}
+  <form action="{{ app_path }}" method="post" id="login-form">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ form.username }}
+    <div class="form-row{% if form.password.errors %} errors{% endif %}">
+      {{ form.password.errors }}
+      {{ form.password.label_tag }}
+      {{ form.password }}
+    </div>
+    <div class="submit-row">
+      <input type="submit" value="{% translate 'Log in' %}">
+    </div>
+  </form>
+</div>
+{% endblock %}

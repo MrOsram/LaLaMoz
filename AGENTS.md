@@ -15,6 +15,25 @@ The **frontend** has no build step, no framework tooling, and no new runtime dep
 it stays Vanilla HTML/CSS/JS (the bundled React app inside `app.js` is untouched).
 The **backend** (`backend/`) is Django 5.2 + DRF + PostgreSQL, served by Gunicorn behind Nginx.
 Frontend connects via `assets/js/api-client.js`, `backend-sync.js`, `account-sync.js` (Session + CSRF).
+
+**Language rule (2026-12-08) — one policy, all surfaces.** Text replies, voice replies
+(spoken and written), dictation targets and AI-generated content are **Persian (fa-IR) by
+default**. Another language is used only when the user *explicitly* asks for the reply or the
+conversation in that language; the language of the incoming message, an English word, or a
+request to translate one phrase is **not** such a request. The single sources of truth are
+`assets/js/reply-lang.js` (client: `window.AopReplyLang` / `AopLang`) and
+`backend/apps/core/fa_policy.py` (server, injected into every proxied chat and the Arman
+persona). Do not re-declare a per-file language table or a language `<select>`; call the
+shared policy and keep the spoken language equal to the language of the reply text.
+Tests: `node scripts/test_reply_language.mjs` (+ `scripts/test_voice_local.mjs`).
+
+**Workout coach voice (2026-12-08).** In «ورزش با وزن بدن» the spoken guidance is a
+Persian sentence whose *movement name is English* (`«تمرین بعدی. بخش اصلی. PLANK. سی ثانیه»`),
+because that is how the movement names are written everywhere in the UI. Numbers/units in a
+spoken cue are Persian **words** (a Latin name makes the engine read «۳۰» as “thirty”), and
+`coachRuns()` splits the cue so the Latin name plays through the English voice while the rest
+keeps the Persian voice (`tts.say(cue, {segments})`). The animation still starts on the first
+`onstart`. Test: `node scripts/test_workout_voice_language.mjs`.
 **Signing in requires an account** (2026-12-08): the dashboard shell asks for one through
 `assets/js/auth-ui.js` when `/api/v1/auth/me/` says there is no session (it stays inert until the
 session exists; a backend-less/static host is never locked). **Signup == onboarding**
@@ -31,7 +50,12 @@ See `docs/backend/` for architecture, API, deployment, security and test reports
    only in `AI_UPSTREAM_KEY`. Never print key literals into logs/diffs; verify by hash only.
 2. **Never** touch `index-25-1.html` (excluded artifact). The unused `assets/data/workout.json`
    and the byte-identical `.json` twins of the workout datasets were deleted during the
-   "ready for VPS" cleanup — the single shipped copy is `assets/data/workout-core.js`.
+   "ready for VPS" cleanup — the single shipped copy is `assets/data/workout-core.js`
+   (plans + exercises; part images are the files in `assets/images/parts/`). Exercise
+   animations ship as `assets/data/workout-lottie/` (index + balanced shards); regenerate
+   with `node scripts/perf_shard_workout_lottie.mjs` and bump `LOTTIE_DATA_VERSION` to the
+   hash it prints. Do not re-inline images or re-merge the shards: see
+   `docs/performance/load-speed.md`.
 3. Frontend: no build tooling, no new frameworks, no new runtime dependencies.
    Backend deps live only in `backend/requirements.txt` (Django/DRF/psycopg/gunicorn/httpx/environ).
 4. Relative asset paths only (`./assets/...`) — GitHub Pages subpath hosting.

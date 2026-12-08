@@ -338,6 +338,12 @@
       ]
     },
     {
+      "text": "» را خواسته است؛ متنِ طبیعی پاسخ را به همان زبان بنویس و ساختار JSON/ابزار را دست نزن.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "،",
       "sources": [
         "aop-entry.html",
@@ -1632,7 +1638,7 @@
       ]
     },
     {
-      "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند.",
+      "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -2494,12 +2500,6 @@
       ]
     },
     {
-      "text": "بستن زیرنویس",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "بستن فهرست",
       "sources": [
         "assets/js/app.js"
@@ -2509,6 +2509,12 @@
       "text": "بستن فهرست فعالیت‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "بستن پاسخ",
+      "sources": [
+        "assets/js/voice-control.js"
       ]
     },
     {
@@ -4726,6 +4732,7 @@
     {
       "text": "ده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -4740,6 +4747,7 @@
     {
       "text": "دو",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -4760,6 +4768,7 @@
     {
       "text": "دوازده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5689,6 +5698,7 @@
     {
       "text": "سه",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -5787,6 +5797,7 @@
     {
       "text": "سیزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5830,6 +5841,7 @@
     {
       "text": "شانزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -5988,6 +6000,7 @@
     {
       "text": "شش",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -6270,6 +6283,12 @@
       "text": "صفحه‌های برنامه",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "صفر",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -7268,12 +7287,6 @@
       ]
     },
     {
-      "text": "متن تشخیص داده‌شده",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "متن تعهد هنوز از سرور نرسیده؛ کمی بعد دوباره تلاش کن.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -8148,6 +8161,7 @@
     {
       "text": "نه",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8162,6 +8176,7 @@
     {
       "text": "نوزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8246,6 +8261,7 @@
     {
       "text": "هجده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8404,6 +8420,7 @@
     {
       "text": "هشت",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8418,6 +8435,7 @@
     {
       "text": "هفت",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -8444,6 +8462,7 @@
     {
       "text": "هفده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -8809,6 +8828,12 @@
       ]
     },
     {
+      "text": "ویدئوی اولین لیوان آب",
+      "sources": [
+        "assets/js/quest-reward.js"
+      ]
+    },
+    {
       "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
       "sources": [
         "assets/js/quest-reward.js"
@@ -8975,6 +9000,12 @@
       ]
     },
     {
+      "text": "پاسخ گفتاری آرمان",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "پاسخِ ساختگی، صادقانه می‌گویم که پاسخ این پیام از مدل واقعی گرفته نشد.",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -8995,6 +9026,7 @@
     {
       "text": "پانزده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js"
       ]
@@ -9295,6 +9327,7 @@
     {
       "text": "پنج",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -9646,6 +9679,12 @@
       ]
     },
     {
+      "text": "چند گفتار پشت سر هم رسید؛ کمی مکث کن تا Whisper محلی آن‌ها را پردازش کند.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "چه تجهیزاتی در دسترس داری؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -9666,6 +9705,7 @@
     {
       "text": "چهار",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
@@ -9674,6 +9714,7 @@
     {
       "text": "چهارده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -9738,6 +9779,12 @@
       "text": "کادر «",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "کاربر صریحاً پاسخ به زبان «",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -10387,6 +10434,7 @@
     {
       "text": "یازده",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/magicbox-engine.js"
       ]
     },
@@ -10429,6 +10477,7 @@
     {
       "text": "یک",
       "sources": [
+        "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"

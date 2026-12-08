@@ -4,19 +4,67 @@
 # خروجی صادقانه: چه چیزی نصب شد، چه چیزی نشد؛ شکست = خطای غیرصفر + پیام،
 # ولی سایت/سرویس صوت با espeak فعال می‌ماند (gunicorn به این اسکریپت وابسته نیست).
 #
-# منابع (به ترتیب؛ چون huggingface روی برخی شبکه‌ها — مثلاً ایران — در دسترس نیست):
-#   STT: HuggingFace → قطعات npm registry (بازسازی + sha256)
+# منابع:
+#   STT فارسی: مدل 78MB Whisper-Base Q8 از GitHub release → mirror پین‌شدهٔ Hugging Face
+#   STT fallback: small چندزبانه (npm registry → Hugging Face)
 #   TTS: HuggingFace → release گیت‌هاب (zip صدای piper فارسی)
 set -u
 
 SHARED="${ARMAN_SHARED_DIR:-/opt/aop/shared}"
 MODELS="$SHARED/arman-models"
 STT_DIR="$MODELS/faster-whisper-small"
+PERSIAN_GGML="$MODELS/ggml-base-persian-q8_0.bin"
+PERSIAN_GGML_SHA256="a8bcb0746be5c9741ba8d1c87c89cccb6fa1452e7878275071f5165a7c43f4a7"
+PERSIAN_GGML_BYTES=81768602
 mkdir -p "$MODELS"
 
 log() { printf '[arman-install] %s\n' "$*"; }
 
-# ── 1) مدل STT (faster-whisper-small CT2) ────────────────────────────────
+# ── 1) compact Persian Whisper-Base Q8 GGML, Apache-2.0 ──────────────────
+persian_ggml_ok() {
+  [ -f "$PERSIAN_GGML" ] || return 1
+  local sz got
+  sz=$(stat -c%s "$PERSIAN_GGML" 2>/dev/null || echo 0)
+  [ "$sz" = "$PERSIAN_GGML_BYTES" ] || return 1
+  got=$(sha256sum "$PERSIAN_GGML" | awk '{print $1}')
+  [ "$got" = "$PERSIAN_GGML_SHA256" ]
+}
+
+install_persian_ggml() {
+  if persian_ggml_ok; then
+    log "STT Persian: verified q8 Whisper-Base already installed ($(du -sh "$PERSIAN_GGML" | cut -f1))"
+    return 0
+  fi
+  local stage="$MODELS/.persian-ggml-download-$$"
+  local github_url="https://github.com/Aryasaa/readalong-models/releases/download/speech-models-v1/ggml-base-persian-q8_0.bin"
+  local hf_url="https://huggingface.co/armantee/whisper-base-persian-ggml/resolve/ea634cb5f241db4234de61cec5353c356868c88e/ggml-base-persian-q8_0.bin"
+  rm -f "$stage"
+  log "STT Persian: downloading 78 MB q8 Whisper-Base model (GitHub release, pinned SHA-256)…"
+  if ! curl -fL --retry 2 --connect-timeout 10 --max-time 600 -o "$stage" "$github_url"; then
+    log "STT Persian: GitHub release unavailable; trying pinned Hugging Face mirror…"
+    rm -f "$stage"
+    if ! curl -fL --retry 2 --connect-timeout 10 --max-time 600 -o "$stage" "$hf_url"; then
+      log "STT Persian: both model sources failed"; rm -f "$stage"; return 1
+    fi
+  fi
+  local sz got
+  sz=$(stat -c%s "$stage" 2>/dev/null || echo 0)
+  got=$(sha256sum "$stage" | awk '{print $1}')
+  if [ "$sz" != "$PERSIAN_GGML_BYTES" ] || [ "$got" != "$PERSIAN_GGML_SHA256" ]; then
+    log "STT Persian: downloaded artifact failed integrity check (size=$sz sha256=$got)"
+    rm -f "$stage"; return 1
+  fi
+  mv -f "$stage" "$PERSIAN_GGML"
+  cat > "$MODELS/MODEL-NOTICE.txt" <<'NOTICE'
+Persian Whisper-Base Q8 GGML (C1Tech whisper_base_persian; converted by armantee)
+License: Apache-2.0. Source: https://huggingface.co/armantee/whisper-base-persian-ggml
+Model card and source: https://huggingface.co/C1Tech/whisper_base_persian
+NOTICE
+  log "STT Persian: q8 model installed and SHA-256 verified ($(du -sh "$PERSIAN_GGML" | cut -f1)); runtime loading is checked by the service"
+  return 0
+}
+
+# ── 1b) multilingual Whisper small fallback ────────────────────────────────
 stt_ok() {
   [ -f "$STT_DIR/model.bin" ] && [ -f "$STT_DIR/config.json" ] || return 1
   local sz; sz=$(stat -c%s "$STT_DIR/model.bin" 2>/dev/null || echo 0)
@@ -27,7 +75,8 @@ stt_ok() {
 stt_loads() {
   # معتبرترین آزمون: لود واقعی مدل (کوتاه، تک‌نخست)
   local pkgs="${ARMAN_PKGS_DIR:-$SHARED/arman-pkgs}"
-  PYTHONPATH="$pkgs" python3 - "$STT_DIR" <<'PY' 2>/dev/null
+  local model_dir="${1:-$STT_DIR}"
+  PYTHONPATH="$pkgs" python3 - "$model_dir" <<'PY' 2>/dev/null
 import sys
 from faster_whisper import WhisperModel
 WhisperModel(sys.argv[1], device="cpu", compute_type="int8", cpu_threads=1)
@@ -158,6 +207,8 @@ PY
 
 log "هدف: $MODELS"
 rc=0
+# Persian q8 GGML is preferred; existing faster-whisper-small remains a fallback.
+install_persian_ggml || { log "STT Persian unavailable — using multilingual small fallback"; rc=1; }
 install_stt || rc=1
 install_tts || rc=1
 if [ "$rc" -eq 0 ]; then

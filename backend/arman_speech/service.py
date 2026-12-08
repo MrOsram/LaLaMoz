@@ -45,11 +45,17 @@ DEFAULT_STT_DIR = os.path.join(BASE_DIR, ".cache", "models", "faster-whisper-sma
 DEFAULT_GGML = os.path.join(BASE_DIR, ".cache", "models", "ggml-base.bin")
 
 STT_MODEL_DIR = os.environ.get("ARMAN_STT_MODEL_DIR", DEFAULT_STT_DIR)
+# Keep the previous multilingual Whisper small model as a safety net if the
+# Persian fine-tune is missing or cannot fit within the speech service limit.
+STT_FALLBACK_MODEL_DIR = os.environ.get(
+    "ARMAN_STT_FALLBACK_MODEL_DIR",
+    os.path.join(os.path.dirname(STT_MODEL_DIR), "faster-whisper-small"),
+)
 STT_GGML = os.environ.get("ARMAN_STT_GGML", DEFAULT_GGML)
 TTS_VOICE = os.environ.get("ARMAN_TTS_VOICE", "")  # مسیر onnx صدای فارسی piper
 
 _engine_lock = threading.Lock()
-_stt = {"engine": None, "model": None, "model_name": None, "error": None}
+_stt = {"engine": None, "model": None, "model_name": None, "error": None, "fallback_reason": None}
 _tts = {"engine": None, "voice": None, "error": None}
 _tts_cache: dict[str, bytes] = {}
 _tts_cache_lock = threading.Lock()
@@ -67,44 +73,85 @@ def _load_stt():
     with _engine_lock:
         if _stt["model"] is not None or _stt["error"]:
             return _stt
-        # ۱) انتخاب اصلی: faster-whisper (مدل CT2 محلی)
-        if os.path.isdir(STT_MODEL_DIR) and os.path.exists(os.path.join(STT_MODEL_DIR, "model.bin")):
-            try:
-                from faster_whisper import WhisperModel
-
-                logger.info("loading faster-whisper from %s", STT_MODEL_DIR)
-                t0 = time.time()
-                # Use as many cores as the box has (capped) so a single clip decodes faster;
-                # the STT semaphore already limits concurrent transcriptions to one.
-                _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
-                model = WhisperModel(
-                    STT_MODEL_DIR, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
-                )
-                _stt.update(engine="faster-whisper", model_name=os.path.basename(STT_MODEL_DIR))
-                _stt["model"] = model
-                logger.info("faster-whisper ready in %.1fs", time.time() - t0)
-                return _stt
-            except Exception as exc:  # noqa: BLE001 — گزارش صادقانه و تلاش بعدی
-                _stt["error"] = f"faster-whisper: {type(exc).__name__}: {str(exc)[:300]}"
-                logger.exception("faster-whisper load failed")
-        # ۲) جایگزین: whisper.cpp (ggml از releaseهای github)
-        if os.path.exists(STT_GGML):
+        # ۱) Preferred Persian Whisper-Base Q8 model: compact GGML, no torch stack.
+        # whisper.cpp is tried first so the server uses the Persian specialist on
+        # the 4 GB / 2 vCPU VPS; faster-whisper-small remains the safe fallback.
+        if os.path.isfile(STT_GGML):
             try:
                 from pywhispercpp.model import Model as CppModel
 
-                logger.info("loading whisper.cpp from %s", STT_GGML)
+                logger.info("loading Persian whisper.cpp from %s", STT_GGML)
                 t0 = time.time()
-                model = CppModel(STT_GGML, print_progress=False, print_realtime=False)
-                _stt.update(engine="whisper.cpp", model_name=os.path.basename(STT_GGML))
-                _stt["model"] = model
-                logger.info("whisper.cpp ready in %.1fs", time.time() - t0)
+                threads = max(1, min(os.cpu_count() or 1, 2))
+                model = CppModel(
+                    STT_GGML,
+                    n_threads=threads,
+                    language="fa",
+                    params_sampling_strategy=1,
+                    beam_search={"beam_size": 5, "patience": -1.0},
+                    initial_prompt=(
+                        "رونویسی دقیق گفتار فارسی محاوره‌ای ایران. "
+                        "نام‌ها: لالاموز، آرمان، سلامت، خوراک، ماموریت‌ها."
+                    ),
+                    print_progress=False,
+                    print_realtime=False,
+                )
+                _stt.update(
+                    engine="whisper.cpp",
+                    model_name="whisper-base-persian-q8_0",
+                    model=model,
+                    error=None,
+                    fallback_reason=None,
+                )
+                logger.info("Persian whisper.cpp ready in %.1fs (%d threads)", time.time() - t0, threads)
                 return _stt
-            except Exception as exc:  # noqa: BLE001
-                _stt["error"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:300]}"
-                logger.exception("whisper.cpp load failed")
+            except Exception as exc:  # noqa: BLE001 — fallback remains available
+                _stt["fallback_reason"] = f"whisper.cpp: {type(exc).__name__}: {str(exc)[:240]}"
+                _stt["error"] = _stt["fallback_reason"]
+                logger.exception("Persian whisper.cpp load failed")
+        # ۲) faster-whisper fallback candidates (local CTranslate2 models).
+        candidates = list(dict.fromkeys((STT_MODEL_DIR, STT_FALLBACK_MODEL_DIR)))
+        for model_dir in candidates:
+            if not (os.path.isdir(model_dir) and os.path.exists(os.path.join(model_dir, "model.bin"))):
+                continue
+            try:
+                from faster_whisper import WhisperModel
+
+                logger.info("loading faster-whisper from %s", model_dir)
+                t0 = time.time()
+                _cpu_threads = max(2, min(os.cpu_count() or 2, 4))
+                model = WhisperModel(
+                    model_dir, device="cpu", compute_type="int8", cpu_threads=_cpu_threads
+                )
+                _stt.update(engine="faster-whisper", model_name=os.path.basename(model_dir))
+                _stt["model"] = model
+                _stt["error"] = None
+                logger.info("faster-whisper ready in %.1fs", time.time() - t0)
+                return _stt
+            except Exception as exc:  # noqa: BLE001 — report honestly and try fallback
+                _stt["error"] = f"faster-whisper: {type(exc).__name__}: {str(exc)[:300]}"
+                logger.exception("faster-whisper load failed from %s", model_dir)
         if _stt["model"] is None and not _stt["error"]:
             _stt["error"] = "model_missing"
         return _stt
+
+
+def _decode_audio_16k_mono(audio: bytes):
+    """Decode browser audio to whisper.cpp's required float32 mono 16 kHz samples."""
+    import av
+    import numpy as np
+
+    with av.open(io.BytesIO(audio)) as container:
+        if not container.streams.audio:
+            raise ValueError("audio_stream_missing")
+        resampler = av.AudioResampler(format="fltp", layout="mono", rate=16000)
+        frames = []
+        for frame in container.decode(audio=0):
+            frames.extend(resampler.resample(frame))
+        frames.extend(resampler.resample(None))
+    if not frames:
+        raise ValueError("audio_empty")
+    return np.concatenate([frame.to_ndarray().reshape(-1) for frame in frames]).astype(np.float32, copy=False)
 
 
 def stt_transcribe(audio: bytes, mime: str) -> str:
@@ -119,6 +166,14 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             # Wider beam than the previous greedy search (beam_size=1) consistently improves
             # Persian transcription accuracy at a small CPU cost.
             beam_size=5,
+            # Preserve short function words around commands and add modest edge padding to
+            # handle clipped recorder boundaries without carrying silence into decoding.
+            vad_parameters={
+                "threshold": 0.35,
+                "min_speech_duration_ms": 100,
+                "min_silence_duration_ms": 250,
+                "speech_pad_ms": 180,
+            },
             # Re-enable faster-whisper's confidence fallback. If the first greedy pass looks
             # low-confidence (high compression ratio / low log-prob), it re-decodes at higher
             # temperatures. This recovers hard or noisy utterances without slowing down clean
@@ -128,18 +183,17 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             condition_on_previous_text=False,
             # Anchor decoding to this app's Persian command domain so common words/commands
             # are spelled the way the rest of the app expects them.
-            initial_prompt="رونویسی گفتار فارسی فرمان‌های برنامهٔ لالاموز است.",
+            initial_prompt=(
+                "رونویسی دقیق گفتار فارسی محاوره‌ای ایران است؛ متن را بدون خلاصه‌سازی بنویس. "
+                "نام‌های برنامه: لالاموز، سلامت، خوراک، ماموریت‌ها، آینده‌نگری، جعبه جادویی، "
+                "نقشه ذهنی، تنظیمات، آرمان. عبارت‌های رایج: برو به سلامت، ثبت خوراک، "
+                "توقف شنیدن، شروع دیکته، پایان دیکته، تایید فرمان."
+            ),
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(parts).strip()
-    # whisper.cpp — فایل موقت (wav)؛ سایر فرمت‌ها با av در مسیر اصلی decode می‌شوند
-    import tempfile
-
-    suffix = ".wav" if mime == "audio/wav" else ".bin"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as fh:
-        fh.write(audio)
-        fh.flush()
-        result = stt["model"].transcribe(fh.name)
+    # whisper.cpp accepts float32 PCM; PyAV safely decodes WebM/Ogg/MP4 sent by browsers.
+    result = stt["model"].transcribe(_decode_audio_16k_mono(audio))
     texts = []
     for seg in result:
         t = (getattr(seg, "text", "") or "").strip()
@@ -355,6 +409,7 @@ class Handler(BaseHTTPRequestHandler):
                     "engine": stt.get("engine"),
                     "model": stt.get("model_name"),
                     "error": stt.get("error"),
+                    "fallback_reason": stt.get("fallback_reason"),
                 },
                 "tts": {
                     "available": tts_engine is not None or True,  # espeak همیشه در دسترس است
