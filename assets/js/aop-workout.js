@@ -138,16 +138,23 @@
   let dataPromise = null;
   let dataLoading = false;
   let lottiePromise = null;
-  // Public, bundled animation data only. Change this when the source map changes.
-  const LOTTIE_DATA_VERSION = '0fc371d19c771a03';
-  function lottieCache(mode, map) {
+  // Public, bundled animation data only. Change this when the source map changes
+  // (scripts/perf_shard_workout_lottie.mjs prints the new value).
+  const LOTTIE_DATA_VERSION = '1b642afd49c532f6';
+  const LOTTIE_SHARD_COUNT = 6;
+
+  /* Persistent cache: one IndexedDB record PER SHARD, keyed by shard name.
+     The old single record stored the whole 7.7 MB map at once. Per-shard records
+     mean the first exercise only ever writes (and later reads) its own shard, so
+     the cache both fills and loads faster and a partial download stays useful. */
+  function lottieCache(mode, key, value) {
     return new Promise((resolve) => {
       let db = null, tx = null, settled = false;
-      const finish = (value) => {
+      const finish = (result) => {
         if (settled) return;
         settled = true; clearTimeout(timer);
         if (db) db.close();
-        resolve(value);
+        resolve(result);
       };
       const timer = setTimeout(() => {
         try { if (tx) tx.abort(); } catch (_) { /* already complete */ }
@@ -155,8 +162,8 @@
       }, mode === 'read' ? 2000 : 5000);
       try {
         if (!window.indexedDB) { finish(null); return; }
-        const scope = new URL('./assets/data/workout-lottie.js', document.baseURI).pathname;
-        const request = window.indexedDB.open('aop.animations.v1:' + scope, 1);
+        const scope = new URL('./assets/data/workout-lottie/', document.baseURI).pathname;
+        const request = window.indexedDB.open('aop.animations.v2:' + scope, 1);
         request.onupgradeneeded = () => {
           if (!request.result.objectStoreNames.contains('chunks')) request.result.createObjectStore('chunks');
         };
@@ -170,13 +177,13 @@
             tx.onabort = tx.onerror = () => finish(null);
             const store = tx.objectStore('chunks');
             if (mode === 'read') {
-              const get = store.get('map');
+              const get = store.get(key);
               get.onsuccess = () => {
                 const record = get.result, data = record && record.data;
                 finish(record && record.version === LOTTIE_DATA_VERSION && data && typeof data === 'object' && !Array.isArray(data) ? data : null);
               };
             } else {
-              store.put({version: LOTTIE_DATA_VERSION, data: map}, 'map');
+              store.put({version: LOTTIE_DATA_VERSION, data: value}, key);
               tx.oncomplete = () => finish(true); // Commit confirmed, not just put success.
             }
           } catch (_) { finish(null); }
@@ -209,7 +216,9 @@
   function fetchChunk(src, pick) {
     return fetch(src).then((r) => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json().then((j) => pick(j));
+      /* text(), not json(): workout-core.js is a JS wrapper around JSON, so the
+         payload has to be sliced out (extractWorkoutData) before JSON.parse. */
+      return r.text().then((text) => pick(text));
     });
   }
 
@@ -234,9 +243,10 @@
   }
 
   // Works with no backend and even from file:// (script tag only, no fetch needed).
-  // Critical path is the ~300 KB core (plans + exercises without Lottie); the ~7.7 MB
-  // animation chunk is fetched on demand by ensureLottie(). Only the `.js` wrappers
-  // ship: the byte-identical `.json` twins were removed (duplicate weight, ~16 MB).
+  // Critical path is the ~190 KB core (plans + exercises, ~28 KB gzip); part images
+  // are real .webp files now, so the core no longer carries ~101 KB of base64 that
+  // every dashboard visit had to parse. Animations are sharded (~1.1 MB each) and
+  // fetched on demand; only the `.js` wrappers ship.
   /* Warm the ~300 KB core plan data ONLY when the workout route is entered.
      بند ۱۸ گزارش QA: قبلاً این preload موقع رندر شدن ماژول — یعنی تقریباً
      همهٔ صفحه‌ها — اجرا می‌شد و هشدار کنسول/شبکه می‌داد. حالا فقط با #/workout. */
@@ -248,9 +258,49 @@
     const pre = document.createElement('link');
     pre.rel = 'preload';
     pre.as = 'script';
-    pre.href = './assets/data/workout-core.js?v=15';
+    pre.href = './assets/data/workout-core.js?v=16';
     document.head.appendChild(pre);
   }
+  /* Onboarding is done; the dashboard starts with a workout plan, and the shards
+     holding the most-used exercises arrive in idle time instead of on the first
+     screen tap. Same bytes, same URLs, same shards — only earlier. Never blocks
+     anything, and it stops as soon as a real exercise needs the network.
+
+     `ids` lets the caller pass the exercises its plan will actually show first
+     (the entry page already knows the chosen plan); numbers mean "shard N". */
+  function warmWorkoutAnimations(ids, timeout) {
+    try {
+      const list = (Array.isArray(ids) ? ids : [ids]).filter((id) => id !== undefined && id !== null && id !== '');
+      if (!list.length) return;
+      const deadline = timeout || LOTTIE_SHARD_TIMEOUT_MS;
+      const direct = list.every((id) => typeof id === 'number');
+      const ready = direct ? Promise.resolve() : ensureLottieIndex();
+      ready.then(() => {
+        if (warmAborted) return;
+        const keys = [];
+        for (const id of list) {
+          const key = typeof id === 'number' ? id : shardOf(id);
+          if (key >= 0 && key < LOTTIE_SHARD_COUNT && keys.indexOf(key) === -1) keys.push(key);
+        }
+        return warmWanted(keys, deadline);
+      }).catch(() => {});
+    } catch (_) { /* optional */ }
+  }
+  /* Serial and quiet: one shard at a time so the warm-up never competes with a
+     real download; a failed or slow shard ends the run instead of piling up. */
+  function warmWanted(keys, timeout) {
+    let i = 0;
+    const next = () => {
+      if (i >= keys.length || warmAborted) return Promise.resolve();
+      const key = keys[i++];
+      if (lottieShards[key]) return next();
+      return withTimeout(ensureShard(key), timeout, 'LOTTIE_WARM_TIMEOUT').then(next, () => {});
+    };
+    return next();
+  }
+  let warmAborted = false;
+  function abortWarm() { warmAborted = true; }
+
   function workoutRouteActive() {
     try { return /^#\/?workout/.test(window.location.hash || ''); } catch (e) { return false; }
   }
@@ -271,8 +321,8 @@
   function loadRawData() {
     if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(window.AopWorkoutData);
     const chain = [
-      () => scriptChunk('./assets/data/workout-core.js?v=15', 'AopWorkoutData', () => window.AopWorkoutData),
-      () => fetchChunk('./assets/data/workout-core.js?v=15', extractWorkoutData),
+      () => scriptChunk('./assets/data/workout-core.js?v=16', 'AopWorkoutData', () => window.AopWorkoutData),
+      () => fetchChunk('./assets/data/workout-core.js?v=16', extractWorkoutData),
     ];
     return chain.reduce((acc, attempt) => acc.catch(() => attempt()), Promise.reject());
   }
@@ -299,25 +349,148 @@
     return lottieRuntime;
   }
 
+  /* ---------------------------------------------------- sharded animation data
+     One 7.7 MB file used to hold all 133 animations, so showing a single exercise
+     downloaded every animation (~857 KB gzip). The exact same JSON now lives in
+     six balanced shards plus a ~1 KB index (id -> shard); only the shards holding
+     animations that are actually about to be displayed are fetched. The animation
+     itself is untouched: same frames, same speed, same SVG output. */
+  const lottieShards = {};        // shard number -> {id: animation} (or a promise)
+  const lottieShardWait = {};     // shard number -> callbacks waiting for it
+  const LOTTIE_SHARD_TIMEOUT_MS = 45000;   // one shard, not the 7.7 MB bundle
+  let lottieIndexPromise = null;
+  let lottieMap = null;           // id -> animation, grows lazily
+  let lottieComplete = false;     // every shard has been loaded at least once
+  /* window.AopWorkoutLottie stays the single public lookup table the renderer
+     reads; it is the same object that grows as shards arrive. */
+  function lottieStore() {
+    if (!lottieMap) {
+      lottieMap = Object.create(null);
+      window.AopWorkoutLottie = lottieMap;
+    }
+    return lottieMap;
+  }
+
+  function ensureLottieIndex() {
+    if (window.AopWorkoutLottieIndex) return Promise.resolve(window.AopWorkoutLottieIndex);
+    if (!lottieIndexPromise) {
+      lottieIndexPromise = lottieCache('read', 'index').then((cached) => {
+        if (cached && Array.isArray(cached.entries)) {
+          window.AopWorkoutLottieIndex = cached.entries;
+          return cached.entries;
+        }
+        return scriptChunk('./assets/data/workout-lottie/index.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieIndex', () => window.AopWorkoutLottieIndex)
+          .then((entries) => {
+            void lottieCache('write', 'index', {entries});
+            return entries;
+          });
+      }).catch((err) => {
+        console.warn('[AOP Workout] animation index failed:', err);
+        lottieIndexPromise = null;
+        return null;
+      });
+    }
+    return lottieIndexPromise;
+  }
+
+  function shardOf(id) {
+    const index = window.AopWorkoutLottieIndex;
+    if (!Array.isArray(index)) return -1;
+    const key = String(id);
+    for (const pair of index) if (String(pair[0]) === key) return pair[1];
+    return -1;
+  }
+
+  function ensureShard(n) {
+    if (n < 0 || n >= LOTTIE_SHARD_COUNT) return Promise.resolve(null);
+    const existing = lottieShards[n];
+    if (existing) return Promise.resolve(existing);
+    const name = 'shard-' + (n + 1);
+    const load = lottieCache('read', name).then((cached) => {
+      if (cached) return cached;
+      return scriptChunk('./assets/data/workout-lottie/' + name + '.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottieShard', () => window.AopWorkoutLottieShard)
+        .then((payload) => {
+          void lottieCache('write', name, payload);
+          return payload;
+        });
+    }).then((payload) => {
+      lottieShards[n] = payload;
+      const store = lottieStore();
+      for (const k of Object.keys(payload)) store[k] = payload[k];
+      return payload;
+    }).catch((err) => {
+      console.warn('[AOP Workout] animation shard failed:', name, err);
+      delete lottieShards[n];
+      return null;
+    }).then((payload) => {
+      /* Tell onboarding that this shard landed (see afterOnboardingSetup). */
+      const waiters = lottieShardWait[n];
+      if (waiters) {
+        delete lottieShardWait[n];
+        waiters.forEach((fn) => { try { fn(payload); } catch (_) { /* noop */ } });
+      }
+      return payload;
+    });
+    lottieShards[n] = load;
+    return load;
+  }
+
+  /* Fetch just the shards needed for `ids` (used by the player and the guide). */
+  function ensureAnimations(ids) {
+    abortWarm();
+    const list = Array.isArray(ids) ? ids.filter((id) => id !== undefined && id !== null && id !== '') : [];
+    if (!list.length) return Promise.resolve(null);
+    return ensureLottieIndex().then(() => {
+      if (!Array.isArray(window.AopWorkoutLottieIndex)) return null;
+      const store = lottieStore();
+      const wanted = Array.from(new Set(list.map((id) => shardOf(id)).filter((n) => n >= 0)));
+      if (!wanted.length) return store;
+      return Promise.all(wanted.map((n) => ensureShard(n))).then(() => store);
+    }).catch(() => null);
+  }
+
+  /* Backwards-compatible entry point: everything (used by explicit "load all"
+     callers and by the regression tests). Resolves to null when nothing loads. */
   function ensureLottie() {
-    if (window.AopWorkoutLottie) return Promise.resolve(window.AopWorkoutLottie);
+    /* "everything" means everything: a partial map from ensureAnimations() is not
+       a reason to skip the remaining shards. */
+    if (lottieMap && lottieComplete) return Promise.resolve(lottieMap);
     if (!lottiePromise) {
       const attempt = (async () => {
-        const cached = await lottieCache('read');
-        if (cached) { window.AopWorkoutLottie = cached; return cached; }
-        const map = await scriptChunk('./assets/data/workout-lottie.js?v=' + LOTTIE_DATA_VERSION, 'AopWorkoutLottie', () => window.AopWorkoutLottie);
-        window.AopWorkoutLottie = map;
-        // Rendering never waits for disk/quota; persistence failure cannot break animation.
-        void lottieCache('write', map);
-        return map;
+        const index = await ensureLottieIndex();
+        if (!Array.isArray(index)) return null;
+        const store = lottieStore();
+        const shards = Array.from(new Set(index.map((pair) => pair[1])));
+        await Promise.all(shards.map((n) => ensureShard(n)));
+        lottieComplete = true;
+        return store;
       })();
       lottiePromise = withTimeout(attempt, LOTTIE_TIMEOUT_MS, 'LOTTIE_TIMEOUT').catch((err) => {
-        console.warn('[AOP Workout] animation chunk failed:', err);
+        console.warn('[AOP Workout] animation data failed:', err);
         lottiePromise = null; // next animation mount retries
         return null;
       });
     }
     return lottiePromise;
+  }
+
+  /* The file is one JSON object inside a `window.AopWorkoutData=…;` wrapper. Fetching
+     it as text and calling JSON.parse sends exactly the same bytes (28 KB gzip) but
+     parses off the script-compilation path and never runs it as code, which keeps
+     the first workout screen responsive while 172 KB of data is decoded. The
+     <script> path stays as the fallback for file:// and fetch-hostile hosts. */
+  function shapeData(raw) {
+    return { ...EMPTY_DATA, ...raw, plans: decoratePlans(raw.plans || {}) };
+  }
+  function loadWorkoutDataImmediate() {
+    if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(shapeData(window.AopWorkoutData));
+    if (typeof fetch !== 'function') return loadWorkoutData();
+    return withTimeout(fetchChunk('./assets/data/workout-core.js?v=16', extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
+      .then((raw) => {
+        window.AopWorkoutData = raw;
+        return shapeData(raw);
+      })
+      .catch(() => loadWorkoutData());
   }
 
   function loadWorkoutData(forceRetry) {
@@ -388,12 +561,20 @@
   }
 
   function useWorkoutData() {
-    const [data, setData] = useState(null);
+    /* Already parsed (idle warm-up or a previous section visit): render on the
+       first frame instead of flashing a loader. */
+    const [data, setData] = useState(() => (window.AopWorkoutData && window.AopWorkoutData.plans
+      ? shapeData(window.AopWorkoutData)
+      : null));
     const [retryNonce, setRetryNonce] = useState(0);
     useEffect(() => {
       let alive = true;
-      setData(null);
-      loadWorkoutData(retryNonce > 0).then((d) => {
+      if (!data) setData(null);
+      /* First load goes through fetch+JSON (a third of the bytes); a retry uses the
+         script path, which also covers file:// and fetch-hostile hosts. */
+      const load = retryNonce > 0 ? loadWorkoutData(true)
+        : (data ? Promise.resolve(data) : loadWorkoutDataImmediate());
+      load.then((d) => {
         if (alive) {
           setData(d);
           // Animation data is loaded by ExerciseAnimation only when displayed.
@@ -1113,7 +1294,8 @@
   function rawLottieOf(ex) {
     if (!ex) return null;
     if (ex.lottie) return ex.lottie; // full data / legacy files
-    if (window.AopWorkoutLottie && ex.id != null) return window.AopWorkoutLottie[ex.id] || null;
+    const map = window.AopWorkoutLottie;
+    if (map && ex.id != null) return map[ex.id] || null;
     return null;
   }
   function animationOf(ex) {
@@ -1181,7 +1363,12 @@
     useEffect(() => {
       let alive = true;
       setLottieState('pending');
-      Promise.all([ensureLottieRuntime(), ensureLottie()]).then(([, map]) => {
+      /* Only the shard holding this exercise is downloaded here (the old code
+         pulled all 133 animations for the first exercise). */
+      /* The exercise's own payload may be embedded in the data file; only ask the
+         shards when it is not, so an embedded animation needs no download at all. */
+      const hasInline = !!(exercise && exercise.lottie);
+      Promise.all([ensureLottieRuntime(), hasInline ? null : ensureAnimations([exercise?.id])]).then(([, map]) => {
         if (alive) setLottieState((exercise?.lottie || map?.[exercise?.id]) && typeof window.lottie?.loadAnimation === 'function' ? 'ready' : 'failed');
       });
       return () => {
@@ -2976,6 +3163,7 @@
     buildProfile,
     decoratePlans,
     loadWorkoutData,
+    warmWorkoutAnimations,
     PART_KEYS,
     PART_FA,
     LEVEL_FA,

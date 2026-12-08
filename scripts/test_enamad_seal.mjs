@@ -5,7 +5,7 @@
  *   1. Exact verbatim official snippet is present in both index.html (static HTML
  *      for crawlers & onboarded dashboard users) and aop-entry.html (welcome screen
  *      for un-onboarded visitors / payment-gateway reviewers).
- *   2. Both pages load security-guard.js?v=3, enamad.css?v=1, enamad-seal.js?v=1,
+ *   2. Both pages load security-guard.js?v=3, enamad.css?v=3, enamad-seal.js?v=1,
  *      and include https://trustseal.enamad.ir inside CSP img-src (and NOT in script-src/frame-src).
  *   3. enamad.css obeys repo invariants (no transition: all, no font-size < 12px,
  *      no .screen--welcome display override outside .active, prefers-reduced-motion,
@@ -32,7 +32,7 @@ for (const [name, html] of [['index.html', indexHtml], ['aop-entry.html', entryH
   const count = html.split(EXACT_SNIPPET).length - 1;
   assert.equal(count, 1, `${name} must contain the exact verbatim eNamad snippet once (found ${count})`);
   assert.match(html, /\.\/assets\/js\/security-guard\.js\?v=3/, `${name} must bump security-guard.js to ?v=3`);
-  assert.match(html, /\.\/assets\/css\/enamad\.css\?v=2/, `${name} must load enamad.css?v=2`);
+  assert.match(html, /\.\/assets\/css\/enamad\.css\?v=3/, `${name} must load enamad.css?v=3`);
   assert.match(html, /\.\/assets\/js\/enamad-seal\.js\?v=1"\s+defer/, `${name} must defer enamad-seal.js?v=1`);
 
   const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);

@@ -23,6 +23,11 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <!-- موتور سه‌بعدی از import استاتیکِ همین باندل می‌آید؛ اعلامش به مرورگر اجازه می‌دهد
+       دانلود را با اولویت بالا و موازیِ CSS شروع کند (بدون تغییر هیچ کدی). باندل بازی
+       با اولویت پایین از اول prefetch می‌شود تا فشار «ورود به قلمرو» فوری باشد. -->
+  <link rel="modulepreload" href="./assets/three-5UVHem51.js" crossorigin fetchpriority="high">
+  <link rel="modulepreload" href="./assets/CrusaderGame-BGbZywua.js" crossorigin fetchpriority="low">
   <script type="module" crossorigin src="./assets/index-nwcvPJdm.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-4Wu_MslE.css">
 </head>
