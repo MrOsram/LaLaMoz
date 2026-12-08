@@ -151,9 +151,19 @@ test('409 conflict merges server data and retries once', async (t) => {
   assert.equal(sync.status().revision, 6);
 });
 
-test('empty server + meaningful local → import-choice; importLocal uploads', async (t) => {
+test('empty server + onboarded local doc → the local document is adopted, not dropped', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, quests: [{ id: 'q1' }] }));
+  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, settings: { onboarded: true }, quests: [{ id: 'q1' }] }));
+  await sync.start({ username: 'arman' });
+  assert.equal(puts.length, 1);
+  assert.equal(puts[0].base, 0);
+  assert.equal(puts[0].data.profile.name, 'قدیمی');
+  assert.equal(JSON.parse(ls.getItem(KEY)).settings.onboarded, true);
+});
+
+test('empty server + non-onboarded local draft → import-choice still asks', async (t) => {
+  const { sync, puts, ls } = setup(t);
+  ls.setItem(KEY, JSON.stringify({ quests: [{ id: 'q1' }] }));
   let choice = false;
   sync.on('import-choice', () => { choice = true; });
   await sync.start({ username: 'arman' });
@@ -163,14 +173,15 @@ test('empty server + meaningful local → import-choice; importLocal uploads', a
   await sync.importLocal();
   assert.equal(puts.length, 1);
   assert.equal(puts[0].base, 0);
-  assert.equal(puts[0].data.profile.name, 'قدیمی');
+  assert.equal(puts[0].data.quests[0].id, 'q1');
   assert.equal(sync.status().importPending, false);
 });
 
 test('startFresh clears local to defaults and pushes empty doc', async (t) => {
   const { sync, puts, ls } = setup(t);
-  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' } }));
-  await sync.start({ username: 'arman' });
+  ls.setItem(KEY, JSON.stringify({ profile: { name: 'قدیمی' }, settings: { onboarded: true } }));
+  await sync.start({ username: 'arman' });   // سند آنبوردینگ‌شده روی حساب خالی می‌نشیند
+  puts.length = 0;
   await sync.startFresh();
   assert.equal(ls.getItem(KEY), '{}');
   assert.equal(puts.length, 1);
@@ -349,8 +360,9 @@ test('boot: an onboarded local doc survives a refresh when the server doc is sti
   ls.setItem(KEY, JSON.stringify(onboardedDoc()));
   await sync.start({ username: 'arman' }); // سرور: data = null
   assert.equal(wouldRedirectToEntry(ls.getItem(KEY)), false);
-  assert.equal(sync.status().importPending, true, 'تصمیم import با کاربر می‌ماند');
-  assert.equal(puts.length, 0, 'بدون تصمیم صریح، چیزی روی حساب خالی آپلود نمی‌شود');
+  assert.equal(puts.length, 1, 'سند همین مرورگر روی حساب تازه می‌نشیند');
+  assert.equal(puts[0].data.settings.onboarded, true);
+  assert.equal(JSON.parse(ls.getItem(KEY)).profile.name, 'آرمان', 'هیچ چیز محلی پاک نمی‌شود');
 });
 
 test('boot: a real server doc that is onboarded still wins over local (rule preserved)', async (t) => {

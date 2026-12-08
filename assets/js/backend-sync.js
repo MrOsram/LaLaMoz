@@ -245,12 +245,16 @@
     if (res.data == null) {
       var local = readLocal();
       if (hasMeaningfulData(local)) {
-        st.importPending = true;
         st.hydrated = true;
+        /* حساب تازه (سند سرور خالی): سند همین مرورگر روی آن می‌نشیند تا
+           برنامهٔ کاربر با پاک‌شدن مرورگر از دست نرود و رفرش بعدی هم او را به
+           آنبوردینگ برنگرداند. هیچ کلید محلی حذف نمی‌شود. */
+        if (!force && isOnboardedData(local) && st.localAdoptions < MAX_LOCAL_ADOPTIONS) {
+          await adoptLocal(local, null, 0);
+          return;
+        }
+        st.importPending = true;
         emit('import-choice', { local: local });
-        /* سند محلی دست‌نخورده می‌ماند (هیچ آپلود خودکاری روی حساب تازه انجام
-           نمی‌شود؛ تصمیمِ import با کاربر است). localStorage همین سند را نگه
-           می‌دارد، پس رفرش بعدی هم کاربر را به آنبوردینگ برنمی‌گرداند. */
         return;
       }
       hydrate({}, 0);

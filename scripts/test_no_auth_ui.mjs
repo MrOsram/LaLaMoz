@@ -1,9 +1,10 @@
-/* سیاست محصول: هیچ مودال ورود/ثبت‌نام و هیچ نشانگر حساب در رابط کاربری نیست.
- * «ثبت‌نام» = آنبوردینگ، و همگام‌سازی بی‌صدا از حسابِ موجود ادامه می‌یابد.
+/* سیاست محصول (۲۰۲۶-۱۲-۰۸): ورود به سایت فقط با حساب است و «ساخت حساب» همان
+ * آنبوردینگ است — نام + شمارهٔ موبایل، بدون رمز و بدون کد یک‌بارمصرف.
  *
- * باگ‌هایی که این تست نگه می‌دارد:
- *  - auth-gate.js در aop-entry.html هم لود می‌شد و کارت «ورود به هسته» روی آنبوردینگ می‌افتاد.
- *  - چیپ گوشهٔ صفحه نام حساب را نشان می‌داد.
+ * چیزهایی که این تست نگه می‌دارد:
+ *  - هیچ چیپ/پنل/مودال حسابِ گوشهٔ صفحه و هیچ چیپِ نام کاربری وجود ندارد.
+ *  - auth-ui.js (کارت ورود) هرگز روی صفحهٔ آنبوردینگ لود نمی‌شود.
+ *  - آنبوردینگ هیچ فیلد رمز عبور ندارد و هیچ فرم ثبت‌نامی جدا از آن نیست.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,20 +16,23 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const pages = ['index.html', 'aop-entry.html'];
 
-test('the login/register gate and its stylesheet are gone', () => {
+test('the old gate/auth stylesheet pair is gone; the entry page never loads the login card', () => {
   assert.equal(existsSync(join(ROOT, 'assets/js/auth-gate.js')), false, 'auth-gate.js must not exist');
   assert.equal(existsSync(join(ROOT, 'assets/css/auth.css')), false, 'auth.css must not exist');
   for (const page of pages) {
     const html = read(page);
-    assert.doesNotMatch(html, /auth-gate\.js|auth\.css/, page + ' still loads the gate');
+    assert.doesNotMatch(html, /auth-gate\.js|auth\.css/, page + ' still loads the old gate');
   }
+  // آنبوردینگ خودش حساب می‌سازد؛ کارت ورود فقط برای نشستِ گم‌شدهٔ صفحهٔ اصلی است.
+  assert.doesNotMatch(read('aop-entry.html'), /auth-ui\.js/, 'entry must not load the login card');
+  assert.match(read('index.html'), /auth-ui\.js\?v=\d+/, 'main shell loads the login card');
 });
 
-test('no account chip / panel / login dialog is referenced anywhere', () => {
+test('no account chip / panel / username badge is referenced anywhere', () => {
   const files = ['index.html', 'aop-entry.html', 'assets/js/app.js', 'assets/js/account-sync.js'];
   for (const file of files) {
     const src = read(file);
-    for (const id of ['aop-auth-gate', 'aop-account-chip', 'aop-account-panel', 'aop-form-login', 'aop-form-register']) {
+    for (const id of ['aop-account-chip', 'aop-account-panel', 'aop-form-login', 'aop-form-register']) {
       assert.equal(src.includes(id), false, file + ' still references ' + id);
     }
   }
@@ -44,10 +48,25 @@ test('the main shell resumes sync silently, with no UI', () => {
   assert.match(index, /account-sync\.js\?v=\d+/, 'cache-busted script tag');
 });
 
-test('onboarding is the only signup surface', () => {
+test('onboarding is the signup surface: required name + phone, no password, no code', () => {
   const entry = read('aop-entry.html');
   assert.match(entry, /<body data-aop-shell="entry"/, 'entry shell marker');
   assert.match(entry, /id="btnStart"/, 'onboarding start button exists');
   assert.match(entry, /syncToApp/, 'onboarding writes the app state');
+  assert.match(entry, /id="fName"/, 'name field');
+  assert.match(entry, /id="fPhone"[^>]*type="tel"/, 'phone field');
+  assert.match(entry, /AOPApi\.loginByPhone|api\.loginByPhone/, 'account is created through the API');
+  assert.match(entry, /ensureAccount\(\)/, 'finishing onboarding creates the account');
   assert.doesNotMatch(entry, /form[\s\S]{0,80}password/i, 'no password form in onboarding');
+  assert.doesNotMatch(entry, /type="password"/i, 'no password input in onboarding');
+  assert.doesNotMatch(entry, /id="[^"]*otp|name="otp|کد تأیید را وارد/i, 'no one-time-code step in onboarding');
+});
+
+test('the main shell asks for an account when the session is missing', () => {
+  const ui = read('assets/js/auth-ui.js');
+  assert.match(ui, /requireSession/, 'session probe exists');
+  assert.match(ui, /gateMainShell/, 'shell is shielded until a session exists');
+  assert.match(ui, /api\.health/, 'a backend-less host is never locked');
+  assert.doesNotMatch(ui, /localStorage\.setItem\(\s*['"]aop\.auth/, 'no credential is ever persisted');
+  assert.doesNotMatch(ui, /console\.(log|info|debug|warn)\([^)]*password/i, 'passwords never reach the console');
 });
