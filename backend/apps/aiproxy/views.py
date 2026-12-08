@@ -232,23 +232,32 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
             lease_seconds=min(float(getattr(settings, "AI_PROXY_TIMEOUT", 30) or 30), float(getattr(settings, "AI_CHAT_TIMEOUT", 30) or 30)) + 10.0,
         )
         if lease_token is None:
+            # ThreadPoolExecutor workerها connection محلی Django دارند؛ آن را
+            # پیش از خروج ببند تا test DB و worker pool اتصال یتیم نگه ندارند.
+            from django.db import connections
+            connections.close_all()
             return {"key": key, "model": model, "busy": True}
-        headers, send_body = _send_headers(key, model, body)
         try:
-            response, content = _send_once(client, method, url, send_body, headers)
-            # پاسخ کامل خوانده شده است؛ فقط SSE تا بسته‌شدن جریان رزرو را نگه می‌دارد.
-            if content is not None:
+            headers, send_body = _send_headers(key, model, body)
+            try:
+                response, content = _send_once(client, method, url, send_body, headers)
+                # پاسخ کامل خوانده شده است؛ فقط SSE تا بسته‌شدن جریان رزرو را نگه می‌دارد.
+                if content is not None:
+                    pool.release(lease_token)
+                    lease_token = None
+                return {"key": key, "model": model, "response": response,
+                        "content": content, "status": response.status_code,
+                        "lease_token": lease_token}
+            except httpx.TimeoutException:
                 pool.release(lease_token)
-                lease_token = None
-            return {"key": key, "model": model, "response": response,
-                    "content": content, "status": response.status_code,
-                    "lease_token": lease_token}
-        except httpx.TimeoutException:
-            pool.release(lease_token)
-            return {"key": key, "model": model, "timeout": True}
-        except httpx.HTTPError:
-            pool.release(lease_token)
-            return {"key": key, "model": model, "connect": True}
+                return {"key": key, "model": model, "timeout": True}
+            except httpx.HTTPError:
+                pool.release(lease_token)
+                return {"key": key, "model": model, "connect": True}
+        finally:
+            # هر worker اتصال دیتابیس خودش را پس از اتمام رزرو آزاد می‌کند.
+            from django.db import connections
+            connections.close_all()
 
     queue = [(k, m) for m in models for k in keys]
     if not queue:
