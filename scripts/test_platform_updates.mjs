@@ -62,7 +62,7 @@ assert.equal(new URL(h.replacements[0]).searchParams.get('_aop_release'),latest)
 /* ── keyboard focus in an editor defers, then applies after blur ──────────── */
 const typed=field({value:'پیش نویس'});
 h=await harness({activeField:typed});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 h.doc.activeElement=null;h.tick();assert.equal(h.replacements.length,1);
 
 /* ── BUG: a draft cleared by the app (no input event) must stop blocking ─── */
@@ -70,7 +70,7 @@ h=await harness({activeField:typed});       // start focused so the first check 
 h.events.input({target:typed});
 h.doc.activeElement=null;h.advance(3000);h.tick();
 assert.equal(h.replacements.length,0,'typing must defer the update');
-assert(h.banner,'banner explains the wait');
+assert(!h.banner,'update deferral is silent');
 typed.value='';                       // React resets the composer after send
 h.tick();
 assert.equal(h.replacements.length,1,'a programmatically cleared draft must not block forever');
@@ -98,7 +98,7 @@ assert.equal(h.replacements.length,1,'reading a finished conversation is not an 
 /* ── …but a reply still being written, or awaited, does defer ────────────── */
 const waiting={querySelector:()=>null,lastElementChild:chatRow('aop-msg-user')};
 h=await harness({query:{'.aop-msgs':waiting}});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 
 const streaming={querySelector:s=>s==='.anim-blink'?{}:null,lastElementChild:chatRow('aop-msg-ai')};
 h=await harness({query:{'.aop-msgs':streaming}});
@@ -110,7 +110,7 @@ assert.equal(h.replacements.length,1,'a hidden, unfocused-in-practice editor mus
 
 /* ── an open modal dialog still defers, and releases when it closes ──────── */
 h=await harness({dialogs:[{closest:()=>null,getClientRects:()=>[{}]}]});
-assert.equal(h.replacements.length,0);assert(h.banner);
+assert.equal(h.replacements.length,0);assert(!h.banner,'update deferral is silent');
 h=await harness({dialogs:[{closest:()=>null,getClientRects:()=>[]}]});
 assert.equal(h.replacements.length,1);
 
@@ -138,9 +138,8 @@ assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,2);
 // سقف تلاش اولیه: فقط اعلان وضعیت، بدون دکمهٔ نصب/ردکردن؛ تلاش مجدد خودکار باقی است.
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:3})});
 assert.equal(h.replacements.length,0);
-assert(h.banner,'after three attempts the user sees the automatic retry status');
-assert.match(h.banner.children.map(c=>c.textContent||'').join(' '),/خودکار/);
-assert.equal(h.banner.children.length,1,'the update notice has no manual or dismiss controls');
+assert(!h.banner,'update deferral is silent');
+assert(!h.banner);
 h.advance(301000);h.tick();
 assert.equal(h.replacements.length,1,'retry proceeds automatically after the backoff');
 assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,4,'automatic retries keep a monotonic guard');
@@ -155,12 +154,9 @@ try{
 }finally{await rm(dir,{recursive:true,force:true});}
 console.log('PASS — release stamping, automatic cache-busted update, unsaved-edit protection (live draft check, selects, unmounted editors), chat busy vs idle, modal deferral, offline failure, and reload-loop guard.');
 
-/* ── status message is informational; no manual update or dismissal ──────── */
+/* ── no update notice, banner, manual control, or dismissal UI ──────── */
 let hb=await harness({activeField:field({value:'draft'})}); await new Promise(r=>setImmediate(r));
-assert(hb.banner,'banner shown while a draft safely defers the update');
-const textNode=hb.banner.children.find(c=>/نسخهٔ تازه|ذخیره‌نشده/.test(c.textContent||''));
-assert(textNode,'banner explains that update will apply automatically');
-assert.equal(hb.banner.children.length,1,'mandatory update has no dismiss or click-to-update controls');
+assert(!hb.banner,'update deferral is silent');
 hb.doc.activeElement=null;hb.advance(3000);hb.tick();
 assert.equal(hb.replacements.length,1,'update runs automatically as soon as the draft is safe');
-console.log('PASS — update status is informational, cannot be dismissed, and reloads automatically once safe.');
+console.log('PASS — updates stay silent while deferred and reload automatically once safe.');
