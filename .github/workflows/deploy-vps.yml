@@ -375,6 +375,11 @@ jobs:
           INV_SECRET_VPS_USER: ${{ secrets.VPS_USER }}
           INV_SECRET_VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           INV_SECRET_VPS_PORT: ${{ secrets.VPS_PORT }}
+          INV_SECRET_AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          INV_VARIABLE_AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          INV_VARIABLE_AI_MODEL: ${{ vars.AI_MODEL }}
+          INV_VARIABLE_AI_AUTH_SCHEME: ${{ vars.AI_AUTH_SCHEME }}
+          INV_VARIABLE_AI_MODEL_FALLBACKS: ${{ vars.AI_MODEL_FALLBACKS }}
           INV_SECRET_AI_UPSTREAM_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
           INV_SECRET_AI_UPSTREAM_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
           INV_VARIABLE_VPS_DEPLOY_ENABLED: ${{ vars.VPS_DEPLOY_ENABLED }}
