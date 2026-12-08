@@ -481,7 +481,7 @@ class AiProxyTests(TestCase):
         from django.urls import get_resolver
 
         patterns = [str(u.pattern) for u in get_resolver("apps.aiproxy.urls").url_patterns]
-        self.assertEqual(sorted(patterns), ["chat/completions", "models", "speech/"])
+        self.assertEqual(sorted(patterns), ["chat/completions", "models", "speech/", "transcribe/"])
         for pat in patterns:
             low = pat.lower()
             for word in ("login", "session", "token", "bypass", "admin"):
