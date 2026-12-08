@@ -55,9 +55,13 @@ jobs:
         with:
           node-version: 20
 
-      - name: Frontend API/sync and local TTS unit tests
+      - name: Frontend UX, syntax, API/sync and local TTS checks
         run: |
+          python3 scripts/ux.py check
           python3 scripts/update_voice_inventory.py --check
+          node --check assets/js/aop-workout.js
+          node --check assets/js/tiny-ava-tts.js
+          node --check assets/js/tiny-ava-worker.js
           printf '{"name":"aop-tests","private":true,"type":"module"}' > package.json
           node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs
           node scripts/test_tiny_ava_tts.mjs
