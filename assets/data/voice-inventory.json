@@ -1442,6 +1442,12 @@
       ]
     },
     {
+      "text": "این بخش فعلاً قفل است",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "این برنامه رو شروع کنم؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1499,6 +1505,12 @@
       "text": "این زیربخش در دسترس نبود؛ دوباره تلاش کنید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "این شماره با نام دیگری ثبت شده؛ همان نام قبلی رو وارد کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -1643,12 +1655,6 @@
       "text": "با خلوت شارژ می‌شم",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "با ورود، گفتگوها و برنامهٔ شخصی‌ات به حسابت متصل می‌شود.",
-      "sources": [
-        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -2472,6 +2478,12 @@
       ]
     },
     {
+      "text": "بستن پیام",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "بستن پیام بازگردانی",
       "sources": [
         "assets/js/app.js"
@@ -2970,13 +2982,25 @@
     {
       "text": "تعهد روزانه",
       "sources": [
-        "assets/js/quick-access.js"
+        "assets/js/commitment-daily.js"
       ]
     },
     {
-      "text": "تعهد روزانه باز شد.",
+      "text": "تعهد روزانه در به‌روزرسانی بعدی اضافه می‌شود. تا آن زمان، این بخش در دسترس نیست.",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه در به‌روزرسانی بعدی در دسترس قرار می‌گیرد.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "تعهد روزانه، در به‌روزرسانی بعدی اضافه می‌شود",
+      "sources": [
+        "assets/js/quick-access.js"
       ]
     },
     {
@@ -3809,12 +3833,6 @@
       ]
     },
     {
-      "text": "حساب کاربری",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
       "text": "حفظ وزن",
       "sources": [
         "aop-entry.html"
@@ -4311,6 +4329,12 @@
       "text": "در حال دریافت متن تعهد…",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "در حال ساخت حساب…",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5184,6 +5208,18 @@
       ]
     },
     {
+      "text": "ساخت حساب انجام نشد؛ اتصال رو بررسی کن و دوباره بزن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ساخت حساب و ورود",
       "sources": [
         "assets/js/auth-ui.js"
@@ -5881,6 +5917,19 @@
       "text": "شغل ثابت و درآمد منظم",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "شمارهٔ موبایل",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).",
+      "sources": [
+        "aop-entry.html",
+        "assets/js/auth-ui.js"
       ]
     },
     {
@@ -7131,6 +7180,12 @@
       ]
     },
     {
+      "text": "متوجه شدم",
+      "sources": [
+        "assets/js/commitment-daily.js"
+      ]
+    },
+    {
       "text": "متوسط",
       "sources": [
         "assets/js/aop-workout.js",
@@ -7681,6 +7736,12 @@
       ]
     },
     {
+      "text": "نام",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "نام ستون",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -7705,15 +7766,15 @@
       ]
     },
     {
-      "text": "نام کاربری",
+      "text": "نامت رو وارد کن.",
       "sources": [
         "assets/js/auth-ui.js"
       ]
     },
     {
-      "text": "نام کاربری و گذرواژه را کامل وارد کنید.",
+      "text": "نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه.",
       "sources": [
-        "assets/js/auth-ui.js"
+        "aop-entry.html"
       ]
     },
     {
@@ -8272,6 +8333,12 @@
       ]
     },
     {
+      "text": "همان نام و شماره‌ای را وارد کن که در آنبوردینگ ثبت کردی.",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
       "text": "همبرگر",
       "sources": [
         "assets/js/app.js"
@@ -8465,6 +8532,12 @@
     },
     {
       "text": "ورود",
+      "sources": [
+        "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ورود به حساب",
       "sources": [
         "assets/js/auth-ui.js"
       ]
@@ -8747,6 +8820,12 @@
       "text": "پاسخ نامعتبر از مغز آرمان؛ دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "پاسخ نامعتبر سرور (",
+      "sources": [
+        "assets/js/api-client.js"
       ]
     },
     {
@@ -9884,18 +9963,6 @@
       ]
     },
     {
-      "text": "گذرواژه",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
-      "text": "گذرواژه باید دست‌کم ۸ نویسه باشد.",
-      "sources": [
-        "assets/js/auth-ui.js"
-      ]
-    },
-    {
       "text": "گردو",
       "sources": [
         "assets/js/app.js"
@@ -10281,6 +10348,12 @@
         "assets/js/site-tour.js",
         "assets/js/voice-control.js",
         "assets/js/voice-dictation.js"
+      ]
+    },
+    {
+      "text": "۰۹۱۲۳۴۵۶۷۸۹",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {

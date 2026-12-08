@@ -181,26 +181,30 @@ test('۱۱ · هر سه ابزار ژست واقعی کاربر را ثبت می
   assert.equal([...entry.matchAll(/\$\("#hPlus"\)\.addEventListener\("click", \(\) => markBodyTouched/g)].length, 1);
 });
 
-/* ── بند ۱۲: نام نمایشی اختیاری، بدون شماره یا ساخت حساب ── */
-test('۱۲ · فقط نام نمایشی اختیاری در مسیر تکمیلی وجود دارد', () => {
+/* ── بند ۱۲ (بازبینی ۲۰۲۶-۱۲-۰۸): حساب از آنبوردینگ ساخته می‌شود — نام + شماره ──
+   سیاست محصول عوض شد: ورود به سایت فقط با حساب است و ساخت حساب همان آنبوردینگ.
+   هنوز هیچ فیلد رمز، هیچ کد یک‌بارمصرف و هیچ مرحلهٔ تأیید جداگانه‌ای وجود ندارد. */
+test('۱۲ · صفحهٔ حساب: نام و شمارهٔ موبایل، هر دو الزامی', () => {
   assert.match(entry, /data-screen="name"/);
-  assert.match(entry, /id="fName" type="text" autocomplete="given-name" maxlength="40"/);
-  assert.match(entry, /نام نمایشی <span>\(اختیاری\)<\/span>/);
-  assert.match(entry, /بدون شماره موبایل و ساخت حساب/);
+  assert.match(entry, /id="fName"/);
+  assert.match(entry, /id="fPhone" type="tel"/);
+  assert.match(entry, /نام <span>\(الزامی\)<\/span>/);
+  assert.match(entry, /شمارهٔ موبایل <span>\(الزامی\)<\/span>/);
+  assert.match(entry, /هیچ پیامک یا کدی فرستاده نمی‌شود/);
 });
-test('۱۲ · مسیر جدید فیلد موبایل، اعتبارسنجی تلفن یا مرحلهٔ phone ندارد', () => {
+test('۱۲ · مسیر جدید هنوز رمز، کد یک‌بارمصرف یا مرحلهٔ phone ندارد', () => {
   assert.doesNotMatch(entry, /data-screen="phone"/);
   assert.doesNotMatch(entry, /id="phoneIn"/);
-  assert.doesNotMatch(entry, /PHONE_RE|normalizePhone|btnSaveProfile/);
-  assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE/);
+  assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE|type="password"|id="[^"]*otp/i);
+  assert.match(entry, /function normalizePhone\(/, 'شماره پیش از ارسال یکدست می‌شود');
 });
-test('۱۲ · نام خالی مجاز است و ورود با قانون ویدئوی جدید انجام می‌شود', () => {
-  assert.match(entry, /function finishOnboarding\(\)[\s\S]*?captureOptionalName\(\)[\s\S]*?go\("done"\)/);
-  // همهٔ مسیرهای ورود از doneEnter می‌گذرند (پایان پخش، تایمر ۵ثانیه، ESC، پنل پشتیبان)
+test('۱۲ · نام/شماره خالی جلوی ساخت حساب را می‌گیرد و ورود با ویدئو انجام می‌شود', () => {
+  assert.match(entry, /async function finishOnboarding\(\)[\s\S]*?await ensureAccount\(\)[\s\S]*?go\("done"\)/);
+  assert.match(entry, /function ensureAccount\(\)[\s\S]*?if \(!name\)[\s\S]*?if \(!phone\)/);
+  assert.match(entry, /api\.loginByPhone\(\{ display_name: name, phone_number: phone \}\)/);
   assert.match(entry, /function doneEnter\(\) \{[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)[\s\S]*?\}/);
   assert.match(entry, /doneVideoContinue\.addEventListener\("click", \(\) => \{ doneEnter\(\); \}\)/);
   assert.match(entry, /function enterApp\([\s\S]*?syncToApp\(result\)[\s\S]*?location\.replace\(APP_URL\)/);
-  assert.doesNotMatch(entry, /if \(fn\.length < 2\)/);
 });
 
 /* ── بند ۱۳: لینک شروع دوبارهٔ هسته ── */

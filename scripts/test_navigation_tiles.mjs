@@ -2,7 +2,7 @@
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
      - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
-     - «تعهد روزانه» دیگر کاشی نیست؛ کارتِ جای «کارنامهٔ من» است و باید مدال را باز کند
+     - «تعهد روزانه» کارتِ قفل‌شدهٔ جای «کارنامهٔ من» است و پیام به‌روزرسانی را نشان می‌دهد
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
      - Escape closes and releases the scroll lock
@@ -38,14 +38,18 @@ try{
   const geometry=await page.evaluate(()=>{
    const qa=document.querySelector('#aopQuickAccess'),sheet=qa.querySelector('.aop-qa-sheet'),grid=qa.querySelector('.aop-qa-grid');
    const tiles=[...qa.querySelectorAll('.aop-qa-tile')],cards=[...qa.querySelectorAll('.aop-qa-card')],minis=[...qa.querySelectorAll('.aop-qa-mini')];
+   const commitCard=qa.querySelector('.aop-qa-card[data-go="commitment"]');
    const sr=sheet.getBoundingClientRect();
    return {width:innerWidth,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
     sheetWidth:sr.width,sheetFits:sr.width<=460.5&&sr.height<=innerHeight+2,
     overflow:document.documentElement.scrollWidth>innerWidth,
     scrollLocked:getComputedStyle(document.documentElement).overflow==='hidden',
     counts:{tiles:tiles.length,cards:cards.length,minis:minis.length},
-    commitCard:{exists:!!qa.querySelector('.aop-qa-card[data-go="commitment"]'),
-      label:(qa.querySelector('.aop-qa-card[data-go="commitment"] .aop-qa-card-t')||{}).textContent||''},
+    commitCard:{exists:!!commitCard,
+      label:(commitCard?.querySelector('.aop-qa-card-t')||{}).textContent||'',
+      locked:!!commitCard?.classList.contains('aop-qa-card--locked'),
+      hasLockIcon:!!commitCard?.querySelector('.aop-qa-card-lock svg'),
+      accessibleName:commitCard?.getAttribute('aria-label')||''},
     neverCommittedTile:!!qa.querySelector('.aop-qa-tile[data-go="commitment"]'),
     focusOnFirst:document.activeElement===tiles[0],
     controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
@@ -61,6 +65,9 @@ try{
    // کارت تعهد جای «کارنامهٔ من» است، نه یک کاشی جدا
    assert.equal(geometry.commitCard.label,'تعهد روزانه','the commitment card must replace «کارنامهٔ من»');
    assert.equal(geometry.commitCard.exists,true,'commitment card is missing');
+   assert.equal(geometry.commitCard.locked,true,'commitment card must appear locked');
+   assert.equal(geometry.commitCard.hasLockIcon,true,'commitment card must show a lock icon');
+   assert.match(geometry.commitCard.accessibleName,/به‌روزرسانی بعدی/,'the card name must explain when it becomes available');
    assert.equal(geometry.neverCommittedTile,false,'«تعهد روزانه» must not be a tile');
    assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
@@ -89,6 +96,21 @@ try{
    await page.waitForFunction(route=>location.hash.includes(route),{},route);
    assert.equal(await page.evaluate(()=>document.querySelector('#aopQuickAccess')?.classList.contains('is-open')),false,'overlay must close after navigation');
   }
+  await page.$eval('.aop-menu-trigger',el=>el.click());
+  await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
+  await page.click('#aopQuickAccess [data-go="commitment"]');
+  await page.waitForSelector('.aop-commit-panel--locked');
+  const lockNotice=await page.$eval('.aop-commit-panel--locked',el=>({
+   text:el.textContent,
+   modal:el.getAttribute('aria-modal'),
+   label:el.getAttribute('aria-labelledby'),
+  }));
+  assert.match(lockNotice.text,/به‌روزرسانی بعدی/,'commitment card must open the lock notice');
+  assert.equal(lockNotice.modal,'true','lock notice must be a modal dialog');
+  assert.ok(lockNotice.label,'lock notice needs an accessible label');
+  assert.equal(await page.evaluate(()=>document.querySelector('#aopQuickAccess')?.classList.contains('is-open')),false,'Quick Access must close before the notice opens');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>!document.querySelector('.aop-commit-panel--locked'),{timeout:3000});
  }
  await writeFile(`.tmp-shots/navigation/${before?'before':'after'}-measurements.json`,JSON.stringify(measurements,null,2));
  console.log(`${before?'BEFORE':'PASS'} navigation tiles: `+JSON.stringify(measurements.map(g=>({width:g.width,columns:g.columns,counts:g.counts,tiles:g.tileGeo.slice(0,2)}))));

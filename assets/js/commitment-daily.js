@@ -17,6 +17,8 @@
   "use strict";
 
   var API = "/api/v1/commitments";
+  /* قابلیت از مسیرهای رابط کاربری تا به‌روزرسانی بعدی قفل است؛ منطق اصلی دست‌نخورده می‌ماند. */
+  var DAILY_COMMITMENT_LOCKED = true;
   var state = {
     open: false,
     step: "intro", // intro | confirm | invoice | invoice-confirm | home | done
@@ -211,6 +213,62 @@
     onKeyDown = null;
   }
 
+  /* مسیرهای ناوبری به‌جای بازکردن قابلیت، وضعیت قفل و زمان دسترسی را نشان می‌دهند. */
+  function showLockedNotice() {
+    var host = ensureRoot();
+    if (host.querySelector(".aop-commit-panel--locked")) return;
+    lastFocus = document.activeElement;
+    state.open = true;
+    state.step = "locked";
+    unbindKeys();
+
+    var panel = el("section", {
+      class: "aop-commit-panel aop-commit-panel--locked",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "aop-commit-locked-title",
+      "aria-describedby": "aop-commit-lock-copy",
+      dir: "rtl",
+    }, [
+      el("div", { class: "aop-commit-grip", "aria-hidden": "true" }),
+      el("div", { class: "aop-commit-head" }, [
+        el("div", {}, [
+          el("span", { class: "aop-commit-latin", text: "DAILY COMMITMENT" }),
+          el("h2", { class: "aop-commit-title", id: "aop-commit-locked-title", text: "تعهد روزانه" }),
+        ]),
+        el("button", {
+          class: "aop-commit-close", type: "button", "aria-label": "بستن پیام", text: "×",
+          onclick: close,
+        }),
+      ]),
+      el("div", { class: "aop-commit-lock-state" }, [
+        el("span", {
+          class: "aop-commit-lock-state-icon", "aria-hidden": "true",
+          html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+        }),
+        el("span", { text: "این بخش فعلاً قفل است" }),
+      ]),
+      el("p", {
+        class: "aop-commit-body", id: "aop-commit-lock-copy",
+        text: "تعهد روزانه در به‌روزرسانی بعدی اضافه می‌شود. تا آن زمان، این بخش در دسترس نیست.",
+      }),
+      el("div", { class: "aop-commit-actions" }, [
+        el("button", {
+          class: "aop-commit-btn aop-commit-btn--primary", type: "button", text: "متوجه شدم",
+          onclick: close,
+        }),
+      ]),
+    ]);
+    var scrim = el("div", {
+      class: "aop-commit-scrim aop-commit-lock-scrim",
+      onclick: function (event) { if (event.target === scrim) close(); },
+    }, [panel]);
+    host.replaceChildren(scrim);
+    bindKeys();
+    var focusTarget = panel.querySelector(".aop-commit-close");
+    if (focusTarget) { try { focusTarget.focus({ preventScroll: true }); } catch (_) {} }
+  }
+
   /* ------------------------------------------------------- اعلان روزانه (Toast) */
 
   /* اعلان غیرمستقیم و غیرتهدیدآمیز؛ یک بار برای هر صورتحساب، فقط برای دارندگان تعهد فعال. */
@@ -243,7 +301,7 @@
   /* جایگزین cron سمت سرور (که روی VPS محدودیت دارد): سرور idempotent است؛
      کلاینت فقط یک‌بار در روز درخواست می‌زند و در صورت وجود گزارشِ تصمیم‌نشده اعلان می‌دهد. */
   function maybeIssueToday() {
-    if (issueTried) return;
+    if (DAILY_COMMITMENT_LOCKED || issueTried) return;
     issueTried = true;
     var day = todayISO();
     try { if (sessionStorage.getItem("aop.commit.issued." + day)) { notifyPending(); return; } } catch (_) {}
@@ -998,7 +1056,7 @@
 
   /* -------------------------------------------------------------- public API */
 
-  function open(options) {
+  function openUnlocked(options) {
     var opt = options || {};
     lastFocus = document.activeElement;
     state.open = true;
@@ -1051,7 +1109,13 @@
       });
   }
 
+  function open(options) {
+    if (DAILY_COMMITMENT_LOCKED) { showLockedNotice(); return; }
+    openUnlocked(options);
+  }
+
   function issueToday() {
+    if (DAILY_COMMITMENT_LOCKED) { showLockedNotice(); return; }
     state.open = true;
     state.step = "invoice";
     state.loading = true;
@@ -1071,7 +1135,7 @@
       });
   }
 
-  window.addEventListener("aop:commitment-open", function () { open(); });
+  window.addEventListener("aop:commitment-open", open);
 
   window.AOPCommitment = { open: open, close: close, issueToday: issueToday, state: state };
 })();

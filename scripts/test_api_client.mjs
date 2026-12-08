@@ -24,7 +24,8 @@ function setup() {
     return {
       ok: r.status >= 200 && r.status < 300,
       status: r.status,
-      text: async () => (r.body === undefined ? '' : JSON.stringify(r.body)),
+      text: async () => (r.raw !== undefined ? r.raw
+        : (r.body === undefined ? '' : JSON.stringify(r.body))),
     };
   };
   vm.runInThisContext(code, { filename: 'api-client.js' });
@@ -157,4 +158,35 @@ test('offline event flips isOnline and emits', async () => {
   assert.ok(fired);
   handlers.online();
   assert.equal(api.isOnline(), true);
+});
+
+test('putState network cut: rejects once, no retry storm (qa-gap-1)', async () => {
+  const { api, calls } = setup();
+  api.setCsrf('t');
+  globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); throw new TypeError('down'); };
+  await assert.rejects(() => api.putState(1, { chat: [] }), (e) => e.network === true);
+  assert.equal(calls.length, 1); // PUT بدون retry — فقط یک تلاش
+});
+
+test('401 on unsafe putState emits auth:expired and throws (qa-gap-2)', async () => {
+  const { api, handlers } = setup();
+  api.setCsrf('t');
+  let seen = null;
+  api.on('auth:expired', (p) => { seen = p; });
+  globalThis.fetch = async (url, opts) => {
+    if (url.endsWith('auth/csrf/')) return { ok: true, status: 200, text: async () => '{"csrf":"t"}' };
+    return { ok: false, status: 401, text: async () => '{"detail":"not authenticated"}' };
+  };
+  await assert.rejects(() => api.putState(1, { chat: [] }), (e) => e.status === 401);
+  assert.ok(seen && seen.path === 'state/save/', 'auth:expired باید با مسیر منتشر شود');
+});
+
+test('200 with non-JSON body throws bad_json instead of silent null (qa-gap-3)', async () => {
+  const { api } = setup();
+  api.setCsrf('t');
+  globalThis.fetch = async () => ({
+    ok: true, status: 200,
+    text: async () => '<html><body>Login portal</body></html>',
+  });
+  await assert.rejects(() => api.getState(), (e) => e.code === 'bad_json' && e.status === 200);
 });

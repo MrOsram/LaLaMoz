@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-IR5eZNObTuCn/FNcHsgdfxqa4lx00ZAUyZEEVPzfEoI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-raeZBCcBozCHMWIxR5bkDgF4VgRcMdVfcxjE5HzVvg4=' 'sha256-G34Gs5RM7HpvFNhjUpiV3GKxDjqt3wohyk1/xbNZ0Sk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-7I4ynV3xfYduAG4ojHkFZOjhLIogE2HQmgLJCK5i6d8=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-w5Z2QXQeITkGQDh8YtygII+MyxR3El1ScAgBVkpRdLo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -19,9 +19,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="./assets/js/entry-restore.js?v=4"></script>
-<script src="./assets/js/api-client.js?v=1" defer></script>
+<script src="./assets/js/api-client.js?v=3" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
-<script src="./assets/js/backend-sync.js?v=4" defer></script>
+<script src="./assets/js/backend-sync.js?v=8" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <title>همراه شخصی</title>
 <meta name="description" content="چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.">
@@ -738,8 +738,8 @@
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=7" />
-<link rel="stylesheet" href="./assets/css/enamad.css?v=1" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=8" />
+<link rel="stylesheet" href="./assets/css/enamad.css?v=2" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
@@ -1238,17 +1238,22 @@ screensEl.innerHTML = `
 
 <section class="screen" data-screen="name">
   <div class="q-head">
-    <h1 class="q-title">نام دلخواهت؟</h1>
-    <p class="q-sub">اختیاریه؛ بدون نام هم وارد می‌شی.</p>
+    <h1 class="q-title">حساب تو</h1>
+    <p class="q-sub">با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.</p>
   </div>
   <div class="field identity-name-field">
-    <label for="fName">نام نمایشی <span>(اختیاری)</span></label>
-    <input id="fName" type="text" autocomplete="given-name" maxlength="40" placeholder="مثلاً آرمان" aria-describedby="nameHint">
-    <p class="field-hint" id="nameHint">بدون شماره موبایل و ساخت حساب</p>
+    <label for="fName">نام <span>(الزامی)</span></label>
+    <input id="fName" type="text" autocomplete="given-name" maxlength="40" placeholder="مثلاً آرمان" aria-describedby="nameHint" required>
+    <p class="field-hint" id="nameHint">همین نام در برنامه و کنار گفتگوها دیده می‌شود.</p>
+  </div>
+  <div class="field identity-name-field">
+    <label for="fPhone">شمارهٔ موبایل <span>(الزامی)</span></label>
+    <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" maxlength="16" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="phoneHint" required>
+    <p class="field-hint" id="phoneHint">فقط برای شناسایی حساب؛ هیچ پیامک یا کدی فرستاده نمی‌شود.</p>
   </div>
   <p class="entry-save-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnFinishOnboarding">ادامه و ویدئو <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnFinishOnboarding">ساخت حساب و ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
   </div>
 </section>
 
@@ -2067,9 +2072,11 @@ $("#nextTarget").addEventListener("click", () => beginOptionalSetup());
 /* --- skip --- */
 btnSkip.addEventListener("click", () => {
   if (current === "diet") {
+    /* «رد کردن» مراحل اختیاری نباید صفحهٔ حساب (الزامی) را دور بزند. */
     S.optionalStarted = false;
     save();
-    go("done");
+    if (accountReady()) go("done");
+    else go("name");
   } else if (current === "activity") {
     if (!S.activity) { S.activity = "light"; S.activityAuto = true; save(); }
     go("goal");
@@ -2108,26 +2115,100 @@ function compute() {
 
 </script>
 <script>
-/* =============== Optional name; no account or mobile gate =============== */
+/* =============== حساب با نام و شماره (بدون هیچ کد یک‌بارمصرف) ===============
+   سیاست محصول: ورود به سایت فقط با حساب است، و «ساخت حساب» همین آنبوردینگ است:
+   نام + شمارهٔ موبایل → نشست سروری. هیچ گام تأیید پیامکی/کدی در این نسخه نیست. */
 const fNameIn = $("#fName");
+const fPhoneIn = $("#fPhone");
 function captureOptionalName() {
   S.firstName = String(fNameIn?.value || "").trim().slice(0, 40);
+  S.phone = String(fPhoneIn?.value || "").trim().slice(0, 24);
   save();
+}
+function accountReady() {
+  return !!(String(S.firstName || "").trim() && normalizePhone(S.phone));
+}
+function identityStatus(message) {
+  const box = $("#nameSaveError");
+  if (!box) return;
+  box.textContent = message || "";
+  box.hidden = !message;
+}
+/* ارقام فارسی/عربی → لاتین و یکدست‌سازی پیشوندها؛ همان قاعدهٔ سرور. */
+function toLatinDigits(value) {
+  return String(value || "")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+function normalizePhone(input) {
+  let digits = toLatinDigits(input).replace(/[^0-9]/g, "");
+  if (digits.startsWith("0098")) digits = digits.slice(4);
+  else if (digits.length === 12 && digits.startsWith("98")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = digits.slice(1);
+  return digits.length === 10 && digits.startsWith("9") ? "+98" + digits : "";
+}
+async function ensureAccount() {
+  const name = String(fNameIn?.value || "").trim().slice(0, 40) || String(S.firstName || "").trim();
+  const phoneRaw = String(fPhoneIn?.value || "").trim() || String(S.phone || "").trim();
+  const phone = normalizePhone(phoneRaw);
+  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه."); try { fNameIn.focus(); } catch (e) {} return false; }
+  if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹)."); try { fPhoneIn.focus(); } catch (e) {} return false; }
+  S.firstName = name; S.phone = phone; save();
+  const api = window.AOPApi;
+  /* بدون بک‌اند (میزبان استاتیک/آفلاین): روی همین مرورگر ادامه می‌دهیم و داده محلی
+     می‌ماند؛ حساب سروری فقط با API ساخته می‌شود. */
+  if (!api || typeof api.loginByPhone !== "function") return true;
+  try {
+    const health = await api.health(4000);
+    if (!health || health.status !== "ok") return true;
+    if (health.registration === false) {
+      identityStatus("ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.");
+      return false;
+    }
+  } catch (e) { return true; }
+  identityStatus("در حال ساخت حساب…");
+  try {
+    await api.loginByPhone({ display_name: name, phone_number: phone });
+    identityStatus("");
+    return true;
+  } catch (err) {
+    identityStatus(accountErrorText(err));
+    return false;
+  }
+}
+function accountErrorText(err) {
+  const data = (err && err.data) || {};
+  if (data.code === "name_mismatch") return "این شماره با نام دیگری ثبت شده؛ همان نام قبلی رو وارد کن.";
+  if (data.code === "signup_closed") return "ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.";
+  const phoneErr = data.phone_number && data.phone_number[0];
+  if (phoneErr) return phoneErr;
+  const nameErr = data.display_name && data.display_name[0];
+  return nameErr || (typeof data.detail === "string" && data.detail) || "ساخت حساب انجام نشد؛ اتصال رو بررسی کن و دوباره بزن.";
 }
 if (fNameIn) {
   fNameIn.addEventListener("input", () => {
     S.firstName = String(fNameIn.value || "").slice(0, 40);
     save();
-    $("#nameSaveError").hidden = true;
+    identityStatus("");
   });
 }
-$("#btnFinishOnboarding").addEventListener("click", () => finishOnboarding());
+if (fPhoneIn) {
+  fPhoneIn.addEventListener("input", () => {
+    S.phone = String(fPhoneIn.value || "").slice(0, 24);
+    save();
+    identityStatus("");
+  });
+}
+$("#btnFinishOnboarding").addEventListener("click", () => { finishOnboarding(); });
 
 /* =============== Bridge → main app (aop.state.v1) =============== */
 function appOnboarded() {
   try {
     const s = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
-    return !!(s && s.settings && s.settings.onboarded);
+    /* همان شرطی که index.html و entry-restore.js می‌سنجند (بند ۱۳ QA):
+       پروفایلِ نام‌دار هم یعنی «راه‌اندازی‌شده». شرط باریک‌ترِ قبلی باعث می‌شد
+       کاربرِ آنبوردینگ‌شده دوباره از ابتدا شروع کند. */
+    return !!(s && ((s.settings && s.settings.onboarded) || (s.profile && s.profile.name)));
   } catch (e) { return false; }
 }
 function syncToApp(R) {
@@ -2282,9 +2363,14 @@ doneVideo.addEventListener("pause", () => {
 doneVideoContinue.addEventListener("click", () => { doneEnter(); });
 enterHooks.done = enterDoneScreen;
 
-function finishOnboarding() {
+async function finishOnboarding() {
   captureOptionalName();
-  $("#nameSaveError").hidden = true;
+  const btn = $("#btnFinishOnboarding");
+  if (btn) btn.disabled = true;
+  let ok = false;
+  try { ok = await ensureAccount(); } finally { if (btn) btn.disabled = false; }
+  if (!ok) return; /* پیام خطا در همان صفحه می‌ماند؛ جواب‌ها ذخیره‌اند */
+  identityStatus("");
   go("done");
 }
 
@@ -2298,6 +2384,7 @@ function restoreUI() {
   if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; } }
   paintPath();
   if (S.firstName) fNameIn.value = S.firstName;
+  if (fPhoneIn && S.phone) fPhoneIn.value = S.phone;
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }

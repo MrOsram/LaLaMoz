@@ -20,6 +20,7 @@
 |---|---|---|---|
 | POST | `/auth/register/` | `{username, password, email?, display_name?}` | `201 {user}` + نشست |
 | POST | `/auth/login/` | `{username, password}` | `200 {user}` (خطا: `400 bad_credentials`) |
+| POST | `/auth/login-phone/` | `{display_name, phone_number}` — ورود/ساخت حساب از آنبوردینگ (نام + شماره، **بدون رمز و بدون کد یک‌بارمصرف**). شماره به E.164 نرمال می‌شود. | `201 {user, created:true}` (حساب تازه) · `200 {user, created:false}` (نشست قبلی) · `400 phone_number` (شمارهٔ نامعتبر) · `400 name_mismatch` (نام با شماره نمی‌خواند) · `403 signup_closed` (وقتی `ALLOW_SIGNUP=false`) |
 | POST | `/auth/logout/` | — | `200` |
 | GET | `/auth/me/` | — | `{user}` |
 | PATCH | `/auth/me/` | `{email?, display_name?, phone_number?}` | `{user}` |

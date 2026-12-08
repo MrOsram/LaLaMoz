@@ -52,8 +52,12 @@ class ArmanContextPolicyTests(SimpleTestCase):
         self.assertIn("اطلاعات کافی ندارم", prompt)
         self.assertIn("احتمالاً", prompt)
         self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
-        self.assertIn("حتی اگر کاربر انگلیسی یا زبان دیگری بنویسد", prompt)
-        self.assertIn("فقط وقتی صریحاً درخواست پاسخ به زبان دیگری کرد", prompt)
+        self.assertIn("دستیار هوشمند سایت «لالاموز»", prompt)
+        self.assertIn("همیشه پاسخ را به فارسی معیار، درست و روان بنویس", prompt)
+        self.assertIn("فقط متن ترجمه‌شده را به زبان مقصد بنویس و توضیح را فارسی نگه دار", prompt)
+        self.assertIn("حتی اگر کاربر پیامش را به انگلیسی یا زبان دیگری نوشت", prompt)
+        self.assertIn("صرفِ زبان پیام یا درخواست ترجمهٔ یک عبارت", prompt)
+
 
     def test_remote_ai_provider_urls_must_use_https(self):
         from apps.arman.brain import _secure_ai_base

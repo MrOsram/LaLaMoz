@@ -15,6 +15,8 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/commitment-daily.js', import.meta.url), 'utf8');
+const unlockedSource = source.replace('var DAILY_COMMITMENT_LOCKED = true;', 'var DAILY_COMMITMENT_LOCKED = false;');
+assert.notEqual(unlockedSource, source, 'the release gate must be present in shipped source');
 
 /* ── یک DOM کوچک اما واقعی‌رفتار: children، contains، querySelector، events ── */
 class Node {
@@ -140,7 +142,7 @@ doc.documentElement.appendChild(doc.body);
 
 
 /* ── پاسخ‌های سرور قلابی: همان شکل واقعی API تعهد ── */
-function makeEnv(overrides = {}) {
+function makeEnv(overrides = {}, locked = false) {
   const calls = [];
   const routes = {
     'GET /intro/': { title: 'به قولی که به خودت دادی پایبند بمون!', body: 'متن تعهد',
@@ -178,13 +180,29 @@ function makeEnv(overrides = {}) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(source, sandbox);
+  vm.runInContext(locked ? source : unlockedSource, sandbox);
   return { api: sandbox.AOPCommitment, calls, sandbox, doc };
 }
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const panel = () => doc.body.querySelector('.aop-commit-panel');
 const buttons = () => panel().querySelectorAll('.aop-commit-btn');
+
+/* ── ۰) ورودی‌های رابط به‌جای API، پیام قفل را نشان می‌دهند ── */
+{
+  const { api, calls, sandbox } = makeEnv({}, true);
+  const listener = sandbox._win.find((entry) => entry.type === 'aop:commitment-open');
+  assert.ok(listener, 'the app-facing commitment event must be registered');
+  listener.fn();
+  api.open();
+  api.issueToday();
+  assert.ok(doc.body.querySelector('.aop-commit-panel--locked'),
+    'app-facing event must show the locked notice, not the commitment dashboard');
+  assert.match(panel().querySelector('.aop-commit-body').textContent, /به‌روزرسانی بعدی/,
+    'locked notice must say when the section becomes available');
+  assert.equal(calls.length, 0, 'locked entry must not contact the commitment API');
+  api.close();
+}
 
 /* ── ۱) کلیک روی دکمه‌ها در مسیر «رد کردن» به API درست می‌رسد ── */
 {

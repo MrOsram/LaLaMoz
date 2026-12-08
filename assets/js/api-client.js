@@ -77,12 +77,20 @@
     if (res.status === 204) return null;
     var text = await res.text();
     var data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (_) { /* پاسخ غیر JSON */ }
+    var parsed = false;
+    try { data = text ? JSON.parse(text) : null; parsed = true; } catch (_) { /* پاسخ غیر JSON */ }
     if (!res.ok) {
       var detail = data && data.detail ? String(data.detail) : 'خطای سرور (' + res.status + ')';
       var apiErr = new ApiError(detail, res.status, data && data.code, data);
       if (res.status >= 500) emit('server:error', { status: res.status, path: path });
       throw apiErr;
+    }
+    if (text && !parsed) {
+      // 2xx با بدنهٔ غیر JSON (صفحهٔ HTML خطا/پورتال اسیرشده) — سکوت نکن؛
+      // بازگشت null باعث می‌شد caller وضعیت خالی/«ذخیره‌شد» جعلی ببیند. (یافتهٔ qa)
+      var bad = new ApiError('پاسخ نامعتبر سرور (' + res.status + ')', res.status, 'bad_json');
+      emit('server:error', { status: res.status, path: path });
+      throw bad;
     }
     return data;
   }
@@ -162,6 +170,11 @@
     },
     login: function (payload) {
       return request('auth/login/', { method: 'POST', body: payload, skipAuthEvents: true })
+        .then(function (res) { csrfToken = null; return res; });
+    },
+    /* ورود/ساخت حساب با نام + شماره (بدون رمز، بدون کد یک‌بارمصرف). */
+    loginByPhone: function (payload) {
+      return request('auth/login-phone/', { method: 'POST', body: payload, skipAuthEvents: true })
         .then(function (res) { csrfToken = null; return res; });
     },
     logout: function () { return request('auth/logout/', { method: 'POST' }); },
