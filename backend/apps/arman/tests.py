@@ -54,7 +54,7 @@ class ArmanContextPolicyTests(SimpleTestCase):
         self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
         self.assertIn("دستیار هوشمند سایت «لالاموز»", prompt)
         self.assertIn("همیشه پاسخ را به فارسی معیار، درست و روان بنویس", prompt)
-        self.assertIn("توضیحاتت را فارسی نگه دار", prompt)
+        self.assertIn("فقط متن ترجمه‌شده را به زبان مقصد بنویس و توضیح را فارسی نگه دار", prompt)
         self.assertIn("حتی اگر کاربر پیامش را به انگلیسی یا زبان دیگری نوشت", prompt)
         self.assertIn("صرفِ زبان پیام یا درخواست ترجمهٔ یک عبارت", prompt)
 
