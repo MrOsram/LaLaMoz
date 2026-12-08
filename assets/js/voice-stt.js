@@ -7,11 +7,10 @@
 const ENDPOINT = '/api/v1/ai/transcribe/';
 const CSRF_ENDPOINT = '/api/v1/auth/csrf/';
 const MAX_AUDIO_BYTES = 1_500_000;
-const MIN_SEGMENT_MS = 250;   // 320 → 250: shorter commands are accepted sooner (still above any voice-onset blip)
-const MAX_SEGMENT_MS = 10_000;
-const SILENCE_MS = 500;        // 950 → 500: end-of-speech endpointing fires ~450ms sooner after the user stops talking
-const VAD_THRESHOLD = 0.012;
-const SAMPLE_MS = 60;          // 100 → 60: VAD polls more often, so speech start/stop is detected with less delay
+const MIN_SEGMENT_MS = 300;
+const MAX_SEGMENT_MS = 12_000;
+const SILENCE_MS = 720;
+const SAMPLE_MS = 40;
 
 function secureOrigin() {
   if (typeof window === 'undefined' || !window.location) return false;
@@ -59,6 +58,8 @@ export function createLocalVoiceRecognizer({
   let lastVoiceAt = 0;
   let speechCandidateAt = 0;
   let busy = false;
+  const segmentQueue = [];
+  let noiseFloor = 0.0025;
   let started = false;
   let stopped = false;
   let generation = 0;
@@ -126,27 +127,41 @@ export function createLocalVoiceRecognizer({
     return data.text.trim().slice(0, 2000);
   }
 
-  async function sendSegment(blob, type, token) {
+  async function drainSegments() {
+    if (busy || stopped || !segmentQueue.length) return;
+    const item = segmentQueue.shift();
+    if (!item || !current(item.token)) { void drainSegments(); return; }
     busy = true;
     onStatus('در حال تبدیل گفتار با Whisper محلی…');
     try {
-      const transcript = await upload(blob, token);
-      if (transcript && current(token)) onTranscript(transcript);
+      const transcript = await upload(item.blob, item.token);
+      if (transcript && current(item.token)) onTranscript(transcript);
     } catch (error) {
-      if (current(token)) onError(error && error.message ? error.message : 'local_stt_failed');
+      if (current(item.token)) onError(error && error.message ? error.message : 'local_stt_failed');
     } finally {
-      if (current(token)) {
+      if (current(item.token)) {
         busy = false;
         onStatus('در حال شنیدن فرمان فارسی…');
+        void drainSegments();
       }
     }
   }
 
+  function enqueueSegment(blob, token) {
+    if (!blob || blob.size < 128 || !current(token)) return;
+    if (segmentQueue.length >= 3) {
+      onError('speech_queue_full');
+      return;
+    }
+    segmentQueue.push({ blob, token });
+    void drainSegments();
+  }
+
   function beginSegment() {
-    if (!stream || recorder || busy || stopped || typeof MediaRecorder === 'undefined') return;
+    if (!stream || recorder || stopped || typeof MediaRecorder === 'undefined') return;
     let instance;
     try {
-      instance = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      instance = mimeType ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64_000 }) : new MediaRecorder(stream);
     } catch (_) {
       onError('media_recorder_unavailable');
       return;
@@ -169,7 +184,7 @@ export function createLocalVoiceRecognizer({
       const blob = new Blob(chunks, { type: instance.mimeType || mimeType || 'audio/webm' });
       chunks.length = 0;
       if (Date.now() - recorderStartedAt < MIN_SEGMENT_MS || blob.size < 128) return;
-      void sendSegment(blob, blob.type, token);
+      enqueueSegment(blob, token);
     });
     try {
       instance.start();
@@ -186,7 +201,7 @@ export function createLocalVoiceRecognizer({
   }
 
   function sample() {
-    if (stopped || !analyser || busy) return;
+    if (stopped || !analyser) return;
     const values = new Uint8Array(analyser.fftSize);
     analyser.getByteTimeDomainData(values);
     let sum = 0;
@@ -196,14 +211,16 @@ export function createLocalVoiceRecognizer({
     }
     const rms = Math.sqrt(sum / values.length);
     const now = Date.now();
+    const threshold = Math.max(0.007, Math.min(0.022, noiseFloor * 3.2 + 0.003));
 
-    if (rms >= VAD_THRESHOLD) {
+    if (rms >= threshold) {
       onActivity();
       if (!speechCandidateAt) speechCandidateAt = now;
       lastVoiceAt = now;
-      if (!recorder && now - speechCandidateAt >= 110) beginSegment();
+      if (!recorder && now - speechCandidateAt >= 40) beginSegment();
     } else {
       speechCandidateAt = 0;
+      if (!recorder) noiseFloor = (noiseFloor * 0.92) + (rms * 0.08);
       if (recorder && now - lastVoiceAt >= SILENCE_MS &&
           now - recorderStartedAt >= MIN_SEGMENT_MS) {
         finishSegment();
@@ -261,6 +278,7 @@ export function createLocalVoiceRecognizer({
     stopped = true;
     started = false;
     busy = false;
+    segmentQueue.length = 0;
     clearInterval(sampleTimer);
     sampleTimer = 0;
     const activeRecorder = recorder;
