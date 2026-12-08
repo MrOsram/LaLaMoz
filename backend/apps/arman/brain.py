@@ -146,32 +146,50 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
         if remaining <= 0.05:
             break
         key, model = plan[index]
-        attempts += 1
         request_timeout = min(
             float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18) or 18),
             remaining,
         )
-        try:
-            resp = client.post(
-                url,
-                json=dict(body_tpl, model=model),
-                headers={"Accept": "application/json", "Authorization": f"Bearer {key}"},
-                timeout=request_timeout,
-            )
-        except httpx.HTTPError as exc:
-            last_status = 504 if isinstance(exc, httpx.TimeoutException) else 502
-            logger.warning("arman brain transport error: %s", type(exc).__name__)
-            pool.penalize(
-                key,
-                last_status,
-                cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
-                cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
-            )
+        lease_token = pool.reserve(
+            key,
+            max_inflight=int(getattr(settings, "AI_KEY_MAX_CONCURRENT", 2) or 2),
+            lease_seconds=request_timeout + 10.0,
+        )
+        if lease_token is None:
+            # کلید در دو درخواست دیگر مشغول است یا هماهنگ‌کنندهٔ DB در دسترس نیست.
+            # بدون رزرو، هرگز درخواست را به بالادست نفرست.
             next_index = _next_same_model(plan, index)
             if next_index is None:
                 break
             index = next_index
             continue
+
+        attempts += 1
+        try:
+            try:
+                resp = client.post(
+                    url,
+                    json=dict(body_tpl, model=model),
+                    headers={"Accept": "application/json", "Authorization": f"Bearer {key}"},
+                    timeout=request_timeout,
+                )
+            except httpx.HTTPError as exc:
+                last_status = 504 if isinstance(exc, httpx.TimeoutException) else 502
+                logger.warning("arman brain transport error: %s", type(exc).__name__)
+                pool.penalize(
+                    key,
+                    last_status,
+                    cooldown=int(getattr(settings, "AI_KEY_COOLDOWN", 60) or 60),
+                    cap=int(getattr(settings, "AI_KEY_COOLDOWN_MAX", 1800) or 1800),
+                )
+                next_index = _next_same_model(plan, index)
+                if next_index is None:
+                    break
+                index = next_index
+                continue
+        finally:
+            # حتی در timeout/exception نیز جایگاه کلید آزاد می‌شود.
+            pool.release(lease_token)
 
         last_status = resp.status_code
         if resp.status_code == 200:
