@@ -8,12 +8,13 @@
 
   const MODEL_REVISION = 'cfc21c2fda8c5808096db5e5fbb6d10ff36adbbf';
   const CACHE_NAME = 'lalamoz-tiny-ava-v2-' + MODEL_REVISION.slice(0, 7);
+  const MODEL_BASE = 'https://raw.githubusercontent.com/mallahyari/tiny-ava/' + MODEL_REVISION + '/demo/assets/';
   const MODEL_URLS = [
-    'https://raw.githubusercontent.com/mallahyari/tiny-ava/' + MODEL_REVISION + '/demo/assets/g2p/g2p_encoder.onnx',
-    'https://raw.githubusercontent.com/mallahyari/tiny-ava/' + MODEL_REVISION + '/demo/assets/g2p/g2p_decoder.onnx',
-    'https://raw.githubusercontent.com/mallahyari/tiny-ava/' + MODEL_REVISION + '/demo/assets/lexicon_en.tsv',
-    'https://raw.githubusercontent.com/mallahyari/tiny-ava/' + MODEL_REVISION + '/demo/assets/tiny-ava-v2.onnx'
-  ].map(function (url) { return url.replace('mallahyari', 'mallahyari'); });
+    MODEL_BASE + 'g2p/g2p_encoder.onnx',
+    MODEL_BASE + 'g2p/g2p_decoder.onnx',
+    MODEL_BASE + 'lexicon_en.tsv',
+    MODEL_BASE + 'tiny-ava-v2.onnx'
+  ];
 
   const scriptUrl = document.currentScript && document.currentScript.src;
   const workerUrl = scriptUrl
