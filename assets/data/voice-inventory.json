@@ -2064,6 +2064,12 @@
       ]
     },
     {
+      "text": "برای دیکته اجازهٔ میکروفون داده نشد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "برای فعال‌سازی میکروفون باید سایت را با HTTPS باز کنی.",
       "sources": [
         "assets/js/voice-control.js"
