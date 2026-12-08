@@ -230,6 +230,12 @@
       ]
     },
     {
+      "text": "Web Worker در دسترس نیست.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "XP تمرینی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -293,7 +299,20 @@
       "text": "،",
       "sources": [
         "aop-entry.html",
-        "assets/js/aop-workout.js"
+        "assets/js/aop-workout.js",
+        "assets/js/tiny-ava-worker.js"
+      ]
+    },
+    {
+      "text": "؛",
+      "sources": [
+        "assets/js/tiny-ava-worker.js"
+      ]
+    },
+    {
+      "text": "؟",
+      "sources": [
+        "assets/js/tiny-ava-worker.js"
       ]
     },
     {
@@ -658,6 +677,12 @@
       "text": "اجرای دستور ممکن نشد؛ دوباره تلاش کن.",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "اجرای موتور محلی در مرورگر شکست خورد.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
       ]
     },
     {
@@ -1371,6 +1396,18 @@
       ]
     },
     {
+      "text": "بارگذاری محلی موفق نشد؛ صدای نصب‌شدهٔ دستگاه و مسیر جایگزین امتحان می‌شوند.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "بارگذاری موتور گفتار فارسی ناموفق بود.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "باز",
       "sources": [
         "assets/js/app.js"
@@ -1642,6 +1679,18 @@
       "text": "برای این هفته داده‌ای ثبت نشده است.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "برای بار اول حدود ۴۶ مگابایت دریافت می‌شود؛ بعد از آن فایل‌های مدل در کش مرورگر می‌مانند.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "برای بار اول حدود ۴۶ مگابایت دریافت می‌شود؛ پس از آن فایل‌های مدل در کش مرورگر می‌مانند.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
       ]
     },
     {
@@ -2826,6 +2875,12 @@
       ]
     },
     {
+      "text": "حافظهٔ کش مرورگر در دسترس نیست؛ مدل فقط تا پایان نشست قابل استفاده خواهد بود.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "حالا بگویید: آزمایش فرمان",
       "sources": [
         "assets/js/voice-control.js"
@@ -3028,6 +3083,12 @@
       ]
     },
     {
+      "text": "خطای موتور گفتار فارسی",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "خواب",
       "sources": [
         "assets/js/app.js"
@@ -3185,6 +3246,12 @@
       ]
     },
     {
+      "text": "در حال آماده‌سازی موتور گفتار فارسی…",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "در حال اتصال دوبارهٔ میکروفون…",
       "sources": [
         "assets/js/voice-control.js"
@@ -3263,6 +3330,18 @@
       ]
     },
     {
+      "text": "در حال دریافت و آماده‌سازی مدل فارسی روی دستگاه…",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
+      "text": "در حال دریافت و آماده‌سازی مدل فارسی…",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "در حال ساخت برنامه",
       "sources": [
         "aop-entry.html"
@@ -3317,6 +3396,12 @@
       ]
     },
     {
+      "text": "درخواست گفتار لغو شد.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "درخواستت را بنویس تا سیستم بر اساس داده‌های ثبت‌شده اقدام کند.",
       "sources": [
         "assets/js/app.js"
@@ -3326,6 +3411,18 @@
       "text": "درون‌گرا",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "دریافت موتور فارسی ناموفق بود؛ صدای جایگزین امتحان می‌شود.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "دریافت و فعال‌سازی صدای فارسی روی دستگاه",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -4476,6 +4573,12 @@
       ]
     },
     {
+      "text": "شروع موتور محلی ناموفق بود.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "شروع می‌کنیم",
       "sources": [
         "assets/js/aop-workout.js"
@@ -4586,6 +4689,12 @@
       ]
     },
     {
+      "text": "شنیدن نمونهٔ فارسی آفلاین",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "شکلات",
       "sources": [
         "assets/js/app.js"
@@ -4623,13 +4732,13 @@
       ]
     },
     {
-      "text": "صدا پخش نشد. صدای فارسی روی این سیستم نصب نیست؛ متن روی صفحه می‌ماند.",
+      "text": "صدای راهنما فعال باشد",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "صدای راهنما فعال باشد",
+      "text": "صدای فارسی در دسترس نیست. اتصال، فضای ذخیره‌سازی و مجوز پخش را بررسی کن.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
@@ -4843,6 +4952,12 @@
       "text": "فارسی",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "فایل‌های مدل فارسی قبلاً روی این دستگاه ذخیره شده‌اند.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
       ]
     },
     {
@@ -5418,6 +5533,12 @@
       ]
     },
     {
+      "text": "متن فارسی خالی است.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "متن نامعتبر در پاسخ AI.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -5540,6 +5661,30 @@
       ]
     },
     {
+      "text": "مدل خروجی صوتی تولید نکرد.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
+      "text": "مدل فارسی هنوز دریافت نشده است.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "مدل فارسی هنوز روی این دستگاه دریافت نشده است.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
+      "text": "مدل قبلاً روی این دستگاه ذخیره شده؛ برای بارگذاری و شنیدن نمونه لمس کن.",
+      "sources": [
+        "assets/js/aop-workout.js"
+      ]
+    },
+    {
       "text": "مدیترانه‌ای",
       "sources": [
         "aop-entry.html"
@@ -5609,6 +5754,12 @@
       "text": "مرورگر از کپی پشتیبانی نمی‌کند.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "مرورگر این دستگاه از Web Worker پشتیبانی نمی‌کند.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
       ]
     },
     {
@@ -5755,6 +5906,19 @@
       "sources": [
         "assets/js/app.js",
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "موتور فارسی روی همین دستگاه آماده است.",
+      "sources": [
+        "assets/js/aop-workout.js",
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
+      "text": "موتور گفتار فارسی محلی بارگذاری نشد؛ صفحه را تازه‌سازی کن.",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
@@ -6587,6 +6751,12 @@
       ]
     },
     {
+      "text": "وضعیت کش قابل بررسی نیست؛ می‌توان دریافت مدل را شروع کرد.",
+      "sources": [
+        "assets/js/tiny-ava-tts.js"
+      ]
+    },
+    {
       "text": "وعده",
       "sources": [
         "assets/js/app.js"
@@ -6701,6 +6871,12 @@
       "text": "٩",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "٪",
+      "sources": [
+        "assets/js/aop-workout.js"
       ]
     },
     {
