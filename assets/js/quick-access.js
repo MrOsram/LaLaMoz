@@ -102,7 +102,9 @@
     spark: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
     sync: '<path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9"/><path d="M21 3v6h-6"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
-    pledge: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'
+    pledge: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+    /* نصب برنامه — همان آیکون «دانلود به دستگاه» */
+    install: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>'
   };
   function svg(name, size) {
     var s = size || 20;
@@ -125,13 +127,14 @@
     { id: 'dungeons', label: 'پروژه‌ها' },
     { id: 'inventory', label: 'انبار' },
     { id: 'stats', label: 'آمار' },
-    { id: 'settings', label: 'تنظیمات' }
+    { id: 'settings', label: 'تنظیمات' },
+    { id: 'install', label: 'نصب', aria: 'نصب برنامه' }
   ];
   var ICON_OF = {
     home: 'home', quests: 'quests', goals: 'goals', health: 'health', workout: 'workout',
     skills: 'skills', mind: 'mind', ai: 'ai', dungeons: 'dungeons', inventory: 'inventory',
     stats: 'stats', settings: 'settings', magicbox: 'magic', player: 'player',
-    commitment: 'pledge'
+    commitment: 'pledge', install: 'install'
   };
 
   var el = null, lastFocus = null, onKey = null;
@@ -150,16 +153,23 @@
     var q = questCount();
     var tileHtml = TILES.map(function (t) {
       var badge = (t.id === 'quests' && q.open) ? '<i class="aop-qa-badge" aria-hidden="true">' + (q.open > 9 ? '۹+' : String(q.open).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; })) + '</i>' : '';
-      /* آرمان از مسیر Chat/صدا باز می‌شود؛ در فهرست ≡ برای هستهٔ AI آیکون نگذار. */
-      var glyph = t.id === 'ai' ? '' : svg(ICON_OF[t.id], 22);
+      /* آیکون هستهٔ AI در فهرست ≡ برگشته است (درخواست مالک ۲۰۲۶-۱۲؛ پیش‌تر بی‌آیکون
+         بود). کاشیِ جداگانهٔ «آرمان» همچنان وجود ندارد — ورود از Chat/صدا. */
+      var glyph = svg(ICON_OF[t.id], 22);
       return '<button type="button" class="aop-qa-tile" data-go="' + t.id + '" aria-label="' + t.label + '">' +
         '<span class="aop-qa-glyph"' + (glyph ? '' : ' aria-hidden="true"') + '>' + glyph + '</span>' + badge +
         '<span class="aop-qa-t">' + t.label + '</span>' +
         '<span class="aop-qa-en">' + t.en + '</span></button>';
     }).join('');
 
-    var miniHtml = MINIS.map(function (m) {
-      return '<button type="button" class="aop-qa-mini" data-go="' + m.id + '" aria-label="' + m.label + '">' +
+    /* نسخهٔ نصب‌شده دیگر میان‌بر «نصب» ندارد؛ بقیه همیشه آن را می‌بینند (هم
+       نصب یک‌کلیکی، هم راهنمای نصب برای مرورگرهایی که پنجرهٔ بومی نمی‌دهند). */
+    var installed = false;
+    try { installed = !!(root.AOPInstall && root.AOPInstall.state().installed); } catch (_) { installed = false; }
+    var miniHtml = MINIS.filter(function (m) { return !(installed && m.id === 'install'); }).map(function (m) {
+      /* «نصب برنامه» یک میان‌بر است، نه مسیر (data-go ندارد): مودال نصب را باز می‌کند. */
+      var attr = m.id === 'install' ? ' data-aop-install' : ' data-go="' + m.id + '"';
+      return '<button type="button" class="aop-qa-mini"' + attr + ' aria-label="' + (m.aria || m.label) + '">' +
         '<span class="aop-qa-glyph sm">' + svg(ICON_OF[m.id], 18) + '</span>' +
         '<span class="aop-qa-t sm">' + m.label + '</span></button>';
     }).join('');
@@ -267,6 +277,13 @@
         if (fr && fr.requestFullscreen) { try { fr.requestFullscreen(); } catch (_) {} }
         return;
       }
+      /* نصب: پنل بسته می‌شود تا مودال نصب روی صفحهٔ اصلی بیاید. پیشنهاد بومی
+         مرورگر فقط از همین کلیک واقعی باز می‌شود. */
+      if (e.target.closest('[data-aop-install]')) {
+        close();
+        try { root.dispatchEvent(new Event('aop:install-open')); } catch (_) {}
+        return;
+      }
       var btn = e.target.closest('[data-go]');
       if (btn) { goto(btn.getAttribute('data-go')); return; }
       if (e.target.closest('.aop-qa-close')) { close(); }
@@ -321,7 +338,11 @@
   }
 
   function open() {
-    if (!el) build();
+    /* هر بار از صفر ساخته می‌شود: وضعیت نصب/ماموریت‌ها تازه باشد و ورودی
+       «نصب برنامه» فقط وقتی مرورگر واقعاً پیشنهاد نصب دارد ظاهر شود. */
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    el = null;
+    build();
     /* پخش زنده فقط همین‌قدر که منو باز است زنده می‌ماند */
     mountLive();
     lastFocus = doc.activeElement;
@@ -368,6 +389,17 @@
   }
   /* فاز capture تا قبل از هندلر React اجرا شویم */
   doc.addEventListener('click', hijack, true);
+
+  /* آماده شدن پیشنهاد نصب یا نصب شدن برنامه: پنلِ باز باید فوراً هماهنگ شود. */
+  doc.addEventListener('aop:install-state', function () {
+    if (!isOpen()) return;
+    var was = doc.activeElement;
+    close(true);
+    open();
+    if (was && was.isConnected && was.closest('#aopQuickAccess')) {
+      try { was.focus({ preventScroll: true }); } catch (_) {}
+    }
+  });
 
   root.AOPQuickAccess = { open: open, close: close, toggle: toggle, isOpen: isOpen };
 })();

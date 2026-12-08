@@ -1,7 +1,8 @@
 /* Navigation regression for the Quick Access overlay (ریپلیسمن منوی قدیمی — PR #50).
    Contract under test:
      - ≡ trigger opens #aopQuickAccess (.aop-qa.is-open) + html.aop-qa-open lock
-     - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 4 minis, every control has an accessible name & svg glyph
+     - 8 tiles (4×2) + 2 cards (یکی «تعهد روزانه») + 5 minis (یکی «نصب برنامه»), every control has an accessible name & svg glyph
+     - هر ابزار در یک ردیف، تمام‌ارتفاع: هدف لمسی ≥۴۴px برای همهٔ ۵ ابزار
      - «تعهد روزانه» کارتِ قفل‌شدهٔ جای «کارنامهٔ من» است و پیام به‌روزرسانی را نشان می‌دهد
      - sheet fits the viewport (no horizontal overflow, width ≤ 460, full height)
      - focus lands on the first tile; Tab / Shift+Tab are trapped inside the dialog
@@ -51,9 +52,11 @@ try{
       hasLockIcon:!!commitCard?.querySelector('.aop-qa-card-lock svg'),
       accessibleName:commitCard?.getAttribute('aria-label')||''},
     neverCommittedTile:!!qa.querySelector('.aop-qa-tile[data-go="commitment"]'),
+    installMini:!!qa.querySelector('.aop-qa-mini[data-aop-install]'),
     focusOnFirst:document.activeElement===tiles[0],
     controls:[...qa.querySelectorAll('button')].map(b=>({name:b.getAttribute('aria-label')||b.textContent.trim(),enabled:!b.disabled,glyph:!!b.querySelector('svg')||!!b.matches('.aop-qa-card'),title:!!b.querySelector('.aop-qa-card-t,.aop-qa-t,.aop-qa-chip')})),
-    tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
+    tileGeo:tiles.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};}),
+    miniGeo:minis.map(t=>{const r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};})};
   });
   measurements.push(geometry);
   if(!before){
@@ -61,7 +64,10 @@ try{
    assert.equal(geometry.overflow,false);
    assert.equal(geometry.scrollLocked,true);
    assert.equal(geometry.sheetFits,true);
-   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:4});
+   assert.deepEqual(geometry.counts,{tiles:8,cards:2,minis:5});
+   /* «نصب برنامه» یکی از ابزارهاست و مودال نصب را باز می‌کند؛ بدون رویداد بومی
+      مرورگر همان مودال راهنمای نصب را نشان می‌دهد، نه دکمهٔ بی‌اثر. */
+   assert.equal(geometry.installMini,true,'the install shortcut must be one of the tools');
    // کارت تعهد جای «کارنامهٔ من» است، نه یک کاشی جدا
    assert.equal(geometry.commitCard.label,'تعهد روزانه','the commitment card must replace «کارنامهٔ من»');
    assert.equal(geometry.commitCard.exists,true,'commitment card is missing');
@@ -72,6 +78,8 @@ try{
    assert.equal(geometry.focusOnFirst,true,'focus must land on the first tile');
    for(const c of geometry.controls){assert(c.name,`missing accessible name: ${JSON.stringify(c)}`);assert(c.glyph||c.title,`missing glyph/title: ${c.name}`);}
    for(const g of geometry.tileGeo){assert(g.w>=55&&g.h>=40,`tile too small: ${JSON.stringify(g)}`);}
+   for(const g of geometry.miniGeo){assert(g.w>=44&&g.h>=44,`tool target too small: ${JSON.stringify(g)}`);}
+   if(width>=320)assert.ok(geometry.miniGeo.every(g=>g.w>=44&&g.h>=44),`narrow screen must keep every tool target: ${JSON.stringify(geometry.miniGeo)}`);
    // focus trap: Tab from last enabled control wraps to the first, Shift+Tab back
    await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];b[b.length-1].focus();});
    await page.keyboard.press('Tab');
@@ -79,6 +87,8 @@ try{
    await page.keyboard.down('Shift');await page.keyboard.press('Tab');await page.keyboard.up('Shift');
    assert.equal(await page.evaluate(()=>{const b=[...document.querySelectorAll('#aopQuickAccess button:not([disabled])')];return document.activeElement===b[b.length-1];}),true,'Shift+Tab must wrap to last control');
   }
+  /* ابزارها دو ردیف نبودند، ولی همان نوار در ۳۲۰px باید هر ۵ هدف را ≥۴۴px نگه دارد. */
+  for(const m of geometry.miniGeo){assert(m.w>0&&m.h>0,`hidden tool target at ${width}: ${JSON.stringify(m)}`);}
   await page.screenshot({path:`.tmp-shots/navigation/${before?'before':'after'}-${width}.png`});
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
@@ -89,6 +99,27 @@ try{
 }
  }
  if(!before){
+  /* میان‌بر «نصب برنامه»: پنل را می‌بندد و مودال نصب را باز می‌کند (بدون رویداد
+     بومی، همان مودال راهنمای همان مرورگر را نشان می‌دهد). */
+  {
+   await page.setViewport({width:390,height:844});
+   await page.$eval('.aop-menu-trigger',el=>el.click());
+   await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
+   const mini=await page.$eval('#aopQuickAccess .aop-qa-mini[data-aop-install]',el=>{const r=el.getBoundingClientRect();return {label:el.getAttribute('aria-label'),h:Math.round(r.height),glyph:!!el.querySelector('svg')};});
+   assert.equal(mini.label,'نصب برنامه');
+   assert.ok(mini.h>=44,'install shortcut must keep a 44px touch target');
+   assert.ok(mini.glyph,'install shortcut needs its glyph');
+   await page.click('#aopQuickAccess .aop-qa-mini[data-aop-install]');
+   await page.waitForFunction(()=>!document.querySelector('#aopQuickAccess.aop-qa.is-open'),{timeout:3000});
+   await page.waitForSelector('dialog.aop-install-dialog[open]',{timeout:3000});
+   const card=await page.$eval('dialog.aop-install-dialog',d=>({ready:d.getAttribute('data-ready'),help:!d.querySelector('[data-help]').hidden,dir:d.dir}));
+   assert.equal(card.dir,'rtl');
+   assert.equal(card.ready,'0','without a browser install event the card must not promise one');
+   assert.equal(card.help,true,'it shows the browser-specific install steps instead');
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('dialog.aop-install-dialog'),{timeout:3000});
+   await page.waitForFunction(()=>getComputedStyle(document.documentElement).overflow!=='hidden',{timeout:3000});
+  }
   for(const [name,route] of [['ورزش','workout'],['جعبهٔ جادویی','magicbox'],['تنظیمات','settings']]){
    await page.$eval('.aop-menu-trigger',el=>el.click());
    await page.waitForSelector('#aopQuickAccess.aop-qa.is-open');
