@@ -32,7 +32,7 @@ for (const [name, html] of [['index.html', indexHtml], ['aop-entry.html', entryH
   const count = html.split(EXACT_SNIPPET).length - 1;
   assert.equal(count, 1, `${name} must contain the exact verbatim eNamad snippet once (found ${count})`);
   assert.match(html, /\.\/assets\/js\/security-guard\.js\?v=3/, `${name} must bump security-guard.js to ?v=3`);
-  assert.match(html, /\.\/assets\/css\/enamad\.css\?v=1/, `${name} must load enamad.css?v=1`);
+  assert.match(html, /\.\/assets\/css\/enamad\.css\?v=2/, `${name} must load enamad.css?v=2`);
   assert.match(html, /\.\/assets\/js\/enamad-seal\.js\?v=1"\s+defer/, `${name} must defer enamad-seal.js?v=1`);
 
   const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
@@ -80,6 +80,10 @@ assert.ok(!/\.screen--welcome(?![^{]*\.active)[^{]*\{[^}]*\bdisplay\s*:/i.test(c
   'enamad.css must never set display on .screen--welcome outside .active');
 assert.ok(css.includes('min-width: 48px') && css.includes('min-height: 48px'),
   'enamad.css must enforce >= 48x48px touch targets');
+assert.match(css, /\.aop-trust-footer-inner\s*\{[^}]*flex-direction:\s*column/s,
+  'enamad.css must stack the dashboard footer content on narrow screens');
+assert.match(css, /\.aop-trust-brand-note\s*\{[^}]*text-align:\s*center/s,
+  'enamad.css must center the dashboard footer brand note on narrow screens');
 
 /* Runtime state-machine checks for assets/js/enamad-seal.js */
 function makeEl(tag, initialAttrs = {}) {

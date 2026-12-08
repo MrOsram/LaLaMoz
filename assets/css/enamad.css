@@ -189,6 +189,19 @@ body[data-aop-shell="main"] .aop-trust-brand-note .tech {
   unicode-bidi: isolate;
 }
 
+@media (max-width: 600px) {
+  body[data-aop-shell="main"] .aop-trust-footer-inner {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  body[data-aop-shell="main"] .aop-trust-brand-note {
+    width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
 @media (min-width: 1024px) {
   body[data-aop-shell="main"] .aop-trust-footer {
     /* Align inner content column under <main>, beside the 228px sticky RTL sidebar */

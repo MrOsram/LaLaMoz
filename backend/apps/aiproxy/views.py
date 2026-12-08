@@ -9,10 +9,12 @@ import logging
 import re
 import threading
 import time
+from urllib.parse import urlsplit
 
 import httpx
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
+from django.middleware.csrf import CsrfViewMiddleware
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
@@ -21,6 +23,61 @@ from . import ratelimit
 from .keys import KEY_FAILURE_STATUSES, has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
+
+
+_PERSIAN_LANGUAGE_POLICY = (
+    "زبان پاسخ به کاربر به‌طور پیش‌فرض فارسی معیار (fa-IR) است، حتی اگر پیام کاربر "
+    "به زبان دیگری نوشته شده باشد. فقط وقتی خودِ کاربر صریحاً درخواست پاسخ به زبان "
+    "دیگری کرد، همان زبان را به کار ببر؛ صرفِ نوشتن پیام به انگلیسی یا آوردن واژهٔ "
+    "خارجی درخواست تغییر زبان نیست. ساختار JSON، قرارداد ابزارها و قالب خروجی "
+    "درخواستی را حفظ کن و متن طبیعیِ قابل‌نمایش به کاربر را فارسی بنویس، مگر آنکه "
+    "تغییر زبان صریحاً خواسته شده باشد."
+)
+
+
+def _secure_ai_base(value: str) -> str:
+    """فقط HTTPS برای مقصدهای راه‌دور؛ HTTP فقط برای loopback توسعه/آزمون."""
+    raw = str(value or "").strip().rstrip("/")
+    if not raw:
+        return ""
+    try:
+        parsed = urlsplit(raw)
+        if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            return ""
+        scheme = parsed.scheme.lower()
+        if scheme == "https":
+            return raw
+        if scheme == "http" and parsed.hostname.lower() in {"127.0.0.1", "localhost", "::1"}:
+            return raw
+    except ValueError:
+        return ""
+    return ""
+
+
+def _public_speech_csrf_rejection(request):
+    """DRF api_view is csrf_exempt by design; explicitly protect anonymous speech POSTs."""
+    django_request = getattr(request, "_request", request)
+    middleware = CsrfViewMiddleware(lambda inner_request: None)
+    middleware.process_request(django_request)
+    return middleware.process_view(django_request, lambda inner_request: None, (), {})
+
+
+def _enforce_persian_language_policy(payload: dict) -> None:
+    """قانون فارسی را در لایهٔ سرور روی همهٔ مدل‌ها و fallbackها تحمیل کن."""
+    messages = payload.get("messages")
+    if not isinstance(messages, list):
+        messages = []
+        payload["messages"] = messages
+    for index in range(len(messages) - 1, -1, -1):
+        message = messages[index]
+        if isinstance(message, dict) and message.get("role") == "system":
+            content = message.get("content")
+            if isinstance(content, str):
+                message["content"] = (content.rstrip() + "\n\n" + _PERSIAN_LANGUAGE_POLICY).strip()
+                return
+            break
+    messages.insert(0, {"role": "system", "content": _PERSIAN_LANGUAGE_POLICY})
+
 
 # چند مدلِ اول زنجیره در یک درخواست امتحان شود (پیش‌فرض بودجه: کلیدها × این عدد).
 _DEFAULT_MODEL_TRIES = 2
@@ -89,7 +146,7 @@ def _auth_headers_with(key):
 def _configured_server_provider():
     """ارائه‌دهندهٔ اختصاصی OpenAI-compatible؛ مستقل از استخر Coarena."""
     key = str(getattr(settings, "AI_API_KEY", "") or "").strip()
-    base = str(getattr(settings, "AI_BASE_URL", "") or "").rstrip("/")
+    base = _secure_ai_base(getattr(settings, "AI_BASE_URL", ""))
     model = str(getattr(settings, "AI_MODEL", "") or "").strip()
     scheme = str(getattr(settings, "AI_AUTH_SCHEME", "bearer") or "bearer").strip()
     if not (key and base and model):
@@ -348,7 +405,7 @@ def _parallel_chat_race(client, method, url, body, keys, models, *, hedge_after_
                     continue
 
                 status = outcome["status"]
-                if status < 400:
+                if 200 <= status < 300:
                     if key:
                         pool.reward(key)
                     for other in pending:          # بازنده‌ها بسته می‌شوند
@@ -395,8 +452,9 @@ def _proxy(request, path: str, method: str):
     if denied:
         return denied
 
-    base = settings.AI_UPSTREAM_BASE.rstrip("/")
-    url = f"{base}/{path}"
+    raw_legacy_base = str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()
+    base = _secure_ai_base(raw_legacy_base)
+    url = f"{base}/{path}" if base else ""
     body = None
     payload = None
     cache_token = ""      # توکن کش (فقط درخواست‌هایی که cache_key دارند)
@@ -428,17 +486,19 @@ def _proxy(request, path: str, method: str):
             return JsonResponse(
                 {"detail": "ساختار JSON معتبر نیست.", "code": "bad_json"}, status=400
             )
-        body = json.dumps(payload, ensure_ascii=False).encode("utf8")
-        if len(body) > settings.AI_PROXY_MAX_BODY:
-            return JsonResponse(
-                {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
-                status=413,
-            )
         messages = payload.get("messages")
         if messages is not None and not isinstance(messages, list):
             return JsonResponse(
                 {"detail": "فیلد messages باید لیستی از پیام‌ها باشد.", "code": "bad_payload"},
                 status=400,
+            )
+        if path == "chat/completions":
+            _enforce_persian_language_policy(payload)
+        body = json.dumps(payload, ensure_ascii=False).encode("utf8")
+        if len(body) > settings.AI_PROXY_MAX_BODY:
+            return JsonResponse(
+                {"detail": "بدنهٔ درخواست بیش از حد بزرگ است.", "code": "body_too_large"},
+                status=413,
             )
         # ── کش پاسخ (لایهٔ «دفعات بعد از دادهٔ ذخیره‌شده») ──
         # cache_key فقط سمت کلاینت (مثلاً بازی) می‌آید؛ به بالادست فرستاده نمی‌شود.
@@ -454,13 +514,23 @@ def _proxy(request, path: str, method: str):
                 )
             cache_token = ai_cache.make_token(cache_label, path, body)
 
-    keys = _server_keys()
+    keys = _server_keys() if base else []
     client_key = _client_key(request)
+    if client_key and not base:
+        return JsonResponse(
+            {"detail": "نشانی امن HTTPS برای اتصال به ارائه‌دهنده تنظیم نشده است.", "code": "ai_insecure_upstream"},
+            status=503,
+        )
     # ── لایهٔ دوم: سقف سراسری سرور — فقط وقتی کلید سرور مصرف می‌شود ──
     denied = ratelimit.check_global(uses_server_key=not client_key)
     if denied:
         return denied
     server_provider = _configured_server_provider()
+    if raw_legacy_base and not base and not server_provider:
+        return JsonResponse(
+            {"detail": "اتصال AI فقط با HTTPS مجاز است؛ نشانی HTTP ناامن است.", "code": "ai_insecure_upstream"},
+            status=503,
+        )
     if not client_key and not keys and not server_provider and method == "POST":
         return JsonResponse(
             {"detail": "هیچ کلید بالادستی روی سرور تنظیم نشده است.", "code": "ai_no_keys"},
@@ -551,7 +621,7 @@ def _proxy(request, path: str, method: str):
 
             provider_status = provider_upstream.status_code
             provider_ctype = provider_upstream.headers.get("content-type", "application/json")
-            if provider_content is None and provider_status < 400:
+            if provider_content is None and 200 <= provider_status < 300:
                 pool.reward(provider_key)
                 def stream_primary_provider():
                     try:
@@ -574,7 +644,7 @@ def _proxy(request, path: str, method: str):
                 return response
 
             pool.release(provider_lease)
-            if provider_status < 400:
+            if 200 <= provider_status < 300:
                 pool.reward(provider_key)
                 provider_upstream.close()
                 response = HttpResponse(provider_content, status=provider_status,
@@ -772,7 +842,7 @@ def _proxy(request, path: str, method: str):
             status = upstream.status_code
 
             # ── پاسخ موفق: کلید گرم می‌شود و پاسخ (جریانی یا کامل) به کاربر می‌رود ──
-            if status < 400:
+            if 200 <= status < 300:
                 if key and not client_key:
                     pool.reward(key)
                 ctype = upstream.headers.get("content-type", "application/json")
@@ -879,6 +949,10 @@ def models(request):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def speech_synthesis(request):
+    csrf_response = _public_speech_csrf_rejection(request)
+    if csrf_response is not None:
+        return csrf_response
+
     """تبدیل متن به گفتار با موتور محلی فارسی روی VPS؛ بدون کلید یا سرویس ابری."""
     text = request.data.get("text") if hasattr(request.data, "get") else None
     if not isinstance(text, str) or not text.strip():
@@ -921,4 +995,90 @@ def speech_synthesis(request):
     response = HttpResponse(wav, content_type="audio/wav")
     response["Cache-Control"] = "private, no-store"
     response["X-TTS-Mode"] = "local-vps"
+    return response
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def speech_transcription(request):
+    csrf_response = _public_speech_csrf_rejection(request)
+    if csrf_response is not None:
+        return csrf_response
+
+    """تشخیص گفتار فارسی با Whisper خودمیزبان؛ فایل فقط به سرویس localhost می‌رسد."""
+    upload = request.FILES.get("audio")
+    if upload is None:
+        return JsonResponse(
+            {"detail": "فایل صوتی ارسال نشده است.", "code": "audio_required"},
+            status=400,
+        )
+
+    max_bytes = int(getattr(settings, "AI_STT_MAX_AUDIO_BYTES", 1_500_000) or 1_500_000)
+    try:
+        declared = int(request.META.get("CONTENT_LENGTH") or 0)
+    except (TypeError, ValueError):
+        declared = 0
+    if declared and declared > max_bytes + 64_000:
+        return JsonResponse(
+            {"detail": "فایل صوتی بزرگ‌تر از حد مجاز است.", "code": "audio_too_large"},
+            status=413,
+        )
+    data = upload.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        return JsonResponse(
+            {"detail": "فایل صوتی بزرگ‌تر از حد مجاز است.", "code": "audio_too_large"},
+            status=413,
+        )
+    if len(data) < 12:
+        return JsonResponse(
+            {"detail": "فرمت فایل صوتی پشتیبانی نمی‌شود.", "code": "bad_audio_format"},
+            status=400,
+        )
+    if data.startswith(b"RIFF") and data[8:12] == b"WAVE":
+        mime = "audio/wav"
+    elif data.startswith(b"\x1a\x45\xdf\xa3"):
+        mime = "audio/webm"
+    elif data.startswith(b"OggS"):
+        mime = "audio/ogg"
+    elif data[4:8] == b"ftyp":
+        mime = "audio/mp4"
+    else:
+        return JsonResponse(
+            {"detail": "فرمت فایل صوتی پشتیبانی نمی‌شود.", "code": "bad_audio_format"},
+            status=400,
+        )
+
+    denied = ratelimit.check_stt_ip(request)
+    if denied:
+        return denied
+
+    from apps.arman import speech
+
+    try:
+        transcript = speech.transcribe(data, mime)
+    except speech.SpeechBusy:
+        return JsonResponse(
+            {"detail": "ظرفیت تشخیص گفتار محلی پر است؛ کمی بعد دوباره تلاش کن.", "code": "speech_capacity"},
+            status=429,
+        )
+    except speech.SpeechUnavailable:
+        return JsonResponse(
+            {"detail": "Whisper محلی روی VPS در دسترس نیست.", "code": "local_stt_unavailable"},
+            status=503,
+        )
+    except speech.SpeechError:
+        return JsonResponse(
+            {"detail": "تبدیل صدای محلی به متن ناموفق بود.", "code": "local_stt_failed"},
+            status=502,
+        )
+
+    transcript = str(transcript or "").strip()[:2000]
+    if not transcript:
+        return JsonResponse(
+            {"detail": "گفتاری تشخیص داده نشد؛ واضح‌تر صحبت کن.", "code": "empty_transcript"},
+            status=422,
+        )
+    response = JsonResponse({"text": transcript, "engine": "self-hosted-whisper"})
+    response["Cache-Control"] = "private, no-store"
+    response["X-STT-Mode"] = "local-vps"
     return response

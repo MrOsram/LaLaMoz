@@ -28,6 +28,16 @@ if (!puppeteer) { console.log('chat runtime: SKIPPED (puppeteer not installed)')
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname === '/api/v1/auth/csrf/') {
+      const csrf = 'a'.repeat(64);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'csrftoken=' + csrf + '; Path=/; SameSite=Lax',
+      });
+      res.end(JSON.stringify({ csrf }));
+      return;
+    }
     let rel = decodeURIComponent(url.pathname);
     if (rel.endsWith('/')) rel += 'index.html';
     const abs = normalize(join(ROOT, rel));
@@ -123,7 +133,11 @@ await press();
 await new Promise(r=>setTimeout(r,1500));
 if(aiCalls!==0)throw new Error(`AI request fired without a key: ${aiCalls}`);
 // فاز ۲ — کلید تستی فقط در sessionStorage همین صفحه؛ پیش‌نیاز mock است نه تضعیف تست.
-await page.evaluate(()=>sessionStorage.setItem('aop.coarena.key.v2','test-key'));
+await page.evaluate(()=>{
+  sessionStorage.setItem('aop.coarena.key.v2','test-key');
+  // The static test server has no /health endpoint; enable the same-origin proxy mock.
+  window.AOPSync?.configure({backend:false,aiProxy:true});
+});
 await page.evaluate(()=>document.querySelector('[aria-label="پاک‌سازی گفتگو"]')?.click());
 await page.waitForSelector('.aop-empty');
 await send();
@@ -148,3 +162,5 @@ await page.waitForFunction(()=>document.querySelector('.aop-text table'));
 if(errors.length)throw new Error(errors.join('\n'));
 await browser.close();server.close();
 console.log('PASS — repeated chat/tool writes, invalid/unknown tool rejection, markdown/math typing and clearing without hook faults');
+
+// CI trigger for the CSRF-protected same-origin chat proxy tests.

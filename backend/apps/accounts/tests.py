@@ -54,6 +54,41 @@ class AuthFlowTests(TestCase):
         resp = self._register(password="12345678")
         self.assertEqual(resp.status_code, 400)
 
+    def test_register_with_phone_number_normalizes_to_e164(self):
+        """حساب‌سازی آنبوردینگ: نام + شماره، بدون هیچ کد یک‌بارمصرف."""
+        resp = self._register(username="phone_user", display_name="آرمان", phone_number="۰۹۱۲ ۳۴۵ ۶۷۸۹")
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.json()["user"]["phone_number"], "+989123456789")
+        self.assertEqual(resp.json()["user"]["display_name"], "آرمان")
+        self.assertEqual(User.objects.get(username="phone_user").phone_number, "+989123456789")
+        # نشست بلافاصله برقرار است (بدون گام تأیید)
+        self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 200)
+
+    def test_register_phone_accepts_common_prefixes(self):
+        for i, raw in enumerate(["+989121110000", "00989121110001", "989121110002", "09121110003"]):
+            resp = self._register(username=f"prefix_{i}", phone_number=raw)
+            self.assertEqual(resp.status_code, 201, raw)
+        numbers = sorted(User.objects.exclude(phone_number="").values_list("phone_number", flat=True))
+        self.assertEqual(numbers, sorted([
+            "+989121110000", "+989121110001", "+989121110002", "+989121110003",
+        ]))
+
+    def test_register_phone_invalid_is_rejected(self):
+        for raw in ["12345", "09123456789012", "0812345678", "not-a-phone"]:
+            resp = self._register(username="bad_phone", phone_number=raw)
+            self.assertEqual(resp.status_code, 400, raw)
+
+    def test_register_duplicate_phone_is_rejected(self):
+        self.assertEqual(self._register(username="first_phone", phone_number="09121112233").status_code, 201)
+        resp = self._register(username="second_phone", phone_number="+989121112233")
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("phone_number", resp.json())
+
+    def test_register_without_phone_still_works(self):
+        resp = self._register(username="no_phone")
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.json()["user"]["phone_number"], "")
+
     def test_register_duplicate_email(self):
         self._register(email="a@example.com")
         client2 = APIClient()
@@ -163,6 +198,76 @@ class AuthFlowTests(TestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, 400)
+
+
+class PhoneAccountTests(TestCase):
+    """ورود به سایت فقط با حساب؛ ساخت حساب همان آنبوردینگ با نام + شماره."""
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def _login_by_phone(self, name="آرمان", phone="09123456789"):
+        return self.client.post(
+            "/api/v1/auth/login-phone/",
+            {"display_name": name, "phone_number": phone},
+            format="json",
+        )
+
+    def test_first_entry_creates_account_and_session(self):
+        resp = self._login_by_phone(phone="۰۹۱۲ ۳۴۵ ۶۷۸۹")
+        self.assertEqual(resp.status_code, 201)
+        body = resp.json()
+        self.assertTrue(body["created"])
+        self.assertEqual(body["user"]["display_name"], "آرمان")
+        self.assertEqual(body["user"]["phone_number"], "+989123456789")
+        me = self.client.get("/api/v1/auth/me/")
+        self.assertEqual(me.status_code, 200)
+        self.assertEqual(me.json()["user"]["phone_number"], "+989123456789")
+        # رمز ورود ندارد؛ فقط شماره/نام
+        self.assertFalse(User.objects.get(phone_number="+989123456789").has_usable_password())
+
+    def test_second_entry_reuses_the_same_account(self):
+        first = self._login_by_phone()
+        self.assertEqual(first.status_code, 201)
+        uid = first.json()["user"]["username"]
+        self.client.post("/api/v1/auth/logout/")
+        again = self._login_by_phone(phone="+989123456789")
+        self.assertEqual(again.status_code, 200)
+        self.assertFalse(again.json()["created"])
+        self.assertEqual(again.json()["user"]["username"], uid)
+        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 1)
+        self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 200)
+
+    def test_name_must_match_the_phone(self):
+        self.assertEqual(self._login_by_phone().status_code, 201)
+        resp = self._login_by_phone(name="کسی دیگر")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "name_mismatch")
+
+    def test_invalid_phone_rejected(self):
+        for raw in ["123", "09123456789012", "0812345678"]:
+            self.assertEqual(self._login_by_phone(phone=raw).status_code, 400, raw)
+
+    def test_blank_name_rejected(self):
+        self.assertEqual(self._login_by_phone(name="   ").status_code, 400)
+
+    def test_signup_can_be_closed_but_existing_users_still_enter(self):
+        self.assertEqual(self._login_by_phone().status_code, 201)
+        self.client.post("/api/v1/auth/logout/")
+        with override_settings(ALLOW_SIGNUP=False):
+            self.assertEqual(self._login_by_phone().status_code, 200)
+            closed = self._login_by_phone(phone="09121110000")
+            self.assertEqual(closed.status_code, 403)
+            self.assertEqual(closed.json()["code"], "signup_closed")
+
+    def test_endpoint_requires_csrf(self):
+        anon = APIClient(enforce_csrf_checks=True)
+        resp = anon.post(
+            "/api/v1/auth/login-phone/",
+            {"display_name": "آرمان", "phone_number": "09123456789"},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 403)
 
 
 class CsrfTests(TestCase):

@@ -43,13 +43,61 @@ catch (err) { console.log('magicbox route: SKIPPED (browser could not launch)');
 
 const page = await browser.newPage();
 await page.evaluateOnNewDocument(() => {
-  class SpeechMock {
-    constructor(){window.__voiceTest=this;(window.__voiceInstances ||= []).push(this);}
-    start(){this.onstart?.();}
-    abort(){this.aborted=true;}
-    emit(text){this.onresult?.({resultIndex:0,results:[Object.assign([{transcript:text,confidence:1}],{isFinal:true})]});}
+  window.__voiceSpeechFrames = 0;
+  window.__voiceTranscript = '';
+  window.__voiceTranscribeCount = 0;
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { getUserMedia: async () => {
+      window.__voiceMicStarted = true;
+      await new Promise(resolve => setTimeout(resolve, 320));
+      return { getTracks: () => [{ stop() {} }] };
+    } },
+  });
+  class AudioContextMock {
+    constructor(){this.state='running';}
+    createMediaStreamSource(){return {connect(){},disconnect(){}};}
+    createAnalyser(){
+      return {
+        fftSize:1024,
+        getByteTimeDomainData(values){
+          if(window.__voiceSpeechFrames>0){
+            values.fill(160);
+            window.__voiceSpeechFrames -= 1;
+          }else values.fill(128);
+        },
+      };
+    }
+    async resume(){this.state='running';}
+    async close(){this.state='closed';}
   }
-  window.SpeechRecognition=SpeechMock;
+  class MediaRecorderMock {
+    constructor(_stream,options={}){this.state='inactive';this.mimeType=options.mimeType||'audio/webm;codecs=opus';this.listeners={};}
+    static isTypeSupported(){return true;}
+    addEventListener(type,fn){(this.listeners[type] ||= []).push(fn);}
+    emit(type,event={}){for(const fn of this.listeners[type]||[])fn(event);}
+    start(){this.state='recording';window.__voiceRecorder=this;}
+    stop(){
+      if(this.state!=='recording')return;
+      this.state='inactive';
+      this.emit('dataavailable',{data:new Blob([new Uint8Array(256)],{type:this.mimeType})});
+      this.emit('stop');
+    }
+  }
+  window.AudioContext=AudioContextMock;
+  window.MediaRecorder=MediaRecorderMock;
+  const nativeFetch=window.fetch.bind(window);
+  window.fetch=async (input,init={})=>{
+    const url=typeof input==='string'?input:input.url;
+    if(url==='/api/v1/auth/csrf/'){
+      return new Response(JSON.stringify({csrf:'local-test-csrf-token'}),{status:200,headers:{'Content-Type':'application/json'}});
+    }
+    if(url==='/api/v1/ai/transcribe/'){
+      window.__voiceTranscribeCount += 1;
+      return new Response(JSON.stringify({text:window.__voiceTranscript,engine:'self-hosted-whisper'}),{status:200,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store'}});
+    }
+    return nativeFetch(input,init);
+  };
 });
 await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 const errors = [];
@@ -100,38 +148,57 @@ try {
     () => {
       const layer = document.querySelector('.vc-consent-layer');
       const open = layer && !layer.hidden && layer.getBoundingClientRect().width > 0;
-      if (!open) return !!window.__voiceTest?.onresult;
+      if (!open) return !!window.AOPControlState?.voice;
       const accept = layer.querySelector('.vc-consent-accept');
       if (accept) accept.click();
       return false;
     },
     { timeout: 8000 },
   );
-  await page.waitForFunction(() => !!window.__voiceTest?.onresult);
-  const speak = text => page.evaluate(t => window.__voiceTest.emit(t),text);
+  const panelHandle = await page.waitForFunction(() => {
+    const panel = document.querySelector('.vc-panel');
+    if (!panel || panel.hidden) return false;
+    const rect = panel.getBoundingClientRect();
+    if (panel.tagName !== 'DIALOG' || !panel.open || panel.getAttribute('role') !== 'dialog' || panel.getAttribute('aria-modal') !== 'true') return false;
+    return {
+      x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      viewportWidth: innerWidth, viewportHeight: innerHeight,
+    };
+  }, { timeout: 3000 });
+  const panelMetrics = await panelHandle.jsonValue();
+  if (Math.abs(panelMetrics.x + panelMetrics.width / 2 - panelMetrics.viewportWidth / 2) > 4 ||
+      Math.abs(panelMetrics.y + panelMetrics.height / 2 - panelMetrics.viewportHeight / 2) > 4 ||
+      panelMetrics.height >= panelMetrics.viewportHeight * 0.9) {
+    throw new Error('Voice control panel is not a centered compact modal: ' + JSON.stringify(panelMetrics));
+  }
+  await page.waitForFunction(() => !!window.__voiceMicStarted && !!window.AOPControlState?.voice);
+  const speak = async text => {
+    const before = await page.evaluate(() => window.__voiceTranscribeCount);
+    await page.evaluate(t => { window.__voiceTranscript=t; window.__voiceSpeechFrames=7; }, text);
+    await page.waitForFunction(n => window.__voiceTranscribeCount>n, {timeout:12000}, before);
+    await page.waitForFunction(t => document.querySelector('.vc-toast-transcript')?.textContent===t, {timeout:12000}, text);
+  };
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   if(process.env.AOP_SCREENSHOT)await (await page.$('.aop-voice-header-trigger')).screenshot({path:process.env.AOP_SCREENSHOT});
   const activeColor=await page.$eval('.aop-voice-header-trigger',el=>({background:getComputedStyle(el).backgroundColor,animation:getComputedStyle(el).animationName}));
   if(activeColor.background!=='rgba(239, 68, 68, 0.1)'||activeColor.animation!=='none')throw new Error('Active voice button is not subtle static red');
-  // Multiple silence cycles must not auto-disable recognition or reuse a stale instance.
-  for(let i=0;i<6;i++){
-    const count=await page.evaluate(()=>window.__voiceInstances.length);
-    await page.evaluate(()=>window.__voiceTest.onerror({error:'no-speech'}));
-    await page.waitForFunction(n=>window.__voiceInstances.length>n,{},count);
-    if(!await page.$('.aop-voice-header-trigger.is-listening'))throw new Error('Silence disabled voice');
-  }
-  await page.evaluate(()=>{
-    const current=window.__voiceTest;window.__lateStart=current.onstart;window.__lateResult=current.onresult;
-    current.onend();
-    document.querySelector('.aop-voice-header-trigger').click();
-  });
-  await page.waitForFunction(()=>!window.AOPControlState.voice);
-  const stoppedCount=await page.evaluate(()=>window.__voiceInstances.length);
-  await new Promise(r=>setTimeout(r,400));
-  await page.evaluate(()=>{window.__lateStart();window.__lateResult({resultIndex:0,results:[Object.assign([{transcript:'برو به سلامت',confidence:1}],{isFinal:true})]});});
-  if(await page.evaluate(()=>window.__voiceInstances.length)!==stoppedCount)throw new Error('Stopped session restarted itself');
-  if(await page.evaluate(()=>window.AOPControlState.voice))throw new Error('Late callback revived voice');
+  // Local VAD waits through silence; stopping must release the microphone and ignore later frames.
+  const beforeFirst = await page.evaluate(()=>window.__voiceTranscribeCount);
+  await page.evaluate(()=>{window.__voiceTranscript='برو به خانه';window.__voiceSpeechFrames=7;});
+  await page.waitForFunction(n=>window.__voiceTranscribeCount>n,{timeout:12000},beforeFirst);
+  await page.waitForFunction(()=>document.querySelector('.vc-toast-transcript')?.textContent==='برو به خانه',{timeout:12000});
+  const modalMetrics=await page.$eval('.vc-toast-card',el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,font:getComputedStyle(document.querySelector('.vc-toast-transcript')).fontSize}));
+  if(modalMetrics.width<320||parseFloat(modalMetrics.font)<22)throw new Error('Voice subtitle modal is too small');
+  await page.evaluate(()=>document.querySelector('.vc-toast-close').click());
   await page.evaluate(()=>document.querySelector('.aop-voice-header-trigger').click());
+  await page.waitForFunction(()=>!window.AOPControlState.voice);
+  const stoppedCount=await page.evaluate(()=>window.__voiceTranscribeCount);
+  await page.evaluate(()=>{window.__voiceTranscript='برو به سلامت';window.__voiceSpeechFrames=7;});
+  await new Promise(r=>setTimeout(r,1700));
+  if(await page.evaluate(()=>window.__voiceTranscribeCount)!==stoppedCount)throw new Error('Stopped microphone kept uploading audio');
+  if(await page.evaluate(()=>window.AOPControlState.voice))throw new Error('Stopped session revived itself');
+  await page.evaluate(()=>document.querySelector('.aop-voice-header-trigger').click());
+  await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('جعبه جادویی');
   await page.waitForSelector('.aop-magic-cell.is-open');
@@ -169,7 +236,7 @@ try {
   await page.waitForFunction(()=>window.__voiceWrites===1);
   await speak('حذف همه سپس تایید فرمان');
   if(await page.evaluate(()=>window.__voiceWrites)!==1)throw new Error('Unknown chain executed');
-  await page.evaluate(()=>window.__voiceTest.onresult({resultIndex:0,results:[Object.assign([{transcript:'توقف شنیدن',confidence:.2}],{isFinal:true})]}));
+  await speak('توقف شنیدن');
   await page.waitForFunction(()=>!document.querySelector('.aop-voice-header-trigger').classList.contains('is-listening'));
 
   /* Dictation buttons («گفتن شرح خوراک» / «گفتن شرح فعالیت»): with the mic OFF, one
@@ -179,11 +246,9 @@ try {
   await page.evaluate(()=>{ localStorage.setItem('aop.voice.consent.v1','accepted'); location.hash='#/health'; });
   await page.waitForSelector('#aop-meal-input',{timeout:20000});
   await page.evaluate(()=>{const el=document.querySelector('#aop-meal-input');el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));});
-  const before=await page.evaluate(()=>window.__voiceInstances.length);
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-meal-input"]').click());
   await page.waitForFunction(()=>window.AOPControlState.dictationTarget==='aop-meal-input',{timeout:8000});
-  await page.waitForFunction(n=>window.__voiceInstances.length>n,{},before);
-  await page.waitForFunction(()=>!!window.__voiceTest?.onresult);
+  await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('دو قاشق بستنی خوردم');
   await page.waitForFunction(()=>document.querySelector('#aop-meal-input').value.includes('بستنی'),{timeout:8000});
   await page.evaluate(()=>document.querySelector('.aop-dictation-button[aria-controls="aop-activity-text"]').click());
@@ -192,7 +257,9 @@ try {
   await page.waitForFunction(()=>document.querySelector('#aop-activity-text').value.includes('پیاده'),{timeout:8000});
   if(aiRequests)throw new Error('Voice interpretation made AI requests');
   if(errors.length)throw new Error('JavaScript error in voice browser test');
-  console.log('PASS — compound navigation, live vocabulary, aliases, write confirmation, single-tap dictation into the meal and activity fields, and no AI requests (mock speech).');
+  if(await page.evaluate(()=>window.__voiceTranscribeCount)<10)throw new Error('Local Whisper endpoint was not used for all voice segments');
+  if(await page.evaluate(()=>!!window.__voiceTest))throw new Error('Legacy browser SpeechRecognition mock was used');
+  console.log('PASS — local Whisper transcription, large centered subtitle modal, compound navigation, aliases, write confirmation, dictation and stop behavior.');
 } finally {
   await browser.close();
   await new Promise(r=>server.close(r));
