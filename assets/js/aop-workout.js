@@ -615,8 +615,7 @@
         }
       }
 
-      /* سرویس ابری فقط آخرین fallback است؛ برای فارسی هرگز جلوتر از Piper نیست. */
-      if (!ok && gen === this.gen) ok = await this.speakCloud(text, item, gen);
+      /* حریم خصوصی: متن گفتار به سرویس TTS ثالث فرستاده نمی‌شود؛ Piper محلی اولویت دارد. */
       if (!ok && gen === this.gen && !this.unavailableNotified) {
         this.unavailableNotified = true;
         try {
@@ -755,26 +754,10 @@
           URL.revokeObjectURL(url);
         }
       } catch (e) {
-        /* no secret or user text is logged; keep the cloud fallback available */
+        /* no secret or user text is logged; remote TTS fallback is disabled for privacy */
         this.localTtsFailureUntil = Date.now() + 15000;
         return false;
       }
-    }
-
-    async speakCloud(text, item, gen) {
-      const tl = item.lang === 'fa' ? 'fa' : 'en';
-      const q = encodeURIComponent(text);
-      const urls = [
-        `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=tw-ob`,
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&client=gtx`,
-      ];
-      for (let i = 0; i < urls.length; i += 1) {
-        if (gen !== this.gen) return false;
-        // eslint-disable-next-line no-await-in-loop
-        const ok = await this.playUrl(urls[i], item);
-        if (ok) return true;
-      }
-      return false;
     }
 
     playUrl(url, item) {
