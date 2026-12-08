@@ -99,7 +99,8 @@ try {
     return { hasTile: !!t, hasAiIcon: !!aiIcon };
   });
   ok(!tileState.hasTile, 'کاشی جداگانهٔ آرمان در دسترسی سریع وجود ندارد (دستور کاربر)');
-  ok(!tileState.hasAiIcon, 'آیکون دستیار آرمان در منوی ≡ نمایش داده نمی‌شود');
+  /* درخواست مالک ۲۰۲۶-۱۲: هستهٔ AI در فهرست ≡ آیکون دارد؛ قبلاً عمداً بی‌آیکون بود. */
+  ok(tileState.hasAiIcon, 'آیکون هستهٔ AI در منوی ≡ نمایش داده می‌شود');
   // ── شبیه‌سازی fetch برای مسیرهای ARMAN ──
   await page.evaluate(() => {
     window.__armanCalls = [];

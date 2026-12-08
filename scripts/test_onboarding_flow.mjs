@@ -230,15 +230,27 @@ try {
     assert.equal(optionalProgress.max, '13', 'optional questions extend the route without an estimate page');
     assert.equal(optionalProgress.now, '7');
     await page.click('#btnSkip');
-    await waitScreen(page, 'done');
-    const preVideo = await page.evaluate(() => ({
-      name: document.querySelector('#fName')?.value || '',
-      phoneField: !!document.querySelector('#phoneIn'),
+    /* سیاست فعلی: رد کردن اختیاری‌ها نباید صفحهٔ حساب (الزامی) را دور بزند. */
+    await waitScreen(page, 'name');
+    const accountGate = await page.evaluate(() => ({
+      nameField: !!document.querySelector('#fName'),
+      phoneType: document.querySelector('#fPhone')?.type || '',
       hasResult: !!document.querySelector('[data-screen="result"]'),
       onboarding: JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'),
     }));
-    assert.equal(preVideo.name, '', 'optional name remains blank unless entered');
-    assert.equal(preVideo.phoneField, false);
+    assert.equal(accountGate.nameField, true, 'the account screen asks for a name');
+    assert.equal(accountGate.phoneType, 'tel', 'the account screen asks for a phone');
+    assert.equal(accountGate.hasResult, false);
+    assert.equal(accountGate.onboarding?.goal, 'maintain');
+    assert.equal(accountGate.onboarding?.optionalStarted, false, 'skipping optional setup clears its route flag');
+    await page.fill('#fName', 'سارا');
+    await page.fill('#fPhone', '09123456789');
+    await page.click('#btnFinishOnboarding');
+    await waitScreen(page, 'done');
+    const preVideo = await page.evaluate(() => ({
+      hasResult: !!document.querySelector('[data-screen="result"]'),
+      onboarding: JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'),
+    }));
     assert.equal(preVideo.hasResult, false);
     assert.equal(preVideo.onboarding?.goal, 'maintain');
     assert.equal(preVideo.onboarding?.optionalStarted, false, 'skipping optional setup clears its route flag');
@@ -281,11 +293,13 @@ try {
     }
     await waitScreen(page, 'name');
     await page.fill('#fName', 'مینا');
+    /* سیاست «ورود فقط با حساب»: شمارهٔ موبایل هم در صفحهٔ حساب الزامی است. */
+    assert.equal(await page.locator('#fPhone').count(), 1, 'the account screen has a phone field');
+    await page.fill('#fPhone', '09123456789');
     const pending = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'));
     assert.equal(pending?.firstName, 'مینا');
     assert.equal(pending?.diet, 'keto');
     assert.equal(pending?.optionalStarted, true);
-    assert.equal(await page.locator('#phoneIn').count(), 0);
 
     await page.click('#btnFinishOnboarding');
     await finishVideo(page, { seekToEnd: true });

@@ -46,10 +46,19 @@ jobs:
           python-version: '3.11'
 
       # بند ۱۶ گزارش QA: قبلاً فقط deploy می‌شد و ux.py / تست‌ها اصلاً اجرا نمی‌شدند.
+      # لاگ اکشن‌ها در این ریپو قابل دانلود نیست (EOF روی Azure blob)؛ پس شکست
+      # هر دستور باید به‌صورت annotation همراه خروجی‌اش گزارش شود.
       - name: UX lint (ux.py check)
         run: |
-          python3 scripts/ux.py check
-          python3 scripts/update_voice_inventory.py --check
+          echo "node=$(node --version) python=$(python3 --version)"
+          rc=0
+          python3 scripts/ux.py check 2>&1 | tee /tmp/ux-check.log || rc=1
+          grep '^FAIL' /tmp/ux-check.log | sed 's|^|::error::|' || true
+          grep '^CHECK' /tmp/ux-check.log || true
+          python3 scripts/update_voice_inventory.py --check \
+            2>&1 | tee /tmp/inv-check.log || rc=1
+          grep stale /tmp/inv-check.log | sed 's|^|::error::|' || true
+          exit $rc
 
       # Blocks a release if a CSP hash goes stale, an external script/iframe is
       # added, a pop-up/redirect primitive appears, or a nav flow stops being
