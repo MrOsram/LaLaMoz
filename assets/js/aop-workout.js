@@ -622,7 +622,7 @@
         try {
           if (typeof notify === 'function') notify(
             item.lang === 'fa'
-              ? 'موتور محلی فارسی و صدای دستگاه در دسترس نبود؛ متن روی صفحه می‌ماند.'
+              ? 'صدای فارسی دستگاه و موتور محلی در دسترس نبود؛ متن روی صفحه می‌ماند.'
               : 'Audio could not be played. Check the device voice or network.',
             'err'
           );
