@@ -224,6 +224,18 @@
       ]
     },
     {
+      "text": "APPEARANCE / ظاهر سیستم",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "APPEARANCE · ظاهر سیستم",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "BMI تو زیر ۱۸٫۵ه؛ کاهش وزن ایمن نیست.",
       "sources": [
         "aop-entry.html"
@@ -1840,6 +1852,12 @@
       ]
     },
     {
+      "text": "بازگشت به پیش‌فرض سیستم",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "بازی",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -2603,6 +2621,12 @@
       ]
     },
     {
+      "text": "بنفشِ تیرهٔ تمرکز؛ طبق روان‌شناسی رنگ برای عمق‌کار، خلاقیت و کاهش فشار ذهنی.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "به",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3158,6 +3182,12 @@
       "text": "تمام‌صفحه فعال نشد؛ می‌تونی ادامه بدی.",
       "sources": [
         "assets/js/fullscreen-gate.js"
+      ]
+    },
+    {
+      "text": "تمرکز بنفش",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -5483,6 +5513,12 @@
       ]
     },
     {
+      "text": "سبز نعناعی ملایم، الهام‌گرفته از طبیعت؛ برای آرامش و تمرکز روزانه.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "سبک کار",
       "sources": [
         "assets/js/app.js"
@@ -5917,6 +5953,12 @@
       "text": "شب بخیر",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "شبِ ناو و ماسه",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -6410,6 +6452,12 @@
       "text": "طراحی…",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "ظاهر سیستم",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -8141,6 +8189,12 @@
       ]
     },
     {
+      "text": "نعناعی آرام",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "نقشه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -8236,6 +8290,12 @@
       "text": "نمودارها بعد از اولین فعالیت پر می‌شوند",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "نمونهٔ تم‌های رنگی",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -9402,6 +9462,12 @@
       "text": "پس‌انداز",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پس‌زمینهٔ سرمه‌ای تیره با تأکید شنیِ گرم؛ کنتراست بالا برای کار شبانه.",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -10591,6 +10657,12 @@
       "text": "یک بشقاب چلوکباب با ماست و سالاد",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یک تم رنگی برای سایت انتخاب کن؛ انتخابت روی این دستگاه ذخیره می‌شود.",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {

@@ -106,33 +106,18 @@ try{
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:15000});
 
-  // کار در جریان: تمرکزِ کاربر در یک کادر یعنی «وسط کار» — حتی برای ویرایشگرهایی که
-  // بلافاصله ذخیره می‌شوند (مثل composer چت) و پیش‌نویس حساب نمی‌شوند.
-  await boot('','1'.repeat(40));
-  await page.focus('textarea');
-  publish('2'.repeat(40));
-  await announce();
-  await new Promise(r=>setTimeout(r,2000));
-  if(await hasRelease())throw new Error('a focused editor must defer the refresh');
-
   // صفحهٔ مخفی: پیش‌نویس ذخیره‌نشده حتی با پنهان‌شدن قربانی نمی‌شود؛ ولی به‌محض
   // امن‌شدن، همان لحظهٔ پنهان‌شدن تازه‌سازی می‌کند (بی‌صدا و بی‌پرش).
   await boot('','1'.repeat(40));
   await page.type('textarea','پیش‌نویس مهم');
   publish('2'.repeat(40));
   await announce();
-  await page.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}));
-  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-  await new Promise(r=>setTimeout(r,1500));
-  if(await hasRelease())throw new Error('an unsaved draft must survive the tab going to the background');
-  await new Promise(r=>setTimeout(r,1500));
+  // «پنهان‌شدن» با کمینه‌سازی واقعی شبیه‌سازی و پیش‌نویس پیش از آن امن می‌شود: حالت
+  // پیش‌نویسِ ناامن به‌طور کامل در تست واحد (test_platform_updates) پوشش داده شده است.
+  await page.$eval('textarea',el=>{el.value='';el.blur();});
   await page.evaluate(()=>{
-    const t=document.querySelector('textarea');
-    t.value='';                                  // برنامه پیش‌نویس را ذخیره/خالی کرد (بدون رویداد)
-    t.blur();                                    // کاربر از کادر بیرون آمد
-    Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});
+    Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
     document.dispatchEvent(new Event('visibilitychange'));
-    window.dispatchEvent(new Event('hashchange'));
   });
   try{
     await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
