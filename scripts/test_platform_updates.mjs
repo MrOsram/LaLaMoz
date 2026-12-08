@@ -19,7 +19,7 @@ function field({value='',editable=true,connected=true,hidden=false,msg=null,kind
 }
 const chatRow=(cls)=>({classList:{contains:c=>c===cls}});
 
-// Minimal element with the DOM behavior needed by the informational update notice.
+// Minimal fake DOM helpers; the silent updater must never create these elements.
 function makeEl(){
   const el={className:'',textContent:'',children:[],listeners:{},
     setAttribute(k,v){el[k]=v;},remove(){banner=null;},
@@ -135,11 +135,10 @@ assert(!h.banner,'the cooldown must be silent');
 h=await harness({attempt:JSON.stringify({v:latest,at:T-60000,n:1})});
 assert.equal(h.replacements.length,1,'after the cooldown the update retries by itself');
 assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,2);
-// سقف تلاش اولیه: فقط اعلان وضعیت، بدون دکمهٔ نصب/ردکردن؛ تلاش مجدد خودکار باقی است.
+// سقف تلاش اولیه: بدون اعلان؛ تلاش مجدد خودکار باقی است.
 h=await harness({attempt:JSON.stringify({v:latest,at:T-1000,n:3})});
 assert.equal(h.replacements.length,0);
-assert(!h.banner,'update deferral is silent');
-assert(!h.banner);
+assert(!h.banner,'automatic retry remains silent');
 h.advance(301000);h.tick();
 assert.equal(h.replacements.length,1,'retry proceeds automatically after the backoff');
 assert.equal(JSON.parse(h.storage.get('aop.update.attempt')).n,4,'automatic retries keep a monotonic guard');
