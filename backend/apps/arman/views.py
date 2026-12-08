@@ -278,27 +278,9 @@ def _handle_text(
                     f"تا {pending['expires_at'][:16].replace('T', ' ')} معتبر است."
                 )
             elif dispatched["status"] == "executed":
-                # فاز ۲: جمله‌بندی نتیجهٔ واقعی (در صورت شکست، خطای صادقانه، بدون ادعا)
-                try:
-                    outcome_raw = brain.complete(
-                        context.outcome_system_prompt(),
-                        [
-                            {
-                                "role": "user",
-                                "content": "نتیجه: "
-                                + __import__("json").dumps(
-                                    {"summary": execution.summarize(action["name"], action["args"]), "result": dispatched["result"]},
-                                    ensure_ascii=False,
-                                )[:1500],
-                            }
-                        ],
-                        temperature=0.2,
-                    )
-                    outcome_parsed = brain.extract_json(outcome_raw)
-                    if isinstance(outcome_parsed.get("reply"), str) and outcome_parsed["reply"].strip():
-                        reply = outcome_parsed["reply"].strip()[:2000]
-                except (brain.BrainUnavailable, ValueError, KeyError):
-                    reply = f"{reply}\n\nانجام شد: {execution.summarize(action['name'], action['args'])}."
+                # نتیجه از سرور و پس از اجرای واقعی می‌آید؛ تماس دوم با مدل لازم نیست.
+                summary = execution.summarize(action["name"], action["args"])
+                reply = f"{reply}\n\nانجام شد: {summary}."
 
     assistant = _store(
         user,

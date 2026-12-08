@@ -16,7 +16,7 @@ from rest_framework.test import APITestCase
 from apps.appstate.models import Quest
 from apps.appstate import services as state_services
 
-from . import brain, permissions
+from . import brain, context, permissions
 from .speech import SpeechUnavailable
 from .models import ArmanAudit, ArmanMessage, ArmanPendingOp, ArmanSession
 from .tools import REGISTRY, ToolError, get_tool
@@ -44,6 +44,14 @@ def _brain_json(payload: dict):
     import json
 
     return json.dumps(payload, ensure_ascii=False)
+
+
+class ArmanContextPolicyTests(SimpleTestCase):
+    def test_persona_calibrates_uncertainty_without_hedging_known_facts(self):
+        prompt = context.system_prompt()
+        self.assertIn("اطلاعات کافی ندارم", prompt)
+        self.assertIn("احتمالاً", prompt)
+        self.assertIn("واقعیتِ مستند را روشن و مستقیم بگو", prompt)
 
 
 class ArmanBrainFailoverTests(SimpleTestCase):
@@ -192,17 +200,18 @@ class ArmanApiTests(APITestCase):
 
     @mock.patch("apps.arman.views.brain.complete")
     def test_action_create_quest_executes_for_real(self, m_complete):
-        m_complete.side_effect = [
-            _brain_json({"reply": "در حال ساخت...", "action": {"name": "quests.create", "args": {"title": "خواندن کتاب"}}, "ui_action": None}),
-            _brain_json({"reply": "مأموریت «خواندن کتاب» ساخته شد."}),
-        ]
+        m_complete.return_value = _brain_json(
+            {"reply": "در حال ساخت...", "action": {"name": "quests.create", "args": {"title": "خواندن کتاب"}}, "ui_action": None}
+        )
         resp = self.client.post(
             "/api/v1/arman/message/", {"text": "برایم مأموریت بساز: خواندن کتاب"}, format="json"
         )
         self.assertEqual(resp.status_code, 200, resp.content)
         data = resp.json()
         self.assertEqual(data["action"]["status"], "executed")
-        self.assertEqual(data["reply"], "مأموریت «خواندن کتاب» ساخته شد.")
+        self.assertIn("انجام شد", data["reply"])
+        self.assertIn("ایجاد مأموریت «خواندن کتاب»", data["reply"])
+        self.assertEqual(m_complete.call_count, 1)
         quest = Quest.objects.get(user=self.user)
         self.assertEqual(quest.payload["title"], "خواندن کتاب")
         self.assertTrue(

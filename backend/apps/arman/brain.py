@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 
 import httpx
 from django.conf import settings
@@ -46,7 +47,7 @@ def available() -> bool:
 def _client() -> httpx.Client:
     client = getattr(_local, "client", None)
     if client is None:
-        timeout = httpx.Timeout(float(getattr(settings, "ARMAN_LLM_TIMEOUT", 20)))
+        timeout = httpx.Timeout(float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18)))
         client = httpx.Client(timeout=timeout, follow_redirects=False)
         _local.client = client
     return client
@@ -111,8 +112,9 @@ def _attempt_limit(plan: list[tuple[str, str]]) -> int:
         return 0
     first_model = plan[0][1]
     key_count = sum(1 for _key, model in plan if model == first_model)
-    # پیش‌فرض: یک دور کامل کلیدها، با حداقل چهار تلاش برای نصب‌های کم‌کلید.
-    return min(max(key_count, 4), 9)
+    # پیش‌فرض چت: حداکثر چهار تلاش؛ ترتیب استخر در درخواست بعدی می‌چرخد تا
+    # کلیدهای بعدی هم در پیام‌های بعدی فرصت آزموده‌شدن داشته باشند.
+    return min(max(key_count, 1), 4)
 
 
 def complete(system: str, messages: list[dict], *, temperature: float = 0.35) -> str:
@@ -127,6 +129,9 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
         "temperature": temperature,
         "max_tokens": int(getattr(settings, "ARMAN_LLM_MAX_TOKENS", 700) or 700),
     }
+    started = time.monotonic()
+    total_timeout = max(1.0, float(getattr(settings, "ARMAN_LLM_TOTAL_TIMEOUT", 24) or 24))
+    deadline = started + total_timeout
     plan = _plan()
     limit = _attempt_limit(plan)
     if not plan or limit <= 0:
@@ -137,13 +142,21 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
     attempts = 0
     last_status = 0
     while index < len(plan) and attempts < limit:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.05:
+            break
         key, model = plan[index]
         attempts += 1
+        request_timeout = min(
+            float(getattr(settings, "ARMAN_LLM_TIMEOUT", 18) or 18),
+            remaining,
+        )
         try:
             resp = client.post(
                 url,
                 json=dict(body_tpl, model=model),
                 headers={"Accept": "application/json", "Authorization": f"Bearer {key}"},
+                timeout=request_timeout,
             )
         except httpx.HTTPError as exc:
             last_status = 504 if isinstance(exc, httpx.TimeoutException) else 502
@@ -176,6 +189,11 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
                 continue
             if isinstance(content, str) and content.strip():
                 pool.reward(key)
+                elapsed_ms = int((time.monotonic() - started) * 1000)
+                logger.info(
+                    "arman brain completed (model=%s, attempts=%s, elapsed_ms=%s)",
+                    model, attempts, elapsed_ms,
+                )
                 return content
             logger.warning("arman brain returned an empty success payload")
             next_index = _next_same_model(plan, index)
@@ -209,7 +227,11 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
         logger.warning("arman brain unexpected status %s", resp.status_code)
         break
 
-    logger.warning("arman brain exhausted plan (last=%s, attempts=%s)", last_status, attempts)
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    logger.warning(
+        "arman brain exhausted plan (last=%s, attempts=%s, elapsed_ms=%s)",
+        last_status, attempts, elapsed_ms,
+    )
     raise BrainUnavailable("brain_unavailable")
 
 
