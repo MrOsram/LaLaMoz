@@ -11,8 +11,17 @@ admin.site.index_template = "admin/index.html"
 # This panel is intentionally read-only and limited to the account count.
 admin.site._registry.clear()
 
+# دکمهٔ «بروزرسانی از GitHub» — زیر همان پیشوند ادمین، فقط ابرکاربر (apps.core.admin_views).
+from apps.core.admin_views import admin_deploy_status, admin_deploy_trigger
+
+_admin_prefix = getattr(settings, "ADMIN_URL", "admin/").rstrip("/") + "/"
+
 urlpatterns = [
-    path(getattr(settings, "ADMIN_URL", "admin/"), admin.site.urls),
+    # مسیرهای دکمهٔ بروزرسانی باید پیش از admin.site.urls بیایند؛ وگرنه
+    # catch_all ادمین آن‌ها را می‌بلعد و 404 می‌دهد.
+    path(f"{_admin_prefix}deploy/trigger/", admin_deploy_trigger, name="admin-deploy-trigger"),
+    path(f"{_admin_prefix}deploy/status/", admin_deploy_status, name="admin-deploy-status"),
+    path(_admin_prefix, admin.site.urls),
     path("api/v1/", include("apps.core.urls")),
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.appstate.urls")),
