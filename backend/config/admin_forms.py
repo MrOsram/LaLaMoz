@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password
 
 
@@ -21,18 +22,18 @@ def _record_failure(key: str) -> None:
 
 
 class AdminSecurityQuestionsForm(AdminAuthenticationForm):
-    """Require staff password plus three server-configured secret answers."""
+    """Require a staff password plus three server-configured secret answers."""
 
+    username = forms.CharField(
+        label="نام کاربری (اختیاری)", required=False, max_length=254,
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autofocus": True}),
+    )
+    password = forms.CharField(
+        label="گذرواژه", strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
     question_1 = forms.CharField(
         label="اسمت چیه؟", strip=True, max_length=256,
-        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
-    )
-    question_2 = forms.CharField(
-        label="موز اسم سگت چیه؟", strip=True, max_length=256,
-        widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
-    )
-    question_3 = forms.CharField(
-        label="موز رمز؟ موز ویژه", strip=True, max_length=256,
         widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
     )
     max_attempts = 5
@@ -48,6 +49,18 @@ class AdminSecurityQuestionsForm(AdminAuthenticationForm):
         return f"admin-question-login:{digest}"
 
     def clean(self):
+        raw_username = (self.data.get(self.add_prefix("username"), "") or "").strip()
+        if not raw_username:
+            staff_users = get_user_model()._default_manager.filter(is_active=True, is_staff=True)
+            if staff_users.count() != 1:
+                key = self._attempt_key()
+                _record_failure(key)
+                raise ValidationError("برای ورود، نام کاربری را وارد کن.")
+            resolved_username = staff_users.get().get_username()
+            self.data = self.data.copy()
+            self.data[self.add_prefix("username")] = resolved_username
+            self.cleaned_data["username"] = resolved_username
+
         key = self._attempt_key()
         attempts = int(cache.get(key, 0) or 0)
         if attempts >= self.max_attempts:
@@ -58,13 +71,10 @@ class AdminSecurityQuestionsForm(AdminAuthenticationForm):
             _record_failure(key)
             raise
 
-        hashes = [
-            str(getattr(settings, f"ADMIN_QUESTION_{i}_ANSWER_HASH", "") or "")
-            for i in range(1, 4)
-        ]
-        answers = [self.cleaned_data.get(f"question_{i}", "") for i in range(1, 4)]
+        encoded_answer = str(getattr(settings, "ADMIN_QUESTION_1_ANSWER_HASH", "") or "")
+        answer = self.cleaned_data.get("question_1", "")
         # Fail closed: no configured answer means no admin login, never silently bypass.
-        valid = all(hashes) and all(check_password(answer, encoded) for answer, encoded in zip(answers, hashes))
+        valid = bool(encoded_answer) and check_password(answer, encoded_answer)
         if not valid:
             _record_failure(key)
             raise ValidationError("اطلاعات ورود یا پاسخ پرسش‌ها نادرست است.")

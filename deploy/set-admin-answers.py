@@ -23,8 +23,9 @@ setup()
 from django.contrib.auth.hashers import make_password  # noqa: E402
 
 ENV_FILE = Path(os.environ.get("AOP_ENV_FILE", "/opt/aop/shared/.env"))
-KEYS = [f"ADMIN_QUESTION_{n}_ANSWER_HASH" for n in range(1, 4)]
-QUESTIONS = ["اسمت چیه؟", "موز اسم سگت چیه؟", "موز رمز؟ موز ویژه"]
+KEY = "ADMIN_QUESTION_1_ANSWER_HASH"
+LEGACY_KEYS = {f"ADMIN_QUESTION_{n}_ANSWER_HASH" for n in (2, 3)}
+QUESTION = "اسمت چیه؟"
 
 
 def main() -> int:
@@ -35,26 +36,22 @@ def main() -> int:
         print(f"Environment file not found: {ENV_FILE}", file=sys.stderr)
         return 2
 
-    answers: list[str] = []
-    print("Use three DIFFERENT random answers (at least 20 characters each). Do not use real personal facts.")
-    for question in QUESTIONS:
-        while True:
-            first = getpass.getpass(f"{question} — secret answer: ").strip()
-            confirm = getpass.getpass("Repeat answer: ").strip()
-            if first != confirm:
-                print("Answers did not match; try again.")
-            elif len(first) < 20:
-                print("Use at least 20 characters.")
-            elif first in answers:
-                print("Each answer must be different.")
-            else:
-                answers.append(first)
-                break
+    print("Use a random answer of at least 20 characters; do not use a name or other personal fact.")
+    while True:
+        answer = getpass.getpass(f"{QUESTION} — secret answer: ").strip()
+        confirm = getpass.getpass("Repeat answer: ").strip()
+        if answer != confirm:
+            print("Answers did not match; try again.")
+        elif len(answer) < 20:
+            print("Use at least 20 characters.")
+        else:
+            break
 
-    new_values = {key: make_password(value) for key, value in zip(KEYS, answers)}
+    new_values = {KEY: make_password(answer)}
     st = ENV_FILE.stat()
     lines = ENV_FILE.read_text(encoding="utf-8").splitlines()
-    lines = [line for line in lines if not any(line.startswith(key + "=") for key in KEYS)]
+    all_keys = LEGACY_KEYS | {KEY}
+    lines = [line for line in lines if not any(line.startswith(key + "=") for key in all_keys)]
     lines.extend(f"{key}={value}" for key, value in new_values.items())
     payload = "\n".join(lines) + "\n"
 
