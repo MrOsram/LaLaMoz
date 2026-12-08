@@ -44,6 +44,8 @@ assert(chatTts.includes('speakVoiceReply:') && chatTts.includes('forceAudio: tru
 assert.match(voiceCss,/\.vc-panel\{[^}]*position:fixed;inset:0;margin:auto;[^}]*height:fit-content/,'voice modal must use centered intrinsic-size geometry');
 assert(voice.includes("if(forDictation)closeVoicePanel()"),'dictation launch must close the controller modal to keep input focus');
 assert(voice.includes('if(close&&!dictation)'),'subtitle must not steal focus during dictation');
+const voiceTargets=await readFile(new URL('assets/js/voice-targets.js',root),'utf8');
+assert(voiceTargets.includes("!e.closest('[hidden],[inert],#aop-voice-control,.vc-toast')"),'subtitle overlay must not replace the dictation scope');
 assert(voice.includes("!e.closest('#aop-voice-control')"),'active voice modal must not block voice commands');
 assert.match(voiceCss,/max-height:min\(82dvh,720px\)/);
 await assert.rejects(access(new URL('assets/js/voice-plan.js',root)),{code:'ENOENT'});
