@@ -143,6 +143,32 @@ class AiProxyTests(TestCase):
         self.assertEqual(_Upstream.last_path, "/v1/chat/completions")
         self.assertEqual(resp.json()["echo"], payload)
 
+    def test_configured_provider_is_primary_and_forces_server_model(self):
+        with self._settings(
+            AI_API_KEY="configured-provider-secret",
+            AI_BASE_URL=self.base,
+            AI_MODEL="puta",
+            AI_AUTH_SCHEME="bearer",
+            AI_UPSTREAM_KEYS=[],
+            AI_UPSTREAM_KEY="",
+        ):
+            resp = self.client.post(
+                "/api/v1/ai/chat/completions",
+                {
+                    "model": "client-selected-model",
+                    "messages": [{"role": "user", "content": "سلام"}],
+                },
+                format="json",
+            )
+
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(_Upstream.last_auth, "Bearer configured-provider-secret")
+        self.assertEqual(_Upstream.last_path, "/v1/chat/completions")
+        forwarded = json.loads(_Upstream.last_body)
+        self.assertEqual(forwarded["model"], "puta")
+        self.assertNotIn("configured-provider-secret", resp.content.decode("utf8", "replace"))
+        self.assertNotIn("Authorization", dict(resp.headers))
+
     def test_user_own_key_forwarded(self):
         with self._settings():
             resp = self.client.post(
