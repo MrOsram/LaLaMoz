@@ -20,19 +20,10 @@ from rest_framework.exceptions import ParseError
 from rest_framework.permissions import AllowAny
 from . import cache as ai_cache
 from . import ratelimit
+from apps.core.fa_policy import PERSIAN_LANGUAGE_POLICY, with_persian_policy
 from .keys import KEY_FAILURE_STATUSES, has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
-
-
-_PERSIAN_LANGUAGE_POLICY = (
-    "زبان پاسخ به کاربر به‌طور پیش‌فرض فارسی معیار (fa-IR) است، حتی اگر پیام کاربر "
-    "به زبان دیگری نوشته شده باشد. فقط وقتی خودِ کاربر صریحاً درخواست پاسخ به زبان "
-    "دیگری کرد، همان زبان را به کار ببر؛ صرفِ نوشتن پیام به انگلیسی یا آوردن واژهٔ "
-    "خارجی درخواست تغییر زبان نیست. ساختار JSON، قرارداد ابزارها و قالب خروجی "
-    "درخواستی را حفظ کن و متن طبیعیِ قابل‌نمایش به کاربر را فارسی بنویس، مگر آنکه "
-    "تغییر زبان صریحاً خواسته شده باشد."
-)
 
 
 def _secure_ai_base(value: str) -> str:
@@ -73,10 +64,10 @@ def _enforce_persian_language_policy(payload: dict) -> None:
         if isinstance(message, dict) and message.get("role") == "system":
             content = message.get("content")
             if isinstance(content, str):
-                message["content"] = (content.rstrip() + "\n\n" + _PERSIAN_LANGUAGE_POLICY).strip()
+                message["content"] = with_persian_policy(content)
                 return
             break
-    messages.insert(0, {"role": "system", "content": _PERSIAN_LANGUAGE_POLICY})
+    messages.insert(0, {"role": "system", "content": PERSIAN_LANGUAGE_POLICY})
 
 
 # چند مدلِ اول زنجیره در یک درخواست امتحان شود (پیش‌فرض بودجه: کلیدها × این عدد).

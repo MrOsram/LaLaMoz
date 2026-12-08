@@ -15,6 +15,17 @@ The **frontend** has no build step, no framework tooling, and no new runtime dep
 it stays Vanilla HTML/CSS/JS (the bundled React app inside `app.js` is untouched).
 The **backend** (`backend/`) is Django 5.2 + DRF + PostgreSQL, served by Gunicorn behind Nginx.
 Frontend connects via `assets/js/api-client.js`, `backend-sync.js`, `account-sync.js` (Session + CSRF).
+
+**Language rule (2026-12-08) — one policy, all surfaces.** Text replies, voice replies
+(spoken and written), dictation targets and AI-generated content are **Persian (fa-IR) by
+default**. Another language is used only when the user *explicitly* asks for the reply or the
+conversation in that language; the language of the incoming message, an English word, or a
+request to translate one phrase is **not** such a request. The single sources of truth are
+`assets/js/reply-lang.js` (client: `window.AopReplyLang` / `AopLang`) and
+`backend/apps/core/fa_policy.py` (server, injected into every proxied chat and the Arman
+persona). Do not re-declare a per-file language table or a language `<select>`; call the
+shared policy and keep the spoken language equal to the language of the reply text.
+Tests: `node scripts/test_reply_language.mjs` (+ `scripts/test_voice_local.mjs`).
 **Signing in requires an account** (2026-12-08): the dashboard shell asks for one through
 `assets/js/auth-ui.js` when `/api/v1/auth/me/` says there is no session (it stays inert until the
 session exists; a backend-less/static host is never locked). **Signup == onboarding**
