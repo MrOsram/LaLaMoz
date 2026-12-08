@@ -69,12 +69,14 @@ function runWarmup({ shell = 'main', connection, hidden = false, readyState = 'c
   const h = runWarmup();
   assert.deepEqual(h.calls, [], 'no fetch may happen before the page is idle');
   h.flush();
-  assert.equal(h.calls.length, 2, 'the video and the workout data are warmed once');
-  assert.ok(h.calls.some((u) => u.includes('VID_20261201_113305_613.mp4')), 'video warm-up missing');
-  assert.ok(h.calls.some((u) => /workout-core\.js\?v=\d+/.test(u)), 'workout core warm-up missing');
+  assert.equal(h.calls.length, 1, 'exactly one warm-up request: the workout data');
+  assert.ok(/workout-core\.js\?v=\d+/.test(h.calls[0]), 'workout core warm-up missing');
   /* idempotent: a second flush must not request anything again */
   h.flush();
-  assert.equal(h.calls.length, 2, 'warm-up must run once per document');
+  assert.equal(h.calls.length, 1, 'warm-up must run once per document');
+  /* The video is warmed by its own <video preload="auto">: fetching it here would
+     be a duplicate download, so this file must never mention it. */
+  assert.ok(!read('assets/js/aop-idle-warmup.js').includes('.mp4'), 'the idle warm-up must not re-fetch the video');
 }
 
 /* A metered or very slow connection must not spend the user's data. */
@@ -88,7 +90,7 @@ for (const connection of [{ saveData: true, effectiveType: '4g' }, { effectiveTy
 {
   const h = runWarmup({ connection: { saveData: false, effectiveType: '4g' } });
   h.flush();
-  assert.equal(h.calls.length, 2);
+  assert.equal(h.calls.length, 1);
 }
 
 /* The game has its own shell and its own service worker: warm nothing there. */
@@ -121,7 +123,7 @@ for (const connection of [{ saveData: true, effectiveType: '4g' }, { effectiveTy
   assert.ok(h.listeners.load && h.listeners.load.length === 1);
   h.listeners.load[0]();
   h.flush();
-  assert.equal(h.calls.length, 2);
+  assert.equal(h.calls.length, 1);
 }
 
 /* ───────────────────────── highlighter harness ───────────────────────── */

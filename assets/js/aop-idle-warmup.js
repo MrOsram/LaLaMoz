@@ -1,20 +1,21 @@
 /* LaLaMoz — idle warm-up (speed without changing behaviour or quality).
  *
- * Everything here runs in the browser's idle time, after the page is usable:
- *   1. The onboarding video is the last screen of the flow and used to start
- *      downloading only when it had to play. Warming it during the questions
- *      means the last tap plays instantly instead of buffering.
- *   2. The workout core dataset is fetched as a *response only* (a plain fetch
- *      that never executes), so the dashboard card and the workout screen read it
- *      from the HTTP cache instead of waiting on ~28 KB gzip of JSON.
+ * One job, in the browser's idle time and only on the app shell: warm the public
+ * workout dataset in the background, then leave both a parsed window.AopWorkoutData
+ * and a small JSON twin in localStorage behind. The dashboard's workout card and
+ * the workout screen read that instead of waiting on ~28 KB gzip of JSON.
+ *
+ * The onboarding video is not warmed here any more: its own <video preload="auto">
+ * already downloads it from the first paint, so a second fetch would only waste
+ * the user's data.
  *
  * Deliberate limits (no fake speed):
- *   — only when the connection is not saveData and not 2g/3g,
- *   — never in the background tab, never while the page is still loading,
- *   — one warm-up per document, and a failure is silently ignored.
+ *   — never on saveData or a 2g link, never in a background tab,
+ *   — one warm-up per document, and a failure is silently ignored,
+ *   — it joins the workout module's in-flight request instead of racing it, and
+ *     never trusts what it reads back (size-capped, parsed defensively).
  *
- * No state, storage key, storage schema or business logic is touched: this file
- * only issues cacheable GETs for files the flow already uses.
+ * No state, storage schema or business logic is touched.
  */
 (function () {
   'use strict';
@@ -32,8 +33,9 @@
     return /(^|-)2g$/.test(String(conn.effectiveType || '')); // very slow links only
   }
 
-  /* Only the app shell warms anything (the game has its own service worker and
-     its own cache policy; scaling it there would fight that). */
+  /* Only the app shell warms anything. The onboarding page's own <video
+     preload="auto"> already downloads its clip, and the game has its own service
+     worker and cache policy, so neither has anything to gain here. */
   var shell = doc.body && doc.body.getAttribute('data-aop-shell');
   if (shell !== 'main') return;
 
@@ -52,42 +54,70 @@
     }
   }
 
-  /* 1) Onboarding video, only on the onboarding page and only while the flow is
-        still ahead of the user (the "done" screen has not been entered yet). */
-  function warmOnboardingVideo() {
-    if (slow()) return;
-    var screen = doc.querySelector('section.screen[data-screen="done"]');
-    var video = doc.querySelector('#onboardingVideo');
-    if (!video || (screen && screen.classList.contains('active'))) return;
-    if (!once('video')) return;
+  /* Workout dataset (public, unauthenticated). Warm it in the background, then
+        leave two things behind: window.AopWorkoutData (so the workout module
+        renders its first frame without downloading again) and, best effort, a
+        local JSON twin that the long-lived router can read synchronously.
+
+        Only one request ever happens: if the workout module already started the
+        same fetch, this joins that promise instead of asking twice. */
+  var CORE_URL = './assets/data/workout-core.js?v=16';
+  var CORE_COPY_KEY = 'aop.workout-core.v1';
+  var CORE_COPY_MAX = 400 * 1024;
+
+  function mergeCoreData(raw) {
     try {
-      /* Same element, same source: this is the exact request the player will
-         make later, so it lands in the media cache instead of starting cold. */
-      var src = video.currentSrc || (video.querySelector('source') && video.querySelector('source').src) || '';
-      if (!src) return;
-      if (typeof w.fetch === 'function') {
-        w.fetch(src, { mode: 'cors', credentials: 'same-origin', cache: 'default' }).catch(function () {});
-      }
-    } catch (_) { /* warm-up is optional by definition */ }
+      if (!raw || typeof raw !== 'object' || !raw.exercises) return;
+      /* merge, never replace: the module may already have decorated these plans */
+      var target = w.AopWorkoutData || (w.AopWorkoutData = {});
+      Object.keys(raw).forEach(function (k) {
+        if (target[k] === undefined) target[k] = raw[k];
+      });
+    } catch (_) {}
   }
 
-  /* 2) Workout dataset: the app loads it through a <script> tag, so warm the exact
-        URL as a response. It is a public, unauthenticated dataset. */
+  function keepCoreCopy(raw) {
+    try {
+      var text = JSON.stringify(raw);
+      if (text.length <= CORE_COPY_MAX) w.localStorage.setItem(CORE_COPY_KEY, text);
+    } catch (_) { /* private mode / quota: the HTTP cache still serves the file */ }
+  }
+
   function warmWorkoutData() {
     if (slow()) return;
-    if (w.AopWorkoutData) return;           // already in memory
+    if (w.AopWorkoutData) { mergeCoreData(w.AopWorkoutData); return; }  // already in memory
     if (!once('workout')) return;
-    var url = './assets/data/workout-core.js?v=16';
     try {
       if (typeof w.fetch !== 'function') return;
-      w.fetch(url, { credentials: 'same-origin', cache: 'default' }).catch(function () {});
+      /* The workout module publishes its in-flight request: join it (and publish
+         it if this runs first) so the dataset is never requested twice. */
+      var shared = w.AopWorkoutCoreFetch;
+      var req;
+      if (shared && typeof shared.then === 'function') {
+        req = shared;
+      } else {
+        req = w.fetch(CORE_URL, { credentials: 'same-origin', cache: 'default' }).then(function (res) {
+          return res.ok ? res.text() : '';
+        });
+        w.AopWorkoutCoreFetch = req;
+      }
+      req.then(function (payload) {
+        if (!payload) return;
+        /* The shared promise already resolves to parsed+shaped data; a plain
+           response body arrives as text and is parsed here. */
+        var raw = typeof payload === 'string'
+          ? JSON.parse(String(payload).slice(String(payload).indexOf('{')).replace(/;\s*$/, ''))
+          : payload;
+        if (w.AopWorkoutData) { mergeCoreData(raw); return; }
+        w.AopWorkoutData = raw;
+        keepCoreCopy(raw);
+      }).catch(function () {});
     } catch (_) {}
   }
 
   function start() {
     idle(function () {
       if (doc.visibilityState === 'hidden') return;
-      if (/aop-entry\.html$/.test(location.pathname) || doc.querySelector('#onboardingVideo')) warmOnboardingVideo();
       warmWorkoutData();
     }, 3000);
   }

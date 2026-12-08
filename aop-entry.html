@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-qhHxxr4ZsZtupS3yiV0aJOWmRae8BWM3wBycTeJAaXI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-2bVMzMYSrNYE/nHiLwmgfZUIJ5B035WDl+6EUbkqzt0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-qhHxxr4ZsZtupS3yiV0aJOWmRae8BWM3wBycTeJAaXI=' 'sha256-ZgNjt336J7gcrJ2gczBo4TWHS6EUJRv0LrDcy6zdZBM=' 'sha256-K2V9dQEQ1BmWZVQ1jBRUoSIizYeOmtNlOm98SWzTJvk=' 'sha256-tVnqBvzPLCkV5CRkSmdAEXRZtzSrF4akWK0rIykbnRs=' 'sha256-NqPZ1kyapBBivjwMLHYB4faRsfvd8gfMHBQDKmzTiyM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -2305,7 +2305,7 @@ function warmWorkoutAnimations() {
   var work = window.AopWorkout && window.AopWorkout.warmWorkoutAnimations;
   if (!work) {
     var el = document.createElement("script");
-    el.src = "./assets/js/aop-workout.js?v=58";
+    el.src = "./assets/js/aop-workout.js?v=59";
     el.async = true;
     el.onload = function () {
       var fn = window.AopWorkout && window.AopWorkout.warmWorkoutAnimations;

@@ -482,17 +482,56 @@
   function shapeData(raw) {
     return { ...EMPTY_DATA, ...raw, plans: decoratePlans(raw.plans || {}) };
   }
+  /* One shared request per document: the idle warm-up, the dashboard card and the
+     workout screen all join this promise instead of each starting a fetch. It is
+     also published so the warm-up can wait for it instead of racing it, and the
+     synchronously-parsed data is kept for the router (see app.js). */
+  const CORE_URL = './assets/data/workout-core.js?v=16';
+  const CORE_COPY_KEY = 'aop.workout-core.v1';
+  const CORE_COPY_MAX = 400 * 1024;
+  let coreFetchPromise = null;
+  function publishCore(raw) {
+    try {
+      const text = JSON.stringify(raw);
+      if (text.length <= CORE_COPY_MAX) window.localStorage.setItem(CORE_COPY_KEY, text);
+    } catch (_) { /* private mode/quota: the HTTP cache still serves the file */ }
+  }
+  function startCoreFetch() {
+    const request = withTimeout(fetchChunk(CORE_URL, extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
+      .then((raw) => {
+        window.AopWorkoutData = raw;
+        publishCore(raw);
+        return shapeData(raw);
+      })
+      .catch(() => {
+        coreFetchPromise = null;   // a retry may try again; the script path is next
+        return loadWorkoutData();
+      });
+    coreFetchPromise = request;
+    /* hand the raw promise to the idle warm-up so it waits instead of fetching again */
+    try { window.AopWorkoutCoreFetch = request; } catch (_) {}
+    return request;
+  }
   function loadWorkoutDataImmediate() {
     if (window.AopWorkoutData && window.AopWorkoutData.exercises) return Promise.resolve(shapeData(window.AopWorkoutData));
     if (typeof fetch !== 'function') return loadWorkoutData();
-    return withTimeout(fetchChunk('./assets/data/workout-core.js?v=16', extractWorkoutData), DATA_TIMEOUT_MS, 'DATA_TIMEOUT')
-      .then((raw) => {
-        window.AopWorkoutData = raw;
-        return shapeData(raw);
-      })
-      .catch(() => loadWorkoutData());
+    return coreFetchPromise || startCoreFetch();
   }
 
+  /* The idle warm-up stores a parsed copy. Reading it is synchronous and local, so
+     a cold dashboard shows the workout card on the first frame while the network
+     request (if any) is still in flight. A bad/corrupt copy is ignored. */
+  function readCoreCopy() {
+    try {
+      if (window.AopWorkoutData && window.AopWorkoutData.exercises) return window.AopWorkoutData;
+      const copy = window.localStorage.getItem(CORE_COPY_KEY);
+      if (!copy || copy.length > CORE_COPY_MAX) return null;
+      const raw = JSON.parse(copy);
+      if (!raw || !raw.exercises || !raw.plans) return null;
+      window.AopWorkoutData = raw;
+      return raw;
+    } catch (_) { return null; }
+  }
   function loadWorkoutData(forceRetry) {
     if (forceRetry && !dataLoading) dataPromise = null;
     if (!dataPromise) {
@@ -563,9 +602,10 @@
   function useWorkoutData() {
     /* Already parsed (idle warm-up or a previous section visit): render on the
        first frame instead of flashing a loader. */
-    const [data, setData] = useState(() => (window.AopWorkoutData && window.AopWorkoutData.plans
-      ? shapeData(window.AopWorkoutData)
-      : null));
+    const [data, setData] = useState(() => {
+      const raw = (window.AopWorkoutData && window.AopWorkoutData.plans) ? window.AopWorkoutData : readCoreCopy();
+      return raw && raw.plans ? shapeData(raw) : null;
+    });
     const [retryNonce, setRetryNonce] = useState(0);
     useEffect(() => {
       let alive = true;
