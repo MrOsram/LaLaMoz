@@ -96,11 +96,18 @@
   }
 
   /* ── رهگیری نوشتن اپ (بدون تغییر app.js) ── */
+  function schedulePush() {
+    if (!st.active || !st.hydrated) return;
+    if (st.pushTimer) clearTimeout(st.pushTimer);
+    st.pushTimer = setTimeout(function () {
+      st.pushTimer = null;
+      push();
+    }, PUSH_DEBOUNCE);
+  }
   function markDirty() {
     if (!st.active || !st.hydrated) return;
     st.dirty = true;
-    if (st.pushTimer) clearTimeout(st.pushTimer);
-    st.pushTimer = setTimeout(function () { push(); }, PUSH_DEBOUNCE);
+    schedulePush();
   }
   function installInterceptor() {
     if (origSetItem) return;
@@ -170,13 +177,15 @@
       var res = await root.AOPApi.putState(st.baseRevision, data, opts);
       st.baseRevision = res.revision;
       st.lastHashes = current;
-      st.dirty = false;
+      st.dirty = !sameHashes(hashesOf(readLocal() || {}), current);
       st.lastSaved = res.updated_at || new Date().toISOString();
       st.lastError = null;
       emit('saved', { revision: res.revision, at: st.lastSaved });
+      if (st.dirty) schedulePush();
     } catch (err) {
       if (err.status === 409 && err.data && err.data.data) {
-        var merged = merge(err.data.data, data, st.lastHashes);
+        var latestLocal = readLocal() || data;
+        var merged = merge(err.data.data, latestLocal, st.lastHashes);
         var raw = JSON.stringify(merged);
         var old = null;
         try { old = storage().getItem(KEY); } catch (_) {}
@@ -187,9 +196,10 @@
           var res2 = await root.AOPApi.putState(st.baseRevision, merged, opts);
           st.baseRevision = res2.revision;
           st.lastHashes = hashesOf(merged);
-          st.dirty = false;
+          st.dirty = !sameHashes(hashesOf(readLocal() || {}), st.lastHashes);
           st.lastSaved = res2.updated_at || new Date().toISOString();
           emit('saved', { revision: res2.revision, at: st.lastSaved, merged: true });
+          if (st.dirty) schedulePush();
         } catch (e2) {
           st.lastError = e2;
           emit('error', e2);
@@ -199,7 +209,10 @@
         emit('auth-expired');
       } else if (err.status === 400 || err.status === 413) {
         st.lastError = err;
-        st.dirty = false; /* داده نامعتبر — تلاش بی‌فایده تکرار نمی‌شود */
+        /* اگر payload در حال ارسال با ویرایش تازه‌ای جایگزین شده، آن ویرایش را
+           به‌خاطر خطای payload قبلی بی‌صدا «ذخیره‌شده» علامت نزن. */
+        st.dirty = !sameHashes(hashesOf(readLocal() || {}), current);
+        if (st.dirty) schedulePush();
         emit('error', err);
       } else {
         st.lastError = err;
