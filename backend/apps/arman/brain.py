@@ -11,6 +11,7 @@ import logging
 import re
 import threading
 import time
+from urllib.parse import urlsplit
 
 import httpx
 from django.conf import settings
@@ -18,6 +19,25 @@ from django.conf import settings
 from apps.aiproxy.keys import default_model_chain, has_next_model, is_key_failure, pool
 
 logger = logging.getLogger(__name__)
+
+def _secure_ai_base(value: str) -> str:
+    """مقصد AI راه‌دور باید HTTPS باشد؛ HTTP فقط برای loopback محلی مجاز است."""
+    raw = str(value or "").strip().rstrip("/")
+    if not raw:
+        return ""
+    try:
+        parsed = urlsplit(raw)
+        if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            return ""
+        if parsed.scheme.lower() == "https":
+            return raw
+        if parsed.scheme.lower() == "http" and parsed.hostname.lower() in {"127.0.0.1", "localhost", "::1"}:
+            return raw
+    except ValueError:
+        return ""
+    return ""
+
+
 _local = threading.local()
 
 
@@ -40,7 +60,7 @@ def _keys() -> list[str]:
 def _configured_provider():
     """تنظیمات ارائه‌دهندهٔ OpenAI-compatible؛ هیچ مقداری از کلید لاگ نمی‌شود."""
     key = str(getattr(settings, "AI_API_KEY", "") or "").strip()
-    base = str(getattr(settings, "AI_BASE_URL", "") or "").rstrip("/")
+    base = _secure_ai_base(getattr(settings, "AI_BASE_URL", ""))
     model = str(getattr(settings, "AI_MODEL", "") or "").strip()
     scheme = str(getattr(settings, "AI_AUTH_SCHEME", "bearer") or "bearer").strip()
     if not (key and base and model):
@@ -57,7 +77,7 @@ def available() -> bool:
     if not getattr(settings, "AI_PROXY_ENABLED", False):
         return False
     legacy_available = bool(
-        _keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()
+        _keys() and _secure_ai_base(getattr(settings, "AI_UPSTREAM_BASE", ""))
     )
     return bool(_configured_provider() or legacy_available)
 
@@ -228,10 +248,10 @@ def complete(system: str, messages: list[dict], *, temperature: float = 0.35) ->
                 pool.release(provider_lease)
 
     # اگر هیچ مسیر قدیمی‌ای تنظیم نشده باشد، فقط پس از تلاش provider اصلی سراغ مدل محلی برو.
-    if not (_keys() and str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").strip()):
+    base = _secure_ai_base(getattr(settings, "AI_UPSTREAM_BASE", ""))
+    if not (_keys() and base):
         return _finish_or_local(system, messages, temperature=temperature)
 
-    base = str(getattr(settings, "AI_UPSTREAM_BASE", "") or "").rstrip("/")
     url = f"{base}/chat/completions"
     body_tpl = {
         "messages": [{"role": "system", "content": system}] + list(messages),
