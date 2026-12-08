@@ -14,7 +14,7 @@ assert(app.includes('requestedReplyVoiceLanguage(M)'));
 assert(fastChat.includes('همیشه فارسی پاسخ بده'));
 assert(fastChat.includes('صرفِ انگلیسی‌بودن پیام درخواست تغییر زبان نیست'));
 assert(voice.includes('Whisper محلی'));
-assert(voice.includes('role="dialog" aria-modal="false"'));
+assert(voice.includes('role="dialog" aria-modal="true"'));
 assert(voice.includes('vc-toast-transcript'));
 assert(voice.includes('به API هوش مصنوعی نیاز ندارند'));
 assert(stt.includes("'/api/v1/ai/transcribe/'"));
