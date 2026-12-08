@@ -324,3 +324,5 @@ test("دکمهٔ فرمان صوتی: کلید دوحالته بدون مودا�
   assert.doesNotMatch(body, /panel\.hidden\s*=\s*false/, "پنل نباید باز شود");
   assert.doesNotMatch(body, /consent\.hidden\s*=\s*false/, "مودال نباید باز شود");
 });
+
+// CI trigger for centered voice subtitle modal regression.
