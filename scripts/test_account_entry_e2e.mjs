@@ -67,10 +67,12 @@ try {
   await page.click('#activityGrid .opt[data-v="light"]'); await sleep(200);
   await next('#nextActivity');
   await page.click('#goalList .goal-card[data-goal="lose"]'); await sleep(200);
-  await next('#nextGoal');   // → pace
+  await next('#nextGoal');   // → required/optional choice
+  ok(await screenNow() === 'optional-gate', 'required/optional choice appears', await screenNow());
+  await page.click('#btnContinueOptional'); await sleep(350); // → pace
   await page.click('#paceList .pace-card'); await sleep(250);   // pick the pace (enables "next")
   await next('#nextPace');
-  await next('#nextTarget'); // → optional tail starts at diet
+  await next('#nextTarget'); // → optional lifestyle questions
   ok(await screenNow() === 'diet', 'optional tail starts at diet', await screenNow());
   await page.click('#btnSkip'); await sleep(600);    // diet's skip jumps to the account screen
   ok(await screenNow() === 'name', 'reached the account screen', await screenNow());
