@@ -711,7 +711,7 @@
 
       let csrf = '';
       try {
-        const match = String(document.cookie || '').match(/(?:^|;\\s*)csrftoken=([^;]+)/);
+        const match = String(document.cookie || '').match(/(?:^|;\s*)csrftoken=([^;]+)/);
         if (match) csrf = decodeURIComponent(match[1]);
       } catch (e) { /* fetch the CSRF token below */ }
 
