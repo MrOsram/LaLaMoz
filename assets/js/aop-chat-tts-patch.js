@@ -114,7 +114,11 @@
     window.AOP.TTS = {
       speak: (text, lang) => tts.say(text, { lang: lang || 'fa' }),
       /* Only voice-control invokes this after the user has explicitly turned on the mic. */
-      speakVoiceReply: (text, lang) => tts.say(text, { lang: lang || 'fa', forceAudio: true }),
+      speakVoiceReply: (text, lang) => {
+        // Voice conversation replies are immediate and must not queue behind stale chat audio.
+        tts.stop();
+        return tts.say(text, { lang: lang || 'fa', forceAudio: true });
+      },
       pause: () => tts.pause(),
       resume: () => tts.resume(),
       stop: () => tts.stop(),

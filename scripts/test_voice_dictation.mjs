@@ -23,8 +23,8 @@ assert.ok(begin.indexOf('dictation={el,scope}')<begin.indexOf("new CustomEvent('
   'دیکته باید پیش از روشن‌کردن میکروفون مسلح شود تا گفتارِ این فاصله فرمان سایت نشود');
 assert.ok(control.includes("if(forDictation)closeVoicePanel()"),
   'فعال‌سازی دیکته باید مودال کنترل باقیمانده را ببندد تا فوکوس ورودی حفظ شود');
-assert.ok(control.includes('if(close&&!dictation)'),
-  'زیرنویس هنگام دیکته نباید فوکوس کادر ورودی را بگیرد');
+assert.ok(!control.includes("$('.vc-toast-close').focus"),
+  'پاسخ غیرمودال نباید هنگام دیکته فوکوس کادر ورودی را بگیرد');
 assert.ok(begin.includes('endDictation(')&&/manualMode\?/.test(begin),
   'اگر میکروفون/تشخیص گفتار در دسترس نبود، دیکته باید با پیام روشن تمام شود');
 console.log('voice dictation insertion, numbers, sensitive fields, and single-tap start: OK');
