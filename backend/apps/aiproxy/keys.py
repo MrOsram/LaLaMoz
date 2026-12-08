@@ -127,6 +127,21 @@ class KeyPool:
         except Exception:  # noqa: BLE001
             logger.exception("AI key pool: concurrency reservation release failed")
 
+    def renew(self, token: str | None, *, lease_seconds: float = 40.0) -> bool:
+        """تمدید رزرو حین SSE؛ اگر رزرو از دست رفته باشد جریان باید بسته شود."""
+        if not token:
+            return False
+        try:
+            from .models import AiKeyLease
+
+            updated = AiKeyLease.objects.filter(token=token).update(
+                expires_at=time.time() + max(5.0, float(lease_seconds))
+            )
+            return updated == 1
+        except Exception:  # noqa: BLE001
+            logger.exception("AI key pool: concurrency reservation renewal failed")
+            return False
+
     def available(self, keys: list[str], *, sync: bool = True) -> list[str]:
         """کلیدهای گرم. پیش‌فرض هم‌ترازی با وضعیت مشترک دارد تا worker دیگر
         کلیدِ سردشده در این پروسه را «گرم» نبیند."""
