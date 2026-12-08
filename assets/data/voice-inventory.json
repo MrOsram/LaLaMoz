@@ -8797,6 +8797,12 @@
       ]
     },
     {
+      "text": "ویدئوی اولین لیوان آب",
+      "sources": [
+        "assets/js/quest-reward.js"
+      ]
+    },
+    {
       "text": "ویدئوی پاداش تکمیل دو مأموریت؛ خروج با Escape",
       "sources": [
         "assets/js/quest-reward.js"

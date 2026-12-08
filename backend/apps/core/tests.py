@@ -46,6 +46,12 @@ class FrontendServeTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("javascript", resp["Content-Type"])
 
+    def test_water_video_served(self):
+        (Path(self.tmp.name) / "WATER.mp4").write_bytes(b"\x00\x00\x00\x18ftypmp42")
+        resp = self.client.get("/WATER.mp4")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("video/mp4", resp["Content-Type"])
+
     def test_sensitive_paths_blocked(self):
         for path in ("/secret.md", "/backend/.env", "/backend/config/settings/base.py",
                      "/assets/../secret.md", "/.git/config", "/docs/backend/api.md"):
