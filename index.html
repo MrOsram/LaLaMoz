@@ -32,14 +32,22 @@
     <title>LaLaMoz — همراه تو</title>
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/icon-192.png?v=17" />
     <link rel="icon" type="image/png" sizes="512x512" href="./assets/images/icon-512.png?v=17" />
+    <link rel="stylesheet" href="./assets/css/skeleton.css?v=1" />
     <link rel="stylesheet" href="./assets/css/start-choice.css?v=16" />
 
-    <style>.aop-boot{position:fixed;inset:0;display:grid;place-items:center;background:#05070e;color:#e6f1ff;font-family:Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;font-size:13px;letter-spacing:.02em}
-    .aop-boot-slow{display:none;color:#8aa0bf;font-size:12px;margin-top:8px;text-align:center;line-height:1.9}
-    .aop-boot-slow a{color:#3be8ff}
+    <style>/* Boot card sits on top of the skeleton, not over a black plate: the skeleton is
+       the loading language, the card is the recoverable status line. */
+    /* Tones come from the APPEARANCE tokens (fallbacks keep the dark shell if the
+       theme engine has not painted yet), so the chip is readable on every theme. */
+    .aop-boot{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;padding-inline:16px;color:var(--t-ink,#e6f1ff);font-family:Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;font-size:13px;letter-spacing:.02em;pointer-events:none;z-index:60}
+    .aop-boot>div{display:grid;place-items:center;gap:6px;padding:10px 16px;border:1px solid var(--t-line2,#566c8f);border-radius:999px;background:var(--t-s1,#0a0f1b);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:center}
+    .aop-boot-fast{color:var(--t-ink,#e6f1ff)}
+    .aop-boot-slow{display:none;color:var(--t-mute,#a8b6ca);font-size:12px;margin-top:8px;text-align:center;line-height:1.9}
+    .aop-boot-slow a{color:var(--accent,#3be8ff);pointer-events:auto}
+    .aop-boot.is-waiting>div{border-radius:14px;padding:14px 16px}
     .aop-boot.is-waiting .aop-boot-fast{display:none}
     .aop-boot.is-waiting .aop-boot-slow{display:block}
-    html,body{margin:0;background:#05070e;color:#e6f1ff}</style>
+    html,body{margin:0;background:var(--t-s0,#05070e);color:var(--t-ink,#e6f1ff)}</style>
 
     <!-- Keep blocking: the fullscreen gate must exist before the app shell starts. -->
     <script src="./assets/js/fullscreen-gate.js?v=26"></script>
@@ -87,14 +95,16 @@
     <link rel="stylesheet" href="./assets/css/app.css?v=97" />
     <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
     <script src="./assets/js/site-polish.js?v=1" defer></script>
+    <script src="./assets/js/skeleton.js?v=1" defer></script>
+
     <link rel="stylesheet" href="./assets/css/responsive-ux.css?v=22" />
     <link rel="stylesheet" href="./assets/css/workout.css?v=47" />
     <link rel="stylesheet" href="./assets/css/voice-control.css?v=16" />
     <link rel="stylesheet" href="./assets/css/commitment.css?v=5" />
 <link rel="stylesheet" href="./assets/css/arman.css?v=1" />
 
-    <link rel="preload" as="script" href="./assets/js/app.js?v=96" fetchpriority="high" />
-    <link rel="preload" as="script" href="./assets/js/aop-workout.js?v=62" />
+    <link rel="preload" as="script" href="./assets/js/app.js?v=97" fetchpriority="high" />
+    <link rel="preload" as="script" href="./assets/js/aop-workout.js?v=63" />
     <link rel="modulepreload" href="./assets/js/voice-control.js?v=36" />
     <link rel="modulepreload" href="./assets/js/voice-converse.js?v=1" />
     <link rel="modulepreload" href="./assets/js/voice-stt.js?v=2" />
@@ -117,11 +127,11 @@
     <script src="./assets/js/backend-sync.js?v=9" defer></script>
     <script src="./assets/js/account-sync.js?v=4" defer></script>
     <script src="./assets/js/appearance-gate.js?v=1" defer></script>
-    <script src="./assets/js/app.js?v=96" defer fetchpriority="high"></script>
+    <script src="./assets/js/app.js?v=97" defer fetchpriority="high"></script>
     <script src="./assets/js/dialog-accessibility.js?v=16" defer></script>
-    <script src="./assets/js/aop-workout.js?v=62" defer></script>
+    <script src="./assets/js/aop-workout.js?v=63" defer></script>
     <script src="./assets/js/arman.js?v=6" defer></script>
-    <script src="./assets/js/auth-ui.js?v=4" defer></script>
+    <script src="./assets/js/auth-ui.js?v=5" defer></script>
     <script type="module" src="./assets/js/voice-control.js?v=36"></script>
     <script type="module" src="./assets/js/voice-converse.js?v=1"></script>
     <script id="aop-chat-fx" src="./assets/js/chat-copy.js?v=17" defer></script>
@@ -155,9 +165,86 @@
     <a class="aop-skip" href="#aop-main-content">رفتن به متن اصلی</a>
     <noscript><div class="aop-nojs">برای استفاده از LaLaMoz، جاوااسکریپت رو روشن کن.</div></noscript>
     <div id="aop-main" tabindex="-1">
-      <div id="root"><div class="aop-boot" id="aop-boot" role="status" aria-live="polite">
+      <div id="root">
+        <!-- Skeleton Loading: a static stand-in of the dashboard shell (header buttons +
+             main cards) at the measured geometry (390×844 / 1280×800 renders). It is
+             aria-hidden, so the status card below it stays outside; both are children
+             of #root, so React's mount replaces both and a slow bundle still explains
+             itself and keeps its recovery links. Presentation only — no storage, no
+             state, no focus target. -->
+        <div class="aop-skel" id="aop-skeleton" aria-hidden="true">
+          <div class="aop-skel-header">
+            <div class="aop-skel-greet">
+              <span class="aop-sk aop-sk--line" style="width:72px;max-width:72px"></span>
+              <span class="aop-sk aop-sk--line" style="width:160px;max-width:160px"></span>
+              <span class="aop-sk aop-sk--line is-60" style="max-width:180px"></span>
+            </div>
+            <div class="aop-skel-controls">
+              <span class="aop-sk aop-sk--stat" data-skel-stat></span>
+              <span class="aop-sk aop-sk--stat" data-skel-stat></span>
+              <span class="aop-sk aop-sk--voice"></span>
+              <span class="aop-sk aop-sk--chat"></span>
+              <span class="aop-sk aop-sk--menu"></span>
+            </div>
+            <div class="aop-skel-brand">
+              <span class="aop-sk aop-sk--icon"></span>
+              <span class="aop-sk aop-sk--line is-40"></span>
+            </div>
+          </div>
+          <div class="aop-skel-wrap">
+            <div class="aop-skel-home">
+              <div class="aop-skel-card aop-skel-hero">
+                <div class="aop-skel-hero-row">
+                  <div class="aop-skel-hero-copy">
+                    <span class="aop-sk aop-sk--line is-40" style="max-width:150px"></span>
+                    <span class="aop-sk aop-sk--title"></span>
+                    <span class="aop-sk aop-sk--line is-80"></span>
+                  </div>
+                  <div class="aop-skel-kpis">
+                    <div class="aop-skel-kpi"><span class="aop-sk aop-sk--line is-60"></span><span class="aop-sk aop-sk--line is-40"></span></div>
+                    <div class="aop-skel-kpi"><span class="aop-sk aop-sk--line is-60"></span><span class="aop-sk aop-sk--line is-40"></span></div>
+                    <div class="aop-skel-kpi"><span class="aop-sk aop-sk--line is-60"></span><span class="aop-sk aop-sk--line is-40"></span></div>
+                  </div>
+                </div>
+                <div class="aop-skel-actions">
+                  <span class="aop-sk aop-sk--btn"></span>
+                  <span class="aop-sk aop-sk--btn"></span>
+                  <span class="aop-sk aop-sk--btn"></span>
+                </div>
+              </div>
+              <div class="aop-skel-card">
+                <span class="aop-sk aop-sk--line is-40"></span>
+                <div class="aop-skel-checkin-grid">
+                  <div class="aop-skel-tile"><span class="aop-sk aop-sk--icon"></span><span class="aop-skel-tile-copy"><span class="aop-sk aop-sk--line is-80"></span><span class="aop-sk aop-sk--line is-60"></span></span></div>
+                  <div class="aop-skel-tile"><span class="aop-sk aop-sk--icon"></span><span class="aop-skel-tile-copy"><span class="aop-sk aop-sk--line is-80"></span><span class="aop-sk aop-sk--line is-60"></span></span></div>
+                  <div class="aop-skel-tile"><span class="aop-sk aop-sk--icon"></span><span class="aop-skel-tile-copy"><span class="aop-sk aop-sk--line is-80"></span><span class="aop-sk aop-sk--line is-60"></span></span></div>
+                </div>
+              </div>
+              <div class="aop-skel-columns">
+                <div class="aop-skel-card">
+                  <span class="aop-sk aop-sk--line is-40"></span>
+                  <div class="aop-skel-list">
+                    <div class="aop-skel-row"><span class="aop-sk aop-sk--circle"></span><span class="aop-skel-row-copy"><span class="aop-sk aop-sk--line is-80"></span><span class="aop-sk aop-sk--line is-40"></span></span></div>
+                    <div class="aop-skel-row"><span class="aop-sk aop-sk--circle"></span><span class="aop-skel-row-copy"><span class="aop-sk aop-sk--line is-60"></span><span class="aop-sk aop-sk--line is-40"></span></span></div>
+                    <div class="aop-skel-row"><span class="aop-sk aop-sk--circle"></span><span class="aop-skel-row-copy"><span class="aop-sk aop-sk--line is-80"></span><span class="aop-sk aop-sk--line is-40"></span></span></div>
+                  </div>
+                </div>
+                <div class="aop-skel-card">
+                  <span class="aop-sk aop-sk--line is-40"></span>
+                  <span class="aop-sk aop-sk--line is-80"></span>
+                  <span class="aop-sk aop-sk--line is-60"></span>
+                  <span class="aop-sk aop-sk--line is-40"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- The status card is a *sibling* of the skeleton on purpose: the skeleton is
+             aria-hidden, and a live region inside it would never be announced. -->
+        <div class="aop-boot" id="aop-boot" role="status" aria-live="polite">
           <div><div class="aop-boot-fast">در حال آماده‌سازی…</div><div class="aop-boot-slow" aria-hidden="true">بارگذاری طول کشیده. اگر صفحه باز نشد، <a href="./index.html">تلاش دوباره</a> یا <a href="./aop-entry.html?fresh=1">راه‌اندازی دوباره</a> رو انتخاب کن.</div></div>
-        </div></div>
+        </div>
+      </div>
     </div>
     <script>
       /* If the bundle has not painted after 10s, say so instead of leaving a black screen. */

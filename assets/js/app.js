@@ -1577,7 +1577,7 @@ function AopMagicBoxHost(){
   var st=xe.useState(null),mods=st[0],setMods=st[1],err=xe.useState(""),errText=err[0],setErr=err[1];
   xe.useEffect(function(){var alive=true;AopMagicBoxLoaded().then(function(m){if(alive)setMods(m)},function(){if(alive)setErr("LOAD")});return function(){alive=false}},[]);
   if(errText)return AopH("div",{className:"aop-magic-error",role:"alert"},"جعبهٔ جادویی باز نشد؛ صفحه رو دوباره بارگذاری کن.");
-  if(!mods)return AopH("div",{className:"aop-magic-loading",role:"status"},"باز کردن جعبهٔ جادویی…");
+  if(!mods){var SK=window.AOP&&window.AOP.Skeleton;return SK&&SK.html?AopH("div",{className:"aop-magic-loading",role:"status","aria-live":"polite",dangerouslySetInnerHTML:{__html:SK.html("magicbox")}}):AopH("div",{className:"aop-magic-loading",role:"status"},"باز کردن جعبهٔ جادویی…")}
   return AopH(mods.view.AopMagicBoxView,{AopH:AopH,React:xe,G:G,Z:Z,A:A,bt:bt,toast:z,engine:mods.engine,aiCall:N1,aiReady:typeof ma==="function"&&ma(),E:AopAiParseJson});
 }
 /* مسیر تمام‌صفحهٔ جعبهٔ جادویی — جایگزین مودال قبلی.
