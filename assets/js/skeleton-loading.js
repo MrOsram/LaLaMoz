@@ -6,15 +6,29 @@
 (function () {
   "use strict";
   var root = document.documentElement;
-  var MIN_MS = 650;      // کمترین مدت نمایش اسکلت اولیه
+  var MIN_MS = 0;       // بدون حداقل زمان ساختگی: به محض آماده شدن اپ، محتوا نشان داده می‌شود
   var MAX_MS = 9000;     // سقف ایمنی: اگر اپ دیر بالا آمد، اسکلت برداشته شود
-  var PULSE_MS = 600;    // مدت اسکلت کارت‌ها بعد از جابه‌جایی صفحه
+  var PULSE_MS = 450;    // مدت اسکلت کارت‌ها بعد از جابه‌جایی صفحه
+  var FADE_MS = 180;     // مدت محو شدن لایهٔ اسکلت هنگام نمایش محتوا
   var started = Date.now();
   var booted = false;
   var pulseTimer = 0;
 
   function add(cls) { root.classList.add(cls); }
   function remove(cls) { root.classList.remove(cls); }
+
+  /* پایان: اول اسکلت (فقط لایهٔ شیمر) محو می‌شود، بعد کلاس‌ها برداشته می‌شوند */
+  function fadeOut(cls) {
+    if (!root.classList.contains(cls)) return;
+    remove(cls);
+    add("aop-skel-exit");
+    setTimeout(function () {
+      if (!root.classList.contains("aop-skel-on") && !root.classList.contains("aop-skel-cards")) {
+        remove("aop-skel-exit");
+        root.removeAttribute("aria-busy");
+      }
+    }, FADE_MS + 20);
+  }
 
   function appMounted() {
     var r = document.getElementById("root");
@@ -25,17 +39,18 @@
     if (booted) return;
     booted = true;
     var wait = Math.max(0, MIN_MS - (Date.now() - started));
-    setTimeout(function () { remove("aop-skel-on"); }, wait);
+    setTimeout(function () { fadeOut("aop-skel-on"); }, wait);
   }
 
   function pulseCards() {
     add("aop-skel-cards");
     clearTimeout(pulseTimer);
-    pulseTimer = setTimeout(function () { remove("aop-skel-cards"); }, PULSE_MS);
+    pulseTimer = setTimeout(function () { fadeOut("aop-skel-cards"); }, PULSE_MS);
   }
 
   add("aop-skel-on");
-  setTimeout(function () { remove("aop-skel-on"); remove("aop-skel-cards"); }, MAX_MS);
+  root.setAttribute("aria-busy", "true");   // بیان وضعیت «در حال بارگذاری» برای فناوری‌های کمکی
+  setTimeout(function () { remove("aop-skel-on"); remove("aop-skel-cards"); root.removeAttribute("aria-busy"); }, MAX_MS);
 
   function watch() {
     var root2 = document.getElementById("root");

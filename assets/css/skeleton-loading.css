@@ -1,15 +1,25 @@
-/* Skeleton loading — کارت‌های صفحه‌های اصلی و دکمه‌های هدر (فقط UI؛ کلاس‌ها از skeleton-loading.js) */
+/* Skeleton loading — کارت‌های صفحه‌های اصلی و دکمه‌های هدر (فقط UI؛ کلاس‌ها از skeleton-loading.js)
+   اصول: یک نور یکنواخت که از چپ به راست می‌گذرد (linear)، لبه‌های نرم بدون خط تیز،
+   دورهٔ ~۲ ثانیه، کنتراست پایین، و محو ۱۸۰ms هنگام نمایش محتوا.
+   شیمر روی لایهٔ پس‌زمینه است (نه ::after)، چون app.css برای کارت‌ها ::after را با content:none می‌بندد. */
+
+/* شدت لایهٔ اسکلت؛ ثبت‌شده تا بتوان آن را انیمیت (محو) کرد */
+@property --aop-skel-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 @keyframes aop-skel-sweep {
-  from { background-position: 150% 0, 0 0; }
-  to   { background-position: -150% 0, 0 0; }
+  from { background-position: 160% 0, 0 0; }
+  to   { background-position: -160% 0, 0 0; }
 }
 
 /* محتوا پنهان می‌شود، اما جای همان را نگه می‌دارد تا چیدمان نپرد */
 :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *),
 html.aop-skel-on #root header button:not([role="dialog"] *) {
-  position: relative;
   color: transparent !important;
-  border-color: rgba(120, 160, 200, 0.14) !important;
+  border-color: rgba(120, 160, 200, 0.12) !important;
   pointer-events: none;
 }
 :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *) *,
@@ -17,26 +27,32 @@ html.aop-skel-on #root header button:not([role="dialog"] *) * {
   visibility: hidden !important;
 }
 
-/* لایهٔ شیمر + زمینهٔ خاکستری */
-:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *)::after,
-html.aop-skel-on #root header button:not([role="dialog"] *)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  border-radius: inherit;
+/* لایهٔ شیمر (زمینهٔ خاکستری کم‌کنتراست + نور نرم با افت تدریجی) — در حالت خروج هم می‌ماند تا محو شود */
+:is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit) #root section.frame:not([role="dialog"] *),
+:is(html.aop-skel-on, html.aop-skel-exit) #root header button:not([role="dialog"] *) {
   background-image:
-    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(170, 210, 255, 0.10) 50%, rgba(255, 255, 255, 0) 70%),
-    linear-gradient(rgba(22, 34, 52, 0.72), rgba(22, 34, 52, 0.72));
-  background-size: 250% 100%, 100% 100%;
+    linear-gradient(100deg,
+      rgba(170, 210, 255, 0) 0%,
+      rgba(170, 210, 255, calc(0.06 * var(--aop-skel-a))) 45%,
+      rgba(170, 210, 255, calc(0.06 * var(--aop-skel-a))) 55%,
+      rgba(170, 210, 255, 0) 100%),
+    linear-gradient(rgba(22, 34, 52, calc(0.66 * var(--aop-skel-a))), rgba(22, 34, 52, calc(0.66 * var(--aop-skel-a))));
+  background-size: 300% 100%, 100% 100%;
   background-repeat: no-repeat;
-  animation: aop-skel-sweep 1.6s ease-in-out infinite;
+  animation: aop-skel-sweep 2.1s linear infinite;
+}
+
+/* خروج: شدت لایه از ۱ به ۰ در ۱۸۰ms محو می‌شود؛ محتوا همزمان زیرش ظاهر می‌شود */
+html.aop-skel-exit #root section.frame:not([role="dialog"] *),
+html.aop-skel-exit #root header button:not([role="dialog"] *) {
+  --aop-skel-a: 0;
+  animation: none;
+  transition: --aop-skel-a 180ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame::after,
-  html.aop-skel-on #root header button::after {
+  :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *),
+  html.aop-skel-on #root header button:not([role="dialog"] *) {
     animation: none;
   }
 }
