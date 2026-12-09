@@ -989,3 +989,14 @@
 - راستی‌آزمایی محلی (Chromium 158): ESM 49/49، backend 71، CJS 8/8،
   ux/audit/csp/a11y/css سبز. محدودیت: Chrome 131 خودِ runner گیت‌هاب اینجا
   در دسترس نیست؛ اولین اجرای CI پس از merge پاسخ نهایی است.
+- **CI قرمز روی `main` (پیش از این PR):** بعد از merge شدن #231 (اعلان
+  «نسخهٔ پیش‌انتشار») و #233، خودِ `main` هم قرمز است: قدم «Browser test —
+  magicbox route» و «Skillbox contracts + anonymous-AI E2E» (که همان
+  `test_voice_browser`/`site-e2e` را اجرا می‌کند) با puppeteer واقعی هم شکست
+  می‌خورند. بازتولید شد: `test_magicbox_route` روی `6aaa780` هم همان‌جا
+  تایم‌اوت می‌دهد، و `test_auth_ui` / `test_site_tour` / `test_compact_cards`
+  روی `main` هم می‌شکنند (`auth_ui` با `dialog[open]` جدید، `compact_cards` با
+  «320 home: empty quests too tall»). **کار باقی‌ماندهٔ جدا:** ترمیم آن سه تست
+  و منطق `aop-kb` در PR مستقل — در این PR فقط اعلان طوری اصلاح شد که
+  `?skip-entry` آن را کامل رد کند تا تست‌های مرورگری دیگر با مودال جدید
+  قفل نشوند.

@@ -679,6 +679,12 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   display: block;
   border-radius: 3px;
 }
+/* the miniature is a 46px-tall mock; when the box is taller (the horizontal
+   third card) the mock is centred instead of stuck to the top edge */
+.aop-appearance-preview.is-tall .ap-bar  { inset-block-start: calc(50% - 18px); }
+.aop-appearance-preview.is-tall .ap-card { inset-block-start: calc(50% - 7px); }
+.aop-appearance-preview.is-tall .ap-dot,
+.aop-appearance-preview.is-tall .ap-dot2 { inset-block-start: calc(50% + 11px); }
 .aop-appearance-preview .ap-bar   { inset-block-start: 5px; inset-inline: 5px; height: 7px; }
 .aop-appearance-preview .ap-card  { inset-block-start: 16px; inset-inline: 5px; height: 14px; }
 .aop-appearance-preview .ap-dot   { inset-block-start: 34px; inset-inline-start: 5px; width: 18px; height: 7px; }
@@ -711,10 +717,34 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 
 .aop-appearance-card-name { font-size: 12.5px; font-weight: 700; color: var(--t-ink); }
 .aop-appearance-card-desc { font-size: 11.5px; line-height: 1.7; color: var(--t-mute); }
-/* third card spans the row: same stacked anatomy as the other two (preview →
-   swatches → name → description) so all three read identically; only the
-   preview is taller because there is more room. */
-.aop-appearance-card:nth-child(3) .aop-appearance-preview { height: 62px; }
+
+/* Third card spans the row when the column is wide (the post-onboarding page,
+   or a wide Settings column) — but a half-empty full-width card reads like a
+   layout bug, so its anatomy turns horizontal: preview on one side, the
+   swatches + name + description on the other. */
+.aop-appearance-card:nth-child(3) {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 14px;
+}
+.aop-appearance-card:nth-child(3) .aop-appearance-preview {
+  grid-row: 1 / -1;
+  align-self: stretch;
+  height: auto;
+  min-height: 62px;
+}
+.aop-appearance-card:nth-child(3) .aop-appearance-swatches { align-self: end; }
+/* only when there is genuinely room for the two-column anatomy */
+@media (max-width: 560px) {
+  .aop-appearance-card:nth-child(3) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .aop-appearance-card:nth-child(3) .aop-appearance-preview { height: 62px; min-height: 0; }
+}
 
 .aop-appearance-reset {
   margin-top: 10px;
@@ -1052,6 +1082,17 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   min-width: 0;
 }
 .aop-custom-hex:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* phone: the role label must win the row, so the hex column gets a fixed,
+   just-wide-enough width and the type shrinks to fit «#2C352A».
+   app.css forces 16px on every input under `pointer: coarse` (to stop iOS
+   zoom-on-focus); that rule is `!important`, so this one has to be too. */
+@media (max-width: 430px) {
+  .aop-custom-hex {
+    font-size: 11px !important;
+    padding: 5px 3px !important;
+    letter-spacing: -.02em;
+  }
+}
 .aop-custom-mark {
   width: 14px;
   height: 14px;
@@ -1149,7 +1190,12 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 
 @media (max-width: 420px) {
   .aop-custom { padding: 11px; }
-  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 38px 80px 18px; gap: 6px; }
+  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 34px minmax(74px, 86px) 16px; gap: 6px; }
+  /* the row label must never be clipped: it wraps to a second line instead */
+  .aop-custom-label { font-size: 11.5px; line-height: 1.55; white-space: normal; }
+  /* the hex is monospace and centred; on a 360px phone it needs the whole
+     column, so shrink the type before the field clips «#2C352A» */
+  .aop-custom-hex { font-size: 11px; padding: 5px 4px; letter-spacing: -.01em; }
   .aop-custom-actions { flex-direction: column; align-items: stretch; }
   .aop-custom-apply, .aop-custom-reset { width: 100%; }
 }
@@ -1166,4 +1212,51 @@ html[data-theme="custom"] .aop-hero-bg { opacity: .26 !important; }
 html[data-theme="custom"] .frame {
   background: var(--t-s2) !important;
   border-color: var(--t-line);
+}
+
+/* ── post-onboarding entry animation (assets/js/appearance-gate.js) ─────────
+   Plays once, right after «ظاهر سیستم» hands over to the dashboard. Nothing
+   here is visible on a normal load: the rules only bite while body carries
+   .aop-enter / .aop-enter-play, which the script removes again. */
+
+/* a slim accent sweep along the top edge: unmistakably "we are entering",
+   without covering the dashboard that is already painting behind it */
+.aop-enter-sweep {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  z-index: 300;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--accent, #7cc7ee) 35%,
+    var(--accent, #7cc7ee) 65%,
+    transparent 100%);
+  transform-origin: 0 50%;
+  animation: aop-enter-sweep .9s cubic-bezier(.35,.7,.3,1) both;
+  box-shadow: 0 0 14px -2px var(--accent, #7cc7ee);
+}
+@keyframes aop-enter-sweep {
+  0% { transform: scaleX(0); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* the dashboard itself eases up out of the veil */
+body.aop-enter-play main,
+body.aop-enter-play header.sticky {
+  animation: aop-enter-rise .7s cubic-bezier(.22,.8,.28,1) .16s both;
+}
+@keyframes aop-enter-rise {
+  0% { opacity: 0; transform: translateY(12px) scale(.992); filter: blur(5px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+/* the very quiet variant for prefers-reduced-motion */
+body.aop-enter-quiet main { opacity: .01; transition: opacity .22s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aop-enter-sweep { animation: none; opacity: 0; }
+  body.aop-enter-play main,
+  body.aop-enter-play header.sticky { animation: none; }
 }

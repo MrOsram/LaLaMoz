@@ -180,6 +180,11 @@
     var guard = function () {
       if (!currentId()) return;
       var inline = document.documentElement.style.getPropertyValue("--accent").trim().toUpperCase();
+      /* app.js re-writes its own accent (#7CC7EE/#7CA8E8/#DFC184) on mount.
+         Preset palettes own --accent through `!important` CSS, so this guard
+         does NOT need to react to those values — and must not, because
+         re-applying on every mutation would loop. Only the legacy cyan is
+         treated as "the app wrote over us". */
       if (inline && inline !== "#3BE8FF") return;         /* someone else set it: leave it */
       if (!inline) return;
       applyTheme(currentId());
@@ -197,8 +202,8 @@
     return n;
   }
 
-  function buildPreview(t) {
-    var wrap = el("span", "aop-appearance-preview");
+  function buildPreview(t, tall) {
+    var wrap = el("span", "aop-appearance-preview" + (tall ? " is-tall" : ""));
     wrap.style.background = t.preview.canvas;
     wrap.setAttribute("aria-hidden", "true");
     function box(cls, bg, extra) {
@@ -580,6 +585,44 @@
   }
   window.AopAppearance = {
     apply: function (id) { selectTheme(id || "system"); },
+    /* Build the preset cards inside a host that already provides
+       #aopAppearanceSection (+ .aop-appearance-grid). Used by the
+       post-onboarding «ظاهر سیستم» page (aop-appearance.html), which is a
+       standalone shell and has no Settings page to anchor to. */
+    mount: function (host) {
+      try {
+        var target = typeof host === "string" ? document.getElementById(host) : host;
+        if (!target) return false;
+        if (!target.querySelector("#" + SECTION_ID)) return false;
+        if (target.querySelector(".aop-appearance-card")) { syncSelection(); return true; }
+        var grid = target.querySelector(".aop-appearance-grid");
+        if (!grid) return false;
+        THEMES.forEach(function (t) {
+          var card = el("button", "aop-appearance-card");
+          card.type = "button";
+          card.setAttribute("data-theme-id", t.id);
+          card.setAttribute("aria-label", t.name + " — " + t.desc);
+          var check = el("span", "aop-appearance-check", "✓");
+          check.setAttribute("aria-hidden", "true");
+          var sw = el("span", "aop-appearance-swatches");
+          sw.setAttribute("aria-hidden", "true");
+          t.swatches.forEach(function (c) {
+            var dot = el("span", "aop-appearance-swatch");
+            dot.style.background = c;
+            sw.appendChild(dot);
+          });
+          card.appendChild(check);
+          card.appendChild(buildPreview(t, t.id === "dawn"));
+          card.appendChild(sw);
+          card.appendChild(el("span", "aop-appearance-card-name", t.name));
+          card.appendChild(el("span", "aop-appearance-card-desc", t.desc));
+          card.addEventListener("click", function () { selectTheme(t.id); });
+          grid.appendChild(card);
+        });
+        syncSelection();
+        return true;
+      } catch (e) { return false; }
+    },
     legible: legible,
     get: currentId,
     list: THEMES,

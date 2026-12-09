@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-Y7EAji0AgufCbqPZRA2Dqt/IhNaYx/AW0ZlJDARI8l4=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-Lwy0+MMGNROHXJTE5ljnDhC0LmXo7tIEqV3u2cdUHlE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-p1kuRHnWv8JOrrs779Aw47b6pu5k1d1m9V9BqpKZP0U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -905,8 +905,11 @@ function optCards(host, list, key, tpl, onChange) {
 
 /* ---------- Data ---------- */
 /* آدرس صفحهٔ اصلی AOP بعد از ورود (مثلاً "./index.html") */
-const APP_URL = "./index.html" + (/^#\/?[A-Za-z0-9_-]/.test(location.hash) ? location.hash : "");  /* اپ اصلی AOP (index-22.html → index.html) — مسیر برنامه (مثل #/workout) حفظ می‌شود */
+let APP_URL = "./index.html" + (/^#\/?[A-Za-z0-9_-]/.test(location.hash) ? location.hash : "");  /* اپ اصلی AOP (index-22.html → index.html) — مسیر برنامه (مثل #/workout) حفظ می‌شود */
 const STATE_KEY = "aop.state.v1";        /* کلید state اپ اصلی؛ باید با index.html یکی باشد */
+/* صفحهٔ «ظاهر سیستم» که بعد از آنبوردینگ و پیش از ورود به برنامه نمایش داده می‌شود */
+const APPEARANCE_URL = "./aop-appearance.html";
+const APPEARANCE_ONBOARD_KEY = "aop.appearance.onboarded.v1";
 const KEY = "aop_onboarding_v1";
 const DEFAULTS = { gender: "", age: null, height: null, weight: null, weightEdited: false, ageTouched: false, heightTouched: false, weightTouched: false, activity: "", diet: "", restrictions: [], goal: "", targetWeight: null, pace: "", work: "", moneyFocus: [], learnAreas: [], learnTime: "", sleep: 7.5, water: 8, restSet: false, chrono: "", habits: [], socialStyle: "", socialFocus: [], firstName: "", lastName: "", email: "", phone: "", verified: false, optionalStarted: false, step: "welcome" };
 let S = { ...DEFAULTS };
@@ -2433,7 +2436,18 @@ function enterApp(errorTarget = $("#entrySaveError")) {
      passes the exercises the dashboard will show first; the workout module then
      fetches only the shards that hold them. */
   try { warmWorkoutAnimations(warmIds()); } catch (e) {}
-  if (APP_URL) location.replace(APP_URL);
+  /* بعد از آنبوردینگ کاربر نباید مستقیم وارد صفحهٔ اصلی شود: اول صفحهٔ
+     «ظاهر سیستم» می‌آید (انتخاب یا ساخت تم، تایید، و انیمیشن ورود). خودِ آن
+     صفحه به index.html می‌رود و اگر یک‌بار تایید شده باشد تکرار نمی‌شود. */
+  var appearanceDone = false;
+  try {
+    appearanceDone = localStorage.getItem(APPEARANCE_ONBOARD_KEY) === "1" ||
+      localStorage.getItem("aop.onboarding.appearanceDone.v1") === "1";
+  } catch (e) { appearanceDone = false; }
+  if (APP_URL) {
+    APP_URL = appearanceDone ? APP_URL : APPEARANCE_URL;
+    location.replace(APP_URL);
+  }
   return true;
 }
 
