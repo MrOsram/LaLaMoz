@@ -64,7 +64,9 @@ if (!executablePath || !existsSync(executablePath)) {
     } catch { /* بگذار puppeteer خودش تصمیم بگیرد */ }
   }
 }
-if (!executablePath) { console.log('bottom nav overlap: SKIPPED (no chromium binary; CHROME_PATH or @sparticuz/chromium)'); process.exit(0); }
+/* اگر هیچ‌کدام نبودیم executablePath را خالی می‌گذاریم: در CI همان puppeteer
+   مرورگرِ نصب‌شدهٔ خودش را دارد و launch() کار می‌کند؛ اگر هیچ مرورگری نباشد
+   launch پایین‌تر throw می‌کند و همان‌جا SKIP می‌کنیم (پوششِ بی‌صدا از دست نمی‌رود). */
 
 const server = createServer(async (req, res) => {
   try {
