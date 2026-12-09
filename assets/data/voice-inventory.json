@@ -576,6 +576,7 @@
         "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js",
+        "assets/js/stats-viz.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -2635,6 +2636,12 @@
       ]
     },
     {
+      "text": "بستن پیام تکمیل ماموریت",
+      "sources": [
+        "assets/js/quest-moment.js"
+      ]
+    },
+    {
       "text": "بستن پیشنهاد نصب",
       "sources": [
         "assets/js/install-prompt.js"
@@ -3037,6 +3044,12 @@
       "text": "تحلیل با AI",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "تحلیل شخصی",
+      "sources": [
+        "assets/js/stats-viz.js"
       ]
     },
     {
@@ -3537,6 +3550,18 @@
       "text": "تکمیل",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
+      "text": "تکمیل شد",
+      "sources": [
+        "assets/js/quest-moment.js"
+      ]
+    },
+    {
+      "text": "تکمیل شد ·",
+      "sources": [
+        "assets/js/quest-moment.js"
       ]
     },
     {
@@ -5409,6 +5434,12 @@
       "text": "روند هفت روز گذشته",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "روند ۱۴ روز گذشته:",
+      "sources": [
+        "assets/js/stats-viz.js"
       ]
     },
     {
@@ -7419,7 +7450,15 @@
       "text": "ماموریت",
       "sources": [
         "assets/js/app.js",
+        "assets/js/quest-moment.js",
+        "assets/js/stats-viz.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "ماموریت انجام‌شده",
+      "sources": [
+        "assets/js/stats-viz.js"
       ]
     },
     {
@@ -8497,6 +8536,12 @@
       ]
     },
     {
+      "text": "نقشهٔ فعالیت ۱۲ هفته:",
+      "sources": [
+        "assets/js/stats-viz.js"
+      ]
+    },
+    {
       "text": "نماد اعتماد الکترونیکی",
       "sources": [
         "aop-entry.html",
@@ -8978,6 +9023,12 @@
       "text": "هنوز داده‌ای برای تحلیل نیست",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "هنوز داده‌ای نیست",
+      "sources": [
+        "assets/js/stats-viz.js"
       ]
     },
     {
@@ -10563,6 +10614,12 @@
       ]
     },
     {
+      "text": "کمتر ← نقشهٔ ۱۲ هفته → بیشتر",
+      "sources": [
+        "assets/js/stats-viz.js"
+      ]
+    },
+    {
       "text": "کمترین|کمینه|مینیمم",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -11259,6 +11316,12 @@
       "text": "۱۰۰ گرم",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "۱۴ روز اخیر",
+      "sources": [
+        "assets/js/stats-viz.js"
       ]
     },
     {
