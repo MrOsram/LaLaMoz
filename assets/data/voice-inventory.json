@@ -4159,6 +4159,7 @@
         "assets/js/aop-workout.js",
         "assets/js/commitment-daily.js",
         "assets/js/quick-access.js",
+        "assets/js/skeleton-loading.js",
         "assets/js/voice-commands.js"
       ]
     },
