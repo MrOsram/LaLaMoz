@@ -1508,6 +1508,12 @@
       ]
     },
     {
+      "text": "اگر متنی روی کارت کم‌رنگ شد، جدول همان‌جا هشدار می‌دهد؛ رنگ شما را عوض نمی‌کنیم.",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "ایجاد ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
@@ -6278,7 +6284,7 @@
       ]
     },
     {
-      "text": "شروع سریع از:",
+      "text": "شروع سریع:",
       "sources": [
         "assets/js/appearance-custom.js"
       ]
@@ -8622,6 +8628,12 @@
       ]
     },
     {
+      "text": "نمونه‌های آماده؛ با یک کلیک کل سایت همان پالت می‌شود.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "نه",
       "sources": [
         "assets/js/aop-workout.js",
@@ -8839,7 +8851,7 @@
       ]
     },
     {
-      "text": "هر رنگی که بخواهی؛ جدول زیر نسبت کنتراست واقعی را نشان می‌دهد و پیش‌نمایش کنارِ آن زنده است.",
+      "text": "هر رنگی که بخواهی؛ پیش‌نمایش و جدول کنتراست همان لحظه به‌روز می‌شوند.",
       "sources": [
         "assets/js/appearance-custom.js"
       ]
@@ -11368,12 +11380,6 @@
       "text": "۳ تا ۱۲ ماه تمرین منظم",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "۳ نمونهٔ آماده؛ با یک کلیک کل سایت همان پالت می‌شود.",
-      "sources": [
-        "assets/js/appearance.js"
       ]
     },
     {

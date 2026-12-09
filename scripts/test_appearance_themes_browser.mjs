@@ -1,7 +1,7 @@
 /* APPEARANCE (Settings → ظاهر سیستم) — browser contract.
    Verifies in a real page that:
      · the theme picker is injected into the Settings page,
-     · all three presets apply their palette,
+     · every preset applies its palette,
      · inputs/buttons/surfaces actually follow the theme (the original bug was
        that ~1050 literal colours bypassed the tokens),
      · the choice survives a reload,
@@ -117,11 +117,17 @@ const SEED = {
   days: {}, habits: [],
 };
 
+/* the whole preset catalogue — sage/navy/dawn from the first drop,
+   samurai/ninja added later. A preset that is not listed here is a preset
+   nobody checks, so the list is the contract. */
 const THEMES = [
   { id: 'sage', scheme: 'light', canvas: 'rgb(250, 250, 247)', accent: /67, 96, 63/ },
   { id: 'navy', scheme: 'dark', canvas: 'rgb(27, 39, 64)', accent: /252, 243, 178/ },
   { id: 'dawn', scheme: 'light', canvas: 'rgb(247, 242, 233)', accent: /15, 95, 92/ },
+  { id: 'samurai', scheme: 'light', canvas: 'rgb(243, 237, 225)', accent: /163, 49, 42/ },
+  { id: 'ninja', scheme: 'dark', canvas: 'rgb(11, 13, 16)', accent: /159, 198, 216/ },
 ];
+const THEME_IDS = THEMES.map(t => t.id).sort();
 
 /* puppeteer and playwright name this differently; this test runs under both */
 const onNewDocument = (target, fn, arg) => (target.addInitScript
@@ -185,7 +191,7 @@ try {
   assert.ok(clicked, 'could not open Settings');
   await page.waitForFunction(() => !!document.querySelector('.aop-appearance, #aopAppearanceSection'), { timeout: 8000 });
   const cards = await page.$$eval('.aop-appearance-card', els => els.map(e => e.getAttribute('data-theme-id')));
-  assert.deepEqual(cards.sort(), ['dawn', 'navy', 'sage'], 'three preset cards expected');
+  assert.deepEqual(cards.sort(), THEME_IDS, `preset cards expected: ${THEME_IDS.join(', ')}`);
 
   /* 2 — each preset paints the page, and inputs/buttons follow it */
   for (const t of THEMES) {
@@ -267,8 +273,9 @@ try {
   assert.ok(hit.isTrigger, `the ≡ button is covered on #/ai (${JSON.stringify(hit)})`);
 
   /* 6 — Settings page debug pass: the «تم من» builder (§ free-form palette)
-     must exist under the presets, stay inside its column, keep every control
-     reachable, report contrast, and actually paint the page when applied. */
+     must exist ABOVE the ready-made presets, stay inside its column, keep
+     every control reachable, report contrast, and actually paint the page
+     when applied. */
   await page.evaluate(() => { location.hash = '#/settings'; });
   await page.waitForFunction(() => !!document.getElementById('aopCustomTheme'), { timeout: 8000 });
   const builder = await page.evaluate(() => {
@@ -282,7 +289,9 @@ try {
       .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
     return {
       present: !!p,
-      belowPresets: !!(grid && grid.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING),
+      /* `p.compareDocumentPosition(grid) & FOLLOWING` means the grid comes
+         after the builder in document order → the builder is above. */
+      abovePresets: !!(grid && p.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING),
       insideColumn: box.right <= innerWidth + 1 && p.scrollWidth <= p.clientWidth + 1,
       hexValuesValid: hexes.length >= 4 && hexes.every(i => /^#[0-9A-F]{6}$/i.test(i.value)),
       ratioCells: [...p.querySelectorAll('.aop-custom-ratio')].map(e => e.textContent.trim()),
@@ -294,7 +303,7 @@ try {
     };
   });
   assert.ok(builder.present, 'the custom builder is missing from Settings');
-  assert.ok(builder.belowPresets, 'the custom builder must sit under the three preset cards');
+  assert.ok(builder.abovePresets, 'the custom builder must sit above the preset cards');
   assert.ok(builder.insideColumn, 'the custom builder overflows its Settings column');
   assert.ok(builder.hexValuesValid, 'every colour field must hold a valid #RRGGBB');
   assert.equal(builder.rows, 4, 'the builder exposes canvas / card / text / accent');
@@ -365,7 +374,7 @@ try {
   await gatePage.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
   await gatePage.waitForFunction(() => /aop-appearance\.html$/.test(location.pathname), { timeout: 15000 });
   await gatePage.waitForFunction(
-    () => document.querySelectorAll('#apgShell .aop-appearance-card').length === 3 && !!document.getElementById('aopCustomTheme'),
+    () => document.querySelectorAll('#apgShell .aop-appearance-card').length >= 3 && !!document.getElementById('aopCustomTheme'),
     { timeout: 15000 },
   );
   const gateState = await gatePage.evaluate(() => ({
@@ -375,8 +384,8 @@ try {
     goLabel: document.getElementById('apgGo').textContent.trim(),
     overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
   }));
-  assert.deepEqual(gateState.cards, ['sage', 'navy', 'dawn'], 'the appearance page must offer all three presets');
-  assert.equal(gateState.presetsBefore, 3, 'the presets must live in the same section the builder anchors to');
+  assert.deepEqual(gateState.cards.sort(), THEME_IDS, 'the appearance page must offer the whole preset catalogue');
+  assert.equal(gateState.presetsBefore, THEMES.length, 'the presets must live in the same section the builder anchors to');
   assert.ok(gateState.builderInSection, '«تم من» must be present on the appearance page too');
   assert.match(gateState.goLabel, /تایید و ورود/, 'the confirm button must be labelled clearly');
   assert.ok(!gateState.overflowX, 'the appearance page must not scroll sideways');
@@ -494,7 +503,7 @@ try {
   assert.ok(!settled.sweep && !settled.entered, 'the entrance animation must not replay on a normal reload');
   await gatePage.close();
 
-  console.log('PASS Appearance (browser): picker in Settings, 3 presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over), post-onboarding «ظاهر سیستم» (3 presets + builder, confirm records once, dashboard entrance plays once, reload stays put)');
+  console.log(`PASS Appearance (browser): picker in Settings, ${THEMES.length} presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over), post-onboarding «ظاهر سیستم» (${THEMES.length} presets + builder, confirm records once, dashboard entrance plays once, reload stays put)`);
 } finally {
   await browser.close().catch(() => {});
   await new Promise(r => server.close(r));
