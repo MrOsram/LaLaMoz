@@ -232,6 +232,9 @@ if (longEditor.resize !== 'none' || longEditor.overflow !== 'hidden' || longEdit
 await page.waitForFunction(text => JSON.parse(localStorage.getItem('aop.magicbox.v1') || '{}').lanes?.[0]?.blocks?.[0]?.raw === text, {}, longText);
 await page.reload({waitUntil:'networkidle2'});
 await dismissOverlays();
+/* بعد از reload اسکلت لودینگ یک بار فعال است («یک بار در هر بارگذاری»)؛
+   فوکوس/تعامل واقعی روی محتوا فقط بعد از پایان آن سنجیده می‌شود. */
+await page.waitForFunction(() => !/aop-skel-(on|cards|exit)/.test(document.documentElement.className), { timeout: 10000 });
 await page.waitForSelector('.aop-magic-cell.is-open',{timeout:20000});
 await page.evaluate(() => document.querySelector('.aop-magic-cell.is-open').click());
 await page.waitForFunction(text => { const el = document.querySelector('[data-ref="A1"] textarea'); return el && el.value === text && el.scrollHeight <= el.clientHeight + 1; }, {}, longText);
