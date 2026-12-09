@@ -10626,12 +10626,6 @@
       ]
     },
     {
-      "text": "کمتر ← نقشهٔ ۱۲ هفته → بیشتر",
-      "sources": [
-        "assets/js/stats-viz.js"
-      ]
-    },
-    {
       "text": "کمترین|کمینه|مینیمم",
       "sources": [
         "assets/js/magicbox-engine.js"
