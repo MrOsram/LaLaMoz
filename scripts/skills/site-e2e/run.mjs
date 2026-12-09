@@ -215,6 +215,9 @@ try {
   await page.evaluate(() => { location.hash = "#/ai"; });
   await page.waitForSelector(".aop-composer textarea", { timeout: 15000 });
   await sleep(600);
+  /* انیمیشن اسکلت باید تمام شود: ورودِ بعد از reload و پالسِ اولین بازدید #/ai؛
+     innerText روی محتوای پنهان (visibility:hidden) خالی برمی‌گردد. */
+  await page.waitForFunction(() => !/aop-skel-(on|cards|exit)/.test(document.documentElement.className), { timeout: 10000 });
   const ui = await page.evaluate(() => ({
     sub: (document.querySelector(".aop-chat-sub") || {}).innerText || "",
     on: !!document.querySelector(".aop-chat-sub .aop-status.on"),
