@@ -94,6 +94,16 @@ Design without the skills, using these standing rules:
   (73px, not 58px), so a fixed `bottom: 84px`-style offset is always wrong somewhere.
   Verify with `node scripts/test_bottom_nav_overlap.mjs`, which hit-tests the paint
   order via `elementsFromPoint` — reading CSS `z-index` values is not evidence.
+- `elementsFromPoint` proves *stack membership*, not tappability: a translucent sticky
+  layer (`bg-void/92`) leaves the element underneath still in the list, so "is it in the
+  stack?" is always green. A single `elementFromPoint` at one scroll offset is equally
+  weak the other way — content passing under the header looks like a conflict.
+  Reachability is therefore scroll geometry: the element's required shift
+  (`bottom - navTop … top - headerBottom`) must intersect the summed scroll range of the
+  root plus every scrollable ancestor, and the element must be shorter than the free band.
+  `node scripts/test_ui_metrics.mjs` measures that (plus touch targets, ≥12px text,
+  accessible names and clipped text) across all routes; it is proven sensitive by
+  reconstructing the #247 bug (`nav` 560px + no bottom padding → 44 unreachable, exit 1).
 
 Rules of engagement:
 - Report WHAT was measured and WHAT changed; say explicitly what was not verified.

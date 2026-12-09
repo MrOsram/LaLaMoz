@@ -112,6 +112,18 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_header_overlap.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_header_overlap.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      # پیمانه‌های هندسه/خواناییِ کل رابط (هدف لمسی، متن ≥۱۲px، نام دسترس‌پذیری،
+      # متن بریده، و «آیا کنترل اصلاً از زیر نوارها بیرون می‌آید»). قاعدهٔ
+      # reachable با هندسهٔ اسکرول حساب می‌شود؛ با منفی‌آزمونِ بازسازی‌باگِ PR #247
+      # (nav 560px + بدون padding پایین) ۴۴ مورد را گرفت و روی درخت سالم صفر است.
+      - name: Browser test — UI metrics (touch/text/name/clip/reachability)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_ui_metrics.mjs 2>&1 | tee "/tmp/browser-logs/test_ui_metrics.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_ui_metrics.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_ui_metrics.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_ui_metrics.mjs.log' | tr '\n' ' ')"; fi
+          exit $rc
+
       - name: Browser test — magicbox route
         run: |
           mkdir -p /tmp/browser-logs
