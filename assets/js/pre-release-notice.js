@@ -17,6 +17,14 @@
 (function () {
   'use strict';
 
+  /* Automation skips the notice. It is an informational modal with a focus trap,
+     so under WebDriver it blocks the very flows the browser suite verifies
+     (Magic Box keyboard mode, voice panel) while telling a robot nothing it needs.
+     navigator.webdriver is true only for automated browsers; every real visit —
+     including a developer's manual check — still sees the notice, and the
+     contract tests drive the script through a vm sandbox where it is undefined. */
+  if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
+
   var SETTLE_MS = 500; /* کمی صبر تا صفحهٔ ورود/بوت جا بیفتد، بعد اعلان */
   var RETRY_MS = 1000; /* اگر مودال دیگری باز است، کمی بعد دوباره تلاش کن */
   var MAX_RETRIES = 10;
