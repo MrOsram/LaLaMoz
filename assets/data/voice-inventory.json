@@ -2552,6 +2552,12 @@
       ]
     },
     {
+      "text": "بستن اعلان",
+      "sources": [
+        "assets/js/pre-release-notice.js"
+      ]
+    },
+    {
       "text": "بستن این پنجره بدون تأیید، جریمه‌ای ثبت نمی‌کنه.",
       "sources": [
         "assets/js/commitment-daily.js"
