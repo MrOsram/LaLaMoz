@@ -24,7 +24,7 @@
 }
 
 .aop-enamad-box:hover {
-  border-color: var(--accent, #7cc7ee);
+  border-color: var(--accent);
 }
 
 .aop-enamad-box[data-enamad-state="loading"],
@@ -39,8 +39,8 @@
 }
 
 .aop-enamad-box[data-enamad-state="ready"]:hover {
-  border-color: var(--accent, #7cc7ee);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--t-shadow-c, #000) 28%, transparent);
 }
 
 .aop-enamad-box > a {
@@ -61,7 +61,7 @@
 }
 
 .aop-enamad-box > a:focus-visible {
-  outline: 2px solid var(--accent, #7cc7ee);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 

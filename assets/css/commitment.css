@@ -89,7 +89,7 @@
   padding: 7px 10px;
   border: 1px solid rgba(242, 179, 61, .38);
   background: rgba(242, 179, 61, .08);
-  color: var(--gold, var(--gold));
+  color: var(--gold);
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.5;
@@ -115,7 +115,7 @@
 .aop-commit-close:focus-visible,
 .aop-commit-btn:focus-visible,
 .aop-commit-row:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -207,7 +207,7 @@
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 
-.aop-commit-btn:hover:not(:disabled) { border-color: var(--accent, var(--accent)); }
+.aop-commit-btn:hover:not(:disabled) { border-color: var(--accent); }
 .aop-commit-btn:disabled { opacity: .55; cursor: not-allowed; }
 
 .aop-commit-btn--primary {
@@ -369,7 +369,7 @@
 .aop-commit-tab:focus-visible,
 .aop-commit-mini:focus-visible,
 .aop-commit-input:focus-visible {
-  outline: 2px solid var(--accent, var(--accent));
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
