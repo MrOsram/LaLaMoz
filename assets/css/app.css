@@ -58,9 +58,24 @@
     /* layering */ --z-sticky: 30; --z-overlay: 70; --z-dialog: 80; --z-toast: 90; --z-gate: 90;
 
     /* layout */ --w-content: 1180px;
+    /* Height of the fixed bottom navigation (`nav.fixed.bottom-0`), measured at
+       runtime by appearance.js (syncNavHeight). 0 wherever the nav is not painted —
+       desktop (lg:hidden), keyboard open (html.aop-kb), expanded mindmap.
+       Anything anchored to the bottom of the viewport must clear this band, instead
+       of hard-coding a guess that breaks when the tabs wrap on a 320px phone. */
+    --aop-nav-h: 0px;
 
     color-scheme: dark;
   }
+
+  /* Before the first measurement (and if JS never runs) the band still has to be
+     reserved on phones/tablets: the five tabs are ~52px + the top border, and the
+     labels wrap on narrow screens. appearance.js replaces this with the real
+     getBoundingClientRect() height as soon as the shell mounts. */
+  @media (max-width: 1023.98px) { :root { --aop-nav-h: 64px } }
+  /* the same states that hide the nav must not reserve its height either */
+  html.aop-kb { --aop-nav-h: 0px }
+  html:has(.aop-mindmap-card.is-expanded) { --aop-nav-h: 0px }
 
   /* Browser surfaces carry the design system */
   input, textarea, select { caret-color: var(--accent); }
@@ -775,13 +790,18 @@
      (z-50), otherwise it covers the ≡ menu button — which is exactly why the
      owner reported "the AI core has no ≡ icon": the icon was rendered, but the
      panel was painted on top of it. z-index 40 keeps the header (and the ≡)
-     clickable while the panel still covers the page content. */
+     clickable while the panel still covers the page content.
+     Same reason the panel must not run under the bottom navigation: it is a
+     sibling painted at z-50, so `bottom: 0` slid the composer underneath the
+     five tabs and the first tap on the input switched page instead of typing
+     (owner: «منوی پایین می‌افتد روی اجزای دیگر، مثلاً تو چت هوش مصنوعی»).
+     The panel now ends at the measured top of that band, so both stay tappable. */
   .aop-chat {
     position: fixed;
     z-index: 40;
     inset-inline: 0;
     top: var(--aop-chat-top, var(--aop-header-h, 61px));
-    bottom: 0;
+    bottom: var(--aop-nav-h, 0px);
     height: auto;
     display: flex;
     flex-direction: column;
@@ -962,6 +982,10 @@
     background: linear-gradient(180deg, rgba(var(--t-s0-rgb), 0), var(--t-s0) 28%);
   }
   html.aop-kb .aop-chat-composer { padding-bottom: 10px }
+  /* The panel now stops above the bottom navigation, and that strip already
+     carries `padding-bottom: env(safe-area-inset-bottom)`. Adding it again here
+     would park the composer a home-indicator's height above the nav. */
+  @media (max-width: 1023.98px) { .aop-chat-composer { padding-bottom: 10px } }
   .aop-composer {
     display: flex;
     align-items: flex-end;

@@ -1,5 +1,76 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۰۹ — نوار پایین روی چت هوش مصنوعی می‌افتاد (این PR)
+
+**گزارش مالک:** «اون منو پایین گاهی میفته روی اجزای دیگه و اختلال ایجاد میکنه
+مثلاً تو چت هوش مصنوعی». علت: پنل چت `bottom: 0` بود و `nav.fixed.bottom-0`
+(Tailwind `z-50`) خواهرِ آن و بالاتر از آن نقاشی می‌شد → کادر «درخواستت رو بنویس…»
+و دکمهٔ ارسال زیر پنج تب می‌ماندند و اولین لمس به‌جای تایپ، صفحه را عوض می‌کرد.
+«گاهی» هم دقیقاً از همین می‌آمد: دسکتاپ نوار ندارد، و با کیبورد باز (`html.aop-kb`)
+نوار مخفی می‌شود — پس فقط گوشیِ بدون کیبورد باز می‌دید.
+
+**دامنه:** UI فقط — `app.css` (توکن `--aop-nav-h` + `bottom` پنل چت + padding
+`aop-chat-composer`), `appearance.js` (`syncNavHeight`، همان الگوی `syncHeaderHeight`
+که از قبل `--aop-header-h` را می‌سنجد), `voice-control.css`/`commitment.css`/`premium.css`
+(فاصله‌های سخت‌کدشدهٔ ۶۲/۸۴/۱۳۲px که فرضشان ارتفاع نوار بود), `index.html` و
+`aop-appearance.html` (`?v`), و تست جدید `scripts/test_bottom_nav_overlap.mjs`.
+`app.js`، `index-25-1.html`، منطق ماموریت/آمار، مسیرها و کلیدهای `aop.state.v1`
+بدون تغییر (diff صفر).
+
+**چه چیزی اندازه‌گیری شد (Chromium 158 headless، نه از روی اسکرین‌شات):**
+`getBoundingClientRect()` + پیمانهٔ لمس با `document.elementsFromPoint` (تا ترتیب
+نقاشیِ واقعی ملاک باشد، نه فرض z-index)، در ۳۲۰×۶۵۳ / ۳۹۰×۸۴۴ / ۴۳۰×۹۳۲ /
+۸۴۴×۳۹۰ / ۸۲۰×۱۱۸۰ / ۱۲۸۰×۸۰۰.
+- **قبل:** مرکز `textarea.aop-input` و `button.aop-send` ۱۷px (۳۹۰) و ۳۲px (۳۲۰)
+  زیر `navTop` بود و نقطهٔ لمس به `button.flex.min-w-[74px]` / `span.text-[12px]`
+  (یعنی خود تب‌ها) می‌رسید. نوار در ۳۲۰px به ۷۳px می‌رسید (برچسب‌ها دوخط می‌شوند)
+  و در ۳۹۰px ۵۸px — پس هر عدد ثابتی برای «فاصله از نوار» غلط بود.
+  لایهٔ زیرنویس صوت (`.vc-toast`) هم تب‌های «بازیکن» و «سلامت» را می‌بلعید.
+- **بعد:** `composer.bottom == nav.top` در همهٔ ویوپورت‌های ناوباردار (۷۸۶=۷۸۶،
+  ۵۸۰=۵۸۰)، نقطهٔ لمس `TEXTAREA.aop-input`، هیچ تبی مسدود نیست،
+  `--aop-nav-h = 58px / 73px / 0px` (دسکتاپ صفر، و با `html.aop-kb` هم صفر).
+  ممیزی دوطرفهٔ «نوار روی کنترل» / «لایه روی نوار» روی هشت مسیر
+  (home/ai/quests/health/workout/settings/magicbox/player) × چهار ویوپورت:
+  قبل ۶ برخورد، بعد ۰.
+- **لایه‌های پایین (اندازه‌گیری با stub و `animation:none` تا حالت پایدار)،
+  فاصله تا لبهٔ نوار — قبل ← بعد:** `.vc-toast` ۴۲-/ ۵۷-/۴۲-px ← ۱۶+px در
+  ۳۹۰/۳۲۰/افقی؛ `.vc-emergency` ۱۱-/px در ۳۲۰ ← ۴+px؛ `.aop-commit-toast`
+  ۱۱+ ← ۲۰+px در ۳۲۰؛ `.aop-moment-host` در افقی ۳۴-/px ← ۱۶+px.
+  دسکتاپ (نوار مخفی) در همهٔ آن‌ها عدد قبلی‌اش را نگه داشت: ۸۴/۲۴/۱۶/۶۲/۱۳۲px.
+
+**اجراشده و پاس:** `ux.py check` (exit 0، فقط WARNهای موجود) ·
+`test_bottom_nav_overlap` (PASS بعد / روی HEADِ قبل با ۲۰ شکست FAIL می‌شود) ·
+`test_header_overlap` · `test_chat_runtime` · `test_chat_freeze_guard` ·
+`test_voice_browser` · `test_quest_reward` · `test_magicbox_route` ·
+`test_magicbox_ui` · `test_navigation_tiles` · `test_player_layout` ·
+`test_settings_corners` · `test_entry_layers` · `test_entry_layout` ·
+`test_arman_ui` · `test_install_prompt` · `test_animation_cache` ·
+`test_week_strip` · `test_water_reward` · `test_stats_viz` · `test_qa_fixes`
+(۳۷ pass / ۰ fail) · `test_boot_mount` · `test_workout_animation` ·
+`test_css_sanity` · `test_merge_sanity` · `test_layout_cascade` ·
+`test_screen_visibility` · `audit_security.py` (no failures) ·
+`node --test test_api_client test_backend_sync` (۳۴/۰) ·
+اسکرین‌شات قبل/بعد ۳۹۰×۸۴۴ و ۱۲۸۰×۸۰۰ در `visual-shots/` (محلی، gitignore).
+
+**شکست‌های از‌قبل‌موجود (با اجرای موازی روی همین commit تأیید شد؛ به این diff
+ربطی ندارند):** `test_compact_cards` («320 home: empty quests too tall»)،
+`test_site_tour` (timeout روی `.aop-site-tour-tip`)،
+`test_appearance_themes_browser` (assertion رنگ تم — ریسک localStorage که در
+بند «شب زغالی» همین فایل ثبت شده). `update_voice_inventory.py --check` هم روی
+HEAD خشک است. تست‌های نیازمند Django (`test_commitment_ui`, `test_network_browser`,
+`test_updates_browser`) در این سندباکس SKIP/BLOCKED ماندند.
+
+**ریسک باقی‌مانده / کار فیلد:** ۱) تا اولین اندازه‌گیری، قدفا fallback عدد `64px`
+در CSS رزرو می‌شود (پنل چت حداکثر چند پیکسل جابه‌جایی می‌بیند). ۲)
+`.aop-moment-host` در منظرِ افقی هم به `max(24px, --aop-nav-h + 16px)` رسید؛ چون
+`pointer-events: none` است هرگز لمس را نمی‌دزدید و فقط مُهر روی تب‌ها می‌افتاد،
+پس این اصلاح «بهبود» است نه رفع باگ لمسی — دسکتاپ (نوار مخفی) همان ۲۴px می‌ماند.
+۳) `env(safe-area-inset-bottom)`
+واقعی (آیفون نوتش‌دار) و Safari اینجا قابل اندازه‌گیری نیست — باید روی دستگاه
+واقعی دیده شود. ۴) ایجنت‌های محلی (`scripts/agents`) به gateway دسترسی ندارند
+(سندباکس فقط github/npm/pypi را رها می‌کند) → بازبینی از راه
+`gh workflow run dev-agents.yml` (runner با شبکه) انجام شد.
+
 ## ۲۰۲۶-۱۲-۰۹ — «شب زغالی» تم پیش‌فرض کل سایت (این PR)
 
 **دامنه:** پالت پیش‌فرض (`appearance.css` `:root`/`data-theme="system"`)،

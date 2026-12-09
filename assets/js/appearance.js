@@ -204,6 +204,50 @@
     window.addEventListener("orientationchange", syncHeaderHeight);
   }
 
+  /* Bottom-navigation band — same policy as the header: measure, never guess.
+     app.js paints `nav.fixed.bottom-0` after mount (it is not in the static HTML),
+     its five tabs wrap on narrow phones (73px at 320px vs 58px at 390px) and it
+     disappears entirely on desktop, while a keyboard is open, or when the mindmap
+     is expanded. Everything anchored to the bottom of the viewport reads
+     `--aop-nav-h` from this measurement, so the chat composer — and any future
+     bottom sheet — can never slide underneath the tabs again. */
+  var navWatched = null;
+  var navRO = (typeof ResizeObserver !== "undefined") ? new ResizeObserver(syncNavHeight) : null;
+  function syncNavHeight() {
+    var nav = (navWatched && navWatched.isConnected) ? navWatched
+                                                 : document.querySelector("nav.fixed.bottom-0");
+    var root = document.documentElement;
+    if (!nav) {
+      /* not mounted (or gone): let the CSS fallback own the band */
+      navWatched = null;
+      root.style.removeProperty("--aop-nav-h");
+      return;
+    }
+    if (nav !== navWatched) {
+      navWatched = nav;
+      if (navRO) navRO.observe(nav);      /* a display:none nav reports 0 — which is correct */
+    }
+    root.style.setProperty("--aop-nav-h", Math.round(nav.getBoundingClientRect().height) + "px");
+  }
+  if (typeof MutationObserver !== "undefined") {
+    var navScanQueued = false;
+    /* React mounts the shell later than this file runs; look again on every DOM
+       change, but only while the nav is still missing — the callback is a cheap
+       isConnected check once it has been found. */
+    new MutationObserver(function () {
+      if (navScanQueued || (navWatched && navWatched.isConnected)) return;
+      navScanQueued = true;
+      requestAnimationFrame(function () { navScanQueued = false; syncNavHeight(); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncNavHeight, { once: true });
+  } else {
+    syncNavHeight();
+  }
+  window.addEventListener("resize", syncNavHeight);
+  window.addEventListener("orientationchange", syncNavHeight);
+
 
   /* app.js re-writes the accent from settings.accent on every mount. When a
      theme is chosen we take the accent back, otherwise the theme's own accent

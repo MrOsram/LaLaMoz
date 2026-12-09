@@ -623,7 +623,9 @@
 /* ── mission-complete stamp (quest-moment.js) ─────────────────────────────── */
 .aop-moment-host {
   position: fixed;
-  inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
+  /* همان قاعدهٔ aop-commit-toast: ۸۴px جایِ امن تاریخی روی نوار پایین است،
+     ولی نوار در عرض ۳۲۰px دوخط می‌شود (۷۳px) → از نوارِ اندازه‌گیری‌شده پیروی کن */
+  inset-block-end: calc(max(84px, var(--aop-nav-h, 58px) + 20px) + env(safe-area-inset-bottom, 0px));
   inset-inline: 12px;
   display: flex;
   flex-direction: column;
@@ -635,7 +637,10 @@
 
 @media (min-width: 720px) {
   .aop-moment-host {
-    inset-block-end: 24px;
+    /* ۷۲۰px با ۱۰۲۴px یکی نیست: در منظر افقیِ گوشی نوار پایین هنوز هست
+       (۸۴۴×۳۹۰ → nav 58px) و ۲۴px از کف، مُهر «ماموریت تمام شد» را روی تب‌ها
+       می‌انداخت. دسکتاپ که نوار ندارد همان ۲۴px می‌ماند. */
+    inset-block-end: calc(max(24px, var(--aop-nav-h, 0px) + 16px));
     inset-inline-end: 24px;
     inset-inline-start: auto;
     align-items: flex-end;
