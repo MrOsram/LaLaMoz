@@ -82,6 +82,18 @@
     return true;
   }
 
+  /* ویدیو پرمصرف‌ترین آیتم است (۲٫۹MB + ۲MB + ۰٫۴MB در برابر ۸۸KB عکس).
+     روی ۳G یا لینکی که خودش را ۳G جا می‌زند، warm-up فقط عکس و صدا را می‌گیرد؛
+     روی ۴G هیچ چیز عوض نمی‌شود. عدد از NetworkInformation می‌آید، نه حدس. */
+  function videoWanted() {
+    var c = connection();
+    if (!mediaWanted()) return false;
+    var t = c && c.effectiveType;
+    if (t === '3g') return false;
+    if (c && typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 2) return false;
+    return true;
+  }
+
   function fetchOne(url) {
     if (typeof window.fetch !== 'function') return Promise.resolve(false);
     return window.fetch(url, { cache: 'force-cache', credentials: 'same-origin', priority: 'low' })
@@ -100,9 +112,13 @@
     if (running) return Promise.resolve();
     running = true;
     var wantHeavy = mediaWanted();
+    var wantVideo = videoWanted();
     var chain = Promise.resolve();
     LIST.forEach(function (item) {
       chain = chain.then(function () {
+        /* تبِ پنهان ۸٫۷ مگابایت از کاربر نمی‌گیرد: صبر می‌کنیم دیده شود. */
+        if (window.document && window.document.visibilityState === 'hidden') return null;
+        if (item.type === 'video' && !wantVideo) return null;
         if ((item.type === 'video' || item.type === 'audio') && !wantHeavy) return null;
         if (shouldSkip(item)) return null;
         return fetchOne(item.url);
@@ -124,6 +140,12 @@
     if (window.document && window.document.readyState === 'complete') begin();
     else window.addEventListener('load', begin, { once: true });
   }
+
+  /* اگر schedule در تبِ پنهان اجرا شد، دوباره وقتی دیده شد تلاش می‌کند —
+     یک‌بار، با همان limit. */
+  window.addEventListener('visibilitychange', function () {
+    if (window.document.visibilityState === 'visible') { started = false; schedule(); }
+  });
 
   window.AopMediaPreload = {
     urls: LIST.map(function (i) { return i.url; }),

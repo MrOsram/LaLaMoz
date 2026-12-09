@@ -5,6 +5,8 @@
    - تا قبل از load هیچ fetchی نمی‌رود؛ بعد از آن فقط fetch با force-cache می‌رود.
    - ویدئوهای پاداش که دیده شده‌اند و ویدئوی آنبوردینگ برای کاربر onboarded دوباره دانلود نمی‌شوند.
    - Save-Data / 2g فقط عکس‌ها را می‌گیرند.
+   - تبِ پنهان هیچ دانلودی نمی‌کند و بعد از دیده‌شدن لیست را کامل گرم می‌کند.
+   - 3G یا downlink < 2Mbps: ویدئوها (۵٫۳MB) رد، عکس و موسیقی باقی می‌مانند.
    - هیچ عنصر DOM ساخته نمی‌شود و localStorage فقط خوانده می‌شود، هرگز نوشته نمی‌شود. */
 import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
@@ -48,6 +50,7 @@ async function runModule(env = {}) {
 
   const fakeDocument = {
     readyState: env.readyState || 'complete',
+    visibilityState: env.visibility || 'visible',
     getElementById(id) {
       return env.elements && Object.prototype.hasOwnProperty.call(env.elements, id) ? env.elements[id] : null;
     },
@@ -92,7 +95,11 @@ async function runModule(env = {}) {
   if (idleCb) idleCb();
   for (let i = 0; i < 20; i += 1) await flush();
 
-  return { calls, storageWrites, AopMediaPreload: fakeWindow.AopMediaPreload };
+  return {
+    calls, storageWrites, doc: fakeDocument, AopMediaPreload: fakeWindow.AopMediaPreload,
+    fire(type) { (windowListeners.get(type) || []).forEach((fn) => fn()); },
+    idle() { if (idleCb) idleCb(); }
+  };
 }
 
 // ── ۱) کاربر تازه‌وارد (بدون ذخیره، بدون عنصر آنبوردینگ): همه‌چیز گرم می‌شود ──
@@ -148,7 +155,39 @@ for (const connection of [{ saveData: true }, { effectiveType: '2g' }, { effecti
   assert.equal(calls.length, IMAGES.length);
 }
 
-// ── ۶) هر دو صفحهٔ ورود، اسکریپت را defer می‌گنجانند؛ هیچ ویدئوی پاداشی در HTML نیست ──
+// ── ۶) تبِ پنهان و لینکِ کند: ویدئو (۵٫۳MB) نباید گرم شود ──
+{
+  // ۶-الف) تب پنهان: هیچ دانلودی در boot؛ وقتی دیده شد، همان یک‌بار انجام می‌شود
+  const r = await runModule({ connection: { effectiveType: '4g', downlink: 10 }, visibility: 'hidden' });
+  assert.equal(r.calls.length, 0, 'hidden tab must not download any media');
+  r.doc.visibilityState = 'visible';
+  r.fire('visibilitychange');
+  r.idle();
+  for (let i = 0; i < 20; i += 1) await flush();
+  const urls = r.calls.map((c) => c.url);
+  assert.equal(r.calls.length, IMAGES.length + 4, 'once visible, the full warm list must still run');
+  assert.ok(urls.includes(QUEST_VIDEO) && urls.includes(MUSIC), 'videos/music resume after the tab is seen');
+  assert.equal(r.storageWrites.length, 0);
+}
+{
+  // ۶-ب) 3G یا لینکی که خودش را 4g جا می‌زند ولی downlink زیر 2Mbps: ویدئو نه، عکس/صدا بله
+  for (const connection of [
+    { effectiveType: '3g', downlink: 1.6 },
+    { effectiveType: '4g', downlink: 1.1 },
+    { effectiveType: '4g', downlink: 0.4 }
+  ]) {
+    const { calls } = await runModule({ connection });
+    const urls = calls.map((c) => c.url);
+    assert.ok(!urls.some((u) => u.endsWith('.mp4')), `videos must stay off on slow links (${JSON.stringify(connection)})`);
+    assert.ok(urls.some((u) => u.endsWith('.opus')), 'music is small enough to keep warming');
+    assert.equal(calls.length, IMAGES.length + 1, `only images + music on ${JSON.stringify(connection)}`);
+  }
+  // ۶-پ) 4G واقعی: همان رفتار قبلی، بدون هیچ کم‌کردنی
+  const { calls } = await runModule({ connection: { effectiveType: '4g', downlink: 12, saveData: false } });
+  assert.equal(calls.length, IMAGES.length + 4, '4G must keep warming everything');
+}
+
+// ── ۷) هر دو صفحهٔ ورود، اسکریپت را defer می‌گنجانند؛ هیچ ویدئوی پاداشی در HTML نیست ──
 for (const file of ['index.html', 'aop-entry.html']) {
   const html = readFileSync(join(ROOT, file), 'utf8');
   assert.match(html, /<script src="\.\/assets\/js\/media-preload\.js\?v=\d+" defer><\/script>/, `${file}: defer media-preload tag missing`);
@@ -157,4 +196,4 @@ for (const file of ['index.html', 'aop-entry.html']) {
   assert.match(html, /connect-src 'self'/, `${file}: fetch() would be blocked`);
 }
 
-console.log('PASS media-preload: silent same-origin warm-up, reward/onDemand skips, constrained-network opt-out, read-only storage and zero DOM');
+console.log('PASS media-preload: silent same-origin warm-up, reward/onDemand skips, constrained-network opt-out, hidden-tab deferral, 3G/slow-link video gate, read-only storage and zero DOM');
