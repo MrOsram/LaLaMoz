@@ -8583,6 +8583,12 @@
       ]
     },
     {
+      "text": "نمونه‌های آماده؛ با یک کلیک کل سایت همان پالت می‌شود.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "نه",
       "sources": [
         "assets/js/aop-workout.js",
@@ -11311,12 +11317,6 @@
       "text": "۳ تا ۱۲ ماه تمرین منظم",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "۳ نمونهٔ آماده؛ با یک کلیک کل سایت همان پالت می‌شود.",
-      "sources": [
-        "assets/js/appearance.js"
       ]
     },
     {

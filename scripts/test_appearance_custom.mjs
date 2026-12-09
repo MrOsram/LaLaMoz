@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 
 /* «تم من» — the free-form colour builder (Settings → ظاهر سیستم).
    Shape contract plus the invariants the briefing implies:
-     · the three presets stay exactly three,
+     · the presets stay a fixed, explicit catalogue,
      · the builder exists, is wired, and has its own storage key + mode flag,
      · a preset must be able to take the palette back from a custom theme,
      · the builder must NOT silently overwrite the user's colours — the only
@@ -57,7 +57,7 @@ const starters = [...js.matchAll(/\{ id: "(paper|midnight|clay|forest)"/g)].map(
 assert.ok(starters.length >= 4, `expected >=4 starters, found ${starters.length}`);
 
 /* 8) the panel injects itself INSIDE the Settings APPEARANCE card, ABOVE the
-      «۳ نمونهٔ آماده» heading + the three preset cards, and never duplicates
+      «۳ نمونهٔ آماده» heading + the preset cards, and never duplicates
       itself. The builder is the headline feature; the presets are the shortcut
       underneath it. */
 assert.ok(js.includes('#aopAppearanceSection .aop-appearance-grid'), 'the builder must anchor to the preset grid');

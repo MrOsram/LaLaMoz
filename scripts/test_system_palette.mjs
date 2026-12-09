@@ -58,7 +58,9 @@ function themeTokens(id) {
   return tokens;
 }
 
-const THEMES = ['system', 'sage', 'navy', 'dawn'];
+/* every shipped preset must pass the same contrast gate — adding a preset
+   without adding it here is how a 2.9:1 theme would ship unnoticed. */
+const THEMES = ['system', 'sage', 'navy', 'dawn', 'samurai', 'ninja'];
 const seen = [];
 for (const id of THEMES) {
   const t = themeTokens(id);
@@ -75,8 +77,8 @@ for (const id of THEMES) {
   }
 }
 
-/* 3) the three presets are still shipped and the file is wired into the page */
-for (const id of ['sage', 'navy', 'dawn']) {
+/* 3) every preset is still shipped and the file is wired into the page */
+for (const id of ['sage', 'navy', 'dawn', 'samurai', 'ninja']) {
   assert.ok(appearance.includes(`html[data-theme="${id}"]`), `theme ${id} missing`);
 }
 /* The ?v= number must be free to move: pinning it here once let a real
@@ -92,4 +94,4 @@ for (const file of ['index.html', 'aop-entry.html']) {
 }
 
 const worst = Math.min(...seen);
-console.log(`PASS Theme palette: 4 themes (system/sage/navy/dawn), ${THEMES.length * 5 * 5} text pairs >=4.5:1 (worst ${worst.toFixed(2)}:1), on-accent >=4.5:1, no literal brand colours in system-shadow.css`);
+console.log(`PASS Theme palette: ${THEMES.length} themes (${THEMES.join('/')}), ${THEMES.length * 5 * 5} text pairs >=4.5:1 (worst ${worst.toFixed(2)}:1), on-accent >=4.5:1, no literal brand colours in system-shadow.css`);

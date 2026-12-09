@@ -387,7 +387,7 @@
           h3.id = "aop-appearance-title";
           titles.appendChild(h3);
           var sub = el("p", "aop-appearance-subtitle",
-            "۳ نمونهٔ آماده؛ با یک کلیک کل سایت همان پالت می‌شود.");
+            "نمونه‌های آماده؛ با یک کلیک کل سایت همان پالت می‌شود.");
           sub.style.cssText = "margin:4px 0 0;font-size:12px;line-height:1.9;color:var(--t-mute)";
           titles.appendChild(sub);
           head.appendChild(titles);

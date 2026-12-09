@@ -65,4 +65,4 @@ assert.ok(cssIdx > shadowIdx, 'appearance.css must load after system-shadow.css 
 assert.ok(js.includes('findAppearanceAnchor'), 'settings anchor lookup missing');
 assert.ok(!/querySelector\('\[role="dialog"\]'\)/.test(js), 'must not target a dialog (Settings is a page)');
 
-console.log('PASS Appearance engine: 3 presets (sage/navy/dawn), exact swatches, single storage key, no data-theme removal, full public API, wired before first paint');
+console.log(`PASS Appearance engine: ${ids.length} presets (${ids.join('/')}), exact swatches, single storage key, no data-theme removal, full public API, wired before first paint`);

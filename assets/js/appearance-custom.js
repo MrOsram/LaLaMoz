@@ -1,7 +1,7 @@
 /* =============================================================================
    appearance-custom.js — «تم من» · the free-form colour-theme builder
 
-   The three presets in appearance.js are fixed palettes. This file adds the
+   The presets in appearance.js are fixed palettes. This file adds the
    missing half of the brief: the user builds a theme of their OWN — any colours,
    any scheme — and the builder shows the palette live on a real mini page
    before it is applied.
@@ -595,7 +595,7 @@
   function ownFirst(grid, panel) {
     var parent = grid.parentElement;
     if (!parent) return;
-    /* before the «۳ نمونهٔ آماده» heading, so that heading introduces the
+    /* before the ready-made presets heading, so that heading introduces the
        presets below the builder instead of floating above it */
     var presetsTitle = parent.querySelector(".aop-appearance-titles");
     if (presetsTitle && presetsTitle.parentElement === parent) {
@@ -618,7 +618,7 @@
       return false;
     }
     /* «آزاد» must come FIRST: a user who wants their own colours should not
-       have to scroll past three presets to find the builder. It is placed
+       have to scroll past the presets to find the builder. It is placed
        before the preset grid, so the order reads: my-own-theme → presets. */
     ownFirst(host, panel);
     /* keep appearance.js's selection logic aware of the extra card */
