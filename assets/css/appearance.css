@@ -769,7 +769,9 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
    ========================================================================== */
 .aop-custom {
   position: relative;
-  margin-top: 16px;
+  /* it is the FIRST thing in the section now, so no top margin: the heading
+     above already provides the gap */
+  margin: 0 0 18px;
   padding: 14px;
   border: 1px solid var(--t-line);
   border-radius: 12px;
@@ -777,6 +779,39 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
     linear-gradient(180deg, color-mix(in srgb, var(--t-s2) 92%, var(--accent) 8%), var(--t-s2));
   overflow: hidden;
 }
+
+/* ── the two-column body ────────────────────────────────────────────────────
+   editor (controls) | live preview + contrast report.
+   Container query, not a viewport query: the Settings card is only ~460px wide
+   even on a 1280px desktop, so a `@media` rule would happily produce a cramped
+   two-column layout there. */
+/* NB: `container-type: inline-size` on this element would make IT the query
+   container for its own descendants' @container rules, so the rule has to look
+   at a PARENT container (.aop-appearance), not at this node. */
+.aop-custom-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.aop-custom-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.aop-appearance { container-type: inline-size; }
+@container (min-width: 600px) {
+  .aop-custom-shell { grid-template-columns: minmax(0, 1fr) minmax(268px, .95fr); }
+  .aop-custom-col-view { position: sticky; top: 10px; align-self: start; }
+  /* the table is the compact half: tighter cells so it fits a 268px column */
+  .aop-custom-table th, .aop-custom-table td { padding-inline: 6px; }
+  .aop-custom-td-sw { width: 26px; }
+}
+/* On a narrow card the miniature would stretch into a very tall mock page
+   (phone-shaped) and push the palette table far below the fold. It is a
+   thumbnail, so it drops its least informative band and tightens its padding
+   instead of growing. */
+@container (max-width: 599px) {
+  .aop-custom-stage .acv-input { display: none; }
+  .aop-custom-stage .acv-body { padding: 8px; gap: 6px; }
+  .aop-custom-stage .acv-card { padding: 7px 9px; }
+}
+
 /* the accent hairline that marks the builder as the "free" mode */
 .aop-custom::before {
   content: "";
@@ -1042,10 +1077,13 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 .aop-custom-form { display: flex; flex-direction: column; gap: 8px; }
 .aop-custom-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px 88px 22px;
+  /* label | hex value | colour wheel | mirror dot — the value comes first
+     because it is the thing people read, type and paste */
+  grid-template-columns: minmax(0, 1fr) 92px 40px 20px;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 9px;
   border: 1px solid var(--t-line);
   border-radius: 9px;
   background: var(--t-s3);
@@ -1069,17 +1107,26 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 .aop-custom-chip::-webkit-color-swatch { border: 0; border-radius: 5px; }
 .aop-custom-chip::-moz-color-swatch { border: 0; border-radius: 5px; }
 .aop-custom-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.aop-custom-hex {
+/* NB: app.css styles `input[type="text"]` at (0,1,1) — a bare class selector
+   loses to it and the field inherited 44px height / 25px line-height, which
+   is what made every row a fat 60px block. The compound selector below wins
+   on specificity, not on source order. */
+.aop-custom-row input.aop-custom-hex {
   font-family: ui-monospace, "Chakra Petch", monospace;
   font-size: 12px;
+  font-weight: 600;
   direction: ltr;
-  text-align: center;
-  padding: 5px 6px;
+  text-align: left;
+  letter-spacing: .02em;
+  height: 30px;
+  padding: 0 7px;
+  line-height: 1;
   border-radius: 7px;
   border: 1px solid var(--t-line2);
   background: var(--t-s0);
   color: var(--t-ink);
   min-width: 0;
+  box-sizing: border-box;
 }
 .aop-custom-hex:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* phone: the role label must win the row, so the hex column gets a fixed,
@@ -1087,9 +1134,9 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
    app.css forces 16px on every input under `pointer: coarse` (to stop iOS
    zoom-on-focus); that rule is `!important`, so this one has to be too. */
 @media (max-width: 430px) {
-  .aop-custom-hex {
-    font-size: 11px !important;
-    padding: 5px 3px !important;
+  .aop-custom-row input.aop-custom-hex {
+    font-size: 11.5px !important;
+    padding: 0 4px !important;
     letter-spacing: -.02em;
   }
 }
@@ -1143,15 +1190,20 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 4px;
   flex-wrap: wrap;
 }
+.aop-custom-actions .aop-custom-apply { order: 1; }
+.aop-custom-actions .aop-custom-reset { order: 2; }
 .aop-custom-apply {
   font: inherit;
   font-size: 12.5px;
   font-weight: 800;
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 8px;
+  /* the one action that matters: full width in the narrow column */
+  flex: 1 1 auto;
+  min-height: 40px;
   cursor: pointer;
   color: var(--primary-ink, var(--t-on-accent));
   background: var(--accent);
@@ -1165,6 +1217,7 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   font: inherit;
   font-size: 12px;
   padding: 7px 12px;
+  min-height: 40px;
   border-radius: 8px;
   cursor: pointer;
   color: var(--t-mute);
@@ -1175,7 +1228,7 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 .aop-custom-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .aop-custom-note {
-  margin: 10px 0 0;
+  margin: 2px 0 0;
   font-size: 11.5px;
   line-height: 1.85;
   color: var(--t-mute);
@@ -1190,14 +1243,16 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 
 @media (max-width: 420px) {
   .aop-custom { padding: 11px; }
-  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 34px minmax(74px, 86px) 16px; gap: 6px; }
+  /* on a phone the label must still win the row: hex gets a fixed, just-wide
+     column, then the wheel and the mirror dot */
+  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 84px 32px 14px; gap: 6px; padding: 5px 8px; }
   /* the row label must never be clipped: it wraps to a second line instead */
   .aop-custom-label { font-size: 11.5px; line-height: 1.55; white-space: normal; }
-  /* the hex is monospace and centred; on a 360px phone it needs the whole
-     column, so shrink the type before the field clips «#2C352A» */
-  .aop-custom-hex { font-size: 11px; padding: 5px 4px; letter-spacing: -.01em; }
-  .aop-custom-actions { flex-direction: column; align-items: stretch; }
-  .aop-custom-apply, .aop-custom-reset { width: 100%; }
+  /* «اعمال» + «پاک‌کردن» stay on ONE line: the primary action keeps the whole
+     row and the quiet action shrinks to its text, so nothing wraps awkwardly. */
+  .aop-custom-actions { flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
+  .aop-custom-actions .aop-custom-reset { flex: 0 0 auto; padding: 7px 10px; }
+  .aop-custom-actions .aop-custom-apply { flex: 1 1 auto; padding: 9px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .aop-custom-stage.is-flash .acv-page,

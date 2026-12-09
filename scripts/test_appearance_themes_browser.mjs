@@ -267,8 +267,9 @@ try {
   assert.ok(hit.isTrigger, `the ≡ button is covered on #/ai (${JSON.stringify(hit)})`);
 
   /* 6 — Settings page debug pass: the «تم من» builder (§ free-form palette)
-     must exist under the presets, stay inside its column, keep every control
-     reachable, report contrast, and actually paint the page when applied. */
+     must exist ABOVE the ready-made presets, stay inside its column, keep
+     every control reachable, report contrast, and actually paint the page
+     when applied. */
   await page.evaluate(() => { location.hash = '#/settings'; });
   await page.waitForFunction(() => !!document.getElementById('aopCustomTheme'), { timeout: 8000 });
   const builder = await page.evaluate(() => {
@@ -282,7 +283,9 @@ try {
       .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
     return {
       present: !!p,
-      belowPresets: !!(grid && grid.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING),
+      /* `p.compareDocumentPosition(grid) & FOLLOWING` means the grid comes
+         after the builder in document order → the builder is above. */
+      abovePresets: !!(grid && p.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING),
       insideColumn: box.right <= innerWidth + 1 && p.scrollWidth <= p.clientWidth + 1,
       hexValuesValid: hexes.length >= 4 && hexes.every(i => /^#[0-9A-F]{6}$/i.test(i.value)),
       ratioCells: [...p.querySelectorAll('.aop-custom-ratio')].map(e => e.textContent.trim()),
@@ -294,7 +297,7 @@ try {
     };
   });
   assert.ok(builder.present, 'the custom builder is missing from Settings');
-  assert.ok(builder.belowPresets, 'the custom builder must sit under the three preset cards');
+  assert.ok(builder.abovePresets, 'the custom builder must sit above the three preset cards');
   assert.ok(builder.insideColumn, 'the custom builder overflows its Settings column');
   assert.ok(builder.hexValuesValid, 'every colour field must hold a valid #RRGGBB');
   assert.equal(builder.rows, 4, 'the builder exposes canvas / card / text / accent');

@@ -56,9 +56,14 @@ assert.ok(/need: 3\b/.test(js), 'the accent row must require 3:1');
 const starters = [...js.matchAll(/\{ id: "(paper|midnight|clay|forest)"/g)].map(m => m[1]);
 assert.ok(starters.length >= 4, `expected >=4 starters, found ${starters.length}`);
 
-/* 8) the panel injects itself INSIDE the Settings APPEARANCE card, under the
-      three preset cards, and never duplicates itself */
+/* 8) the panel injects itself INSIDE the Settings APPEARANCE card, ABOVE the
+      «۳ نمونهٔ آماده» heading + the three preset cards, and never duplicates
+      itself. The builder is the headline feature; the presets are the shortcut
+      underneath it. */
 assert.ok(js.includes('#aopAppearanceSection .aop-appearance-grid'), 'the builder must anchor to the preset grid');
+assert.ok(/presetsTitle\.insertAdjacentElement\("beforebegin", panel\)/.test(js),
+  'the builder must be inserted before the presets heading, i.e. above the presets');
+assert.ok(!/insertAdjacentElement\("afterend", panel\)/.test(js), 'the builder must no longer sit under the presets');
 assert.ok(js.includes('if (document.getElementById(PANEL_ID)) return true;'), 'the builder must not inject twice');
 
 /* 9) a preset click must hand the palette back (the engine clears the mode) */
@@ -80,6 +85,6 @@ const fn = new Function(`${js.match(/function lum\(c\)[\s\S]*?function ratio\(a,
 assert.ok(fn.ratio([0, 0, 0], [255, 255, 255]) > 21 - 0.01, 'black on white is 21:1');
 assert.ok(fn.ratio([255, 255, 255], [255, 255, 255]) === 1, 'white on white is 1:1');
 
-console.log('PASS Custom theme builder: wired after the presets, own storage + mode flag, '
+console.log('PASS Custom theme builder: wired above the presets, own storage + mode flag, '
   + `${starters.length} starters, contrast table cells (4.5:1 text / 3:1 accent), `
   + 'user colours preserved, preset click clears the custom palette, animation guarded');
