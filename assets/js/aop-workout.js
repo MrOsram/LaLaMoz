@@ -1431,6 +1431,18 @@
     );
   }
   function Loader() {
+    /* Skeleton Loading: the exercise grid this screen is about to draw, at the
+       same geometry (filters + cards), instead of a lone spinner. The one live
+       sentence stays, so assistive tech still hears what is happening. */
+    const S = (typeof window !== 'undefined' && window.AOP && window.AOP.Skeleton) || null;
+    if (S && S.html) {
+      return h('div', {
+        className: 'aw-skel-host',
+        role: 'status',
+        'aria-label': 'در حال بارگذاری داده‌های تمرین…',
+        dangerouslySetInnerHTML: { __html: S.html('workout') },
+      });
+    }
     return h(
       'div',
       { className: 'aw-loader' },

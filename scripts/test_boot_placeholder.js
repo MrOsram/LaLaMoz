@@ -31,17 +31,31 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 const d=dom.window.document;
 const boot=d.getElementById('aop-boot');
 assert.ok(boot,'boot card missing');
+/* Skeleton Loading: the pre-paint shell must be a static stand-in of the whole
+   page — header controls and the main cards — hidden from assistive tech, with
+   the boot card still inside #root (so a slow bundle keeps its recovery links). */
+const skel=d.getElementById('aop-skeleton');
+assert.ok(skel,'skeleton shell missing from #root');
+assert.equal(skel.getAttribute('aria-hidden'),'true','skeleton geometry must stay out of the a11y tree');
+assert.ok(skel.querySelectorAll('.aop-skel-controls .aop-sk').length>=3,'header buttons need skeleton stand-ins');
+assert.ok(skel.querySelectorAll('.aop-skel-card').length>=3,'main cards need skeleton stand-ins');
+/* The skeleton is aria-hidden, so the live status card must NOT be inside it or
+   the wait would never be announced; it still sits inside #root, so the mount
+   replaces both. */
+assert.ok(!skel.contains(boot),'boot card must stay outside the aria-hidden skeleton');
+assert.equal(boot.parentElement, d.getElementById('root'),'boot card must remain a child of #root');
+assert.ok(skel.querySelectorAll('.aop-sk').length>=20,'skeleton does not draw enough blocks');
 assert.equal(boot.getAttribute('role'),'status');
 assert.equal(boot.querySelector('.aop-boot-slow').getAttribute('aria-hidden'),'true','slow copy must stay hidden at first');
 // A few tiny, deliberate pre-paint scripts block rendering; the rest defer.
 const scripts=[...d.querySelectorAll('head script[src]')];
 /* A deliberate change detector: adding a script to the shell must be a conscious
    edit (the count is the list of static shell scripts as of this change). */
-assert.equal(scripts.length,36,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
+assert.equal(scripts.length,40,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
 const blocking=scripts.filter(s=>!s.hasAttribute('defer')&&!s.hasAttribute('async')&&s.type!=='module').map(s=>s.getAttribute('src'));
 /* Three scripts block on purpose: the security guard (before app code), the
    fullscreen gate (before shell startup), and appearance.js (to prevent a theme flash). */
-assert.deepEqual(blocking,['./assets/js/security-guard.js?v=3','./assets/js/fullscreen-gate.js?v=26','./assets/js/appearance.js?v=4'],
+assert.deepEqual(blocking,['./assets/js/security-guard.js?v=3','./assets/js/fullscreen-gate.js?v=26','./assets/js/appearance.js?v=6'],
   'unexpected render-blocking script');
 for (const s of scripts) {
   if (s.type==='module') continue;

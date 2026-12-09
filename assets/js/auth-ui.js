@@ -294,16 +294,49 @@
     var main = document.getElementById('aop-main');
     if (!api || !main || typeof api.health !== 'function') return;
     var opened = false;
+    /* Skeleton Loading: while the session check is in flight the shell may already
+       be painted, and gating it left an empty page. The skeleton of the page is
+       shown over it instead — same blocks, same shape — and is removed the
+       moment the check answers (either way). It is presentation only and it
+       never consumes input: the shield below still blocks the shell. */
+    var skel = null;
+    function showSkeleton() {
+      if (skel || opened) return;
+      var S = window.AOP && window.AOP.Skeleton;
+      if (!S || typeof S.template !== 'function') return;
+      var page = document.createElement('div');
+      page.className = 'aop-auth-skeleton';
+      page.setAttribute('aria-hidden', 'true');
+      page.appendChild(S.template('page'));
+      document.body.appendChild(page);
+      skel = page;
+      /* only if the check is slow enough to be seen (no flash on a fast LAN) */
+      var t = window.setTimeout(function () { if (skel === page) page.classList.add('is-visible'); }, 120);
+      /* The wait must never outlive its usefulness: a slow health check would
+         otherwise keep a skeleton over content the user can already read. */
+      var cap = window.setTimeout(hideSkeleton, 1500);
+      page.dataset.timer = String(t);
+      page.dataset.cap = String(cap);
+    }
+    function hideSkeleton() {
+      if (!skel) return;
+      try { window.clearTimeout(Number(skel.dataset.timer || 0)); } catch (e) {}
+      try { window.clearTimeout(Number(skel.dataset.cap || 0)); } catch (e) {}
+      if (skel.parentNode) skel.parentNode.removeChild(skel);
+      skel = null;
+    }
     function shield() {
       if (opened) return;
       opened = true;
       main.inert = true;
       main.setAttribute('aria-hidden', 'true');
+      hideSkeleton();
     }
     function release() {
       opened = false;
       main.inert = false;
       main.removeAttribute('aria-hidden');
+      hideSkeleton();
     }
     var visitor = false;
     try { visitor = sessionStorage.getItem('aop.visitor.v1') === '1'; } catch (e) { visitor = false; }
@@ -312,6 +345,7 @@
          می‌آید (سرور در دسترس است). روی میزبان استاتیک/آفلاین هیچ‌چیز مسدود
          نمی‌شود — وگرنه کاربرِ بدون بک‌اند یک پوستهٔ مرده می‌دید. */
       gateShield = shield;
+      showSkeleton();
       requireSession(function () { release(); }, function () { gateShield = null; release(); });
     }
     /* بازدیدکنندهٔ آگاه («ادامهٔ مهمان») از دفعهٔ بعد در همین تب پوسته را می‌بیند. */
