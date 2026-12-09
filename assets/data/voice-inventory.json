@@ -4584,7 +4584,8 @@
     {
       "text": "در حال بارگذاری داده‌های تمرین…",
       "sources": [
-        "assets/js/aop-workout.js"
+        "assets/js/aop-workout.js",
+        "assets/js/skeleton.js"
       ]
     },
     {
