@@ -4176,3 +4176,26 @@ header.sticky .aop-topbar.aop-topbar-v2>.aop-header-controls>.aop-menu-trigger{o
 @media (prefers-reduced-motion: reduce) {
   .aop-auth-tab, .aop-auth-submit { transition: none; }
 }
+
+/* Both sticky bands have to leave room for anything the browser scrolls into
+   view. Without scroll-padding, focusing an input that sits under the sticky
+   header (or under the bottom nav when it is restored) parks it *behind* the
+   band: the caret is live but the field is invisible and untappable. Same
+   family as the bottom-nav bug, measured the same way. */
+html {
+  scroll-padding-block-start: calc(var(--aop-header-h, 64px) + 10px);
+  scroll-padding-block-end: calc(var(--aop-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+/* Tap-target floor for the segmented filter chips on touch screens.
+   Chromium measured these at 40px tall on 844/820-wide tablets while every
+   other control in the same row clears 44px, so the smallest chip in the row
+   was the one people mis-tapped. */
+@media (hover: none), (pointer: coarse) {
+  #root section.aop-quest-filters .aop-chip { min-height: 44px; }
+  #root .aop-custom-start { min-height: 44px; }
+  /* hex field + colour wheel are the keyboard path for a theme colour: 38px
+     still lost to a fingertip next to the 44px rows around them */
+  .aop-custom-row input.aop-custom-hex,
+  .aop-custom-chip { min-height: 44px; }
+}
