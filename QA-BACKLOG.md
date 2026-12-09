@@ -1259,3 +1259,93 @@ flex items-end` بعد از بستنِ آن. پوشاندنِ هدر در حال
 با چشم/اسکرین‌شات)؛ `env(safe-area-inset-bottom)` و Safari؛ گام‌های نیازمند Django در
 این سندباکس SKIP می‌شوند؛ آستانهٔ ۴۴ برای `input[type=color]` با بزرگ‌کردنِ ستون حل شد
 نه با `min-height` (که روی آن اعمال نمی‌شود).
+
+## ۲۰۲۶-۱۲-۰۹ — ممیزی boot-performance (ادامهٔ همان زنجیره، این PR)
+
+### اول: اصلاحِ خودِ ابزار، بعد عدد
+`scripts/perf_boot_probe.mjs` (که در این PR به ریپو اضافه شد) **در نسخهٔ اول هیچ‌وقت `setViewport` صدا نمی‌زد**. یعنی تمام اعدادِ «موبایل
+۳۹۰×۸۴۴» که در راندِ قبل از آن گرفتم در واقع در **۸۰۰×۶۰۰ دسکتاپ** گرفته شده بودند
+(درست‌شدنِ این باگ، CLS را از ۰٫۳۷۳ به **۰** در موبایل برد — یعنی آن عدد اصلاً مالِ
+موبایل نبود). دو باگِ دیگرِ همان harness هم قبلاً سه عددِ جعلی ساخته بود: `sleep`
+اختیاری ۴۵۰ms در حلقهٔ مسیر (که «۴۶۴ms» برای هر مسیر می‌داد؛ واقعی ۱–۲۷ms) و
+جمع‌زدنِ `selfTime` به‌جای `hitCount × interval` در پروفایلر (که «۰ms» می‌داد).
+
+### چه چیزی واقعاً عوض شد (دروازهٔ warm-up مدیا)
+`assets/js/media-preload.js?v=3` دو شرط تازه گرفت، و هر دو با **شمارِ درخواست‌های
+واقعیِ Chromium** در همان harness سنجیده شدند (شبکه با `Network.emulateNetworkConditions`):
+
+| حالت | قِبل | الآن |
+|---|---|---|
+| 4G، تب دیده‌شده | ۴ فایل (۳ ویدئو + موسیقی) | ۴ فایل (بدون تغییر) |
+| تب **پنهان** در boot | ۴ فایل ≈ ۸٫۶MB بی‌مصرف | **۰ فایل**؛ بعد از visible شدن، همان لیست کامل |
+| 3G (rtt 400ms / 1.6Mbps) | ۴ فایل | **۱ فایل** (فقط `S.opus`؛ ۵٫۳MB ویدئو رد) |
+| 4G ولی `downlink < 2` | ۴ فایل | **۱ فایل** |
+| 2G | فقط عکس‌ها | فقط عکس‌ها (قاعدهٔ قبلی، دست‌نخورده) |
+
+منطقِ «downlink»: ویدئو گران‌ترین آیتم لیست است (`WATER.mp4` ≈ 2.0MB،
+`VID_20261202_192047_882.mp4` ≈ 2.9MB، `VID_20261201_113305_613.mp4` ≈ 0.4MB) در برابر
+۸۸KB عکس؛ پس روی لینکِ تنگ، کل ویدئو رد و بقیه نگه داشته می‌شود. `AopMediaPreload`
+(API، ترتیب، `force-cache`، `priority:'low'`، فلگ‌های `localStorage` و قفلِ «فقط یک
+آیتم هم‌زمان») دست‌نخورده است. `scripts/test_media_preload.mjs` با ۳ حالتِ تازه گسترش
+یافت و **منفی‌آزمون** شد: با کدِ قِبل روی `hidden tab must not download any media`
+می‌شکند (rc≠0)، با کد جدید PASS.
+
+### دو بهینه‌سازی که اندازه‌گیری **ردشان کرد** (ثبت می‌شود تا دوباره انجام نشوند)
+۱. **`<link rel=preload>` برای سه وجهِ فونت** (`vazirmatn-arabic-700`,
+`vazirmatn-latin-400`, `chakra-petch-latin-700`): در مقایسهٔ A/B روی همان صفحه،
+FCP **۲۴۳۶ms با preload در برابر ۲۳۰۴ms بدون آن**، پایانِ آخرین فونت ۲۷۳۴ms در برابر
+۲۱۰۱ms، و یک `layout-shift` ۰٫۰۰۳ که فقط در حالت preload دیده می‌شد. سودی نداشت، پس
+پس گرفته شد.
+۲. **تبدیل `display:none` به `visibility:hidden` برای فوتر در حالت‌های تمام‌صفحه**
+(`enamad.css`): صبرِ بازگشتِ فوتر بعد از بستن چت با toggle مستقیمِ کلاس
+`aop-chat-open` سنجیده شد → **CLS = ۰ در هر دو حالت**. یعنی آن شش قاعده در مسیرِ
+bootِ واقعی هیچ جابه‌جایی‌ای نمی‌سازند؛ پس تغییر هم لازم نبود و برگشت.
+
+### باز مانده (صریح: علتش را پیدا نکردم، پس چیزی را «درست» نکردم)
+در **۸۰۰×۶۰۰ غیرلمسی**، دقیقاً یک shift بزرگ هست:
+`0.372 @ 3.4–4.8s — FOOTER.aop-trust-footer → rect از [0,0,800,223] به [0,0,0,0]`
+(`docH` ثابت ۲۲۰۰، `y=0`، `n=1`). در ۳۹۰×۸۴۴ موبایل همین سناریو **CLS صفر** است.
+کدِ مخفی‌سازی‌کننده پیدا نشد: تنها قواعد `display:none` روی `footer` داخل
+`@media print` هستند (`app.css:1087`) و قواعدِ immersive خودِ `enamad.css` (که با
+toggle مستقیم، صفر داد)؛ هیچ JS ای هم `aop-trust-footer` را انتخاب یا حذف نمی‌کند
+(`grep` روی همهٔ `assets/js/*.js` + اینلاین‌های `index.html` = صفر). instrumentِ
+رویدادِ harness (`ev=0`) بالا نیامد، پس «حذف از DOM» در برابر «rect تهی در
+headless-shell» هنوز متمایز نشده. برای ریشه‌یابی به trace واقعی DevTools روی مرورگر
+دسکتاپ نیاز است — نه یک حدسِ CSS.
+
+### اندازه‌های دیگر که در این راند گرفته شد (برای تصمیم‌های بعدی)
+- boot در ۳۹۰×۸۴۴: **۹۱ درخواست / ۹٫۸MB** که ۸٫۶MB آن warm-up مدیا است؛ FCP بین
+  ۲٫۴ تا ۵٫۰s و LCP بین ۵٫۹ تا ۹٫۸s در همهٔ اجرا **ناپایدار** است (سرور تک‌رشته‌ایِ
+  خود harness با ۹٫۸MB) — به همین دلیل **هیچ تغییری بر پایهٔ «زمان» در این PR نکردم**؛
+  فقط تغییراتی که با *شمارِ درخواست* قابل‌تکرار بودند.
+- **بدون استفاده در boot:** CSS ۳۵۱KB (`app.css` ۱۶۳KB/۶۴٪، `workout.css` ۵۱KB/۹۵٪)،
+  JS ۷۶۱KB (`app.js` ۲۸۰KB/۵۰٪، `aop-workout.js` ۱۲۶KB/۹۴٪). عمداً دست نزدم:
+  قراردادِ ریپو «بدون build» است و شکستنِ CSS/JS به تکه‌ها بدون یک عددِ زمانِ قابل‌اتکا،
+  ریسکِ صحتِ نمایشی دارد نه سودِ اثبات‌شده.
+- CPU self-time در boot فقط ≈۶۰ms کل (`app.js` ۳۵ms، `visual-viewport.js` ۱۵ms،
+  `appearance.js` ۱۰ms) → پس TBT بالا **ساختهٔ اسکریپت نیست**؛ با شبکه هم‌بسته است.
+- تعویض مسیر SPA: `quests=2ms workout=27ms health=1ms stats=18ms settings=7ms ai=3ms` →
+  سالم، نیازمند بهینه‌سازی نیست.
+
+### ابزارِ اندازه‌گیری هم commit شد
+`scripts/perf_boot_probe.mjs` (۲۶۹ خط، بدون وابستگیِ جدید: `CHROME_PATH` →
+`@sparticuz/chromium` → `puppeteer` و اگر هیچ‌کدام نبود `SKIPPED` با rc=0) پنج تلهٔ
+اندازه‌گیری را در سرِ خودش مستند می‌کند: viewport، `hitCount × interval` به‌جای
+`selfTime`، `stopCSSCoverage`/`stopJSCoverage`، `Performance.enable`، و ممنوعیت
+`sleep` داخل حلقهٔ سنجش. اجرای راستی‌آزمایی: `ONLY_APP=1 node scripts/perf_boot_probe.mjs`
+→ `### app: 91 درخواست / 9790KB · TTFB 8ms · FCP 600ms · DCL 1553ms · load 1585ms · CLS 0`
+در ۳۹۰×۸۴۴. خروجی JSON به `tmp/perf/` (مسیرِ ignore شده) نوشته می‌شود.
+
+### تأییدشده در این PR
+`python3 scripts/ux.py check` بدون خطا؛ `test_media_preload.mjs` PASS + منفی‌آزمون؛
+`test_ui_metrics.mjs` PASS (۵۲ حالت، همهٔ شمارنده‌ها صفر)؛ `test_bottom_nav_overlap.mjs`
+PASS؛ `test_request_budget.mjs` / `test_entry_fixes.mjs` / `test_entry_layers.mjs` /
+`test_a11y_structure.mjs` PASS؛ `node --check assets/js/media-preload.js`؛
+اسکرین‌شات **قبل/بعد در ۳۹۰×۸۴۴ و ۱۲۸۰×۸۰۰ بایت‌به‌بایت یکسان** (sha256 یکی) →
+این تغییر هیچ سطحِ بصری ندارد.
+
+**تأیید نشد** (صریح): `Save-Data` را CDP نمی‌تواند روی `navigator.connection.saveData`
+بگذارد، پس شاخهٔ Save-Data با همان کد قبلی فقط بازبینی شد، اندازه‌گیری نشد؛ تست‌های
+نیازمند Django (`test_network_browser`, `test_updates_browser`, `test_commitment_ui`)
+SKIP؛ Safari/iOS و `env(safe-area-inset-bottom)`؛ `test_boot_mount.js` و
+`test_boot_placeholder.js` به دلیل نبودن jsdom/react SKIP شدند.
