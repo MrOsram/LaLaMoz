@@ -228,11 +228,20 @@
     h.id = "aopCustomTitle";
     titles.appendChild(h);
     titles.appendChild(el("p", "aop-custom-sub",
-      "هر رنگی که بخواهی؛ جدول زیر نسبت کنتراست واقعی را نشان می‌دهد و پیش‌نمایش کنارِ آن زنده است."));
+      "هر رنگی که بخواهی؛ پیش‌نمایش و جدول کنتراست همان لحظه به‌روز می‌شوند."));
     head.appendChild(titles);
     var badge = el("span", "aop-custom-badge", "آزاد");
     head.appendChild(badge);
     wrap.appendChild(head);
+
+    /* — the shell: editor on one side, live preview + contrast on the other.
+         On a phone both columns stack in the same order. — */
+    var shell = el("div", "aop-custom-shell");
+    var colEdit = el("div", "aop-custom-col aop-custom-col-edit");
+    var colView = el("div", "aop-custom-col aop-custom-col-view");
+    shell.appendChild(colEdit);
+    shell.appendChild(colView);
+    wrap.appendChild(shell);
 
     /* — live preview: a miniature dashboard drawn from the draft palette — */
     var stage = el("div", "aop-custom-stage");
@@ -256,7 +265,7 @@
           '<div class="acv-card acv-input"><span>یک ماموریت بنویس…</span><span class="acv-key">Enter</span></div>' +
         '</div>' +
       '</div>';
-    wrap.appendChild(stage);
+    colView.appendChild(stage);
 
     /* — the palette table — */
     var tableWrap = el("div", "aop-custom-tablewrap");
@@ -269,7 +278,7 @@
         '<th scope="col">کنتراست</th>' +
       '</tr></thead><tbody></tbody>';
     tableWrap.appendChild(table);
-    wrap.appendChild(tableWrap);
+    colView.appendChild(tableWrap);
 
     /* — editor rows — */
     var form = el("div", "aop-custom-form");
@@ -291,14 +300,6 @@
       lab.setAttribute("for", "aopCustom_" + r.key);
       row.appendChild(lab);
 
-      var chipWrap = el("span", "aop-custom-chipwrap");
-      var chip = el("input", "aop-custom-chip");
-      chip.type = "color";
-      chip.id = "aopCustom_" + r.key;
-      chip.setAttribute("aria-label", r.label + " — انتخاب رنگ");
-      chipWrap.appendChild(chip);
-      row.appendChild(chipWrap);
-
       var hexIn = el("input", "aop-custom-hex");
       hexIn.type = "text";
       hexIn.setAttribute("inputmode", "latin");
@@ -308,6 +309,16 @@
       hexIn.setAttribute("aria-label", r.label + " — کد رنگ");
       hexIn.maxLength = 7;
       row.appendChild(hexIn);
+
+      /* the native colour wheel sits next to the value: hex is what people
+         read and copy, the wheel is what they explore with */
+      var chipWrap = el("span", "aop-custom-chipwrap");
+      var chip = el("input", "aop-custom-chip");
+      chip.type = "color";
+      chip.id = "aopCustom_" + r.key;
+      chip.setAttribute("aria-label", r.label + " — انتخاب رنگ");
+      chipWrap.appendChild(chip);
+      row.appendChild(chipWrap);
 
       /* a live dot that mirrors this row in the palette table */
       var mark = el("span", "aop-custom-mark");
@@ -326,11 +337,11 @@
       });
       hexIn.addEventListener("blur", function () { syncInputs(draft); });
     });
-    wrap.appendChild(form);
+    colEdit.appendChild(form);
 
     /* — starters, reset, contrast note — */
     var starts = el("div", "aop-custom-starts");
-    starts.appendChild(el("span", "aop-custom-starts-label", "شروع سریع از:"));
+    starts.appendChild(el("span", "aop-custom-starts-label", "شروع سریع:"));
     STARTERS.forEach(function (s) {
       var b = el("button", "aop-custom-start");
       b.type = "button";
@@ -347,7 +358,7 @@
       });
       starts.appendChild(b);
     });
-    wrap.appendChild(starts);
+    colEdit.appendChild(starts);
 
     var actions = el("div", "aop-custom-actions");
     var apply = el("button", "aop-custom-apply", "اعمال تم من");
@@ -367,16 +378,16 @@
     });
     actions.appendChild(apply);
     actions.appendChild(reset);
-    wrap.appendChild(actions);
+    colEdit.appendChild(actions);
 
     var note = el("p", "aop-custom-note");
-    note.innerHTML = 'ترتیب لایه‌ها: پس‌زمینه → کارت → متن → لهجه. اگر متنی روی کارت کم‌رنگ شد، جدول همان‌جا هشدار می‌دهد؛ رنگ شما را عوض نمی‌کنیم.';
-    wrap.appendChild(note);
+    note.innerHTML = 'اگر متنی روی کارت کم‌رنگ شد، جدول همان‌جا هشدار می‌دهد؛ رنگ شما را عوض نمی‌کنیم.';
+    colEdit.appendChild(note);
 
     var live = el("div", "aop-custom-live");
     live.setAttribute("role", "status");
     live.setAttribute("aria-live", "polite");
-    wrap.appendChild(live);
+    colView.appendChild(live);
 
     /* local state of the panel */
     var draft = null;
@@ -578,7 +589,23 @@
   }
   applySavedMode();
 
-  /* ── inject the panel under the preset grid, once Settings exists ─────── */
+  /* Move the builder above the preset grid. It has to be a real DOM move
+     (not CSS order) so the tab order, the screen-reader order and the
+     «تمهای آماده» heading that appearance.js owns all stay in sync. */
+  function ownFirst(grid, panel) {
+    var parent = grid.parentElement;
+    if (!parent) return;
+    /* before the «۳ نمونهٔ آماده» heading, so that heading introduces the
+       presets below the builder instead of floating above it */
+    var presetsTitle = parent.querySelector(".aop-appearance-titles");
+    if (presetsTitle && presetsTitle.parentElement === parent) {
+      presetsTitle.insertAdjacentElement("beforebegin", panel);
+    } else {
+      grid.insertAdjacentElement("beforebegin", panel);
+    }
+  }
+
+  /* ── inject the panel above the preset grid, once Settings exists ─────── */
   var scheduled = false;
   function ensurePanel() {
     if (document.getElementById(PANEL_ID)) return true;
@@ -590,9 +617,10 @@
       if (window.console && console.warn) console.warn("custom theme panel failed", e);
       return false;
     }
-    /* place it right after the preset grid (the body wrapper on the
-       standalone gate page, the Settings card in the app) */
-    host.insertAdjacentElement("afterend", panel);
+    /* «آزاد» must come FIRST: a user who wants their own colours should not
+       have to scroll past three presets to find the builder. It is placed
+       before the preset grid, so the order reads: my-own-theme → presets. */
+    ownFirst(host, panel);
     /* keep appearance.js's selection logic aware of the extra card */
     var api = window.AopAppearance;
     if (api && typeof api.refresh === "function") { try { api.refresh(); } catch (e) {} }
