@@ -83,8 +83,12 @@ try{
     return fail;
    },route);
    if(check.length)throw new Error(width+' '+route+': '+check.join(', '));
-   const paletteApplied=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()==='#7cc7ee'&&getComputedStyle(document.body).backgroundColor==='rgb(9, 15, 26)');
-   if(!paletteApplied)throw new Error('System palette not active');
+   /* the site palette is «شب زغالی» since 2026-12-09: charcoal canvas + katana steel */
+   const paletteApplied=await page.evaluate(()=>{
+     const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase();
+     return accent==='#9fc6d8'&&getComputedStyle(document.body).backgroundColor==='rgb(11, 13, 16)';
+   });
+   if(!paletteApplied)throw new Error('Default palette (ninja) not active');
    const quiet=await page.evaluate(()=>[...document.querySelectorAll('button')].every(b=>{const c=getComputedStyle(b);return c.textShadow==='none'&&c.filter==='none'&&(c.boxShadow==='none'||c.boxShadow.startsWith('rgba(0, 0, 0,'));}));
    if(!quiet)throw new Error('Bright button shadow/filter remains '+route);
    if(route==='health'){

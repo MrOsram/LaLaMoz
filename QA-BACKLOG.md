@@ -1,5 +1,32 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۰۹ — «شب زغالی» تم پیش‌فرض کل سایت (این PR)
+
+**دامنه:** پالت پیش‌فرض (`appearance.css` `:root`/`data-theme="system"`)،
+`app.js` (دو نقطهٔ لهجهٔ inline)، `appearance.js` (ترتیب/پیش‌فرض)، صفحهٔ ورود
+(`aop-entry.html` + `onboarding.css`)، `index.html`/`aop-appearance.html`/manifest
+(`theme-color`)، و تست‌ها. هیچ کلید `aop.state.v1`، منطق ماموریت/آمار، مسیر یا
+بک‌اند تغییر نکرد.
+
+- **اجراشده و پاس:** `python3 scripts/ux.py check` (exit 0، فقط WARNهای موجود)،
+  `python3 scripts/audit_security.py` (no failures؛ هش‌های CSP سالم ماندند چون
+  اسکریپت inline جدیدی اضافه نشد)، `python3 scripts/update_voice_inventory.py --check`
+  (بعد از بازتولید؛ دو متن تغییرکرده)، و کل مجموعهٔ ESM/CJS:
+  `test_appearance_themes` (پنج پریست + برابری default↔ninja + ninja کارت اول)،
+  `test_system_palette` (۶ تم / ۱۵۰ جفت ≥۴.۵:۱)، `test_appearance_gate`،
+  `test_appearance_custom`، `test_css_sanity`، `test_no_conflict_markers`،
+  `test_csp_hashes`، `test_stats_viz`، `test_a11y_structure`، `test_brand`.
+- **اجرا نشد (این سندباکس):** تست‌های مرورگری (`test_appearance_themes_browser`,
+  `test_compact_cards` و بقیهٔ `test_*_browser`) → SKIPPED چون puppeteer/Chromium
+  نصب نیست و نصب آن از `googlechromelabs.github.io` مسدود است. اسکرین‌شات
+  ۳۹۰×۸۴۴ / ۱۲۸۰×۸۰۰ و بازبینی رنگِ رندرشده باید در CI (که puppeteer اجباری
+  نصب می‌کند) یا روی دستگاه واقعی انجام شود — در این PR ادعا نمی‌شود.
+- **ریسک باقی‌مانده:** `test_compact_cards` حالا `--accent === #9fc6d8` و
+  `body === rgb(11, 13, 16)` را انتظار دارد؛ اگر CI روی شاخه‌ای محیط پاکِ
+  `localStorage` نداشته باشد، تمِ ذخیره‌شدهٔ قبلی شکست می‌دهد (رفتار قبلی هم
+  همین بود). `test_appearance_themes_browser` در بخش تازه یک `localStorage`
+  پاک‌شده را مستقیم صدا می‌زند تا مستقل از ترتیب اجرا باشد.
+
 ## ۲۰۲۶-۱۲-۰۹ — پاس PREMIUM (UI/UX) — چه چیزی واقعاً اندازه‌گیری شد
 
 **دامنه:** لایهٔ اجرای `assets/css/premium.css` + تکمیل قرارداد توکن در

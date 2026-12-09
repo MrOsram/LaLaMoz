@@ -553,7 +553,9 @@
     var inline = html.style.getPropertyValue("--accent").trim().toUpperCase();
     /* app.js writes its own accent map (Sf) — the modern cyan/blue/gold values,
        not the legacy #3BE8FF set that appearance.js still uses. */
-    var appAccents = ["#7CC7EE", "#7CA8E8", "#DFC184", "#3BE8FF", "#4F8BFF", "#F2B33D"];
+    var appAccents = ["#7CC7EE", "#7CA8E8", "#DFC184", "#3BE8FF", "#4F8BFF", "#F2B33D",
+      /* since 2026-12-09 the shell paints katana steel; a «تم من» must still win over it */
+      "#9FC6D8"];
     if (inline && appAccents.indexOf(inline) === -1) return;   /* ours already */
     paint(tokensFrom(readCustom()));
   }

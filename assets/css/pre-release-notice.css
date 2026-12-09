@@ -17,7 +17,7 @@
   max-height: calc(100dvh - 24px);
   padding: 18px 18px 16px;
   border: 1px solid var(--t-line, #304158);
-  background: linear-gradient(180deg, var(--t-s3, #0d1522) 0%, var(--t-s2, #121c2b) 100%);
+  background: linear-gradient(180deg, var(--t-s3, #101418) 0%, var(--t-s2, #151b21) 100%);
   color: var(--t-ink, #e6edf7);
   font: inherit;
   font-size: 14px;
@@ -55,7 +55,7 @@
   height: 44px;
   border-radius: 11px;
   border: 1px solid var(--t-line, #304158);
-  background: var(--t-s2, #121c2b);
+  background: var(--t-s2, #151b21);
   object-fit: cover;
 }
 
@@ -84,7 +84,7 @@
   padding: 0;
   border: 1px solid var(--t-line, #304158);
   border-radius: 8px;
-  background: var(--t-s2, #121c2b);
+  background: var(--t-s2, #151b21);
   color: var(--t-ink, #e6edf7);
   cursor: pointer;
 }
@@ -157,7 +157,7 @@
   padding: 14px;
   border: 1px solid var(--t-line, #304158);
   border-radius: 10px;
-  background: var(--t-s2, #121c2b);
+  background: var(--t-s2, #151b21);
   color: var(--t-ink, #e6edf7);
   font-size: 14px;
   line-height: 1.9;

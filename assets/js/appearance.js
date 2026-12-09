@@ -27,6 +27,18 @@
      applied (a colour chip alone does not show what a page will look like). */
   var THEMES = [
     {
+      id: "ninja",
+      name: "شب زغالی",
+      latin: "NINJA",
+      desc: "زغال شب و فولاد کاتانا؛ تیره و کم‌سر‌و‌صدا برای تمرکز شبانه. تم پیش‌فرض سایت.",
+      scheme: "dark",
+      swatches: ["#0B0D10", "#151B21", "#9FC6D8", "#E8EEF3"],
+      preview: {
+        canvas: "#0B0D10", bar: "#101418", card: "#151B21", line: "#43525E",
+        ink: "#E8EEF3", accent: "#9FC6D8"
+      }
+    },
+    {
       id: "sage",
       name: "نعناعی آرام",
       latin: "CALM SAGE",
@@ -73,18 +85,6 @@
         canvas: "#F3EDE1", bar: "#EAE2D3", card: "#FBF7EE", line: "#C4B49A",
         ink: "#1E1A16", accent: "#A3312A"
       }
-    },
-    {
-      id: "ninja",
-      name: "شب زغالی",
-      latin: "NINJA",
-      desc: "زغال شب و فولاد کاتانا؛ تیره و کم‌سر‌و‌صدا برای تمرکز شبانه.",
-      scheme: "dark",
-      swatches: ["#0B0D10", "#151B21", "#9FC6D8", "#E8EEF3"],
-      preview: {
-        canvas: "#0B0D10", bar: "#101418", card: "#151B21", line: "#43525E",
-        ink: "#E8EEF3", accent: "#9FC6D8"
-      }
     }
   ];
 
@@ -108,9 +108,15 @@
     return isValid(v) ? v : "";
   }
 
-  /* ── the user's own accent (settings.accent: cyan | blue | gold) ────────── */
-  var APP_ACCENT = { cyan: "#3BE8FF", blue: "#4F8BFF", gold: "#F2B33D" };
-  var APP_ACCENT_RGB = { cyan: "59, 232, 255", blue: "79, 139, 255", gold: "242, 179, 61" };
+  /* ── the accent the *shell* paints (settings.accent: cyan | blue | gold) ──
+     Since 2026-12-09 the site has ONE palette: «شب زغالی» with the katana-steel
+     accent. The three keys stay because settings.accent and the Settings chips
+     are part of the app state schema; the cyan entry is steel, so a saved
+     "cyan" (the default for every existing account) paints this shell instead
+     of the old #3BE8FF. Nothing is written back to aop.state.v1. */
+  var APP_ACCENT = { cyan: "#9FC6D8", blue: "#9FC6D8", gold: "#9FC6D8" };
+  var APP_ACCENT_RGB = { cyan: "159, 198, 216", blue: "159, 198, 216", gold: "159, 198, 216" };
+  var SHELL_ACCENT = { hex: "#9FC6D8", rgb: "159, 198, 216", canvas: "#0B0D10" };
 
   function readAppAccent() {
     try {
@@ -130,19 +136,21 @@
     } catch (e) {}
   }
 
-  /* Paint. A theme owns the accent; with no theme the app's accent wins. */
+  /* Paint. A preset owns the accent; with no theme the shell paints its steel
+     accent (see applyTheme below), so every path ends on the same palette. */
   function applyTheme(id) {
     var html = document.documentElement;
     var theme = byId(id);
     if (!theme) {
       /* keep data-theme="system" so the token layer stays active (removing the
-         attribute would silently drop every --t-* token) */
+         attribute would silently drop every --t-* token). The shell palette is
+         «شب زغالی», so the default accent is its steel — not the app's legacy
+         settings.accent (that choice now only matters inside a custom palette). */
       html.setAttribute("data-theme", "system");
-      var k = readAppAccent();
-      applyAccentVars(APP_ACCENT[k], APP_ACCENT_RGB[k]);
+      applyAccentVars(SHELL_ACCENT.hex, SHELL_ACCENT.rgb);
       try {
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", "#090F1A");
+        if (meta) meta.setAttribute("content", SHELL_ACCENT.canvas);
       } catch (e) {}
       if (typeof refreshLegibleVars === "function") refreshLegibleVars();
       return;
@@ -305,7 +313,7 @@
     });
     body.appendChild(grid);
 
-    var reset = el("button", "aop-appearance-reset", "بازگشت به تم پیش‌فرض سیستم");
+    var reset = el("button", "aop-appearance-reset", "بازگشت به تم پیش‌فرض (شب زغالی)");
     reset.type = "button";
     reset.addEventListener("click", function () { selectTheme("system"); });
     body.appendChild(reset);
