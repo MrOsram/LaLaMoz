@@ -54,6 +54,9 @@ html[data-theme="system"] {
   --t-s3: #0d1522;   /* inputs/nested  */
   --t-s4: #172335;   /* hover/fill     */
   --t-veil: rgba(5, 8, 16, .72);
+  /* the original sticky header sat on a near-black scrim (#050810), a touch
+     darker than the page token; keep that exact value on the default theme */
+  --t-header-rgb: 5, 8, 16;
 
   --t-line: #304158;
   --t-line-rgb: 48, 65, 88;
@@ -62,8 +65,39 @@ html[data-theme="system"] {
 
   --t-ink: #e6edf7;
   --t-mute: #a8b6ca;
-  --t-faint: #8ea0b8;
+  /* original shell value (#a8b6ca); the refactor had silently darkened every
+     placeholder/faint label on the default theme */
+  --t-faint: #a8b6ca;
   --t-on-accent: #08131c;
+
+  /* Semantic colours of the ORIGINAL default shell (they used to live in
+     system-shadow.css). Declared here so the default theme does not inherit
+     the brighter Tailwind --gold/--danger/--success from app.css. */
+  --gold: #dfc184; --gold-rgb: 223, 193, 132;
+  --success: #8ac8ac; --success-rgb: 138, 200, 172;
+  --danger: #e9959e; --danger-rgb: 233, 149, 158;
+  --warning: #dfc184;
+  --gold-glow: 0 0 12px -6px rgba(223, 193, 132, .55);
+
+  /* Exact fills of the original System / Shadow shell, which the refactor had
+     replaced with token approximations (flat #121c2b buttons, a darker ghost
+     hover and differently-tinted danger/gold buttons). */
+  --shell-btn-bg: #121c2b;
+  --shell-btn-primary: #17384d;
+  --shell-btn-primary-hover: #21475e;
+  --shell-btn-primary-line: #63829e;
+  --shell-btn-primary-line-hover: #7cc7ee;
+  --shell-btn-ghost-hover: #1b2a3e;
+  --shell-btn-danger-bg: #35202b;
+  --shell-btn-danger-line: #bd7781;
+  --shell-btn-gold-bg: #302a20;
+  --shell-btn-gold-line: #9e895f;
+
+  /* Secondary greys of the original shell (violet identity accents used a
+     desaturated grey border, active tabs sat on the lighter surface). */
+  --shell-violet-line: #665984;
+  --shell-level-line: #524667;
+  --shell-active-bg: #17384d;
 
   --t-glow: rgba(var(--accent-rgb), .35);
   --t-grid: rgba(48, 65, 88, .35);      /* console background grid */
@@ -74,7 +108,9 @@ html[data-theme="system"] {
   --void: var(--t-s0);
   --abyss: var(--t-s1);
   --panel: var(--t-s2);
-  --panel2: var(--t-s3);
+  /* nested-panel surface: the original shell used a *lighter* surface here
+     than the card, not the darker input fill */
+  --panel2: var(--t-s4);
   --line: var(--t-line);
   --line2: var(--t-line2);
   --ink: var(--t-ink);
@@ -130,7 +166,9 @@ html[data-theme="sage"] {
   --void: var(--t-s0);
   --abyss: var(--t-s1);
   --panel: var(--t-s2);
-  --panel2: var(--t-s3);
+  /* nested-panel surface: the original shell used a *lighter* surface here
+     than the card, not the darker input fill */
+  --panel2: var(--t-s4);
   --line: var(--t-line);
   --line2: var(--t-line2);
   --ink: var(--t-ink);
@@ -199,7 +237,9 @@ html[data-theme="navy"] {
   --void: var(--t-s0);
   --abyss: var(--t-s1);
   --panel: var(--t-s2);
-  --panel2: var(--t-s3);
+  /* nested-panel surface: the original shell used a *lighter* surface here
+     than the card, not the darker input fill */
+  --panel2: var(--t-s4);
   --line: var(--t-line);
   --line2: var(--t-line2);
   --ink: var(--t-ink);
@@ -276,7 +316,9 @@ html[data-theme="dawn"] {
   --void: var(--t-s0);
   --abyss: var(--t-s1);
   --panel: var(--t-s2);
-  --panel2: var(--t-s3);
+  /* nested-panel surface: the original shell used a *lighter* surface here
+     than the card, not the darker input fill */
+  --panel2: var(--t-s4);
   --line: var(--t-line);
   --line2: var(--t-line2);
   --ink: var(--t-ink);
@@ -368,42 +410,31 @@ html[data-theme] .aw-btn:hover:not(:disabled) {
   border-color: var(--accent) !important;
   color: var(--t-ink) !important;
 }
-/* --primary-fill is the solid accent in the three presets and the calm
-   accent-tinted shell on the default dark theme (system-shadow.css). */
-html[data-theme] .btn-primary,
-html[data-theme] .aw-btn-primary {
+/* --primary-fill is the solid accent inside the three presets. Everything in
+   this file is scoped with :not([data-theme="system"]) because the DEFAULT
+   theme must stay byte-for-byte the original System / Shadow shell that
+   system-shadow.css paints; :not(#\#) raises these rules above that file's
+   plain `.btn-primary` again. */
+html[data-theme]:not([data-theme="system"]):not(#\#) .btn-primary,
+html[data-theme]:not([data-theme="system"]):not(#\#) .aw-btn-primary {
   background: var(--primary-fill) !important;
   border-color: var(--primary-line) !important;
   color: var(--primary-ink) !important;
 }
-/* «امروز» is an accent-tinted chip: the accent used *on* the tint must be the
-   deeper one, otherwise it sits at ~4.3:1 */
-html[data-theme] .aop-day-today {
-  color: var(--t-on-accent) !important;
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-}
-html[data-theme] .aop-day-today:hover,
-html[data-theme] .aop-day-today:focus-visible {
-  color: var(--t-on-accent) !important;
-  border-color: var(--t-line-strong) !important;
-  filter: brightness(1.1);
-}
-
-html[data-theme] .btn-primary:hover:not(:disabled),
-html[data-theme] .aw-btn-primary:hover:not(:disabled) {
+html[data-theme]:not([data-theme="system"]):not(#\#) .btn-primary:hover:not(:disabled),
+html[data-theme]:not([data-theme="system"]):not(#\#) .aw-btn-primary:hover:not(:disabled) {
   background: var(--primary-fill) !important;
   color: var(--primary-ink) !important;
   filter: brightness(1.12);
 }
-html[data-theme] :is(.aop-meal-submit, .aop-activity-submit, .aop-fs-submit, .aop-site-tour-actions [data-action="next"]) {
+html[data-theme]:not([data-theme="system"]):not(#\#) :is(.aop-meal-submit, .aop-activity-submit, .aop-fs-submit, .aop-site-tour-actions [data-action="next"]) {
   background: var(--primary-fill) !important;
   border-color: var(--primary-line) !important;
   color: var(--primary-ink) !important;
 }
-html[data-theme] .btn-ghost { background: transparent !important; color: var(--t-mute) !important; border-color: var(--t-line) !important; }
-html[data-theme] .btn-ghost:hover:not(:disabled) { background: var(--t-s4) !important; color: var(--t-ink) !important; }
-html[data-theme] .btn-danger { background: transparent !important; border-color: var(--danger) !important; color: var(--danger) !important; }
+html[data-theme]:not([data-theme="system"]):not(#\#) .btn-ghost { background: transparent !important; color: var(--t-mute) !important; border-color: var(--t-line) !important; }
+html[data-theme]:not([data-theme="system"]):not(#\#) .btn-ghost:hover:not(:disabled) { background: var(--t-s4) !important; color: var(--t-ink) !important; }
+html[data-theme]:not([data-theme="system"]):not(#\#) .btn-danger { background: transparent !important; border-color: var(--danger) !important; color: var(--danger) !important; }
 
 html[data-theme] :is(.inp, .aop-meal-input, .aop-fs-prompt) {
   background: var(--t-s3) !important;

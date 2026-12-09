@@ -7,7 +7,9 @@
    coded here any more — that is what made the first light theme half-apply. */
 :root{
   color-scheme:dark;
-  --void:var(--t-s0);--abyss:var(--t-s1);--panel:var(--t-s2);--panel2:var(--t-s3);
+  /* original shell mapped panel2 to a lighter surface (#172335); the refactor
+     pointed it at the input token and darkened nested panels. */
+  --void:var(--t-s0);--abyss:var(--t-s1);--panel:var(--t-s2);--panel2:var(--t-s4);
   --line:var(--t-line);--line2:var(--t-line2);--ink:var(--t-ink);--mute:var(--t-mute);--faint:var(--t-faint);
   /* accent / gold / success / danger / warning are OWNED by appearance.css per
      theme; redeclaring them here would shadow the theme values. */
@@ -20,30 +22,36 @@
   --primary-ink:var(--t-ink);
   --primary-line:var(--t-line-strong);
   --line-deep-rgb:var(--t-line-rgb);
-  --color-void:var(--t-s0);--color-abyss:var(--t-s1);--color-panel:var(--t-s2);--color-panel2:var(--t-s3);
+  /* These four were dropped in the refactor and the Tailwind --color-* values
+     in app.css silently took over, which brightened the default theme (the
+     brand gold and the sharp red replaced the muted shell tones). */
+  --color-cyan:var(--system-blue);--color-blue:var(--system-blue);
+  --color-gold:var(--gold);--color-danger:var(--danger);
+  --color-void:var(--t-s0);--color-abyss:var(--t-s1);--color-panel:var(--t-s2);--color-panel2:var(--panel2);
   --color-line:var(--t-line);--color-line2:var(--t-line2);--color-ink:var(--t-ink);--color-mute:var(--t-mute);
-  --color-cyan:var(--accent);--color-blue:var(--accent);
 }
 html,body{background-color:var(--t-s0);color:var(--t-ink)}
 .frame{background-color:var(--t-s2);border-color:var(--t-line)}
 .hair{border-color:var(--t-line)}
 .frame::before,.frame::after{box-shadow:none}
 /* No global brightness/opacity filters: labels and warnings keep their contrast. */
-.btn,.aw-btn{background:var(--t-s2)!important;color:var(--t-ink)!important;border-color:var(--t-line-strong)!important;clip-path:none!important;text-shadow:none!important}
-.btn-primary,.aw-btn-primary{background:var(--primary-fill)!important;color:var(--primary-ink)!important;border-color:var(--primary-line)!important}
-.btn-primary:hover:not(:disabled),.aw-btn-primary:hover:not(:disabled){filter:brightness(1.12)}
+.btn,.aw-btn{background:var(--shell-btn-bg,var(--t-s2))!important;color:var(--t-ink)!important;border-color:var(--t-line-strong)!important;clip-path:none!important;text-shadow:none!important}
+.aw-btn-primary{background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--t-ink)!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
+.btn-primary:not(#\#){background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--t-ink)!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
+.aw-btn-primary:hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line-hover,var(--primary-line))!important}
+.btn-primary:not(#\#):hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line-hover,var(--primary-line))!important}
 .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):hover:not(:disabled){background:var(--t-s4)!important;border-color:var(--accent)!important}
 .btn-ghost{background:transparent!important;color:var(--t-mute)!important}
-.btn-ghost:hover:not(:disabled){background:var(--t-s4)!important;color:var(--t-ink)!important}
-.btn-danger{background:transparent!important;color:var(--danger)!important;border-color:var(--danger)!important}
-.btn-gold{background:var(--t-s3)!important;color:var(--gold)!important;border-color:var(--gold)!important}
+.btn-ghost:hover:not(:disabled){background:var(--shell-btn-ghost-hover,var(--t-s4))!important;color:var(--t-ink)!important}
+.btn-danger{background:var(--shell-btn-danger-bg,transparent)!important;color:var(--danger)!important;border-color:var(--shell-btn-danger-line,var(--danger))!important}
+.btn-gold{background:var(--shell-btn-gold-bg,var(--t-s3))!important;color:var(--gold)!important;border-color:var(--shell-btn-gold-line,var(--gold))!important}
 :is(button,[role="button"],.btn,.aw-btn):focus-visible{outline-color:var(--accent)!important}
 :is(.inp,.aop-meal-input,.aop-fs-prompt){background:var(--t-s3)!important;color:var(--t-ink)!important;border-color:var(--t-line2)!important}
 :is(input,textarea)::placeholder{color:var(--t-faint);opacity:1}
 :is(.inp,.aop-meal-input,.aop-fs-prompt):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Primary actions are readable filled controls, not flashing neon outlines. */
-.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--primary-fill)!important;border-color:var(--primary-line)!important;color:var(--primary-ink)!important}
-.aop-meal-submit:hover:not(:disabled),.aop-activity-submit:hover:not(:disabled){filter:brightness(1.08)}
+.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--shell-btn-primary,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important;color:var(--t-ink)!important}
+.aop-meal-submit:hover:not(:disabled),.aop-activity-submit:hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important}
 .aop-meal-card,.aop-daily-activity,.aop-smart-activity{background:var(--t-s2)!important;border-color:var(--t-line)!important}
 .aop-meal-heading-icon,.aop-meal-total-card,.aop-meal-form,.aop-meal-macro-card{background:var(--t-s3)!important;border-color:var(--t-line)!important}
 .aop-meal-kicker,.aop-activity-header .tech,.aop-meal-heading-icon{color:var(--t-mute)!important}
@@ -55,10 +63,10 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 /* Shadow is reserved for growth and identity, not every ordinary form. */
 .aop-skills-compact .tech,.aop-skills-meta,.aop-skill-branch summary,.aop-skill-name small{color:var(--shadow-violet)}
 .aop-skill-pips i.on{background:var(--shadow-violet);box-shadow:none}
-.aop-skill-branch[open]{border-color:var(--shadow-violet)}
+.aop-skill-branch[open]{border-color:var(--shell-violet-line,var(--shadow-violet))}
 .aop-level-lv{color:var(--shadow-violet);text-shadow:none}
-.aop-level-card{border-color:var(--t-line2)}
-.aop-day-strip .aop-day.is-active,.aop-unified-tabs button.active{background:var(--t-s4);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.aop-level-card{border-color:var(--shell-level-line,var(--t-line2))}
+.aop-day-strip .aop-day.is-active,.aop-unified-tabs button.active{background:var(--shell-active-bg,var(--t-s4));color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .aop-day-strip .aop-day.is-active .aop-day-num{color:var(--accent)}
 .aop-bottom-five button[aria-current="page"]{color:var(--accent)}
 .aop-checkin-action.is-done{border-color:var(--success);color:var(--success)}

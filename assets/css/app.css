@@ -15,7 +15,7 @@
     --t-s3: #0d1522; --t-s4: #172335;
     --t-line: #304158; --t-line-rgb: 48, 65, 88;
     --t-line2: #63829e; --t-line-strong: #63829e;
-    --t-ink: #e6edf7; --t-mute: #a8b6ca; --t-faint: #8ea0b8;
+    --t-ink: #e6edf7; --t-mute: #a8b6ca; --t-faint: #a8b6ca;
     --t-on-accent: #08131c;
     --t-glow: rgba(59, 232, 255, .35);
     --t-grid: rgba(48, 65, 88, .35);
@@ -146,7 +146,9 @@
     padding-top: env(safe-area-inset-top);
     backdrop-filter: blur(18px) saturate(180%);
     -webkit-backdrop-filter: blur(18px) saturate(180%);
-    background: rgba(var(--t-s0-rgb), 0.88);
+    /* --t-header-rgb defaults to the page colour and is pinned to the original
+       #050810 scrim on the default theme (appearance.css) */
+    background: rgba(var(--t-header-rgb, var(--t-s0-rgb)), 0.88);
     border-bottom: 1px solid rgba(var(--accent-rgb), 0.18);
   }
 
