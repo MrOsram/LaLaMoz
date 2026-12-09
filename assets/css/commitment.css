@@ -481,7 +481,10 @@ textarea.aop-commit-input { min-height: 72px; line-height: 1.8; resize: vertical
 .aop-commit-toast {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  /* 84px is the historic clearance over the bottom navigation; the nav wraps to
+     two label lines on a 320px phone (73px), so follow the measured band and
+     never sit lower than before. */
+  bottom: calc(max(84px, var(--aop-nav-h, 58px) + 20px) + env(safe-area-inset-bottom, 0px));
   margin-inline: auto;
   z-index: 96;
   box-sizing: border-box;

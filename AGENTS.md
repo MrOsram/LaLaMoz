@@ -88,6 +88,12 @@ Design without the skills, using these standing rules:
 - State belongs to the object (border/rail on the card), not to a floating dot or badge.
 - Geometry is measured in a real render (headless Chromium + `getBoundingClientRect`),
   never estimated from screenshots. `prefers-reduced-motion` is honored.
+- Bottom-anchored surfaces never hard-code the bottom navigation's height: they read
+  `--aop-nav-h` (measured at runtime by `appearance.js` → `syncNavHeight`, CSS fallback
+  64px below 1024px, 0 when the nav is hidden). The tabs wrap on a 320px phone
+  (73px, not 58px), so a fixed `bottom: 84px`-style offset is always wrong somewhere.
+  Verify with `node scripts/test_bottom_nav_overlap.mjs`, which hit-tests the paint
+  order via `elementsFromPoint` — reading CSS `z-index` values is not evidence.
 
 Rules of engagement:
 - Report WHAT was measured and WHAT changed; say explicitly what was not verified.
