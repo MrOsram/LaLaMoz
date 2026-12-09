@@ -133,7 +133,7 @@
 
     var legend = document.createElement('p');
     legend.className = 'aop-viz-legend';
-    legend.textContent = 'کمتر ← نقشهٔ ۱۲ هفته → بیشتر';
+    legend.textContent = '۱۲ هفته · از راست (قدیمی‌تر) به چپ (امروز) — تیرگی = تعداد ماموریت';
     card.appendChild(legend);
 
     return card;
@@ -164,6 +164,12 @@
     if (!statsVisible()) return;
     if (!host.querySelector('.frame')) return;
     var fresh = build(readState());
+    /* Top of the analytics tab: right under the tabs, above the KPI tiles. */
+    var tabs = host.querySelector('[role=tablist]');
+    if (tabs && tabs.parentNode) {
+      tabs.parentNode.insertBefore(fresh, tabs.nextSibling);
+      return;
+    }
     var first = host.querySelector('.frame');
     if (first && first.parentNode) first.parentNode.insertBefore(fresh, first);
     else host.appendChild(fresh);

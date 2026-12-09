@@ -10,6 +10,8 @@
     <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
          frames/scripts before any app code runs. It is same-origin and synchronous. -->
     <script src="./assets/js/security-guard.js?v=3"></script>
+    <!-- Skeleton loading: sync on purpose so the placeholder state exists before the first paint -->
+    <script src="./assets/js/skeleton-loading.js?v=1"></script>
 <meta name="aop-release" content="development">
 <script src="./assets/js/platform-updates.js?v=10" defer></script>
 <!-- قانون زبان پاسخ: پیش‌فرض فارسی؛ زبان دیگر فقط با درخواست صریح کاربر -->
@@ -105,7 +107,7 @@
     <script src="./assets/js/numeral-fa.js?v=9" defer></script>
     <script src="./assets/js/quest-reward.js?v=3" defer></script>
     <script src="./assets/js/quest-moment.js?v=1" defer></script>
-    <script src="./assets/js/stats-viz.js?v=2" defer></script>
+    <script src="./assets/js/stats-viz.js?v=4" defer></script>
     <script src="./assets/js/media-preload.js?v=2" defer></script>
     <script src="./assets/js/ai-tool-guard.js?v=1" defer></script>
     <script src="./assets/js/site-tour.js?v=15" defer></script>
@@ -149,7 +151,8 @@
 <script src="./assets/js/pre-release-notice.js?v=2" defer></script>
 <!-- لایهٔ اجرا (PREMIUM): عمق، سلسله‌مراتب، حالت‌ها و حرکت — فقط از توکن‌های APPEARANCE می‌خواند -->
 <link rel="stylesheet" href="./assets/css/premium.css?v=2" />
-<link rel="stylesheet" href="./assets/css/stats-viz.css?v=1" />
+<link rel="stylesheet" href="./assets/css/stats-viz.css?v=3" />
+<link rel="stylesheet" href="./assets/css/skeleton-loading.css?v=1" />
 </head>
   <body data-aop-shell="main">
     <a class="aop-skip" href="#aop-main-content">رفتن به متن اصلی</a>
