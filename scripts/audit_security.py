@@ -36,7 +36,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [ROOT / "index.html", ROOT / "aop-entry.html"]
+PAGES = [ROOT / "index.html", ROOT / "aop-entry.html", ROOT / "aop-appearance.html"]
 GUARD = "assets/js/security-guard.js"
 
 # --------------------------------------------------------------------------- policy
@@ -137,6 +137,14 @@ NAV_ALLOW = {
     "aop-entry.html": [
         (r"location\.replace\(APP_URL\)",
          "onboarding completion -> ./index.html (+hash) — same origin, constant prefix"),
+    ],
+    "aop-appearance.html": [
+        (r"location\.replace\(TARGET \+ \"\?fromAppearance=1\"\)",
+         "post-onboarding appearance -> ./index.html?fromAppearance=1 — same origin, constant"),
+    ],
+    "assets/js/appearance-gate.js": [
+        (r"location\.replace\(GATE_URL\)",
+         "safety net -> ./aop-appearance.html — same origin, constant"),
     ],
     "assets/js/entry-restore.js": [
         (r"location\.replace\(backTo\)",
@@ -423,9 +431,10 @@ def check_script_files() -> None:
         html = page.read_text(encoding="utf-8")
         name = page.name
         sinks = list(re.finditer(r"location\s*\.\s*(?:replace|assign)\s*\(", html))
+        allowed_patterns = [p for p, _ in NAV_ALLOW.get(name, [])]
         for m in sinks:
             line = html.count("\n", 0, m.start()) + 1
-            allowed = any(re.search(p, html) for p, _ in NAV_ALLOW.get(name, []))
+            allowed = any(re.search(p, html) for p in allowed_patterns)
             if not allowed:
                 fail(f"{name}:{line}: undocumented navigation sink `location.replace/assign`")
         for m in re.finditer(r"location\s*\.\s*href\s*=", html):

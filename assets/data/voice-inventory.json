@@ -1885,6 +1885,7 @@
     {
       "text": "بازگشت به برنامه",
       "sources": [
+        "aop-appearance.html",
         "assets/js/aop-workout.js"
       ]
     },
@@ -3224,6 +3225,12 @@
       "sources": [
         "assets/js/aop-workout.js",
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "تم رنگی برنامه",
+      "sources": [
+        "aop-appearance.html"
       ]
     },
     {
@@ -8541,6 +8548,7 @@
     {
       "text": "نمونهٔ تم‌های رنگی",
       "sources": [
+        "aop-appearance.html",
         "assets/js/appearance.js"
       ]
     },
@@ -9087,6 +9095,12 @@
       ]
     },
     {
+      "text": "ورود به برنامه",
+      "sources": [
+        "aop-appearance.html"
+      ]
+    },
+    {
       "text": "ورود به حساب",
       "sources": [
         "assets/js/auth-ui.js"
@@ -9437,6 +9451,12 @@
       "text": "پاسخ‌های AI در چت خوانده شوند",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "پالت رنگی LaLaMoz را انتخاب یا بساز؛ بعد وارد برنامه شو.",
+      "sources": [
+        "aop-appearance.html"
       ]
     },
     {

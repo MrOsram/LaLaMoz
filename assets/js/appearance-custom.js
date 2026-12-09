@@ -510,6 +510,10 @@
       syncSelection();
     };
     wrap.__aopModeChanged = function () { syncSelection(); };
+    /* let a host page confirm the palette it is previewing (the post-onboarding
+       «ظاهر سیستم» page does this when the user presses «تایید و ورود») */
+    wrap.__aopCommit = function () { commit(); return readCustom(); };
+    wrap.__aopDraft = function () { return draft; };
 
     readCustomBeforeReset = readCustom();
     draft = readCustomBeforeReset || defaultDraft();
@@ -518,6 +522,51 @@
     renderTable();
     syncSelection();
     return wrap;
+  }
+
+  /* app.js re-applies settings.accent on mount, which overwrites the accent of
+     a preset or custom palette. appearance.js guards that for presets; this is
+     the same guard for the custom palette, and it also repaints a preset if the
+     app managed to write its accent first. Runs once, after the app has mounted. */
+  var guarding = false;
+  function guardAgainstAppAccent() {
+    if (guarding) return;
+    guarding = true;
+    try { guardOnce(); } finally { guarding = false; }
+  }
+  function guardOnce() {
+    var html = document.documentElement;
+    /* A preset owns --accent through `!important` CSS, so there is nothing to
+       repair for presets; only a custom palette paints --accent inline. */
+    if (readMode() !== "custom" || !readCustom()) return;
+    var inline = html.style.getPropertyValue("--accent").trim().toUpperCase();
+    /* app.js writes its own accent map (Sf) — the modern cyan/blue/gold values,
+       not the legacy #3BE8FF set that appearance.js still uses. */
+    var appAccents = ["#7CC7EE", "#7CA8E8", "#DFC184", "#3BE8FF", "#4F8BFF", "#F2B33D"];
+    if (inline && appAccents.indexOf(inline) === -1) return;   /* ours already */
+    paint(tokensFrom(readCustom()));
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(guardAgainstAppAccent, 0);
+      setTimeout(guardAgainstAppAccent, 400);
+      setTimeout(guardAgainstAppAccent, 1500);
+    }, { once: true });
+  } else {
+    setTimeout(guardAgainstAppAccent, 0);
+    setTimeout(guardAgainstAppAccent, 400);
+    setTimeout(guardAgainstAppAccent, 1500);
+  }
+  /* app.js re-applies the user's accent (settings.accent) on mount and on every
+     change of that setting, and its React effect can land at any moment — later
+     than any fixed timeout. Watch the style attribute instead: the moment the
+     app writes one of its own accents while a custom palette is active, the
+     palette is repainted. paint() writes an accent that is NOT in the app map,
+     so this cannot loop. */
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(guardAgainstAppAccent).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["style"]
+    });
   }
 
   /* ── boot: paint a saved custom theme as early as possible ───────────── */
@@ -541,8 +590,9 @@
       if (window.console && console.warn) console.warn("custom theme panel failed", e);
       return false;
     }
-    /* place it right after the grid, before the reset button */
-    host.parentElement.insertBefore(panel, host.nextSibling);
+    /* place it right after the preset grid (the body wrapper on the
+       standalone gate page, the Settings card in the app) */
+    host.insertAdjacentElement("afterend", panel);
     /* keep appearance.js's selection logic aware of the extra card */
     var api = window.AopAppearance;
     if (api && typeof api.refresh === "function") { try { api.refresh(); } catch (e) {} }
@@ -577,6 +627,16 @@
       writeMode("custom");
       paint(tokensFrom(c));
       return true;
+    },
+    /* Confirm whatever the builder is currently previewing. The panel keeps a
+       draft; if the panel never mounted we still have a saved palette. */
+    confirm: function () {
+      var panel = document.getElementById(PANEL_ID);
+      if (panel && typeof panel.__aopCommit === "function") {
+        try { return !!panel.__aopCommit(); } catch (e) { /* fall through */ }
+      }
+      if (readCustom()) { writeMode("custom"); paint(tokensFrom(readCustom())); return true; }
+      return false;
     },
     clear: function () {
       writeCustom(null);

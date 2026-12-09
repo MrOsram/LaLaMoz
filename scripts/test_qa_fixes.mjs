@@ -210,6 +210,7 @@ test('۱۲ · نام/شماره خالی جلوی ساخت حساب را می‌
   assert.match(entry, /api\.loginByPhone\(\{ display_name: name, phone_number: phone \}\)/);
   assert.match(entry, /function doneEnter\(\) \{[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)[\s\S]*?\}/);
   assert.match(entry, /doneVideoContinue\.addEventListener\("click", \(\) => \{ doneEnter\(\); \}\)/);
+  /* after onboarding the user goes to «ظاهر سیستم» first, then to the app */
   assert.match(entry, /function enterApp\([\s\S]*?syncToApp\(result\)[\s\S]*?location\.replace\(APP_URL\)/);
 });
 

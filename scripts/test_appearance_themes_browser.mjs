@@ -64,7 +64,9 @@ function playwrightAdapter(pw) {
             waitForFunction: async (fn, o) => {
               const deadline = Date.now() + ((o && o.timeout) || 30000);
               while (Date.now() < deadline) {
-                if (await page.evaluate(fn)) return true;
+                /* a navigation between two polls destroys the execution
+                   context; that is not a failure, just retry on the new page */
+                try { if (await page.evaluate(fn)) return true; } catch (e) {}
                 await new Promise(r => setTimeout(r, 120));
               }
               throw new Error('waitForFunction timed out');
@@ -308,7 +310,161 @@ try {
   assert.equal(back.theme, 'sage', 'a preset click must restore the preset palette');
   assert.equal(back.mode, null, 'a preset click must clear the custom mode');
 
-  console.log('PASS Appearance (browser): picker in Settings, 3 presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over)');
+  /* ── 7 · the post-onboarding «ظاهر سیستم» page ───────────────────────── */
+  /* a fresh onboarded user must land here, not on the dashboard */
+  const gatePage = await browser.newPage();
+  await gatePage.setViewport({ width: 1280, height: 1000 });
+  await gatePage.addInitScript(() => {
+    try {
+      localStorage.setItem('aop.state.v1', JSON.stringify({
+        profile: { name: 'آزمون' }, settings: { onboarded: true, accent: 'cyan' },
+      }));
+      /* clear the appearance state once, not on every navigation — otherwise
+         the dashboard would be measured with an empty palette and the test
+         would be checking the wrong thing */
+      if (!sessionStorage.getItem('aop.gate.test.armed')) {
+        localStorage.removeItem('aop.appearance.onboarded.v1');
+        localStorage.removeItem('aop.appearance.custom.v1');
+        localStorage.removeItem('aop.appearance.mode.v1');
+        localStorage.removeItem('aop.appearance.v1');
+        sessionStorage.setItem('aop.gate.test.armed', '1');
+      }
+      sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
+    } catch (e) {}
+  });
+  await gatePage.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+  await gatePage.waitForFunction(() => /aop-appearance\.html$/.test(location.pathname), { timeout: 15000 });
+  await gatePage.waitForFunction(
+    () => document.querySelectorAll('#apgShell .aop-appearance-card').length === 3 && !!document.getElementById('aopCustomTheme'),
+    { timeout: 15000 },
+  );
+  const gateState = await gatePage.evaluate(() => ({
+    cards: [...document.querySelectorAll('#apgShell .aop-appearance-card')].map(c => c.getAttribute('data-theme-id')),
+    presetsBefore: document.querySelectorAll('#aopAppearanceSection .aop-appearance-grid .aop-appearance-card').length,
+    builderInSection: !!document.querySelector('#aopAppearanceSection #aopCustomTheme'),
+    goLabel: document.getElementById('apgGo').textContent.trim(),
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+  }));
+  assert.deepEqual(gateState.cards, ['sage', 'navy', 'dawn'], 'the appearance page must offer all three presets');
+  assert.equal(gateState.presetsBefore, 3, 'the presets must live in the same section the builder anchors to');
+  assert.ok(gateState.builderInSection, '«تم من» must be present on the appearance page too');
+  assert.match(gateState.goLabel, /تایید و ورود/, 'the confirm button must be labelled clearly');
+  assert.ok(!gateState.overflowX, 'the appearance page must not scroll sideways');
+
+  /* choosing a preset + confirming records the choice and opens the dashboard */
+  const confirmRun = await gatePage.evaluate(async () => {
+    document.querySelector('#apgShell .aop-appearance-card[data-theme-id="dawn"]').click();
+    await new Promise(r => setTimeout(r, 250));
+    document.getElementById('apgGo').click();
+    await new Promise(r => setTimeout(r, 80));
+    return {
+      theme: document.documentElement.getAttribute('data-theme'),
+      picked: localStorage.getItem('aop.appearance.onboarded.v1'),
+      stamp: sessionStorage.getItem('aop.gate.enter.v1'),
+      leaving: document.body.classList.contains('is-leaving') || !!document.querySelector('.apg-veil.is-on'),
+    };
+  });
+  await gatePage.waitForFunction(() => /\/index\.html/.test(location.pathname), { timeout: 15000 });
+  assert.equal(confirmRun.theme, 'dawn', 'clicking a preset must preview it');
+  assert.equal(confirmRun.picked, '1', 'confirming must record the choice exactly once');
+  assert.ok(confirmRun.stamp, 'confirming must stamp the hand-off');
+  assert.ok(confirmRun.leaving, 'confirming must play the leaving animation');
+
+  /* …and the dashboard picks the stamp up as an entrance animation, then
+     forgets it so a later reload is quiet */
+  const entered = await gatePage.waitForFunction(
+    () => window.__aopEnteredFromAppearance === true,
+    { timeout: 15000 },
+  ).then(() => true).catch(() => false);
+  assert.ok(entered, 'the dashboard must play the hand-off entrance');
+  const afterEntry = await gatePage.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 2200));
+    return {
+      cls: document.body.className,
+      sweep: !!document.querySelector('.aop-enter-sweep'),
+      stamp: sessionStorage.getItem('aop.gate.enter.v1'),
+      theme: document.documentElement.getAttribute('data-theme'),
+      url: location.pathname + location.search,
+    };
+  });
+  assert.ok(!/aop-enter/.test(afterEntry.cls), 'the entrance classes must be cleaned up');
+  assert.ok(!afterEntry.sweep, 'the entrance sweep must be removed');
+  assert.ok(!afterEntry.stamp, 'the stamp must be consumed (no replay on reload)');
+  assert.equal(afterEntry.theme, 'dawn', 'the confirmed theme must survive into the dashboard');
+  assert.match(afterEntry.url, /index\.html/, 'the hand-off must land on the dashboard');
+
+  /* ── 8 · confirming a «تم من» palette carries THAT palette into the app ── */
+  const customRun = await gatePage.evaluate(async () => {
+    /* start a second run from the appearance page, as a fresh visitor would */
+    localStorage.removeItem('aop.appearance.onboarded.v1');
+    localStorage.removeItem('aop.appearance.v1');
+    localStorage.removeItem('aop.appearance.mode.v1');
+    sessionStorage.removeItem('aop.gate.guard.v1');
+    location.replace('./aop-appearance.html');
+    return true;
+  });
+  assert.ok(customRun);
+  await gatePage.waitForFunction(
+    () => /aop-appearance\.html$/.test(location.pathname) && !!document.getElementById('aopCustomTheme'),
+    { timeout: 15000 },
+  );
+  const customConfirmed = await gatePage.evaluate(async () => {
+    /* a starter chip + the apply button: the builder owns the palette now */
+    const chip = document.querySelector('#aopCustomTheme .aop-custom-start[data-starter="midnight"]');
+    chip.click();
+    await new Promise(r => setTimeout(r, 200));
+    document.querySelector('#aopCustomTheme .aop-custom-apply').click();
+    await new Promise(r => setTimeout(r, 250));
+    const preview = {
+      theme: document.documentElement.getAttribute('data-theme'),
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase(),
+      canvas: getComputedStyle(document.body).backgroundColor,
+    };
+    document.getElementById('apgGo').click();
+    return preview;
+  });
+  await gatePage.waitForFunction(() => /\/index\.html/.test(location.pathname), { timeout: 15000 });
+  await gatePage.waitForFunction(() => window.AopAppearance && document.querySelectorAll('nav button').length > 6, { timeout: 20000 });
+  await gatePage.waitForFunction(() => localStorage.getItem('aop.appearance.onboarded.v1') === '1', { timeout: 8000 });
+  const customInApp = await gatePage.evaluate(() => {
+    const latest = JSON.parse(localStorage.getItem('aop.appearance.custom.v1') || 'null');
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      theme: document.documentElement.getAttribute('data-theme'),
+      accent: cs.getPropertyValue('--accent').trim().toLowerCase(),
+      inlineAccent: document.documentElement.style.getPropertyValue('--accent').trim().toLowerCase(),
+      canvasToken: cs.getPropertyValue('--t-s0').trim().toLowerCase(),
+      body: getComputedStyle(document.body).backgroundColor,
+      meta: (document.querySelector('meta[name="theme-color"]') || {}).content,
+      saved: latest && latest.accent.toLowerCase(),
+      preset: localStorage.getItem('aop.appearance.v1'),
+    };
+  });
+  assert.equal(customConfirmed.theme, 'custom', 'the starter must preview a custom palette');
+  assert.equal(customConfirmed.accent, '#5eead4', 'the midnight starter accent must be previewed');
+  assert.equal(customInApp.theme, 'custom', 'a confirmed «تم من» must open the app in custom mode');
+  assert.equal(customInApp.accent, customInApp.saved, 'the app must open with the palette the user confirmed');
+  assert.equal(customInApp.inlineAccent, customInApp.saved, 'the accent must be painted inline by the builder, not by app.js');
+  assert.match(customInApp.canvasToken, /^#[0-9a-f]{6}$/, 'the canvas token must be a real colour');
+  assert.equal(customInApp.preset, null, 'a custom confirm must not leave a preset selected');
+
+  /* …and the chosen theme is now permanent: a reload must not bounce back */
+  await gatePage.reload({ waitUntil: 'domcontentloaded' });
+  await gatePage.waitForFunction(() => window.AopAppearance && document.querySelectorAll('nav button').length > 6, { timeout: 20000 });
+  const settled = await gatePage.evaluate(() => ({
+    path: location.pathname, theme: document.documentElement.getAttribute('data-theme'),
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase(),
+    sweep: !!document.querySelector('.aop-enter-sweep'),
+    entered: !!window.__aopEnteredFromAppearance,
+  }));
+  assert.equal(settled.path, '/index.html', 'a confirmed user must stay in the app');
+  /* the last confirmed choice in this run was the «تم من» palette */
+  assert.equal(settled.theme, 'custom', 'the confirmed theme must persist across reloads');
+  assert.equal(settled.accent, customInApp.saved, 'the confirmed accent must persist across reloads');
+  assert.ok(!settled.sweep && !settled.entered, 'the entrance animation must not replay on a normal reload');
+  await gatePage.close();
+
+  console.log('PASS Appearance (browser): picker in Settings, 3 presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over), post-onboarding «ظاهر سیستم» (3 presets + builder, confirm records once, dashboard entrance plays once, reload stays put)');
 } finally {
   await browser.close().catch(() => {});
   await new Promise(r => server.close(r));
