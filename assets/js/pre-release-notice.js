@@ -21,11 +21,22 @@
   var RETRY_MS = 1000; /* اگر مودال دیگری باز است، کمی بعد دوباره تلاش کن */
   var MAX_RETRIES = 10;
 
+  /* این اعلان «فقط اطلاع‌رسانی» است، نه یک دروازه. اما <dialog> بومی با
+     showModal() بقیهٔ صفحه را از صفحه‌کلید و کلیک جدا می‌کند و همین، تست‌های
+     مرورگری و کاربری که می‌خواهد همین حالا کارش را بکند را می‌بندد.
+     پرچم‌های QA/کاربر (?skip-entry، ?skipNotice، ?skipPrerelease) آن را
+     کامل رد می‌کنند؛ در آن حالت هیچ عنصری ساخته نمی‌شود. */
+  var search = "";
+  try { search = (window.location && window.location.search) || ""; } catch (e) { search = ""; }
+  var optOut = /[?&](?:skipNotice|skipPrerelease|skip-notice)(?:=1?)?(?:&|$)/.test(search) ||
+    /[?&]skip-entry(?:=1?)?(?:&|$)/.test(search);
+
   var dialog = null;
   var shown = false;
   var returnFocusTo = null;
 
   function build() {
+    if (optOut) return null;
     if (dialog) return dialog;
     if (document.querySelector('.aop-prerelease-dialog, .aop-prerelease-fallback')) {
       dialog = document.querySelector('.aop-prerelease-dialog, .aop-prerelease-fallback');
@@ -106,6 +117,7 @@
     }
     /* اگر مودال بومی دیگری (مثلاً پیشنهاد نصب) باز است، روی آن ننشین؛
        کمی صبر کن و بعد روی لایهٔ بالا بیا. */
+    if (optOut) return;
     var otherOpen = document.querySelector('dialog[open]');
     if (otherOpen && (retries || 0) < MAX_RETRIES) {
       setTimeout(function () { show((retries || 0) + 1); }, RETRY_MS);

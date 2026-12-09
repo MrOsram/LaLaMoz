@@ -28,6 +28,11 @@ assert.match(source, /showModal\(\)/, 'native dialog');
 const codeOnly = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 assert.doesNotMatch(codeOnly, /localStorage|sessionStorage/, 'no storage: every visit must show again');
 assert.doesNotMatch(source, /location\s*\.\s*(replace|assign|href)/, 'no navigation');
+/* ?skip-entry و ?skipNotice/?skipPrerelease فقط برای QA/دسترسی‌پذیری‌اند:
+   در آن حالت هیچ مودالی ساخته نمی‌شود تا صفحه قابل استفاده بماند. */
+assert.match(source, /skipNotice\|skipPrerelease/, 'an opt-out flag must exist for QA/debug');
+assert.match(source, /skip-entry/, '?skip-entry must also skip the notice');
+assert.match(source, /if \(optOut\) return null;/, 'the opt-out must prevent the element entirely');
 assert.doesNotMatch(source, /window\s*\.\s*open|document\s*\.\s*write|eval\s*\(|new\s+Function/, 'no forbidden primitives');
 assert.doesNotMatch(source, /https?:\/\//, 'no external hosts');
 

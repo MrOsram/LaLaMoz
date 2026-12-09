@@ -123,6 +123,11 @@ const THEMES = [
   { id: 'dawn', scheme: 'light', canvas: 'rgb(247, 242, 233)', accent: /15, 95, 92/ },
 ];
 
+/* puppeteer and playwright name this differently; this test runs under both */
+const onNewDocument = (target, fn, arg) => (target.addInitScript
+  ? target.addInitScript(fn, arg)
+  : target.evaluateOnNewDocument(fn, arg));
+
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 900 });
@@ -131,7 +136,7 @@ try {
   /* the app needs a seeded profile, otherwise it opens the onboarding entry.
      Seeding has to happen before every document start (the store rewrites the
      key on first load), exactly like the browser tests do. */
-  await page.addInitScript((seed) => {
+  await onNewDocument(page, (seed) => {
     try {
       const merged = Object.assign({}, seed);
       localStorage.setItem('aop.state.v1', JSON.stringify(merged));
@@ -339,7 +344,7 @@ try {
   /* a fresh onboarded user must land here, not on the dashboard */
   const gatePage = await browser.newPage();
   await gatePage.setViewport({ width: 1280, height: 1000 });
-  await gatePage.addInitScript(() => {
+  await onNewDocument(gatePage, () => {
     try {
       localStorage.setItem('aop.state.v1', JSON.stringify({
         profile: { name: 'آزمون' }, settings: { onboarded: true, accent: 'cyan' },
