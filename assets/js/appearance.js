@@ -288,6 +288,14 @@
 
   function selectTheme(id) {
     if (id !== "system" && !isValid(id)) return;
+    /* leaving «تم من»: the preset owns the palette again, so drop the inline
+       custom tokens and the custom mode flag */
+    try {
+      if (localStorage.getItem("aop.appearance.mode.v1") === "custom") {
+        localStorage.removeItem("aop.appearance.mode.v1");
+        if (window.AopAppearanceCustom) window.AopAppearanceCustom.clear();
+      }
+    } catch (e) {}
     save(id);
     applyTheme(id);
     syncSelection();
@@ -577,6 +585,11 @@
     list: THEMES,
     color: themeColor,
     refresh: ensureInjected,
+    /* custom palettes are owned by appearance-custom.js; these two only report
+       and clear the shared mode flag so the preset cards stay in sync */
+    isCustom: function () {
+      try { return localStorage.getItem("aop.appearance.mode.v1") === "custom"; } catch (e) { return false; }
+    },
     /* called by the app when the user picks cyan/blue/gold in Settings */
     syncAppAccent: function () {
       if (currentId()) return;   /* a theme owns the accent */

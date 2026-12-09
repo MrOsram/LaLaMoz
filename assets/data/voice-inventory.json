@@ -372,7 +372,8 @@
       "sources": [
         "aop-entry.html",
         "assets/js/ai-fast-chat.js",
-        "assets/js/aop-workout.js"
+        "assets/js/aop-workout.js",
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -488,6 +489,12 @@
       "text": "آروم و بدون فشار",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "آزاد",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -1157,6 +1164,12 @@
       "text": "اعتراض‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "اعمال تم من",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -2735,6 +2748,12 @@
       ]
     },
     {
+      "text": "به‌روزرسانی تم من",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "بودجه",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3211,6 +3230,24 @@
       "text": "تم رنگی سایت",
       "sources": [
         "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "تم من",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "تم من ذخیره و اعمال شد.",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "تم من — رنگ دلخواهت را بساز",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -3807,6 +3844,12 @@
       ]
     },
     {
+      "text": "جنگلِ شب",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "جوجه",
       "sources": [
         "assets/js/app.js"
@@ -3924,6 +3967,12 @@
       "text": "حالت:",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "حد لازم:",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -4128,6 +4177,12 @@
       "sources": [
         "aop-entry.html",
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "خاک و آجُر",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -5260,6 +5315,12 @@
       ]
     },
     {
+      "text": "رنگ لهجه / دکمه",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "روابط:",
       "sources": [
         "aop-entry.html"
@@ -5443,6 +5504,12 @@
       "text": "زیاد کردن لیوان آب",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "زیر حد خوانایی است.",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -6152,6 +6219,12 @@
       "text": "شروع سبک",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "شروع سریع از:",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -7246,6 +7319,12 @@
       ]
     },
     {
+      "text": "لهجه روی کارت",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "لواش",
       "sources": [
         "assets/js/app.js"
@@ -7504,9 +7583,33 @@
       ]
     },
     {
+      "text": "متن",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "متن تعهد هنوز از سرور نرسیده؛ کمی بعد دوباره تلاش کن.",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "متن ثانویه",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "متن روی دکمه",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "متن روی کارت",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -8536,6 +8639,12 @@
       ]
     },
     {
+      "text": "نیمه‌شب",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "هالتر",
       "sources": [
         "assets/js/aop-workout.js"
@@ -8659,6 +8768,12 @@
       ]
     },
     {
+      "text": "هر رنگی که بخواهی؛ جدول زیر نسبت کنتراست واقعی را نشان می‌دهد و پیش‌نمایش کنارِ آن زنده است.",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "هر سؤالی داری بپرس…",
       "sources": [
         "assets/js/aop-workout.js"
@@ -8719,6 +8834,12 @@
       "text": "هشتم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هشدار کنتراست:",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -9375,6 +9496,12 @@
       ]
     },
     {
+      "text": "پاک‌کردن تم من",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "پایان این بخش",
       "sources": [
         "assets/js/site-tour.js"
@@ -9605,6 +9732,18 @@
       "text": "پس‌انداز",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "پس‌زمینه",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "پس‌زمینهٔ صفحه",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -10091,6 +10230,7 @@
     {
       "text": "کارت",
       "sources": [
+        "assets/js/appearance-custom.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -10098,6 +10238,12 @@
       "text": "کارت STATS؛ عملکرد کلی",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "کارت و پنل",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -10122,6 +10268,12 @@
       "text": "کارهای حساس، مثل کسر سکه، فقط با تأیید خودت انجام می‌شن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "کاغذ و مرکب",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -10382,6 +10534,12 @@
       "text": "کم‌تحرک",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "کنتراست همهٔ ردیف‌ها کافی است.",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
@@ -11226,6 +11384,12 @@
       ]
     },
     {
+      "text": "— انتخاب رنگ",
+      "sources": [
+        "assets/js/appearance-custom.js"
+      ]
+    },
+    {
       "text": "— به‌زودی",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -11241,6 +11405,12 @@
       "text": "— متن سلول",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "— کد رنگ",
+      "sources": [
+        "assets/js/appearance-custom.js"
       ]
     },
     {
