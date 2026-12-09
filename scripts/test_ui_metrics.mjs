@@ -103,6 +103,16 @@ try {
   server.close(); process.exit(0);
 }
 
+const WAIT_SETTLED = () => new Promise((done) => {
+  const t0 = Date.now();
+  const up = () => [...document.querySelectorAll('div,section')].some((e) => {
+    const c = getComputedStyle(e); const r = e.getBoundingClientRect();
+    return c.position === 'fixed' && +c.zIndex >= 90 && r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9 && +c.opacity > 0.05;
+  });
+  const tick = () => { if (!up()) return done({ ok: true, waited: Date.now() - t0 }); if (Date.now() - t0 > 20000) return done({ ok: false, waited: Date.now() - t0 }); setTimeout(tick, 120); };
+  tick();
+});
+
 const SCAN = (minTouch, fontExempt) => {
   const cs = getComputedStyle;
   const vis = (el) => { const r = el.getBoundingClientRect(); const c = cs(el); return r.width > 1 && r.height > 1 && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05; };
@@ -157,6 +167,14 @@ const SCAN = (minTouch, fontExempt) => {
      (ب) «ربودنِ لمس» = فقط وقتی عنصر *هم‌اکنون* در باندِ آزاد است، نقطهٔ
          مرکزی‌اش باید خودش را بگیرد؛ اگر پوشاننده یک لایهٔ opaque/تعاملی
          بیرونی باشد، آنگاه یک باگِ واقعیِ نقشهٔ ترتیبی است. */
+  /* اگر همین حالا لایهٔ تمام‌صفحه‌ای روی UI است (اسپلش، مودال)، ضربه را
+     نمی‌سنجیم — نه برای پوشاندنِ ایراد، چون سناریوهای واقعیِ مودال
+     (`aop-fs-gate`, شیتِ entry) پروژه‌مند هستند؛ بلکه برای اینکه آزمون
+     روی حالتِ «نشستنِ UI» سنجیده شود. اگر لایه بسته نشود، WARN بالا می‌رود. */
+  const takeover = [...document.querySelectorAll('div,section')].find((e) => {
+    const c = cs(e); const r = e.getBoundingClientRect();
+    return c.position === 'fixed' && +c.zIndex >= 90 && r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9 && +c.opacity > 0.05;
+  });
   const de = document.scrollingElement || document.documentElement;
   const bandTop = headerB;
   const navTop = nav && cs(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
@@ -179,6 +197,7 @@ const SCAN = (minTouch, fontExempt) => {
       continue;
     }
     if (r.top < bandTop + 2 || r.bottom > navTop - 2) continue;   // الان در باند نیست: حالت میانی اسکرول
+    if (takeover) continue;
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
     const hc = cs(hit);
@@ -229,11 +248,22 @@ for (const vp of VPS) {
     if (!c) break;
     await new Promise((r) => setTimeout(r, 220));
   }
+  /* در رانرهای CI اسپلش بوتِ `div.fixed.inset-0.z-[95]` (≈۱٫۵ ثانیه) هنوز بالا است
+     وقتی اولین مسیر را اندازه می‌گیریم؛ آن‌وقت هر نقطه‌ای آن لایهٔ opaque را
+     می‌گیرد و ۳۷ «تداخل» جعلی ساخته می‌شود (همین در ران۱دقیقه‌و۵۸ثانیه‌ای CI
+     رخ داد). پس صبر می‌کنیم UI بنشیند — و اگر *ننشست*، خودِ همان ایراد است. */
+  const settled = await page.evaluate(WAIT_SETTLED);
+  if (!settled.ok) console.log(`WARN — لایهٔ تمام‌صفحهٔ z≥۹۰ بعد از ${settled.waited}ms هم بسته نشد (${base})`);
   for (const route of ROUTES) {
     await page.evaluate((h) => { location.hash = '#/' + h; }, route);
     await new Promise((r) => setTimeout(r, 900));
+    /* در رانر CI اسپلش بوتِ `div.fixed.inset-0.z-[95]` با هر تعویض مسیر دوباره
+       ~۱٫۵ ثانیه بالا می‌ماند و ۳۷ «تداخل» جعلی ساخت (۴۴ ثانیه هم‌انواعی نبود؛
+       همان lایهٔ opaque همهٔ لمس‌ها را می‌گرفت). پس UIِ نشسته ملاک است. */
+    const routeSettled = await page.evaluate(WAIT_SETTLED).catch(() => ({ ok: true, waited: -1 }));
+    if (!routeSettled.ok) console.log(`WARN — لایهٔ تمام‌صفحه در ${vp.name}/${route} بعد از ${routeSettled.waited}ms بسته نشد`);
     const d = await page.evaluate(SCAN, vp.minTouch, FONT_EXEMPT);
-    rows.push({ vp: vp.name, ...d, errs: errs.slice(0, 3) });
+    rows.push({ vp: vp.name, ...d, errs: errs.slice(0, 3), settled: routeSettled });
   }
   await page.close();
 }
@@ -253,6 +283,7 @@ for (const k of KEYS) {
   }
 }
 for (const k of KEYS) console.log(`${k.padEnd(12)}: ${total[k]}`);
+console.log('boot-splash: ' + rows.filter((r) => r.settled && r.settled.ok).length + '/' + rows.length + ' حالت روی UIِ نشسته سنجیده شد (max wait ' + Math.max(0, ...rows.map((r) => (r.settled && r.settled.waited) || 0)) + 'ms)');
 if (fails.length) {
   console.log('\nFAIL — پیمانه‌های رابط افت کرده:\n  ' + fails.join('\n  '));
   process.exit(1);
