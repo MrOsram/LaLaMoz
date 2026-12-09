@@ -410,6 +410,180 @@ html[data-theme] {
   --t-dur-4: 420ms;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   4) SAMURAI — کاغذ واسهی، مرکب سومِ، مهر شنگرفی   (light)
+   Washi paper #F3EDE1 · sumi ink #1E1A16 · vermilion seal #A3312A.
+   Note on red: this product reserves red for destructive states, but the owner
+   asked for a vermilion seal as the accent. The conflict is resolved by
+   *lightness*, not hue: the accent is a mid vermilion (6.1:1 on the card) while
+   --danger is a much darker crimson, so an error still reads as an error. The
+   gold of the rewards keeps the seal from being the only warm note.
+   ───────────────────────────────────────────────────────────────────────────── */
+html[data-theme="samurai"] {
+  color-scheme: light;
+
+  --t-s0: #f3ede1;
+  --t-s0-rgb: 243, 237, 225;
+  --t-s1: #eae2d3;
+  --t-s1-rgb: 234, 226, 211;
+  --t-s2: #fbf7ee;
+  --t-s2-rgb: 251, 247, 238;
+  --t-s3: #e7decd;
+  --t-s4: #e2d8c5;
+  --t-veil: rgba(30, 26, 22, .52);
+
+  --t-line: #d8ccb6;
+  --t-line-rgb: 216, 204, 182;
+  --t-line2: #c4b49a;
+  --t-line-strong: #a99575;
+
+  --t-ink: #1e1a16;
+  --t-mute: #5a5148;
+  --t-faint: #6f6459;
+  --t-on-accent: #ffffff;
+  --shadow-violet: #7b6a9c;
+
+  --t-glow: rgba(163, 49, 42, .22);
+  --t-grid: rgba(196, 180, 154, .38);
+  --t-grad-from: #fbf7ee;
+  --t-grad-to: #f3ede1;
+
+  --accent: #a3312a !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
+  --accent-rgb: 163, 49, 42 !important;
+  --color-cyan: #a3312a !important;
+
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+
+  --blue: #a3312a;
+  --blue-rgb: 163, 49, 42;
+  --cyan: #a3312a;
+  --system-blue: #a3312a;
+  --gold: #8a5a0b;
+  --gold-rgb: 138, 90, 11;
+  --success: #3e6b4a;
+  --success-rgb: 62, 107, 74;
+  --warning: #8a5a0b;
+  --danger: #7a1414;
+  --danger-rgb: 122, 20, 20;
+  --line-deep-rgb: 196, 180, 154;
+  --cyan-glow: 0 0 12px -4px rgba(163, 49, 42, .3);
+  --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   5) NINJA — شب زغالی، فولاد کاتانا   (dark)
+   Charcoal night #0B0D10 · katana steel #9FC6D8 on #08110F ink.
+   Low chroma everywhere except the steel accent, so state colours (success /
+   warning / danger) stay the only saturated notes in the interface.
+   ───────────────────────────────────────────────────────────────────────────── */
+html[data-theme="ninja"] {
+  color-scheme: dark;
+
+  --t-s0: #0b0d10;
+  --t-s0-rgb: 11, 13, 16;
+  --t-s1: #101418;
+  --t-s1-rgb: 16, 20, 24;
+  --t-s2: #151b21;
+  --t-s2-rgb: 21, 27, 33;
+  --t-s3: #101418;
+  --t-s4: #1d252d;
+  --t-veil: rgba(6, 8, 10, .78);
+
+  --t-line: #2f3a44;
+  --t-line-rgb: 47, 58, 68;
+  --t-line2: #43525e;
+  --t-line-strong: #5a6c7a;
+
+  --t-ink: #e8eef3;
+  --t-mute: #b3c0ca;
+  --t-faint: #8e9ca7;
+  --t-on-accent: #08110f;
+  --shadow-violet: #a9b7e8;
+
+  --t-glow: rgba(159, 198, 216, .26);
+  --t-grid: rgba(67, 82, 94, .3);
+  --t-grad-from: #151b21;
+  --t-grad-to: #0b0d10;
+
+  --accent: #9fc6d8 !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
+  --accent-rgb: 159, 198, 216 !important;
+  --color-cyan: #9fc6d8 !important;
+
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s4);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+
+  --blue: #9fc6d8;
+  --blue-rgb: 159, 198, 216;
+  --cyan: #9fc6d8;
+  --system-blue: #9fc6d8;
+  --gold: #c9a96a;
+  --gold-rgb: 201, 169, 106;
+  --success: #8fbf9a;
+  --success-rgb: 143, 191, 154;
+  --warning: #c9a96a;
+  --danger: #e2909a;
+  --danger-rgb: 226, 144, 154;
+  --line-deep-rgb: 47, 58, 68;
+  --cyan-glow: 0 0 12px -4px rgba(159, 198, 216, .34);
+  --gold-glow: 0 0 12px -4px rgba(201, 169, 106, .32);
+}
+
+/* ── surface character per theme (cards, not decoration) ────────────────────
+   Samurai: washi fibres — a 3px repeating weave at 2% ink, invisible unless you
+   look for it, plus a seal-red top hairline on the primary card of a page.
+   Ninja: a honed katana edge — one crisp steel line at the top of each card and
+   a slightly sharper corner, like a blade lying flat. */
+html[data-theme="samurai"] .frame {
+  background-image:
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--t-ink) 2.2%, transparent) 0 1px,
+      transparent 1px 3px),
+    repeating-linear-gradient(0deg,
+      color-mix(in srgb, var(--t-ink) 1.6%, transparent) 0 1px,
+      transparent 1px 4px),
+    var(--t-card);
+}
+html[data-theme="samurai"] .frame > header {
+  border-block-start: 2px solid var(--t-accent-line);
+  border-start-end-radius: 2px;
+  padding-block-start: 12px;
+}
+html[data-theme="ninja"] .frame {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 1px),
+    var(--t-card);
+  border-radius: 6px;
+}
+html[data-theme="ninja"] .frame > header .tech {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+html[data-theme="ninja"] .btn-primary {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent),
+    0 0 18px -6px var(--t-accent-glow);
+}
+
 /* =============================================================================
    The palette contract is complete above. The rest of this file is the
    APPEARANCE panel shown in Settings → ظاهر سیستم, plus the few component

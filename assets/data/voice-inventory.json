@@ -5454,6 +5454,12 @@
       ]
     },
     {
+      "text": "زغال شب و فولاد کاتانا؛ تیره و کم‌سر‌و‌صدا برای تمرکز شبانه.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "زمان تأیید تموم شد؛ دوباره درخواست بده.",
       "sources": [
         "assets/js/arman.js"
@@ -6135,6 +6141,12 @@
       "text": "شب بخیر",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "شب زغالی",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -10306,6 +10318,18 @@
       "text": "کاغذ و مرکب",
       "sources": [
         "assets/js/appearance-custom.js"
+      ]
+    },
+    {
+      "text": "کاغذ و مهر",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "کاغذ واسهی، مرکب سومِ و مهر شنگرفی؛ روشن و آرام برای روز.",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
