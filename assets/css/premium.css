@@ -726,3 +726,9 @@
   min-inline-size: 44px;
   min-block-size: 44px;
 }
+
+/* quest-filters tap floor: premium.css is the last sheet in the cascade, and
+   its own chip rules otherwise clamp the chip back to 40px on tablets. */
+@media (hover: none), (pointer: coarse) {
+  #root section.aop-quest-filters .aop-chip { min-height: 44px; }
+}
