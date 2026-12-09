@@ -8,8 +8,8 @@
   "orientation": "any",
   "lang": "fa",
   "dir": "rtl",
-  "background_color": "#090F1A",
-  "theme_color": "#090F1A",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
   "icons": [
     {
       "src": "./assets/images/icon-192.png?v=17",

@@ -38,84 +38,102 @@
    ========================================================================== */
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   DEFAULT (no theme chosen): the original System / Shadow dark shell.
-   Values mirror system-shadow.css so behaviour without a choice is unchanged.
+   DEFAULT (no theme chosen): «شب زغالی» / NINJA — the owner's choice
+   (2026-12-09). Charcoal night #0B0D10 with one katana-steel accent #9FC6D8.
+
+   This is the *same* palette as preset 5 below, declared once here and once
+   there on purpose: `:root` is the baseline a page that only loads app.css
+   paints with, and `html[data-theme="ninja"]` is what the picker applies.
+   Keep the two blocks byte-identical in values if either one changes.
+
+   Interaction colours are NOT the old blue-gold shell's: primary fills are
+   steel mixed into the card, not a saturated cyan, so the accent stays the
+   quietest thing on a night screen.
    ───────────────────────────────────────────────────────────────────────────── */
 :root,
 html[data-theme="system"] {
   color-scheme: dark;
 
-  --t-s0: #090f1a;
-  --t-s0-rgb: 9, 15, 26;   /* page */
-  --t-s1: #0d1522;
-  --t-s1-rgb: 13, 21, 34;   /* header / bars  */
-  --t-s2: #121c2b;
-  --t-s2-rgb: 18, 28, 43;   /* cards          */
-  --t-s3: #0d1522;   /* inputs/nested  */
-  --t-s4: #172335;   /* hover/fill     */
-  --t-veil: rgba(5, 8, 16, .72);
-  /* the original sticky header sat on a near-black scrim (#050810), a touch
-     darker than the page token; keep that exact value on the default theme */
-  --t-header-rgb: 5, 8, 16;
+  --t-s0: #0b0d10;
+  --t-s0-rgb: 11, 13, 16;   /* page */
+  --t-s1: #101418;
+  --t-s1-rgb: 16, 20, 24;   /* header / bars  */
+  --t-s2: #151b21;
+  --t-s2-rgb: 21, 27, 33;   /* cards          */
+  --t-s3: #101418;   /* inputs/nested  */
+  --t-s4: #1d252d;   /* hover/fill     */
+  --t-veil: rgba(6, 8, 10, .78);
+  /* the sticky header sits on a scrim just short of the page black */
+  --t-header-rgb: 6, 8, 10;
 
-  --t-line: #304158;
-  --t-line-rgb: 48, 65, 88;
-  --t-line2: #63829e;
-  --t-line-strong: #63829e;
+  --t-line: #2f3a44;
+  --t-line-rgb: 47, 58, 68;
+  --t-line2: #43525e;
+  --t-line-strong: #5a6c7a;
 
-  --t-ink: #e6edf7;
-  --t-mute: #a8b6ca;
-  /* original shell value (#a8b6ca); the refactor had silently darkened every
-     placeholder/faint label on the default theme */
-  --t-faint: #a8b6ca;
-  --t-on-accent: #08131c;
+  --t-ink: #e8eef3;
+  --t-mute: #b3c0ca;
+  --t-faint: #8e9ca7;
+  --t-on-accent: #08110f;
+  --shadow-violet: #a9b7e8;
 
-  /* Semantic colours of the ORIGINAL default shell (they used to live in
-     system-shadow.css). Declared here so the default theme does not inherit
-     the brighter Tailwind --gold/--danger/--success from app.css. */
-  --gold: #dfc184; --gold-rgb: 223, 193, 132;
-  --success: #8ac8ac; --success-rgb: 138, 200, 172;
-  --danger: #e9959e; --danger-rgb: 233, 149, 158;
-  --warning: #dfc184;
-  --gold-glow: 0 0 12px -6px rgba(223, 193, 132, .55);
+  /* Semantic colours of the charcoal shell: low chroma, so success / warning /
+     danger remain the only saturated notes (and are still readable). */
+  --gold: #c9a96a; --gold-rgb: 201, 169, 106;
+  --success: #8fbf9a; --success-rgb: 143, 191, 154;
+  --danger: #e2909a; --danger-rgb: 226, 144, 154;
+  --warning: #c9a96a;
+  --gold-glow: 0 0 12px -4px rgba(201, 169, 106, .32);
 
-  /* Exact fills of the original System / Shadow shell, which the refactor had
-     replaced with token approximations (flat #121c2b buttons, a darker ghost
-     hover and differently-tinted danger/gold buttons). */
-  --shell-btn-bg: #121c2b;
-  --shell-btn-primary: #17384d;
-  --shell-btn-primary-hover: #21475e;
-  --shell-btn-primary-line: #63829e;
+  /* Interaction fills of this shell. Steel is the only accent, so a primary
+     action is a steel wash on the card rather than a glowing cyan bar. */
+  --shell-btn-bg: #151b21;
+  --shell-btn-primary: #22303a;
+  --shell-btn-primary-hover: #2b3b47;
+  --shell-btn-primary-line: #5a6c7a;
   --shell-btn-primary-line-hover: color-mix(in srgb, var(--accent) 72%, var(--t-ink));
-  --shell-btn-ghost-hover: #1b2a3e;
-  --shell-btn-danger-bg: #35202b;
-  --shell-btn-danger-line: #bd7781;
-  --shell-btn-gold-bg: #302a20;
-  --shell-btn-gold-line: #9e895f;
+  --shell-btn-ghost-hover: #1b232a;
+  --shell-btn-danger-bg: #2b1d21;
+  --shell-btn-danger-line: #a9767c;
+  --shell-btn-gold-bg: #282319;
+  --shell-btn-gold-line: #8f7c55;
 
-  /* Secondary greys of the original shell (violet identity accents used a
-     desaturated grey border, active tabs sat on the lighter surface). */
-  --shell-violet-line: #665984;
-  --shell-level-line: #524667;
-  --shell-active-bg: #17384d;
+  /* Secondary identity steps: the violet reads as a cold grey on charcoal. */
+  --shell-violet-line: #5b6480;
+  --shell-level-line: #4a5368;
+  --shell-active-bg: #22303a;
 
-  --t-glow: rgba(var(--accent-rgb), .35);
-  --t-grid: rgba(48, 65, 88, .35);      /* console background grid */
-  --t-grad-from: #0e1524;
-  --t-grad-to: #0a0f1b;
+  --t-glow: rgba(159, 198, 216, .26);
+  --t-grid: rgba(67, 82, 94, .3);      /* console background grid */
+  --t-grad-from: #151b21;
+  --t-grad-to: #0b0d10;
+
+  /* — the palette itself. Default and preset 5 must carry the SAME values. — */
+  --accent: #9fc6d8 !important;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
+  --accent-rgb: 159, 198, 216 !important;
+  --color-cyan: #9fc6d8 !important;
 
   /* kept for the older tokens that components still reference directly */
   --void: var(--t-s0);
   --abyss: var(--t-s1);
   --panel: var(--t-s2);
-  /* nested-panel surface: the original shell used a *lighter* surface here
-     than the card, not the darker input fill */
+  /* nested-panel surface: a *lighter* surface than the card, as in the shell */
   --panel2: var(--t-s4);
   --line: var(--t-line);
   --line2: var(--t-line2);
   --ink: var(--t-ink);
   --mute: var(--t-mute);
   --faint: var(--t-faint);
+
+  --blue: #9fc6d8;
+  --blue-rgb: 159, 198, 216;
+  --cyan: #9fc6d8;
+  --system-blue: #9fc6d8;
+  --line-deep-rgb: 47, 58, 68;
+  --cyan-glow: 0 0 12px -4px rgba(159, 198, 216, .34);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

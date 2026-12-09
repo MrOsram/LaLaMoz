@@ -200,7 +200,7 @@ body[data-aop-shell="entry"] #topbar :is(button, a, input, textarea, select):foc
 body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]) :is(button, a, input, textarea, select, [role="button"], [role="radio"], [role="checkbox"], [role="slider"]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  box-shadow: 0 0 0 4px rgba(124, 199, 238, 0.18);
+  box-shadow: 0 0 0 4px rgba(159, 198, 216, 0.18);
 }
 
 body[data-aop-shell="entry"] .screen:not([data-screen="done"]) h1:focus:not(:focus-visible) {
@@ -214,7 +214,7 @@ body[data-aop-shell="entry"] .screen:not([data-screen="done"]) .frame {
 }
 
 body[data-aop-shell="entry"] .wlc::after {
-  background: radial-gradient(100% 70% at 50% 0%, rgba(124, 199, 238, 0.1), transparent 72%);
+  background: radial-gradient(100% 70% at 50% 0%, rgba(159, 198, 216, 0.1), transparent 72%);
 }
 
 body[data-aop-shell="entry"] .wlc-row .ic {
@@ -750,14 +750,14 @@ body[data-aop-shell="entry"] #app[data-fit="3"] #screens > .screen .sec-hint {
 /* Subtle gradient atmosphere and the explicit required-to-optional choice. */
 body[data-aop-shell="entry"] {
   background:
-    radial-gradient(70% 45% at 8% 5%, rgba(124, 199, 238, .075), transparent 72%),
-    radial-gradient(58% 36% at 92% 94%, rgba(169, 155, 232, .045), transparent 75%),
-    #090f1a;
+    radial-gradient(70% 45% at 8% 5%, rgba(159, 198, 216, .07), transparent 72%),
+    radial-gradient(58% 36% at 92% 94%, rgba(169, 183, 232, .05), transparent 75%),
+    #0b0d10;
 }
 body[data-aop-shell="entry"] #app {
   background:
-    radial-gradient(80% 60% at 50% 0%, rgba(124, 199, 238, .035), transparent 72%),
-    #090f1a;
+    radial-gradient(80% 60% at 50% 0%, rgba(159, 198, 216, .04), transparent 72%),
+    #0b0d10;
 }
 body[data-aop-shell="entry"] .screen--choice {
   align-items: center;
@@ -769,8 +769,8 @@ body[data-aop-shell="entry"] .screen--choice .choice-panel.frame {
   width: min(100%, 620px);
   padding: clamp(22px, 5vw, 38px);
   text-align: center;
-  background: linear-gradient(145deg, rgba(22, 35, 52, .98), rgba(13, 21, 34, .98));
-  border: 1px solid rgba(124, 199, 238, .25);
+  background: linear-gradient(145deg, rgba(24, 31, 37, .98), rgba(16, 20, 24, .98));
+  border: 1px solid rgba(159, 198, 216, .25);
   border-radius: 20px;
   box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
   clip-path: none;
@@ -783,8 +783,8 @@ body[data-aop-shell="entry"] .choice-mark {
   margin-inline: auto;
   margin-block-end: 14px;
   color: var(--accent);
-  background: rgba(124, 199, 238, .1);
-  border: 1px solid rgba(124, 199, 238, .2);
+  background: rgba(159, 198, 216, .1);
+  border: 1px solid rgba(159, 198, 216, .2);
   border-radius: 16px;
 }
 body[data-aop-shell="entry"] .choice-mark svg { width: 24px; height: 24px; }

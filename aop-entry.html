@@ -17,7 +17,7 @@
 <script src="./assets/js/install-prompt.js?v=6" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#090F1A">
+<meta name="theme-color" content="#0B0D10">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -41,33 +41,39 @@
 <style>
   /* ================= AOP — Entry · aligned 1:1 with the main design system (app.css) ================= */
   :root{
-    --void:#05070e; --abyss:#070b14; --panel:#0a0f1b; --panel2:#0e1524;
-    --line:#50648a; --line2:#566c8f;
-    --blue:#1e4fd8; --blue-rgb:30,79,216;
-    --cyan:#3be8ff; --accent:#3be8ff; --accent-rgb:59,232,255;
-    --gold:#f2b33d; --danger:#ff4d6d; --mute:#8aa0bf; --ink:#e6f1ff;
+    --void:#0b0d10; --abyss:#101418; --panel:#151b21; --panel2:#1d252d;
+    --line:#43525e; --line2:#5a6c7a;
+    /* the site palette (2026-12-09): charcoal night + katana steel */
+    --blue:#9fc6d8; --blue-rgb:159,198,216;
+    --cyan:#9fc6d8; --accent:#9fc6d8; --accent-rgb:159,198,216;
+    --gold:#c9a96a; --danger:#e2909a; --mute:#b3c0ca; --ink:#e8eef3;
     /* ── palette contract (mirror of appearance.css `system`) ──────────────
        install-prompt.css / onboarding.css / start-choice.css /
        browser-guidance.css all read these tokens; the entry page has no
        appearance.js, so it declares the default (dark) palette itself. */
-    --t-s0:#090f1a; --t-s0-rgb:9,15,26;
-    --t-s1:#0d1522; --t-s1-rgb:13,21,34;
-    --t-s2:#121c2b; --t-s2-rgb:18,28,43;
-    --t-s3:#0d1522; --t-s4:#172335;
-    --t-line:#304158; --t-line-rgb:48,65,88;
-    --t-line2:#63829e; --t-line-strong:#63829e;
-    --t-ink:#e6edf7; --t-mute:#a8b6ca; --t-faint:#8ea0b8;
-    --t-on-accent:#08131c;
-    --t-glow:rgba(59,232,255,.35);
-    --t-grid:rgba(48,65,88,.35);
-    --t-grad-from:#0e1524; --t-grad-to:#0a0f1b;
+    --t-s0:#0b0d10; --t-s0-rgb:11,13,16;
+    --t-s1:#101418; --t-s1-rgb:16,20,24;
+    --t-s2:#151b21; --t-s2-rgb:21,27,33;
+    --t-s3:#101418; --t-s4:#1d252d;
+    --t-line:#2f3a44; --t-line-rgb:47,58,68;
+    --t-line2:#43525e; --t-line-strong:#5a6c7a;
+    --t-ink:#e8eef3; --t-mute:#b3c0ca; --t-faint:#8e9ca7;
+    --t-on-accent:#08110f;
+    /* steel is the one accent: primary fills are a steel wash, and the label on
+       them is the near-black of the charcoal night (same rule as the app shell) */
+    --primary-fill:linear-gradient(180deg,rgba(var(--accent-rgb),.30),rgba(var(--accent-rgb),.13));
+    --primary-ink:#08110f;
+    --primary-line:rgba(var(--accent-rgb),.72);
+    --t-glow:rgba(159,198,216,.26);
+    --t-grid:rgba(67,82,94,.3);
+    --t-grad-from:#151b21; --t-grad-to:#0b0d10;
     --font-fa:"Vazirmatn","Segoe UI",Tahoma,system-ui,sans-serif;
     --font-tech:"Chakra Petch","Vazirmatn",ui-monospace,monospace;
     --ease:cubic-bezier(.2,.7,.3,1);
     --pad:clamp(14px,4.8vw,22px);
     /* unified semantics (parity with app.css v1.2) */
-    --success:#34d399; --warning:#ffb84d; --danger:#ff4d6d;
-    --overlay:rgba(2,6,16,.82);
+    --success:#8fbf9a; --warning:#c9a96a; --danger:#e2909a;
+    --overlay:rgba(4,6,8,.82);
     --r-sm:8px; --r-md:12px; --r-lg:16px;
     --dur-1:150ms; --dur-2:200ms; --dur-3:250ms;
     --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-md:0 8px 24px rgba(0,0,0,.45);
@@ -90,10 +96,10 @@
   body::before{
     content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background-image:
-      radial-gradient(120% 60% at 80% -10%,rgba(var(--blue-rgb),.28) 0%,transparent 60%),
+      radial-gradient(120% 60% at 80% -10%,rgba(var(--blue-rgb),.05) 0%,transparent 60%),
       radial-gradient(90% 50% at 0% 0%,rgba(var(--accent-rgb),.08) 0%,transparent 55%),
-      linear-gradient(rgba(27,39,64,.35) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(27,39,64,.35) 1px,transparent 1px);
+      linear-gradient(rgba(67,82,94,.28) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(67,82,94,.28) 1px,transparent 1px);
     background-size:100% 100%,100% 100%,44px 44px,44px 44px;
   }
   .tech{font-family:var(--font-tech);letter-spacing:.18em;text-transform:uppercase;font-feature-settings:"tnum"}
@@ -101,7 +107,7 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .wheel:focus-visible{border-radius:var(--r-md);outline-offset:3px}
   .num[role="button"]{border-radius:4px}
-  ::selection{background:rgba(var(--accent-rgb),.35);color:#fff}
+  ::selection{background:rgba(var(--accent-rgb),.35);color:#e8eef3}
   input,textarea,select{caret-color:var(--accent)}
   /* هیچ نوار اسکرولی در آنبوردینگ دیده نمی‌شود (محتوا فشرده می‌شود، نه اسکرول).
      اگر جایی واقعاً لازم شد، اسکرول با لمس/چرخ انجام می‌شود ولی ریل دیده نمی‌شود. */
@@ -166,7 +172,7 @@
     clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
   }
   .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .icon-btn:hover{border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.12)}
+  .icon-btn:hover{border-color:var(--accent);color:#e8eef3;background:rgba(var(--accent-rgb),.12)}
   .icon-btn:active{transform:translateY(1px)}
   .icon-btn[disabled]{opacity:0;pointer-events:none}
   #btnSkip{border:1px solid var(--line);background:rgba(var(--blue-rgb),.08);color:var(--mute);
@@ -222,11 +228,11 @@
     border:1px solid var(--line2);background:rgba(var(--blue-rgb),.14);color:var(--ink);cursor:pointer;transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s;
     clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));overflow-wrap:anywhere;
   }
-  .btn:hover:not(:disabled){border-color:var(--accent);color:#fff;background:rgba(var(--accent-rgb),.16);box-shadow:0 0 20px -8px var(--accent)}
+  .btn:hover:not(:disabled){border-color:var(--accent);color:#e8eef3;background:rgba(var(--accent-rgb),.16);box-shadow:0 0 20px -8px var(--accent)}
   .btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
   .btn:disabled,.btn-primary[disabled]{opacity:.4;cursor:not-allowed}
   .btn-primary{background:linear-gradient(180deg,rgba(var(--accent-rgb),.30),rgba(var(--accent-rgb),.13));
-    border-color:rgba(var(--accent-rgb),.72);color:#f2fdff;font-size:.9rem;font-weight:800;
+    border-color:rgba(var(--accent-rgb),.72);color:var(--t-on-accent);font-size:.9rem;font-weight:800;
     box-shadow:0 0 22px -14px var(--accent),inset 0 1px 0 rgba(255,255,255,.06)}
   .btn-ghost{background:transparent;border-color:var(--line);color:var(--mute)}
   .btn-ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line2);background:rgba(var(--accent-rgb),.06);box-shadow:none}
@@ -259,7 +265,7 @@
   .cta-area > p{width:100%;max-width:520px;margin:0 auto;font-size:12px;line-height:1.8;color:var(--mute)}
 
   /* .frame — same recipe as the main app */
-  .frame{position:relative;background:linear-gradient(180deg,#0e1524eb,#0a0f1bf0);border:1px solid rgba(27,39,64,.95);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .frame{position:relative;background:linear-gradient(180deg,#151b21eb,#0b0d10f0);border:1px solid rgba(47,58,68,.95);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
 
   .screen h1,.screen h2,.q-title{text-wrap:balance}
 
@@ -376,13 +382,13 @@
   .grid-2{grid-template-columns:1fr 1fr}
   .choice-card{
     position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center;cursor:pointer;
-    padding:16px 14px;background:linear-gradient(180deg,#0e1524eb,#0a0f1bf0);border:1px solid var(--line);
+    padding:16px 14px;background:linear-gradient(180deg,#151b21eb,#0b0d10f0);border:1px solid var(--line);
     transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
     clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
   }
   .choice-card:hover{border-color:var(--line2)}
   .choice-card:active{transform:translateY(1px)}
-  .choice-card.selected{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35),0 0 22px -10px var(--accent);background:linear-gradient(180deg,rgba(20,43,68,.92),#0a0f1bf0)}
+  .choice-card.selected{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35),0 0 22px -10px var(--accent);background:linear-gradient(180deg,rgba(34,48,58,.92),#0b0d10f0)}
   .choice-card .check svg{width:68%;height:68%;fill:currentColor}
   .check{
     position:absolute;top:10px;inset-inline-end:10px;width:26px;height:26px;border-radius:50%;
@@ -417,7 +423,7 @@
   .big-val .num{font-family:var(--font-persian);font-size:clamp(2.75rem,15vw,4rem);font-weight:700;letter-spacing:-.03em;color:var(--ink);cursor:pointer;line-height:1.15;font-variant-numeric:tabular-nums;transition:color .16s ease}
   .big-val .num:hover{color:var(--accent)}
   .big-val input{width:150px;font-family:inherit;font-size:clamp(2.5rem,13vw,3rem);font-weight:800;text-align:center;border:none;border-bottom:2px solid var(--accent);background:none;outline:none;color:var(--ink);direction:ltr;transition:border-color .16s,box-shadow .16s}
-  .big-val input:focus{border-bottom-color:#fff;box-shadow:0 12px 22px -14px rgba(var(--accent-rgb),.6)}
+  .big-val input:focus{border-bottom-color:var(--t-ink);box-shadow:0 12px 22px -14px rgba(var(--accent-rgb),.6)}
   .big-val input:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
   .unit-lbl{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--mute);font-size:.8rem;margin:2px 0 0;min-height:18px}
   .unit-lbl .u{color:var(--ink);font-weight:700}
@@ -598,7 +604,7 @@
     clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
   .t-chip b{color:var(--ink);font-weight:800;margin:0;overflow-wrap:normal;white-space:nowrap}
 
-  .warn-chip{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.4);color:#ffb3c1;padding:10px 14px;font-size:.78rem;margin-top:12px;display:none;text-align:center;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+  .warn-chip{background:rgba(226,144,154,.1);border:1px solid rgba(226,144,154,.42);color:var(--danger);padding:10px 14px;font-size:.78rem;margin-top:12px;display:none;text-align:center;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
   .warn-chip.show{display:block}
 
   /* ---------- Final video: صفحهٔ سیاه، ویدئو در مرکز، بدون هیچ متن/دکمه‌ای ----------
@@ -608,7 +614,7 @@
     object-fit:contain;background:#000;border-radius:0;opacity:0;transition:opacity .9s ease}
   .done-video.is-visible{opacity:1}
   .done-video.is-leaving{opacity:0;transition:opacity .7s ease}
-  .done-save-error{max-width:60ch;color:#ffb3c1;font-size:.8rem;line-height:1.7}
+  .done-save-error{max-width:60ch;color:var(--danger);font-size:.8rem;line-height:1.7}
   /* فقط وقتی ذخیرهٔ برنامه شکست بخورد دیده می‌شود (بدون display:none؛ از opacity/visibility) */
   .done-fallback{position:absolute;left:50%;bottom:clamp(12px,4dvh,32px);transform:translateX(-50%);width:min(92vw,480px);
     display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;visibility:hidden;
@@ -620,13 +626,13 @@
   .field{margin-bottom:14px}
   .field label{display:block;font-size:.8rem;font-weight:700;margin-bottom:7px;color:var(--ink)}
   .field input,.field select{
-    width:100%;min-height:52px;border:1px solid var(--line);background:#05070ebf;
+    width:100%;min-height:52px;border:1px solid var(--line);background:#0b0d10bf;
     font-family:inherit;font-size:1rem;line-height:1.5;padding:0 16px;color:var(--ink);outline:none;transition:border-color .16s ease,box-shadow .16s ease;
   }
-  .field input::placeholder{color:#7d90b0}
+  .field input::placeholder{color:var(--faint)}
   .field input:focus{border-color:var(--accent);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35),0 0 18px -8px var(--accent)}
-  .field input.err{border-color:var(--danger);box-shadow:0 0 0 1px rgba(255,77,109,.4)}
-  .field .f-err{color:#ffb3c1;font-size:.75rem;margin-top:5px;min-height:18px}
+  .field input.err{border-color:var(--danger);box-shadow:0 0 0 1px rgba(226,144,154,.4)}
+  .field .f-err{color:var(--danger);font-size:.75rem;margin-top:5px;min-height:18px}
   .grid-2g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .mail-box{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--abyss);padding:0 12px}
   .mail-box .cc{display:inline-flex;align-items:center;color:var(--accent);font-weight:800;font-size:.9rem}
@@ -642,11 +648,11 @@
   section.screen[data-screen="done"].active{display:flex}
   section.screen[data-screen="done"] .done-wrap{width:100%;max-width:none;min-height:100%;margin-inline:auto;padding:0;background:#000}
   .body-confirm{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(242,179,61,.55);background:rgba(242,179,61,.08);border-radius:10px;text-align:start}
-  .body-confirm-msg{margin:0 0 9px;font-size:13px;line-height:1.9;color:#ffe6b3}
+  .body-confirm-msg{margin:0 0 9px;font-size:13px;line-height:1.9;color:var(--gold)}
   .body-confirm-check{display:flex;align-items:flex-start;gap:9px;min-height:44px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);line-height:1.7}
   .body-confirm-check input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
   .body-confirm.is-error{border-color:rgba(255,77,109,.6);background:rgba(255,77,109,.1)}
-  .body-confirm.is-error .body-confirm-msg{color:#ffb3c1}
+  .body-confirm.is-error .body-confirm-msg{color:var(--danger)}
   a.linklike{color:var(--mute);font-size:.82rem;text-align:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
   a.linklike:hover{color:var(--accent)}
 
@@ -785,7 +791,7 @@
 <div id="app">
   <header id="masthead">
     <svg class="rails" viewBox="0 0 852 250" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e4fd8" stop-opacity=".16"/><stop offset=".6" stop-color="#1e4fd8" stop-opacity=".05"/><stop offset="1" stop-color="#1e4fd8" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fc6d8" stop-opacity=".16"/><stop offset=".6" stop-color="#9fc6d8" stop-opacity=".05"/><stop offset="1" stop-color="#9fc6d8" stop-opacity="0"/></linearGradient></defs>
       <polygon points="0,66 292,66 322,92 852,92 852,203 322,203 282,243 0,243" fill="url(#mhg)"/>
       <path class="l" d="M0 66H292L322 92H852"/>
       <path class="l" d="M0 243H282L322 203H852"/>

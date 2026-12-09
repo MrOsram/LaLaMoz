@@ -5,40 +5,41 @@
        Spacing base: 4px grid · Motion: 150–250ms · Depth: single hue,
        lighten/darken surfaces only. Highlight-moment gold uses the
        deliberate var(--gold) literals (meal / XP), brand gold is var(--gold).    */
-    /* ── palette contract (default = system/dark) ────────────────────────────
+    /* ── palette contract (default = «شب زغالی» / charcoal + katana steel) ──
        Every stylesheet in the app reads these tokens. appearance.css overrides
-       them per [data-theme] (sage / navy / dawn); the values below are the
-       baseline so a page that only loads app.css still paints correctly. */
-    --t-s0: #090f1a; --t-s0-rgb: 9, 15, 26;
-    --t-s1: #0d1522; --t-s1-rgb: 13, 21, 34;
-    --t-s2: #121c2b; --t-s2-rgb: 18, 28, 43;
-    --t-s3: #0d1522; --t-s4: #172335;
-    --t-line: #304158; --t-line-rgb: 48, 65, 88;
-    --t-line2: #63829e; --t-line-strong: #63829e;
-    --t-ink: #e6edf7; --t-mute: #a8b6ca; --t-faint: #a8b6ca;
-    --t-on-accent: #08131c;
+       them per [data-theme]; the values below are the baseline so a page that
+       only loads app.css still paints correctly, and they match the default
+       theme (appearance.css :root / html[data-theme="system"]). */
+    --t-s0: #0b0d10; --t-s0-rgb: 11, 13, 16;
+    --t-s1: #101418; --t-s1-rgb: 16, 20, 24;
+    --t-s2: #151b21; --t-s2-rgb: 21, 27, 33;
+    --t-s3: #101418; --t-s4: #1d252d;
+    --t-line: #2f3a44; --t-line-rgb: 47, 58, 68;
+    --t-line2: #43525e; --t-line-strong: #5a6c7a;
+    --t-ink: #e8eef3; --t-mute: #b3c0ca; --t-faint: #8e9ca7;
+    --t-on-accent: #08110f;
     --t-glow: rgba(var(--accent-rgb), 35);
-    --t-grid: rgba(48, 65, 88, .35);
-    --t-grad-from: #0e1524; --t-grad-to: #0a0f1b;
+    --t-grid: rgba(67, 82, 94, .3);
+    --t-grad-from: #151b21; --t-grad-to: #0b0d10;
     --font-persian: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'IRANSans', 'B Yekan', Tahoma, system-ui, sans-serif;
 
     /* surfaces & structure */
-    --void: #05070e; --abyss: #070b14; --panel: #0a0f1b; --panel2: #0e1524;
-    --line: var(--t-mute); --line2: #566c8f;
+    --void: var(--t-s0); --abyss: var(--t-s1); --panel: var(--t-s2); --panel2: var(--t-s4);
+    --line: var(--t-mute); --line2: var(--t-line2);
 
-    /* brand */
-    --blue: #1e4fd8; --blue-rgb: 30, 79, 216;
-    --cyan: #3be8ff; --accent: #3be8ff; --accent-rgb: 59, 232, 255;
-    --gold: #f2b33d; --gold-rgb: 242, 179, 61;
+    /* brand: one accent for the whole site (katana steel) */
+    --blue: #9fc6d8; --blue-rgb: 159, 198, 216;
+    --cyan: #9fc6d8; --accent: #9fc6d8; --accent-rgb: 159, 198, 216;
+    --gold: #c9a96a; --gold-rgb: 201, 169, 106;
 
     /* text */
     --ink: var(--t-ink); --mute: var(--t-mute); --faint: var(--t-faint);
 
     /* semantics */
-    --success: #34d399; --success-rgb: 52, 211, 153;
-    --warning: #ffb84d; --warning-rgb: 255, 184, 77;
-    --danger: #ff4d6d; --danger-rgb: 255, 77, 109;
-    --overlay: rgba(2, 6, 16, 0.82);
+    --success: #8fbf9a; --success-rgb: 143, 191, 154;
+    --warning: #c9a96a; --warning-rgb: 201, 169, 106;
+    --danger: #e2909a; --danger-rgb: 226, 144, 154;
+    --overlay: rgba(4, 6, 8, 0.82);
 
     /* radii */ --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px;
     /* spacing (4px grid) */ --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
@@ -52,7 +53,7 @@
     --shadow-md: 0 8px 24px color-mix(in srgb, var(--t-shadow-c, #000) 45%, transparent);
     --shadow-lg: 0 30px 80px color-mix(in srgb, var(--t-shadow-c, #000) 55%, transparent);
     --cyan-glow: 0 0 12px -4px rgba(var(--accent-rgb), 0.45);
-    --gold-glow: 0 0 12px -4px rgba(242, 179, 61, 0.4);
+    --gold-glow: 0 0 12px -4px rgba(201, 169, 106, 0.36);
 
     /* layering */ --z-sticky: 30; --z-overlay: 70; --z-dialog: 80; --z-toast: 90; --z-gate: 90;
 
@@ -64,7 +65,7 @@
   /* Browser surfaces carry the design system */
   input, textarea, select { caret-color: var(--accent); }
   ::selection { background: rgba(var(--accent-rgb), .35); color: var(--t-ink); }
-  * { scrollbar-width: thin; scrollbar-color: var(--t-faint) #0a0f1b; }
+  * { scrollbar-width: thin; scrollbar-color: var(--t-faint) var(--t-s0); }
   ::-webkit-scrollbar { width: 9px; height: 9px; }
   ::-webkit-scrollbar-track { background: var(--t-s2); }
   ::-webkit-scrollbar-thumb { background: var(--t-faint); border-radius: 6px; }

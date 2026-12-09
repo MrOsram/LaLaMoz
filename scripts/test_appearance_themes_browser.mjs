@@ -121,11 +121,12 @@ const SEED = {
    samurai/ninja added later. A preset that is not listed here is a preset
    nobody checks, so the list is the contract. */
 const THEMES = [
+  /* ninja first: it is the default theme since 2026-12-09 */
+  { id: 'ninja', scheme: 'dark', canvas: 'rgb(11, 13, 16)', accent: /159, 198, 216/ },
   { id: 'sage', scheme: 'light', canvas: 'rgb(250, 250, 247)', accent: /67, 96, 63/ },
   { id: 'navy', scheme: 'dark', canvas: 'rgb(27, 39, 64)', accent: /252, 243, 178/ },
   { id: 'dawn', scheme: 'light', canvas: 'rgb(247, 242, 233)', accent: /15, 95, 92/ },
   { id: 'samurai', scheme: 'light', canvas: 'rgb(243, 237, 225)', accent: /163, 49, 42/ },
-  { id: 'ninja', scheme: 'dark', canvas: 'rgb(11, 13, 16)', accent: /159, 198, 216/ },
 ];
 const THEME_IDS = THEMES.map(t => t.id).sort();
 
@@ -191,7 +192,32 @@ try {
   assert.ok(clicked, 'could not open Settings');
   await page.waitForFunction(() => !!document.querySelector('.aop-appearance, #aopAppearanceSection'), { timeout: 8000 });
   const cards = await page.$$eval('.aop-appearance-card', els => els.map(e => e.getAttribute('data-theme-id')));
-  assert.deepEqual(cards.sort(), THEME_IDS, `preset cards expected: ${THEME_IDS.join(', ')}`);
+  assert.deepEqual(cards.slice().sort(), THEME_IDS, `preset cards expected: ${THEME_IDS.join(', ')}`);
+  /* the default theme is the first card; with no saved choice the token layer
+     (data-theme="system") paints exactly that palette */
+  assert.equal(cards[0], 'ninja', 'the default theme (شب زغالی) must be the first card');
+  const defaultState = await page.evaluate(async () => {
+    localStorage.removeItem('aop.appearance.v1');
+    location.hash = '#/home';
+    await new Promise(r => setTimeout(r, 120));
+    window.AopAppearance.apply('system');
+    await new Promise(r => setTimeout(r, 250));
+    return {
+      theme: document.documentElement.getAttribute('data-theme'),
+      canvas: getComputedStyle(document.body).backgroundColor,
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase(),
+    };
+  });
+  assert.equal(defaultState.theme, 'system', 'no choice must keep the token layer (data-theme="system")');
+  assert.equal(defaultState.canvas, 'rgb(11, 13, 16)', `the default canvas must be charcoal (${defaultState.canvas})`);
+  assert.equal(defaultState.accent, '#9fc6d8', `the default accent must be katana steel (${defaultState.accent})`);
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  await page.waitForFunction(() => !!document.querySelector('.aop-appearance-card'), { timeout: 8000 });
+  const selected = await page.evaluate(() => {
+    const card = document.querySelector('.aop-appearance-card.is-selected');
+    return card ? card.getAttribute('data-theme-id') : null;
+  });
+  assert.equal(selected, null, 'with no saved theme no preset should claim to be selected (the reset row says it is the default)');
 
   /* 2 — each preset paints the page, and inputs/buttons follow it */
   for (const t of THEMES) {
@@ -241,10 +267,14 @@ try {
       theme: document.documentElement.getAttribute('data-theme'),
       saved: localStorage.getItem('aop.appearance.v1'),
       canvas: getComputedStyle(document.body).backgroundColor,
+      accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase(),
     };
   });
   assert.equal(reset.theme, 'system', 'system theme must keep data-theme="system"');
   assert.equal(reset.saved, null, 'system theme must clear the saved key');
+  /* resetting now means «شب زغالی», the shipped default — not the old blue shell */
+  assert.equal(reset.canvas, 'rgb(11, 13, 16)', `resetting must paint the charcoal default (${reset.canvas})`);
+  assert.equal(reset.accent, '#9fc6d8', `resetting must paint the steel accent (${reset.accent})`);
 
   /* 5 — the ≡ trigger must stay on top of the AI chat overlay (bug report #2) */
   await page.evaluate(() => { location.hash = '#/ai'; });
@@ -503,7 +533,7 @@ try {
   assert.ok(!settled.sweep && !settled.entered, 'the entrance animation must not replay on a normal reload');
   await gatePage.close();
 
-  console.log(`PASS Appearance (browser): picker in Settings, ${THEMES.length} presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over), post-onboarding «ظاهر سیستم» (${THEMES.length} presets + builder, confirm records once, dashboard entrance plays once, reload stays put)`);
+  console.log(`PASS Appearance (browser): picker in Settings, ${THEMES.length} presets paint canvas+inputs+primary, choice persists, system reset keeps tokens (and paints the charcoal/steel default), ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over), post-onboarding «ظاهر سیستم» (${THEMES.length} presets + builder, confirm records once, dashboard entrance plays once, reload stays put)`);
 } finally {
   await browser.close().catch(() => {});
   await new Promise(r => server.close(r));

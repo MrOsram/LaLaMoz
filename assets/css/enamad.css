@@ -29,7 +29,7 @@
 
 .aop-enamad-box[data-enamad-state="loading"],
 .aop-enamad-box[data-enamad-state="fallback"] {
-  background: var(--panel, #121c2b);
+  background: var(--panel, #151b21);
   border-color: var(--line2, #63829e);
 }
 
@@ -141,7 +141,7 @@
 body[data-aop-shell="main"] .aop-trust-footer {
   width: 100%;
   border-top: 1px solid var(--line, #304158);
-  background: var(--abyss, #0d1522);
+  background: var(--abyss, #101418);
   color: var(--ink, #e6edf7);
   box-sizing: border-box;
   /* Clear the fixed mobile bottom navigation bar (< 1024px) */
@@ -168,7 +168,7 @@ body[data-aop-shell="main"] .aop-trust-seal-group {
   padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--line, #304158);
-  background: var(--panel, #121c2b);
+  background: var(--panel, #151b21);
   box-sizing: border-box;
 }
 
