@@ -619,3 +619,105 @@
     box-shadow: none;
   }
 }
+
+/* ── mission-complete stamp (quest-moment.js) ─────────────────────────────── */
+.aop-moment-host {
+  position: fixed;
+  inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
+  inset-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 96;
+  pointer-events: none;
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .aop-moment-host {
+    inset-block-end: 24px;
+    inset-inline-end: 24px;
+    inset-inline-start: auto;
+    align-items: flex-end;
+  }
+}
+
+.aop-moment {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: 360px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--t-line2);
+  background: var(--t-glass, var(--t-card));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .55);
+  opacity: 0;
+  transform: translateY(8px) scale(.98);
+  transition: opacity .22s var(--t-ease, ease), transform .22s var(--t-ease, ease);
+}
+
+.aop-moment.is-in { opacity: 1; transform: none; }
+
+.aop-moment.is-static { opacity: 1; transform: none; transition: none; }
+
+.aop-moment-seal {
+  flex: 0 0 32px;
+  inline-size: 32px;
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.aop-moment-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.aop-moment-body b {
+  font-size: 13px;
+  color: var(--t-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aop-moment-body small {
+  font-size: 11.5px;
+  color: var(--t-mute);
+}
+
+.aop-moment-close {
+  flex: 0 0 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--t-mute);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aop-moment-close:hover { color: var(--t-ink); background: color-mix(in srgb, var(--t-ink) 8%, transparent); }
+.aop-moment-close:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+
+/* Stats range chips: the 43px "۷ روز" pill failed the 44px target rule. */
+#aop-main button.num,
+#aop-main-content button.num {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
