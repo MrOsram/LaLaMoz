@@ -29,6 +29,7 @@
    اگر Chromium در دسترس نباشد: SKIP با کد ۰ (مثل بقیهٔ تست‌های مرورگری مخزن). */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { extname, normalize, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,23 +65,41 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
+/* حلِ مرورگر دقیقاً همان الگوی test_bottom_nav_overlap.mjs است: CHROME_PATH،
+   puppeteer (از جمله /tmp/node_modules)، و در آخر @sparticuz/chromium. اگر هیچ
+   مرورگری نبود: SKIP با کد ۰ — در CI همان SKIP به‌عنوان شکست خوانده می‌شود، پس
+   پوششِ بی‌صدا از دست نمی‌رود. */
 const tryImport = async (spec) => { try { const m = await import(spec); return m.default || m; } catch { return null; } };
-const chromium = await tryImport('@sparticuz/chromium');
-const puppeteer = (await tryImport('puppeteer')) || (await tryImport('puppeteer-core'));
-if (!chromium || !puppeteer || !chromium.executablePath) {
-  console.log('SKIP — Chromium (puppeteer / @sparticuz) در این محیط نصب نیست.');
-  server.close(); process.exit(0);
+let puppeteer = await tryImport('puppeteer') || await tryImport('puppeteer-core');
+if (!puppeteer) {
+  for (const path of ['/tmp/node_modules/puppeteer/lib/esm/puppeteer/puppeteer.js', '/tmp/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer.js']) {
+    puppeteer = await tryImport(path);
+    if (puppeteer) break;
+  }
+}
+if (!puppeteer) { console.log('SKIP — puppeteer نصب نیست.'); server.close(); process.exit(0); }
+
+let executablePath = process.env.CHROME_PATH || null;
+let launchArgs = ['--no-sandbox', '--disable-dev-shm-usage'];
+let env = process.env;
+if (!executablePath || !existsSync(executablePath)) {
+  const spart = await tryImport('@sparticuz/chromium');
+  if (spart && typeof spart.executablePath === 'function') {
+    try {
+      const { inflate } = await import('@sparticuz/chromium');
+      const bin = join(ROOT, 'node_modules', '@sparticuz', 'chromium', 'bin', 'al2023.tar.br');
+      if (existsSync(bin) && !existsSync('/tmp/al2023/lib/libnspr4.so')) { try { await inflate(bin); } catch { /* از پیش باز شده */ } }
+      executablePath = await spart.executablePath();
+      launchArgs = [...(spart.args || []), '--no-sandbox'];
+      env = { ...process.env, LD_LIBRARY_PATH: ['/tmp/al2023/lib', process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
+    } catch { /* بگذار puppeteer خودش تصمیم بگیرد */ }
+  }
 }
 let browser;
 try {
-  browser = await puppeteer.launch({
-    args: [...chromium.args, '--no-sandbox'],
-    executablePath: await chromium.executablePath(),
-    headless: 'shell',
-    env: { ...process.env, LD_LIBRARY_PATH: [process.env.LD_LIBRARY_PATH, '/tmp/al2023/lib'].filter(Boolean).join(':') },
-  });
+  browser = await puppeteer.launch({ executablePath: executablePath || undefined, args: launchArgs, env, headless: 'shell' });
 } catch (e) {
-  console.log('SKIP — Chromium بالا نیامد:', String(e).slice(0, 160));
+  console.log('SKIP — Chromium بالا نیامد:', String(e).slice(0, 180));
   server.close(); process.exit(0);
 }
 
