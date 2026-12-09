@@ -934,7 +934,7 @@ body:not(.aop-workout-open) .aop-workout-mount{display:none !important}
 .aw-btn-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px}
 .aw-btn-icon svg{width:16px;height:16px;display:block}
 .aw-card.aw-action{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;cursor:pointer;border-radius:0!important}
-.aw-action-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--t-line);color:var(--accent,var(--accent))}
+.aw-action-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--t-line);color:var(--accent)}
 .aw-action-icon svg{width:20px;height:20px;display:block}
 
 /* خوانایی آمار و فرم گفت‌وگو در همهٔ عرض‌ها */
@@ -1323,7 +1323,7 @@ html.aw-session-live body {
   text-align: center;
   color: var(--color-ink, var(--t-ink));
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 26px rgba(59, 232, 255, 0.16);
+  text-shadow: 0 0 26px rgba(var(--accent-rgb), 0.16);
 }
 .aw-session .aw-timer-cap {
   display: block;
@@ -1504,7 +1504,7 @@ html.aw-session-live body {
   font-family: var(--font-fa, "Vazirmatn", sans-serif);
   font-size: 15px;
   font-weight: 800;
-  box-shadow: 0 10px 26px -18px rgba(59, 232, 255, 0.95);
+  box-shadow: 0 10px 26px -18px rgba(var(--accent-rgb), 0.95);
 }
 .aw-tbtn-primary:hover:not(:disabled),
 .aw-tbtn-primary:focus-visible {
@@ -1608,7 +1608,7 @@ html.aw-session-live body {
   border: 1px solid var(--t-line);
   border-radius: 0;
   background: linear-gradient(165deg, var(--t-s2), var(--t-s1));
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--t-shadow-c, #000) 90%, transparent);
   overflow: hidden;
 }
 @media (min-height: 640px) {

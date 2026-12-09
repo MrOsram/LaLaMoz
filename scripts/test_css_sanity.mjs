@@ -6,7 +6,8 @@
    Run over every stylesheet the pages load. */
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const files = ['app.css','fonts.css','responsive-ux.css','start-choice.css','voice-control.css','workout.css'];
+const files = ['app.css','fonts.css','responsive-ux.css','start-choice.css','voice-control.css','workout.css','premium.css'];
+// premium.css is the last layer index.html loads; keep it in the same net.
 const CSS = /^-{0,2}[a-zA-Z][a-zA-Z0-9-]*\s*:\s*[^;{}]+;?$/;  // declaration (custom props start with --)
 const AT  = /^@[a-zA-Z-]+/;                            // at-rule
 const SEL = /^([.#:*\[>+~a-zA-Z]|from$|to$|\d+(?:\.\d+)?%)/;  // selector / keyframe stop
