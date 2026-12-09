@@ -1278,7 +1278,7 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   display: grid;
   /* label | hex value | colour wheel | mirror dot — the value comes first
      because it is the thing people read, type and paste */
-  grid-template-columns: minmax(0, 1fr) 92px 40px 20px;
+  grid-template-columns: minmax(0, 1fr) 88px 44px 20px;
   align-items: center;
   gap: 10px;
   min-height: 40px;
@@ -1445,7 +1445,10 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
   .aop-custom { padding: 11px; }
   /* on a phone the label must still win the row: hex gets a fixed, just-wide
      column, then the wheel and the mirror dot */
-  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 78px 40px 14px; gap: 6px; padding: 5px 8px; }
+  /* ۴۴px برای قلمِ رنگ: Chromium آن را ۴۰×۴۴ اندازه گرفت — یک واحد کوتاه‌تر از
+     آستانهٔ لمسی، در حالی که فیلد hex کنارش ۴۴px بود. ستون‌ها را عوض کردیم نه
+     خودِ قلم را (min-height روی input[type=color] در همهٔ موتورکاها اثر ندارد). */
+  .aop-custom-row { grid-template-columns: minmax(0, 1fr) 74px 44px 14px; gap: 6px; padding: 5px 8px; }
   /* the row label must never be clipped: it wraps to a second line instead */
   .aop-custom-label { font-size: 12px; line-height: 1.55; white-space: normal; }
   /* «اعمال» + «پاک‌کردن» stay on ONE line: the primary action keeps the whole
