@@ -69,16 +69,20 @@
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(7, 1fr);
-  gap: 3px;
+  grid-auto-columns: 1fr;
+  gap: 4px;
   direction: rtl;
-  justify-content: end;
-  margin-block-start: 4px;
+  inline-size: 100%;
+  max-inline-size: 268px;
+  margin-block-start: 6px;
+  margin-inline-start: auto;
 }
 
 .aop-heat-cell {
-  inline-size: 11px;
-  block-size: 11px;
-  border-radius: 2px;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
   background: color-mix(in srgb, var(--t-line) 60%, transparent);
 }
 
@@ -99,5 +103,5 @@
 }
 
 @media (max-width: 360px) {
-  .aop-heat-cell { inline-size: 9px; block-size: 9px; gap: 2px; }
+  .aop-heat { gap: 3px; }
 }
