@@ -234,7 +234,81 @@ try {
   });
   assert.ok(hit.isTrigger, `the ≡ button is covered on #/ai (${JSON.stringify(hit)})`);
 
-  console.log('PASS Appearance (browser): picker in Settings, 3 presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai');
+  /* 6 — Settings page debug pass: the «تم من» builder (§ free-form palette)
+     must exist under the presets, stay inside its column, keep every control
+     reachable, report contrast, and actually paint the page when applied. */
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  await page.waitForFunction(() => !!document.getElementById('aopCustomTheme'), { timeout: 8000 });
+  const builder = await page.evaluate(() => {
+    const p = document.getElementById('aopCustomTheme');
+    const grid = document.querySelector('#aopAppearanceSection .aop-appearance-grid');
+    const box = p.getBoundingClientRect();
+    const hexes = [...p.querySelectorAll('.aop-custom-hex')];
+    const rows = [...p.querySelectorAll('.aop-custom-row')];
+    const smallTargets = [...p.querySelectorAll('button, input, [tabindex]')]
+      .filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 24 || r.width < 24); })
+      .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height));
+    return {
+      present: !!p,
+      belowPresets: !!(grid && grid.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING),
+      insideColumn: box.right <= innerWidth + 1 && p.scrollWidth <= p.clientWidth + 1,
+      hexValuesValid: hexes.length >= 4 && hexes.every(i => /^#[0-9A-F]{6}$/i.test(i.value)),
+      ratioCells: [...p.querySelectorAll('.aop-custom-ratio')].map(e => e.textContent.trim()),
+      rows: rows.length,
+      starters: p.querySelectorAll('.aop-custom-start').length,
+      smallTargets,
+      pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+      stageHasPalette: !!getComputedStyle(p.querySelector('.aop-custom-stage')).getPropertyValue('--p-accent').trim(),
+    };
+  });
+  assert.ok(builder.present, 'the custom builder is missing from Settings');
+  assert.ok(builder.belowPresets, 'the custom builder must sit under the three preset cards');
+  assert.ok(builder.insideColumn, 'the custom builder overflows its Settings column');
+  assert.ok(builder.hexValuesValid, 'every colour field must hold a valid #RRGGBB');
+  assert.equal(builder.rows, 4, 'the builder exposes canvas / card / text / accent');
+  assert.ok(builder.starters >= 4, 'at least four quick starters expected');
+  assert.ok(builder.ratioCells.length >= 6 && builder.ratioCells.every(v => /^\d+\.\d+:1$/.test(v)),
+    `the palette table must report real ratios (${builder.ratioCells.join(', ')})`);
+  assert.deepEqual(builder.smallTargets, [], `controls below 24px: ${builder.smallTargets.join(', ')}`);
+  assert.equal(builder.pageOverflow, false, 'Settings overflows horizontally with the builder');
+  assert.ok(builder.stageHasPalette, 'the live preview has no palette');
+
+  /* a custom palette must paint the whole page, persist, and report contrast */
+  const custom = await page.evaluate(async () => {
+    const p = document.getElementById('aopCustomTheme');
+    const input = p.querySelectorAll('.aop-custom-hex')[3];   /* accent row */
+    input.value = '#7A3BC8';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 120));
+    const stageAccent = getComputedStyle(p.querySelector('.aop-custom-stage')).getPropertyValue('--p-accent').trim();
+    const flashed = p.querySelector('.aop-custom-stage').classList.contains('is-flash');
+    p.querySelector('.aop-custom-apply').click();
+    await new Promise(r => setTimeout(r, 350));
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      stageAccent, flashed,
+      theme: document.documentElement.getAttribute('data-theme'),
+      accent: cs.getPropertyValue('--accent').trim().toLowerCase(),
+      saved: !!localStorage.getItem('aop.appearance.custom.v1'),
+      mode: localStorage.getItem('aop.appearance.mode.v1'),
+    };
+  });
+  assert.equal(custom.stageAccent, '#7a3bc8', 'the live preview did not follow the colour field');
+  assert.ok(custom.flashed, 'the preview must animate when the palette changes');
+  assert.equal(custom.theme, 'custom', 'applying the custom palette must set data-theme="custom"');
+  assert.equal(custom.accent, '#7a3bc8', 'the custom accent was not painted on the page');
+  assert.ok(custom.saved && custom.mode === 'custom', 'the custom palette was not persisted');
+
+  /* …and picking a preset again must hand the palette back */
+  const back = await page.evaluate(async () => {
+    document.querySelector('.aop-appearance-card[data-theme-id="sage"]').click();
+    await new Promise(r => setTimeout(r, 300));
+    return { theme: document.documentElement.getAttribute('data-theme'), mode: localStorage.getItem('aop.appearance.mode.v1') };
+  });
+  assert.equal(back.theme, 'sage', 'a preset click must restore the preset palette');
+  assert.equal(back.mode, null, 'a preset click must clear the custom mode');
+
+  console.log('PASS Appearance (browser): picker in Settings, 3 presets paint canvas+inputs+primary, choice persists, system reset keeps tokens, ≡ stays clickable on #/ai, «تم من» builder (4 roles, live preview + animation, contrast table, persists, preset takes over)');
 } finally {
   await browser.close().catch(() => {});
   await new Promise(r => server.close(r));
