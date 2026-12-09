@@ -62,12 +62,28 @@
     mo.observe(root2, { childList: true, subtree: true });
   }
 
+  /* هر صفحه فقط در اولین بازدید (در همین بارگذاری) اسکلت کارت‌ها را نشان می‌دهد.
+     خانه با بارگذاری اولیه «دیده‌شده» می‌شود؛ برگشت به آن انیمیشن ندارد. */
+  var visited = Object.create(null);
+  visited["خانه"] = true;
+
+  /* کلید صفحه از متن برچسب منو: بخش فارسی پیش از هر حرف لاتین (مثل «اهداف و نقشه») */
+  function pageKey(el) {
+    var text = (el.textContent || "").trim();
+    return text.split(/[A-Za-z]/)[0].replace(/\s+/g, " ").trim();
+  }
+
   document.addEventListener("click", function (event) {
     if (!booted) return;
     var target = event.target && event.target.closest ? event.target : null;
     if (!target) return;
     // فقط جابه‌جایی صفحه از منوی ناوبری؛ دکمه‌های دیگر (گفتگو، فرمان صوتی) کارت‌ها را دوباره نمی‌سازند
-    if (target.closest("nav button, nav a")) pulseCards();
+    var nav = target.closest("nav button, nav a");
+    if (!nav) return;
+    var key = pageKey(nav);
+    if (!key || visited[key]) return;
+    visited[key] = true;
+    pulseCards();
   }, true);
 
   if (document.readyState === "loading") {
