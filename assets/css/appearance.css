@@ -338,7 +338,7 @@ html[data-theme="dawn"] {
   --danger-rgb: 163, 53, 43;
   --line-deep-rgb: 226, 216, 198;
   --cyan-glow: 0 0 12px -4px rgba(15, 95, 92, .3);
-  --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
+  --gold-glow: 0 0 12px -4px rgba(127, 83, 9, .3);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -441,7 +441,10 @@ html[data-theme="samurai"] {
   --t-mute: #5a5148;
   --t-faint: #6f6459;
   --t-on-accent: #ffffff;
-  --shadow-violet: #7b6a9c;
+  /* #7b6a9c was 4.11:1 on the #f3ede1 wash — under the 4.5:1 floor the
+     palette gate enforces; deepened to keep the required margin on all five
+     surfaces of the paper theme. */
+  --shadow-violet: #655484;
 
   --t-glow: rgba(163, 49, 42, .22);
   --t-grid: rgba(196, 180, 154, .38);
@@ -469,11 +472,13 @@ html[data-theme="samurai"] {
   --blue-rgb: 163, 49, 42;
   --cyan: #a3312a;
   --system-blue: #a3312a;
-  --gold: #8a5a0b;
-  --gold-rgb: 138, 90, 11;
+  /* @8a5a0b was 4.43:1 on --t-s3 (#e7decd) — below the 4.5:1 floor the
+     palette gate enforces, so both gold and warning deepen together. */
+  --gold: #7f5309;
+  --gold-rgb: 127, 83, 9;
   --success: #3e6b4a;
   --success-rgb: 62, 107, 74;
-  --warning: #8a5a0b;
+  --warning: #7f5309;
   --danger: #7a1414;
   --danger-rgb: 122, 20, 20;
   --line-deep-rgb: 196, 180, 154;
@@ -797,16 +802,17 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 
 .aop-appearance-grid {
   display: grid;
-  /* the Settings page is a 2-column grid, so three cards must fit in a narrow
-     column: two per row, the third spans both */
+  /* the Settings page is a 2-column grid, so the presets must fit in a narrow
+     column: two per row. Only an ODD count needs a card to span the last row;
+     with an even catalogue a mid-grid full-width card would leave a hole. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   align-items: stretch;
 }
-.aop-appearance-card:nth-child(3) { grid-column: 1 / -1; }
+.aop-appearance-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 520px) {
   .aop-appearance-grid { grid-template-columns: 1fr; }
-  .aop-appearance-card:nth-child(3) { grid-column: auto; }
+  .aop-appearance-card:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 .aop-appearance-card {
@@ -892,32 +898,32 @@ html[data-theme] .hair:is([class*="bg-[#"], [class*="bg-[rgb"]) {
 .aop-appearance-card-name { font-size: 12.5px; font-weight: 700; color: var(--t-ink); }
 .aop-appearance-card-desc { font-size: 11.5px; line-height: 1.7; color: var(--t-mute); }
 
-/* Third card spans the row when the column is wide (the post-onboarding page,
-   or a wide Settings column) — but a half-empty full-width card reads like a
-   layout bug, so its anatomy turns horizontal: preview on one side, the
-   swatches + name + description on the other. */
-.aop-appearance-card:nth-child(3) {
+/* A trailing card that is alone on its row (an odd catalogue: three presets,
+   or five) spans the row when the column is wide — but a half-empty
+   full-width card reads like a layout bug, so its anatomy turns horizontal:
+   preview on one side, the swatches + name + description on the other. */
+.aop-appearance-card:last-child:nth-child(odd) {
   display: grid;
   grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   align-items: center;
   column-gap: 14px;
 }
-.aop-appearance-card:nth-child(3) .aop-appearance-preview {
+.aop-appearance-card:last-child:nth-child(odd) .aop-appearance-preview {
   grid-row: 1 / -1;
   align-self: stretch;
   height: auto;
   min-height: 62px;
 }
-.aop-appearance-card:nth-child(3) .aop-appearance-swatches { align-self: end; }
+.aop-appearance-card:last-child:nth-child(odd) .aop-appearance-swatches { align-self: end; }
 /* only when there is genuinely room for the two-column anatomy */
 @media (max-width: 560px) {
-  .aop-appearance-card:nth-child(3) {
+  .aop-appearance-card:last-child:nth-child(odd) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
-  .aop-appearance-card:nth-child(3) .aop-appearance-preview { height: 62px; min-height: 0; }
+  .aop-appearance-card:last-child:nth-child(odd) .aop-appearance-preview { height: 62px; min-height: 0; }
 }
 
 .aop-appearance-reset {
