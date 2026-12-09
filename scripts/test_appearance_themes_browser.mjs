@@ -147,6 +147,29 @@ try {
   }, SEED);
   await page.goto(`${base}/index.html?skip-entry`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.AopAppearance && document.querySelectorAll('nav button').length > 6, { timeout: 15000 });
+  /* the «نسخهٔ پیش‌انتشار» notice is a modal shown on every visit; a real user
+     dismisses it before touching the page, so do the same here */
+  /* the notice appears ~500ms after load and again after a reload, so it has to
+     be dismissed whenever it actually shows up, not once at the top */
+  const dismissNotice = async (target) => {
+    for (let i = 0; i < 14; i++) {
+      const closed = await target.evaluate(() => {
+        const n = document.querySelector('.aop-prerelease-dialog');
+        if (!n || n.getBoundingClientRect().height === 0) return false;
+        const ok = n.querySelector('[data-ok]') || n.querySelector('[data-close]');
+        if (ok) ok.click(); else if (n.close) n.close();
+        return true;
+      });
+      if (closed) {
+        /* give the dialog a moment to leave the top layer before measuring */
+        await new Promise(r => setTimeout(r, 350));
+        return true;
+      }
+      await new Promise(r => setTimeout(r, 150));
+    }
+    return false;
+  };
+  await dismissNotice(page);
   const clicked = await page.evaluate(() => {
     const btn = [...document.querySelectorAll('button, a')]
       .find(el => (el.textContent || '').trim().startsWith('تنظیمات'));
@@ -191,6 +214,7 @@ try {
   await page.evaluate(() => window.AopAppearance.apply('dawn'));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.AopAppearance);
+  await dismissNotice(page);
   const persisted = await page.evaluate(() => ({
     theme: document.documentElement.getAttribute('data-theme'),
     saved: localStorage.getItem('aop.appearance.v1'),
@@ -218,6 +242,7 @@ try {
     return t && t.getBoundingClientRect().width > 0;
   }, { timeout: 8000 });
   await new Promise(r => setTimeout(r, 900));
+  await dismissNotice(page);
   const hit = await page.evaluate(() => {
     const t = document.querySelector('.aop-menu-trigger');
     const r = t.getBoundingClientRect();
