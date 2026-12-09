@@ -61,6 +61,30 @@
         canvas: "#F7F2E9", bar: "#F1EADE", card: "#FFFDF7", line: "#CFBFA9",
         ink: "#2B211B", accent: "#0F5F5C"
       }
+    },
+    {
+      id: "samurai",
+      name: "کاغذ و مهر",
+      latin: "SAMURAI",
+      desc: "کاغذ واسهی، مرکب سومِ و مهر شنگرفی؛ روشن و آرام برای روز.",
+      scheme: "light",
+      swatches: ["#F3EDE1", "#FBF7EE", "#A3312A", "#1E1A16"],
+      preview: {
+        canvas: "#F3EDE1", bar: "#EAE2D3", card: "#FBF7EE", line: "#C4B49A",
+        ink: "#1E1A16", accent: "#A3312A"
+      }
+    },
+    {
+      id: "ninja",
+      name: "شب زغالی",
+      latin: "NINJA",
+      desc: "زغال شب و فولاد کاتانا؛ تیره و کم‌سر‌و‌صدا برای تمرکز شبانه.",
+      scheme: "dark",
+      swatches: ["#0B0D10", "#151B21", "#9FC6D8", "#E8EEF3"],
+      preview: {
+        canvas: "#0B0D10", bar: "#101418", card: "#151B21", line: "#43525E",
+        ink: "#E8EEF3", accent: "#9FC6D8"
+      }
     }
   ];
 
