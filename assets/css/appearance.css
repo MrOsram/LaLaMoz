@@ -86,7 +86,7 @@ html[data-theme="system"] {
   --shell-btn-primary: #17384d;
   --shell-btn-primary-hover: #21475e;
   --shell-btn-primary-line: #63829e;
-  --shell-btn-primary-line-hover: #7cc7ee;
+  --shell-btn-primary-line-hover: color-mix(in srgb, var(--accent) 72%, var(--t-ink));
   --shell-btn-ghost-hover: #1b2a3e;
   --shell-btn-danger-bg: #35202b;
   --shell-btn-danger-line: #bd7781;
@@ -339,6 +339,75 @@ html[data-theme="dawn"] {
   --line-deep-rgb: 226, 216, 198;
   --cyan-glow: 0 0 12px -4px rgba(15, 95, 92, .3);
   --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DERIVED TOKENS — depth, glass, hairlines, state washes and motion.
+
+   These are computed from the palette above, so they exist for every preset
+   *and* for «تم من» (painted inline on <html>): no theme can forget them.
+   Nothing below may be a literal colour again — a component that needs a
+   shadow, a hairline, a hover fill or an accent wash reads one of these.
+
+     --t-card / --t-card-flat   card face (a whisper of accent at the top edge)
+     --t-rim                    inner 1px highlight (light on dark, dark on light)
+     --t-hair / --t-line-soft   dividers that should read quieter than --t-line
+     --t-glass / --t-glass-2    sticky bars and dialogs (translucent surfaces)
+     --t-shadow-c + --t-elev-*  depth; the shadow colour is mixed from the canvas,
+                                so a light theme gets soft grey instead of black
+     --t-accent-wash/-line/-glow  the only sanctioned way to tint with the accent
+     --t-focus-ring             one focus ring for the whole product
+     --t-ease-*, --t-dur-*      the motion contract (springs, not linear)
+   ───────────────────────────────────────────────────────────────────────────── */
+:root,
+html[data-theme] {
+  /* ── card faces ─────────────────────────────────────────────────────────── */
+  --t-card: linear-gradient(180deg,
+      color-mix(in srgb, var(--t-s2) 94%, var(--accent) 6%) 0%,
+      var(--t-s2) 44%,
+      color-mix(in srgb, var(--t-s2) 96%, var(--t-s0) 4%) 100%);
+  --t-card-flat: color-mix(in srgb, var(--t-s2) 96%, var(--accent) 4%);
+  --t-card-hover: color-mix(in srgb, var(--t-s2) 92%, var(--t-s4) 8%);
+
+  /* ── edges ──────────────────────────────────────────────────────────────── */
+  --t-rim: color-mix(in srgb, var(--t-ink) 11%, transparent);
+  --t-hair: color-mix(in srgb, var(--t-line2) 62%, transparent);
+  --t-line-soft: color-mix(in srgb, var(--t-line) 52%, transparent);
+
+  /* ── glass (restrained: bars, sheets, dialogs only) ─────────────────────── */
+  --t-glass: color-mix(in srgb, var(--t-s1) 82%, transparent);
+  --t-glass-2: color-mix(in srgb, var(--t-s1) 94%, transparent);
+  --t-glass-blur: blur(20px) saturate(1.35);
+
+  /* ── depth ──────────────────────────────────────────────────────────────── */
+  --t-shadow-c: color-mix(in oklab, var(--t-s0) 42%, #000);
+  --t-elev-1: 0 1px 2px color-mix(in srgb, var(--t-shadow-c) 40%, transparent);
+  --t-elev-2:
+    0 10px 30px -16px color-mix(in srgb, var(--t-shadow-c) 72%, transparent),
+    0 2px 6px -3px color-mix(in srgb, var(--t-shadow-c) 46%, transparent);
+  --t-elev-3:
+    0 26px 60px -28px color-mix(in srgb, var(--t-shadow-c) 82%, transparent),
+    0 8px 20px -12px color-mix(in srgb, var(--t-shadow-c) 58%, transparent);
+
+  /* ── accent washes (state, never decoration) ────────────────────────────── */
+  --t-accent-wash: color-mix(in srgb, var(--accent) 11%, transparent);
+  --t-accent-wash-2: color-mix(in srgb, var(--accent) 18%, transparent);
+  --t-accent-line: color-mix(in srgb, var(--accent) 46%, transparent);
+  --t-accent-glow: color-mix(in srgb, var(--accent) 26%, transparent);
+
+  /* ── focus ──────────────────────────────────────────────────────────────── */
+  --t-focus-ring:
+    0 0 0 2px var(--t-s0),
+    0 0 0 4px var(--accent);
+
+  /* ── motion contract (spring-out; nothing linear) ───────────────────────── */
+  --t-ease-spring: cubic-bezier(.22, 1, .28, 1);
+  --t-ease-out: cubic-bezier(.33, .7, .3, 1);
+  --t-ease-in: cubic-bezier(.5, 0, .75, 0);
+  --t-dur-1: 110ms;
+  --t-dur-2: 180ms;
+  --t-dur-3: 280ms;
+  --t-dur-4: 420ms;
 }
 
 /* =============================================================================
