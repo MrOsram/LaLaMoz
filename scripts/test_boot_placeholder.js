@@ -33,20 +33,19 @@ const boot=d.getElementById('aop-boot');
 assert.ok(boot,'boot card missing');
 assert.equal(boot.getAttribute('role'),'status');
 assert.equal(boot.querySelector('.aop-boot-slow').getAttribute('aria-hidden'),'true','slow copy must stay hidden at first');
-// nothing but the tiny gate blocks rendering
-// only the fullscreen gate may block: everything else defers, asyncs or is a module
+// A few tiny, deliberate pre-paint scripts block rendering; the rest defer.
 const scripts=[...d.querySelectorAll('head script[src]')];
 /* A deliberate change detector: adding a script to the shell must be a conscious
    edit (the count is the list of static shell scripts as of this change). */
-assert.equal(scripts.length,31,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
+assert.equal(scripts.length,36,'script count changed: '+scripts.map(s=>s.getAttribute('src')).join(', '));
 const blocking=scripts.filter(s=>!s.hasAttribute('defer')&&!s.hasAttribute('async')&&s.type!=='module').map(s=>s.getAttribute('src'));
-/* Two scripts block on purpose: the security guard (must run before any app code)
-   and the fullscreen gate (must exist before the shell starts). Nothing else may. */
-assert.deepEqual(blocking,['./assets/js/security-guard.js?v=3','./assets/js/fullscreen-gate.js?v=26'],
+/* Three scripts block on purpose: the security guard (before app code), the
+   fullscreen gate (before shell startup), and appearance.js (to prevent a theme flash). */
+assert.deepEqual(blocking,['./assets/js/security-guard.js?v=3','./assets/js/fullscreen-gate.js?v=26','./assets/js/appearance.js?v=4'],
   'unexpected render-blocking script');
 for (const s of scripts) {
   if (s.type==='module') continue;
-  assert.ok(s.hasAttribute('defer')||s.hasAttribute('async')||s.getAttribute('src').includes('fullscreen-gate')||s.getAttribute('src').includes('security-guard'),
+  assert.ok(s.hasAttribute('defer')||s.hasAttribute('async')||s.getAttribute('src').includes('fullscreen-gate')||s.getAttribute('src').includes('security-guard')||s.getAttribute('src').includes('appearance.js'),
     'script must not block rendering: '+s.getAttribute('src'));
 }
 // the two ~236-270 KB optional libraries must not be static requests anymore

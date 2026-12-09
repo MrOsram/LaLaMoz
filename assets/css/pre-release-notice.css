@@ -1,0 +1,177 @@
+/* LaLaMoz — اعلان «نسخهٔ پیش‌انتشار» (فعلاً از این نسخه استفاده نکنید)
+ * ------------------------------------------------------------------
+ * تنها منبع استایلِ `pre-release-notice.js`. روی **هر دو** صفحه بارگذاری
+ * می‌شود (index.html و aop-entry.html) تا در هر ورود نمایش داده شود.
+ *
+ * قواعد: RTL، هیچ متن زیر ۱۲px، هیچ هدف لمسی زیر ۴۴px، بدون اسکرول افقی
+ * تا ۳۲۰px، احترام به prefers-reduced-motion. رنگ‌ها با توکن‌های صفحه
+ * (با مقدار پیش‌فرض) خوانده می‌شوند تا روی هر دو صفحه یکدست بمانند.
+ */
+
+.aop-prerelease-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100% - 24px, 400px);
+  max-height: calc(100dvh - 24px);
+  padding: 18px 18px 16px;
+  border: 1px solid var(--t-line, #304158);
+  background: linear-gradient(180deg, var(--t-s3, #0d1522) 0%, var(--t-s2, #121c2b) 100%);
+  color: var(--t-ink, #e6edf7);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  /* همان گوشهٔ بریدهٔ کارت‌های خود برنامه — یک هویت، بدون سایهٔ اضافه */
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.aop-prerelease-dialog::backdrop {
+  background: rgba(var(--t-s0-rgb, 9, 15, 26), 0.78);
+  backdrop-filter: blur(2px);
+}
+
+.aop-prerelease-dialog * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ── سر کارت: آیکون برنامه، عنوان، بستن ── */
+.aop-prerelease-top {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.aop-prerelease-appicon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--t-line, #304158);
+  background: var(--t-s2, #121c2b);
+  object-fit: cover;
+}
+
+.aop-prerelease-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 700;
+  color: var(--gold, #f2b33d);
+}
+
+.aop-prerelease-dialog h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 800;
+  color: var(--accent, #3be8ff);
+}
+
+.aop-prerelease-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--t-line, #304158);
+  border-radius: 8px;
+  background: var(--t-s2, #121c2b);
+  color: var(--t-ink, #e6edf7);
+  cursor: pointer;
+}
+
+.aop-prerelease-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ── متن ── */
+.aop-prerelease-dialog p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.aop-prerelease-note {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--t-mute, #a8b6ca);
+}
+
+/* ── دکمهٔ اصلی ── */
+.aop-prerelease-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.aop-prerelease-ok {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent, #3be8ff);
+  border-radius: 8px;
+  background: var(--accent, #3be8ff);
+  color: var(--t-on-accent, #08131c);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.aop-prerelease-ok:hover {
+  filter: brightness(1.08);
+}
+
+.aop-prerelease-dialog :focus-visible {
+  outline: 2px solid var(--accent, #3be8ff);
+  outline-offset: 2px;
+}
+
+/* ── جایگزین بدون <dialog> (مرورگر قدیمی): بنر ثابت بالای صفحه ── */
+.aop-prerelease-fallback {
+  position: fixed;
+  inset-inline: 12px;
+  top: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 2147483647;
+  box-sizing: border-box;
+  max-width: 520px;
+  margin-inline: auto;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--t-line, #304158);
+  border-radius: 10px;
+  background: var(--t-s2, #121c2b);
+  color: var(--t-ink, #e6edf7);
+  font-size: 14px;
+  line-height: 1.9;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.aop-prerelease-fallback .aop-prerelease-actions {
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aop-prerelease-dialog,
+  .aop-prerelease-ok,
+  .aop-prerelease-close {
+    transition: none;
+  }
+}
