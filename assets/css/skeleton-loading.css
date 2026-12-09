@@ -1,0 +1,42 @@
+/* Skeleton loading — کارت‌های صفحه‌های اصلی و دکمه‌های هدر (فقط UI؛ کلاس‌ها از skeleton-loading.js) */
+@keyframes aop-skel-sweep {
+  from { background-position: 150% 0, 0 0; }
+  to   { background-position: -150% 0, 0 0; }
+}
+
+/* محتوا پنهان می‌شود، اما جای همان را نگه می‌دارد تا چیدمان نپرد */
+:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *),
+html.aop-skel-on #root header button:not([role="dialog"] *) {
+  position: relative;
+  color: transparent !important;
+  border-color: rgba(120, 160, 200, 0.14) !important;
+  pointer-events: none;
+}
+:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *) *,
+html.aop-skel-on #root header button:not([role="dialog"] *) * {
+  visibility: hidden !important;
+}
+
+/* لایهٔ شیمر + زمینهٔ خاکستری */
+:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *)::after,
+html.aop-skel-on #root header button:not([role="dialog"] *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(170, 210, 255, 0.10) 50%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(rgba(22, 34, 52, 0.72), rgba(22, 34, 52, 0.72));
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: aop-skel-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame::after,
+  html.aop-skel-on #root header button::after {
+    animation: none;
+  }
+}
