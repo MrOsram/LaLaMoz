@@ -100,7 +100,11 @@ async function waitScreen(page, screen) {
 }
 async function waitForApp(page) {
   try {
-    await page.waitForFunction(() => /\/index\.html$/.test(location.pathname), null, { timeout: 8000 });
+    /* PR #235: بعد از پایان ویدئو کاربر عمداً اول به «ظاهر سیستم» می‌رود
+       (aop-entry.html:2446-2456) و آن صفحه بعد از تأیید به index.html می‌رود.
+       پس هر دو مقصد «خروج از صفحهٔ ورود»اند؛ توقف روی aop-entry همان باگِ
+       قدیمی است که این تابع می‌گرفت. */
+    await page.waitForFunction(() => /\/(index|aop-appearance)\.html$/.test(location.pathname), null, { timeout: 8000 });
   } catch (error) {
     const state = await page.evaluate(() => ({
       href: location.href,
@@ -112,6 +116,14 @@ async function waitForApp(page) {
     })).catch(() => null);
     console.error('entry completion diagnostic:', JSON.stringify(state));
     throw error;
+  }
+  const onAppearance = await page.evaluate(() => /\/aop-appearance\.html$/.test(location.pathname));
+  if (onAppearance) {
+    await page.waitForSelector('#apgGo', { state: 'visible', timeout: 8000 });
+    await page.click('#apgGo');
+    await page.waitForFunction(() => /\/index\.html$/.test(location.pathname), null, { timeout: 12000 });
+    assert.equal(await page.evaluate(() => localStorage.getItem('aop.appearance.onboarded.v1')), '1',
+      'ورود از صفحهٔ ظاهر باید آن را «دیده‌شده» علامت بزند تا در ورود بعدی تکرار نشود');
   }
 }
 async function finishVideo(page, { seekToEnd = false } = {}) {

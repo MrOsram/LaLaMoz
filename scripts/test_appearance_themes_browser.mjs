@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {extname, join, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -55,6 +56,7 @@ function playwrightAdapter(pw) {
           const page = await ctx.newPage();
           return {
             setViewport: v => page.setViewportSize({ width: v.width, height: v.height }),
+            emulateMediaFeatures: (f) => (f && f.some((x) => x.name === 'prefers-reduced-motion' && x.value === 'reduce') ? page.emulateMedia({ reducedMotion: 'reduce' }) : Promise.resolve()),
             addInitScript: (fn, arg) => (page.addInitScript ? page.addInitScript(fn, arg) : page.evaluateOnNewDocument(fn, arg)),
             goto: (url, o) => page.goto(url, { waitUntil: (o && o.waitUntil) || 'load' }),
             reload: o => page.reload({ waitUntil: (o && o.waitUntil) || 'load' }),
@@ -104,10 +106,36 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await puppeteer.launch({
+/* مثل بقیهٔ تست‌های مرورگری (test_ui_metrics.mjs): اگر CHROME_PATH/AOP_CHROMIUM
+   داده شده همان را استفاده کن. قبلاً این تست بدون executablePath اجرا می‌شد و با
+   «Could not find Chrome» کرش می‌کرد — پس هرگز واقعاً اجرا نشده بود. */
+const launchOpts = {
   headless: true,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
-});
+};
+{
+  const candidates = [process.env.CHROME_PATH, process.env.AOP_CHROMIUM, '/tmp/chromium'].filter(Boolean);
+  const exe = candidates.find((c) => existsSync(c));
+  if (exe) launchOpts.executablePath = exe;
+  const ld = ['/tmp/al2023/lib', '/tmp/pw/al2023/lib'].find((d) => existsSync(d));
+  if (ld) launchOpts.env = { ...process.env, LD_LIBRARY_PATH: [ld, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') };
+}
+let browser;
+try {
+  browser = await puppeteer.launch(launchOpts);
+} catch (e) {
+  console.log(`appearance themes: SKIPPED (Chromium could not launch: ${String(e).split('\n')[0]})`);
+  server.close();
+  process.exit(0);
+}
+
+async function emulateReducedMotion(page) {
+  try {
+    if (typeof page.emulateMediaFeatures === 'function') { await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); return 'puppeteer'; }
+    if (typeof page.emulateMedia === 'function') { await page.emulateMedia({ reducedMotion: 'reduce' }); return 'playwright'; }
+  } catch { }
+  return 'none';
+}
 
 const SEED = {
   profile: { name: 'آزمون', focus: 'توسعه فردی', onboarded: true },
@@ -138,6 +166,12 @@ const onNewDocument = (target, fn, arg) => (target.addInitScript
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 900 });
+  /* حالت «کاهش حرکت» را روشن می‌کنیم: app.css یک قاعدهٔ جهانی
+     `@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important}}`
+     دارد، پس خواندنِ رنگ دیگر وسطِ ترنزیشن انجام نمی‌شود (قبلاً همان چیزی بود که
+     این تست را در ~۲ ران از ۳ قرمز می‌کرد: rgb(34,48,58) میانهٔ
+     ترنزیشن 0.18s بود، نه رنگ تم). این هم itself بخشی از قرارداد ریپو را می‌آزماید. */
+  await emulateReducedMotion(page);
 
   /* 1 — the picker lives in the Settings page */
   /* the app needs a seeded profile, otherwise it opens the onboarding entry.
@@ -223,8 +257,32 @@ try {
   for (const t of THEMES) {
     const probe = await page.evaluate(async (id) => {
       window.AopAppearance.apply(id);
-      await new Promise(r => setTimeout(r, 350));
+      /* قبلاً اینجا یک setTimeout(350) ثابت بود، ولی .btn-primary روی
+         background-color ترنزیشن 0.18s دارد و رندرِ دوبارهٔ React آن را
+         به‌تأخیر می‌اندازد: در ۳۰٪ ران‌ها رنگ در لحظهٔ خواندن هنوز
+         میان‌قدار بود (rgb(119,150,165) به‌جای rgb(159,198,216)) — همان
+         قرمزیِ از-پیش-موجودِ این تست، نه باگ تم. پس صبر می‌کنیم رنگ
+         «بایستد»: سه فریم پیاپی یکسان، سقف ۲٫۵ ثانیه. */
       const cs = getComputedStyle;
+      let settleMs = 0;
+      const snap = () => {
+        const b = document.querySelector('.btn-primary');
+        const i = document.querySelector('.inp');
+        return [b ? cs(b).backgroundColor : '', i ? cs(i).backgroundColor : '', cs(document.body).backgroundColor].join('|');
+      };
+      /* شرط «بایستد» باید با زمانِ واقعی سنجیده شود، نه تعداد فریم: در
+         headless-shell چند requestAnimationFrame می‌تواند داخل یک فریم اجرا شود و
+         عددِ یکسانِ پیاپی، ثباتِ جعلی بسازد. */
+      let last = snap();
+      const t0 = Date.now();
+      let stableSince = t0;
+      while (Date.now() - t0 < 3000) {
+        await new Promise((r) => setTimeout(r, 40));
+        const now = snap();
+        if (now !== last) { last = now; stableSince = Date.now(); }
+        else if (Date.now() - stableSince >= 300) break;
+      }
+      settleMs = Date.now() - t0;
       const read = (sel, prop) => { const el = document.querySelector(sel); return el ? cs(el)[prop] : null; };
       return {
         theme: document.documentElement.getAttribute('data-theme'),
@@ -235,6 +293,7 @@ try {
         primary: read('.btn-primary', 'backgroundColor'),
         canvasToken: cs(document.documentElement).getPropertyValue('--t-s0').trim(),
         accentToken: cs(document.documentElement).getPropertyValue('--accent').trim(),
+        settleMs,
       };
     }, t.id);
 
@@ -360,6 +419,8 @@ try {
       stageAccent, flashed,
       theme: document.documentElement.getAttribute('data-theme'),
       accent: cs.getPropertyValue('--accent').trim().toLowerCase(),
+      inline: document.documentElement.style.getPropertyValue('--accent').trim().toLowerCase(),
+      btn: (document.querySelector('.btn-primary') ? getComputedStyle(document.querySelector('.btn-primary')).backgroundColor : null),
       saved: !!localStorage.getItem('aop.appearance.custom.v1'),
       mode: localStorage.getItem('aop.appearance.mode.v1'),
     };
@@ -367,7 +428,7 @@ try {
   assert.equal(custom.stageAccent, '#7a3bc8', 'the live preview did not follow the colour field');
   assert.ok(custom.flashed, 'the preview must animate when the palette changes');
   assert.equal(custom.theme, 'custom', 'applying the custom palette must set data-theme="custom"');
-  assert.equal(custom.accent, '#7a3bc8', 'the custom accent was not painted on the page');
+  assert.equal(custom.accent, '#7a3bc8', `the custom accent was not painted on the page (computed=${custom.accent}, inline=${custom.inline}, theme=${custom.theme}, btn=${custom.btn})`);
   assert.ok(custom.saved && custom.mode === 'custom', 'the custom palette was not persisted');
 
   /* …and picking a preset again must hand the palette back */

@@ -100,6 +100,38 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund puppeteer@23
           npx puppeteer browsers install chrome-headless-shell
+      # این دو گارد *عمداً بعد از* نصب‌اند: در آن نقطه puppeteer/Chromium نصب
+      # شده، پس SKIPPED یعنی محیطِ مرورگر شکسته است (نه «مرورگر نداشتیم») و
+      # grepِ پایین آن را قرمز می‌کند — همان قراردادِ test_updates_browser.
+      # گاردِ جهشِ فوتر در فاز بوت: با تأخیرِ عمدی روی app.js همان مسابقهٔ
+      # «پارسِ بدنه قبل از mount» مجبُری می‌شود. در درختِ اصلاح‌شده ۰/۱۴ قاب
+      # داخل ویوپورت و CLS ۰٫۰۱۹؛ با حذفِ قاعدهٔ `#root:has(#aop-boot) { min-height:
+      # 100dvh }` از skeleton-loading.css → ۱۴ قاب، top=0، CLS ۰٫۳۲۶ و shiftِ تکی
+      # ۰٫۳۰۷ با منبع FOOTER. (اجراشده در این راند: ۱۱/۱۱ PASS روی درختِ
+      # اصلاح‌شده — همگی «داخل_ویوپورت=0» — و ۵/۵ FAIL وقتی قاعده برداشته
+      # می‌شود — همگی «داخل_ویوپورت=14، top=0».)
+      - name: Browser test — boot footer shift (CLS)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_boot_footer_shift.mjs 2>&1 | tee "/tmp/browser-logs/test_boot_footer_shift.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_boot_footer_shift.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_boot_footer_shift.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_boot_footer_shift.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
+      # ریسِ «تب مخفی» در platform-updates.js: پاسخِ release.json عمداً تأخیر
+      # دارد و مخفی‌شدن همان‌جا اتفاق می‌افتد که درخواستِ داوری باز است
+      # (سرور با /__state می‌گوید in-flight چند درخواست هست). بدونِ
+      # `apply(document.hidden)` در check()/backgroundCheck()، پارامتر
+      # `_aop_release` در ۸ ثانیه نمی‌آید. (۶/۶ PASS با اصلاح — هر دو شاخهٔ
+      # یافتنِ Chromium — و ۵/۵ FAIL وقتی apply(document.hidden) برداشته شود.)
+      - name: Browser test — hidden-tab update race
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_hidden_update_race.mjs 2>&1 | tee "/tmp/browser-logs/test_hidden_update_race.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_hidden_update_race.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_hidden_update_race.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_hidden_update_race.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
 
       # هر تست یک step جدا دارد تا نامِ step بگوید کدام تست شکست خورده است
       # (لاگ اکشن‌ها روی این ریپو قابل دانلود نیست). خروجی SKIPPED/SKIP یعنی
@@ -231,6 +263,51 @@ jobs:
 
       # لاگ اکشن‌ها روی این ریپو قابل دانلود نیست؛ لاگ تست‌های مرورگری را به‌عنوان
       # artifact می‌گذاریم تا در شکست، علت واقعی قابل خواندن باشد.
+      # چهار تست مرورگری به Playwright نیاز داشتند. چون playwright در CI نصب
+      # نبود، هر چهار تا در حلقهٔ «Node tests — ESM» با rc=0 پیام SKIPPED می‌دادند
+      # و workflow سبز می‌ماند: یعنی test_onboarding_flow (مسیر کامل ورود:
+      # سؤالات → ویدئو → «ظاهر سیستم» → index.html) هرگز اجرا نشده بود و
+      # انتظارش هم از PR #235 عقب مانده بود. حالا نصب اجباری است و SKIPPED
+      # مثل بقیهٔ تست‌های مرورگری = شکست CI.
+      - name: Install Playwright + Chromium (mandatory)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Browser test — onboarding flow (questions → video → appearance → app)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_onboarding_flow.mjs 2>&1 | tee "/tmp/browser-logs/test_onboarding_flow.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_onboarding_flow.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_onboarding_flow.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_onboarding_flow.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
+      - name: Browser test — entry layout (targets, hit-tests, CTA)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_layout.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_layout.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_entry_layout.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_layout.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
+      - name: Browser test — entry ruler (weight slider)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_entry_ruler.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_ruler.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_ruler.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_entry_ruler.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_ruler.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
+      # پنج پیش‌تنظیم + پالت سفارشی: با همین step است که باگِ «--accent با
+      # !important قفل شده» از قرمز به سبز رفت (appearance.css?v=11).
+      - name: Browser test — appearance themes (presets + custom palette)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_appearance_themes_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_appearance_themes_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_appearance_themes_browser.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_appearance_themes_browser.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_appearance_themes_browser.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       - name: Upload browser test logs
         if: failure()
         uses: actions/upload-artifact@v4

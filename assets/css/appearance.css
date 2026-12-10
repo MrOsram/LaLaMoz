@@ -109,12 +109,22 @@ html[data-theme="system"] {
   --t-grad-to: #0b0d10;
 
   /* — the palette itself. Default and preset 5 must carry the SAME values. — */
-  --accent: #9fc6d8 !important;
+  /* --accent / --accent-rgb / --color-cyan عمداً بدون `!important`‌اند:
+     لایهٔ تمِ JS همین سه توکن را inline روی <html> می‌نویسد
+     (appearance.js:applyAccentVars برای «رنگ تأکیدی» و appearance-custom.js:paint
+     برای پالت سفارشی)، و یک `!important` در شیت، inline را می‌بازد — پس انتخابِ
+     کاربر بی‌صدا دور ریخته می‌شد. اندازه‌گیری قبل از اصلاح: روی
+     `data-theme="ninja"` مقدار inline ‏#7CC7EE بود ولی computed هنوز
+     #9fc6d8؛ و پالت سفارشی #7a3bc8 روی صفحه نمی‌آمد.
+     بدون !important هم برنده‌ایم: appearance.css لایه‌نشده است و بعد از
+     app.css (لایهٔ theme) می‌آید، و سلکتور html[data-theme="…"] (0,1,1) از
+     :root (0,1,0) بالاتر است.  */
+  --accent: #9fc6d8;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 159, 198, 216 !important;
-  --color-cyan: #9fc6d8 !important;
+  --accent-rgb: 159, 198, 216;
+  --color-cyan: #9fc6d8;
 
   /* kept for the older tokens that components still reference directly */
   --void: var(--t-s0);
@@ -174,12 +184,12 @@ html[data-theme="sage"] {
   --t-grad-to: #f4f6f0;
 
   --shadow-violet: #6b5aa6;
-  --accent: #43603f !important;
+  --accent: #43603f;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 67, 96, 63 !important;
-  --color-cyan: #43603f !important;
+  --accent-rgb: 67, 96, 63;
+  --color-cyan: #43603f;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);
@@ -245,12 +255,12 @@ html[data-theme="navy"] {
   --t-grad-from: #24344d;
   --t-grad-to: #1b2740;
 
-  --accent: #fcf3b2 !important;
+  --accent: #fcf3b2;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 252, 243, 178 !important;
-  --color-cyan: #fcf3b2 !important;
+  --accent-rgb: 252, 243, 178;
+  --color-cyan: #fcf3b2;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);
@@ -324,12 +334,12 @@ html[data-theme="dawn"] {
   --t-grad-to: #f6f0e5;
 
   --shadow-violet: #6b4f9e;
-  --accent: #0f5f5c !important;
+  --accent: #0f5f5c;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 15, 95, 92 !important;
-  --color-cyan: #0f5f5c !important;
+  --accent-rgb: 15, 95, 92;
+  --color-cyan: #0f5f5c;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);
@@ -469,12 +479,12 @@ html[data-theme="samurai"] {
   --t-grad-from: #fbf7ee;
   --t-grad-to: #f3ede1;
 
-  --accent: #a3312a !important;
+  --accent: #a3312a;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 163, 49, 42 !important;
-  --color-cyan: #a3312a !important;
+  --accent-rgb: 163, 49, 42;
+  --color-cyan: #a3312a;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);
@@ -539,12 +549,12 @@ html[data-theme="ninja"] {
   --t-grad-from: #151b21;
   --t-grad-to: #0b0d10;
 
-  --accent: #9fc6d8 !important;
+  --accent: #9fc6d8;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 159, 198, 216 !important;
-  --color-cyan: #9fc6d8 !important;
+  --accent-rgb: 159, 198, 216;
+  --color-cyan: #9fc6d8;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);

@@ -1349,3 +1349,139 @@ PASS؛ `test_request_budget.mjs` / `test_entry_fixes.mjs` / `test_entry_layers.m
 نیازمند Django (`test_network_browser`, `test_updates_browser`, `test_commitment_ui`)
 SKIP؛ Safari/iOS و `env(safe-area-inset-bottom)`؛ `test_boot_mount.js` و
 `test_boot_placeholder.js` به دلیل نبودن jsdom/react SKIP شدند.
+
+## ۲۰۲۶-۱۲-۰۹ — سه باگِ اندازه‌گیری‌شده: CLSِ بوت، ریسِ «تب مخفی»، تست‌های کرکرده‌ای که هیچ‌وقت اجرا نمی‌شدند (این PR)
+
+پس از #250 چهار تست مرورگری به درایورِ واقعی وصل شدند (puppeteer + Chromium). سه‌تایشان
+یا هیچ‌وقت اجرا نشده بودند یا روی چیزی قرمز بودند که معلوم نشد باگِ اپ است یا باگِ تست.
+اول اجرا، بعد تشخیص، بعدfix — به‌همراه منفی‌آزمون برای هر دوی باگ‌های واقعی.
+
+### ۱) تست‌هایی که «قرمز» بودند ولی اجرا نمی‌شدند
+- `scripts/test_appearance_themes_browser.mjs`: پیمانهٔ پنج پرینتِ تم (`ninja/sage/navy/
+  dawn/samurai`). دو مشکلِ جدا داشت:
+  ۱. **هرگز اجرا نمی‌شد** — شرطِ «puppeteer نصب است؟» را می‌پرسید و در نبودش *crash*
+      می‌کرد نه SKIP؛ راه‌اندازی حالا `CHROME_PATH → @sparticuz → puppeteer → SKIPPED rc=0`
+      است و در CI هم قدمِ نام‌دار خودش را دارد.
+  ۲. قرمزیِ باقی‌مانده **تست‌طرف** بود: یک `getComputedStyle` تنها، ۳۵۰ms بعد از
+      `AopAppearance.apply()`. `.btn-primary` روی `background-color` ترنزیشن `.18s` دارد
+      و رندرِ دوبارهٔ React آن را عقب می‌اندازد. سنجشِ زمان‌بندی (`tmp/audit/btntime.mjs`):
+      `+0ms = rgb(119,150,165)` (میان‌قدار) → `+100ms…2000ms = rgb(159,198,216)` (درست).
+      سنجشِ CDP (`tmp/audit/btn.mjs`) هم قاعدهٔ برنده را نشان داد:
+      `appearance.css:684 html[data-theme]:not([data-theme="system"]):not(#\#) .btn-primary
+      { background: var(--primary-fill) !important }` بر `system-shadow.css:39`؛ و برای
+      `system` همان `--shell-btn-primary:#22303a`. جمعاً: تم‌ها سالم‌اند، تست باید «صبر کند
+      تا رنگ بایستد» (سه نمونهٔ پیاپیِ یکسان، سقف ۳ ثانیه) — حالا می‌کند. **سه ران PASS.**
+- `scripts/test_onboarding_flow.mjs`: فقط `index.html` را بعد از ویدئو می‌پذیرفت؛ از PR #235
+  یک بین‌وجه (`aop-appearance.html`) وسط است. حالا `#apgGo` را کلیک می‌کند و
+  `aop.appearance.onboarded.v1 === '1'` را می‌سنجد. **PASS** — بدون هیچ تغییری در
+  `aop-entry.html` (مسیردهی درست بود؛ کورکورانیِ تست بود).
+
+### ۲) CLSِ واقعیِ بوت: فوترِ اعتماد داخل ویوپورت نقاشی می‌شد (باگِ اپ)
+`index.html` فوترِ اعتماد را *بعد از* `#root` در markupِ استاتیک دارد. تا لحظهٔ mount
+قدِ `#root` صفر است، پس فوتر در `top:0` یعنی داخل صفحهٔ دید می‌نشیند و بعد به ۲۰۰۸px
+پرتاب می‌شود. `scripts/perf_boot_probe.mjs` (۳۹۰×۸۴۴، شبکهٔ تراتل‌شده) همین یک حرکت را
+`0.307` می‌داد = **۹۷٪ِ CLSِ بوت**، و فقط وقتی «پارسِ بدنه» از «exec شدن app.js» جلو می‌زد
+(پس ناپایدار). نمونه‌برِ `tmp/audit/bootgeom.mjs` علت را مستقیم نشان داد: در t=198ms
+`rootH=0` ولی `footTop=0`.
+
+**اصلاح:** `assets/css/skeleton-loading.css` → `#root:has(#aop-boot) { min-height:100vh;
+min-height:100dvh; }` و `skeleton-loading.css?v=1→2`. انتخابِ `:has()` تصادفی نیست: همان
+شرطی است که خودِ `skeleton-loading.js:appMounted()` چک می‌کند (نبودِ `.aop-boot` داخل
+`#root`)، پس به‌محضِ mount قاعده می‌میرد و فاز `aop-skel-cards` (که بعد از mount روشن
+می‌شود) را لمس نمی‌کند. مقایسهٔ عملیِ چهار فرمول‌بندی (`tmp/audit/hasrule.mjs`: none /
+class / class+:has / :has) هندسهٔ پس از mount را در ۳۹۰ و ۱۲۸۰ **یکی** داد (`rootH 2050/1153`,
+`footerTop 2050/1153`, `docH 2310/1316`) — یعنی این انتخاب احتیاطی است، نه یک تفاوتِ
+اندازه‌گیری‌شده؛ `:has()` در همین پروژه مجاز است (`app.css:78/788/1086`).
+
+**گارد:** `scripts/test_boot_footer_shift.mjs` — ریس را با تأخیرِ عمدی ۱٫۲s روی `app.js`
+مجبُری می‌کند و قاب‌ها را نمونه‌برداری می‌کند. قفل‌ها بر «منبع»ند نه بر عددِ کل، چون عددِ کل
+به فونت/سرعتِ ماشین حساس است (دیالوگِ تمام‌صفحه خودش ~۰٫۰۱۹ جابه‌جایی مشروع می‌سازد):
+
+| | حداقل topِ فوتر در فاز اسکلتن | قاب‌های داخل ویوپورت | CLS | shiftِ تکی با منبع FOOTER |
+|---|---|---|---|---|
+| با اصلاح (۳ ران) | ۸۴۴ | **۰/۱۴–۱۵** | ۰٫۰۱۹ | ندارد |
+| بدون قاعده (۲ ران) | ۰ | **۱۴/۱۵** | ۰٫۳۲۶ | `0.3069@1465ms` |
+
+قدمِ CI: هر دو گارد **بعد از** «Install Puppeteer + chrome-headless-shell (mandatory)»
+نهاد شده‌اند (نه قبل از آن) تا اگر مرورگر نبود، SKIPPED = قرمز، همان قراردادِ
+`test_updates_browser`؛ قبلاً این تست‌ها فقط در حلقهٔ «Node tests — ESM» بودند و بی‌صدا
+no-op می‌شدند. در این ران با `CHROME_PATH=/tmp/chromium` (نصبِ خودم در سندباکس) اجرا شده‌اند.
+
+### ۳) ریسِ «تب مخفی» در `platform-updates.js`: تازه‌سازیِ بی‌صدا گم می‌شد (باگِ اپ)
+`test_updates_browser.mjs` روی HEAD در ۱ از ۴ ران و روی این درخت در ۳ از ۴ ران می‌سوخت
+(همان سطر، همان پیام) — پس ناپایداری مالِ خودِ اپ بود، نه این تغییرات. bisectِ فایل‌ها اول
+«`aop-appearance.html` مقصر است» را نشان داد که با تکرارِ ران‌ها باطل شد (فقط bumpِ `?v=` است)
+— درس: bisectِ تک‌ران روی تستِ ناپایدار جعلی است.
+
+علتِ واقعی، بازتولیدِ قطعیِ `scripts/test_hidden_update_race.mjs`:
+اگر تب **همین حالا که یک `check()` در حال fetch است** مخفی شود، هر دو مسیر بی‌اثرند —
+`backgroundCheck()` با `if(checking…) return` زودتر برمی‌گردد، و انتهای همان `check()`
+`apply()` را **بدون force** صدا می‌زند که خطِ اولش `if(!force && document.hidden) return`
+است. `pending` ثبت می‌شود ولی هیچ‌کس apply نمی‌کند (`setInterval(apply,4000)` هم force ندارد)
+→ تا دیدِ دوبارهٔ کاربر با همان بیلدِ کهنه می‌مانیم و تازه‌سازی با **پرشِ قابل‌مشاهده**
+می‌آید؛ دقیقاً همان چیزی که طراحیِ «تازه‌سازی آفلاینِ بی‌صدا» قول نمی‌داد.
+
+**اصلاح:** دو انتها به `apply(document.hidden)` تبدیل شد — انتهای `check()` و انتهای
+`backgroundCheck()`؛ یعنی «اگر در میانهٔ این بررسی مخفی بودیم، همان پاسخ را آفلاین اعمال
+کن». چیزی که `apply()` را نگه می‌دارد دست‌نخورده ماند: هنوز `idle()`/`safe()` (پیش‌نویس
+نجوشیده، چتِ در-flight، دیالوگ باز، گفتارِ فعال) و هنوز سدِ چرخهٔ reload.
+`platform-updates.js?v=10→11` در `index.html` و `aop-entry.html`.
+
+| | ناوبری با `?_aop_release=` در ۸ ثانیه | نتیجه |
+|---|---|---|
+| با اصلاح (۴ ران) | می‌آید | ۴/۴ PASS |
+| بدون اصلاح (۳ ران) | نمی‌آید (`pending` پر، URL بی‌پارامتر) | ۳/۳ FAIL |
+
+`test_platform_updates.mjs` هم PASS است (همهٔ قفل‌های بی‌خطر‌بودنِ refresh سرِ جایشان).
+**باقی‌ماندۀ `test_updates_browser.mjs` (P2، حل‌نشده در این PR):** نرخ‌های اندازه‌گیری‌شده در
+همین سندباکس، روی همان سطرِ آخرِ بلوکِ تبِ مخفی («سندِ تازه نسخهٔ ۲ را ندارد»): HEADِ
+دست‌نخورده ۱ FAIL/۴ ران · این درخت پس از دو اصلاح ۳ FAIL/۱۰ ران. تفاوتِ آماری معنادار
+نیست، پس عدد را «بهتر شد» جا نمی‌زنیم. دو چیزِ *قطعی* درست شد: (۱) ریسِ
+`apply(document.hidden)` که با تستِ قطعی بسته شد، (۲) خودِ نحوۀ انتظار در تست —
+`page.waitForFunction` اگر وسطِ poll ناوبری بیاید context را از دست می‌دهد و شرط در سندِ
+تازه سنجیده نمی‌شود (اثبات با `tmp/audit/ubprobe.mjs`: بعد از timeout، `window.AOPRelease`
+مالِ سندِ در حالِ پارس بود، یعنی صفحه جابه‌جا شده بود؛ با هلپرِ چرخشی همان شرط از
+۳ FAIL/۴ ران به ۳ FAIL/۱۰ رسید). سطرِ باقی‌مانده این است: «ناوبری با پارامتر انجام شد،
+ولی سندِ تازه متای درست را ندارد» و علتش مشخص نشده — برای «باگِ اپ» جا زدنش به سنجشِ
+دیگری نیاز است (نامزد‌ها: کشِ سند توسط Chromium روی همان URLِ پارامتردار، یا `r=` در
+fixture که با هر `boot()` عوض می‌شود). تا آن سنجش، دست نمی‌خوریم و همین‌جا ثبت است.
+
+### ۴) تله‌های اندازه‌گیریِ این راند (که یک‌بار نزدیکِ کارِ الکی ماندم)
+- **۲۱٫۸٪ اختلافِ پیکسل در ۱۲۸۰ که وجود نداشت.** مقایسهٔ «اسکرین‌شاتِ رانِ A با رانِ B» در
+  این ماشین ناپایدار است (اسکرول/انیمیشنِ حالت‌دار). A/Bِ *هم‌زمان* در یک پروسه
+  (`tmp/audit/pixwhy.mjs`: دو سرور، یکی فایل‌های HEAD از حافظه، یکی درختِ فعلی) →
+  **۳۹۰: ۰٫۰۰۰٪ و ۱۲۸۰: ۰٫۰۰۳٪ (۱۴۲ پیکسل آنتی‌الیسینگ)**. اسکرین‌شات‌ها در
+  `qa-shots/2026-12-09-boot/{before,after}-{390,1280}.png`.
+- **Chromiumِ سندباکس فونت ندارد** (`fc-list` → ۰ قلم). `test_compact_cards.mjs`
+  («320 home: empty quests too tall») و `test_site_tour.mjs` (timeout) روی **HEADِ دست‌نخورده**
+  هم قرمزند؛ با CI سبزِ #250 نمی‌خوانند، پس محلی‌انداخت‌اند. از این سندباکس برای هیچ
+  نتیجهٔ ارتفاع-متنی/تایپ‌گرافی استفاده نشد و هیچ کدی به افتخارشان عوض نشد.
+- تستِ `while (firstChecks < 1)` بی‌سقف، اسکریپت را ۲۵ دقیقه معلق کرد (اولین
+  `release.json` می‌تواند با `requestIdleCallback` دیر بیفتد). نسخهٔ نهایی سقف دارد و
+  ریس را از «درخواستِ in-flightِ سرور» می‌گیرد (`/__state`)، نه از شمارشِ پاسخ‌ها.
+- حلقهٔ صبرِ داخل `evaluate` نمی‌تواند به ثابت‌های node (`NEW`) دست بزند: تابع
+  serialize می‌شود؛ `meta.content === NEW` همیشه `ReferenceError` می‌داد و تستِ درست را
+  قرمز می‌کرد. داخلِ صفحه `'b'.repeat(40)` نوشته شد.
+
+### تأییدشده در این PR
+`python3 scripts/ux.py check` → بدون خطا. مرورگری (۳۹۰×۸۴۴، Chromium واقعی):
+`test_boot_footer_shift` ۳/۳ PASS + منفی‌آزمون ۲/۲ FAIL · `test_hidden_update_race` ۴/۴ PASS +
+منفی‌آزمون ۳/۳ FAIL · `test_appearance_themes_browser` ۳/۳ PASS · `test_onboarding_flow` PASS ·
+`test_entry_layout` PASS (۱۰۲ حالت صفحه/ویوپورت) · `test_entry_ruler` PASS ·
+`test_ui_metrics` PASS (۵۲ حالت) · `test_bottom_nav_overlap` · `test_media_preload` ·
+`test_request_budget` · `test_entry_fixes` · `test_entry_layers` · `test_a11y_structure` ·
+`test_network_browser` PASS · باتری کاملِ `scripts/test_*.{mjs,js}` (۹۴ فایل) اجرا شد؛ تنها
+سه قرمزِ باقی‌مانده `test_compact_cards` و `test_site_tour` (فونتِ سندباکس، روی HEAD هم قرمز)
+و `test_updates_browser` (۱ از ۶) بودند که هیچ‌کدام به این تغییرات نسبت داده نشد.
+`node --check` روی `platform-updates.js` و هر دو تستِ تازه؛ ۶ بلوکِ inlineِ `aop-entry.html`
+پارس می‌شوند. هشِ نواحیِ محافظت‌شده: `workout-core.js = 76445bee457128a5` و هشِ تجمعیِ
+۸ شاردِ `workout-lottie = 98fa4bee29c96ea7` در HEAD و کاربنچاق یکسان؛ `index-25-1.html` و
+`assets/data/workout.json` اصلاً در کاربنچاق نیستند (صفر دیف ✓).
+قدمِ CIِ نام‌دار برای هر دو گاردِ تازه اضافه شد تا «نبودِ مرورگر» قرمز شود، نه بی‌صدا SKIP.
+
+**تأیید نشد** (صریح): اثرِ این دو اصلاح روی **دستگاه واقعی** (خصوصاً `:has()` در Safari قدیمی
+تر از ۱۵.4 — در آن حالت قاعده کلاً drop می‌شود و فوتر دوباره جهش می‌کند؛ با `@supports
+not selector(:has(*))` پوشش داده نشده چون اندازه‌گیریِ آن در دسترس نبود)؛ `dvh` در
+Androidِ قدیمی؛ Safari/iOS و real `visibilitychange` (با `Object.defineProperty` شبیه‌سازی
+شد، پس `document.hidden`ِ خود Chromium در حالتِ کمینه‌شدهٔ واقعی آزموده نشد)؛ تست‌های
+نیازمند Django؛ باقی‌ماندۀ flakes همان `test_updates_browser`.

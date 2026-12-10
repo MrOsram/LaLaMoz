@@ -2,6 +2,10 @@
    usage:
      node scripts/perf_boot_probe.mjs [label]        # هر سه پروفایل
      ONLY_APP=1 node scripts/perf_boot_probe.mjs     # فقط مسیر اپ
+     SAMPLE=1  node scripts/perf_boot_probe.mjs      # + تایم‌لاین ۲۰۰ms از فوتر/scrollY
+                                                     # (برای «چی درستِ لحظهٔ shift
+                                                     # کجا بود؟»؛ گاردِ ماشینیِ این
+                                                     # سؤال scripts/test_boot_footer_shift.mjs است)
      VW=1280 VH=800 DESKTOP=1 node scripts/perf_boot_probe.mjs [label]
    پروفایل‌ها: `fresh` (ورودِ تازه به aop-entry)، `returning` (برگشتی با state)،
    `app` (`index.html?skip-entry=1` با stateِ seed شده) — چون TBT/CLS/JSِ
@@ -79,6 +83,17 @@ const browser = await puppeteer.launch({ args: pick.args, executablePath: pick.p
 const TELEMETRY = () => {
   window.__perf = { long: [], cls: 0, lcp: 0, lcpEl: '', fcp: 0, shifts: [] };
   window.__perf.ev = [];
+  if (window.__perfSample) {
+    setInterval(() => {
+      try {
+        const f = document.querySelector('.aop-trust-footer');
+        const c = f ? getComputedStyle(f) : null;
+        window.__perf.ev.push({ t: Math.round(performance.now()), e: 'sample', y: Math.round(scrollY), docH: Math.round(document.scrollingElement.scrollHeight),
+          foot: f ? c.display + '/' + Math.round(f.getBoundingClientRect().top) : 'gone', htmlCls: document.documentElement.className.slice(0, 46),
+          shifts: window.__perf.shifts.length });
+      } catch { }
+    }, 200);
+  }
   try {
     const __attach = () => {
     try {
@@ -118,6 +133,7 @@ async function profile(name, { seed, dismiss, path = '/index.html' }) {
     const rel = url.replace(base + '/', '').split('?')[0];
     files.set(rel, (files.get(rel) || 0) + (e.encodedDataLength || 0));
   });
+  await page.evaluateOnNewDocument((sm) => { window.__perfSample = sm; }, process.env.SAMPLE === '1');
   await page.evaluateOnNewDocument(TELEMETRY);
   /* نمونه‌بردارِ CPU: بدون attributionِ LoAF (در headless-shell خالی برمی‌گردد)
      تنها راهِ فهمیدنِ «۵۶۴ms مالِ کیست» همین است. */
@@ -262,7 +278,10 @@ for (const r of out) {
   console.log(`    shiftها: ${r.shiftTop.map((x) => x.v + '@' + x.at + 'ms ' + x.by + ' [' + x.prev + '] n=' + x.n + ' cw=' + x.cw + ' y=' + x.y + ' docH=' + x.docH).join(' | ')}`);
   const b0 = r.shiftTop.filter((x) => x.v > 0.02)[0];
   console.log('    ev=' + (r.ev || []).length + ' نمونه=' + JSON.stringify((r.ev || []).slice(0, 3)));
-  if (b0) { const fl = (r.ev || []).filter((x) => x.e === 'foot' && Math.abs(x.t - b0.at) < 1600); console.log('    فوتر نزدیک shift:', JSON.stringify(fl)); const ch = (r.ev || []).filter((x) => (x.e[0] === '+' || x.e[0] === '-' || x.e === 'resize' || x.e.startsWith('attr')) && Math.abs(x.t - b0.at) < 700); console.log('    DOM±700ms:', JSON.stringify(ch.slice(0, 12))); }
+  if (b0) {
+    const tl = (r.ev || []).filter((x) => x.e === 'sample' && Math.abs(x.t - b0.at) < 1400);
+    console.log('    تایم‌لاین نزدیک shift:', JSON.stringify(tl.filter((x, i2) => i2 % 2 === 0)));
+  }
   console.log(`    CSS در boot: ${r.cssAtBoot.sheets} شیت — کندترین‌ها: ${r.cssAtBoot.blocked.map((c) => c.href + '=' + c.dur + 'ms@' + c.start + ' (' + c.enc + 'KB)').join(' ')}`);
   console.log(`    rulecount: ${r.cssAtBoot.ruleCounts.map((c) => c.href.replace('assets/css/', '') + '=' + c.sheets).join(' ')}`);
   console.log(`    بدترین فریم‌ها: ${r.worstFrames.map((x) => x.dur + 'ms blk' + x.block + (x.inv ? ' ←' + x.inv.replace('assets/js/', '') : '')).join(' | ')}`);
