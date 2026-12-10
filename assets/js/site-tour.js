@@ -25,13 +25,21 @@
   ];
   let eligible = false, seen = false, active = false, timer, cleanup;
   try { seen = localStorage.getItem(key) === 'seen'; } catch (_) {}
+  /* #aop-fullscreen-gate یک بار که ساخته شود در DOM می‌ماند و بسته‌شدنش با
+     حذفِ کلاسِ is-open است (fullscreen-gate.js:113 — attribute‌ی hidden هیچ‌وقت
+     روی آن تنظیم نمی‌شود؛ start-choice.css:58/62 با display:none/flex کار می‌کند).
+     پس «:not([hidden])» همیشه true بود: کاربری که «ادامه بدون تمام‌صفحه» را زد،
+     دیگر هرگز پرسش راهنما را نمی‌دید — و test_site_tour روی ۲۰ ثانیه می‌مرد.
+     نشانهٔ درست همان .is-open است (هم‌راستا با آنچه install-prompt.js با
+     getClientRects() می‌سنجد). شرطِ aop-fullscreen-required بالارای همان hide()
+     پاک می‌شود، پس دست‌نخورده ماند. */
   function blocked() {
     /* هر چیزی که «یک لایه باز است» حساب می‌شود: گیت تمام‌صفحه، مودال‌های React،
        بنر نصب، پرسش رضایت صدا و خود تور. بدون این شرط، پرسش راهنما می‌توانست روی
        گیت تمام‌صفحه بنشیند — همان «دو مودال پشت‌سرهم» که گزارش QA گرفته بود. */
     return document.hidden || !document.querySelector('main') ||
       document.documentElement.classList.contains('aop-fullscreen-required') ||
-      !!document.querySelector('#aop-fullscreen-gate:not([hidden]),.aop-tour-ask,.aop-site-tour,.aop-install-dialog[open],.vc-consent-layer:not([hidden])') ||
+      !!document.querySelector('#aop-fullscreen-gate.is-open,.aop-tour-ask,.aop-site-tour,.aop-install-dialog[open],.vc-consent-layer:not([hidden])') ||
       [...document.querySelectorAll('[role="dialog"],.aop-quest-reward,.aop-menu-layer')].some(el => el.getBoundingClientRect().width && getComputedStyle(el).visibility !== 'hidden') ||
       document.body.innerText.includes('SYSTEM BOOT') ||
       /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');

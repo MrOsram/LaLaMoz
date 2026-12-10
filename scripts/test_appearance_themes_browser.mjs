@@ -187,6 +187,11 @@ try {
       }
       sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
       localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 30 * 864e5));
+      // این کلید قبلاً لازم نبود چون تور به‌خاطرِ باگِ «gate:not([hidden])» هیچ‌وقت
+      // اجرا نمی‌شد؛ بعد از اصلاحِ site-tour.js، پرسش/تور روی داشبورد ظاهر می‌شود و
+      // لایهٔ خودش ≡ را می‌پوشاند. این تست دربارهٔ تم‌هاست نه راهنما، پس همان کاری
+      // را می‌کند که ۱۴ تستِ همسایه می‌کنند: راهنما را «دیده‌شده» علامت می‌زند.
+      localStorage.setItem('aop.site-tour.v1', 'seen');
       localStorage.setItem('aop.voice.consent.v1', 'accepted');
       localStorage.setItem('aop.voice.tutorial.completed.v1', '1');
     } catch (e) {}
