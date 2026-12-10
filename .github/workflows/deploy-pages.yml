@@ -279,8 +279,17 @@ jobs:
       # مثل بقیهٔ تست‌های مرورگری = شکست CI.
       - name: Install Playwright + Chromium (mandatory)
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          # `npm install --no-save` در مخزنی که package.json ندارد، بسته‌هایی را
+          # که قبلاً با --no-save نصب شده‌اند «extraneous» می‌داند و حذف می‌کند.
+          # در رانِ 48471403624 همین باعث شد puppeteer بعد از این قدم ناپدید شود
+          # و آخرین تستِ مرورژی (appearance themes) با «SKIPPED (puppeteer not
+          # installed)» قرمز شود — یعنی همان بیماریِ «سبز/قرمزِ بی‌صدا» ولی این
+          # بار از راهِ حذفِ بسته. پس هر دو درایور در یک دستور نصب می‌شوند و بعد
+          # از نصب، هر دو واقعاً resolve می‌شوند (نه npm ls).
+          npm install --no-save --no-audit --no-fund puppeteer@23 playwright@1.49.1
           npx playwright install --with-deps chromium
+          node --input-type=module -e "await import('puppeteer'); console.log('driver ok: puppeteer')"
+          node --input-type=module -e "await import('playwright'); console.log('driver ok: playwright')"
 
       - name: Browser test — onboarding flow (questions → video → appearance → app)
         run: |
