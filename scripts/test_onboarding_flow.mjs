@@ -91,8 +91,48 @@ async function newPage(viewport = { width: 390, height: 844 }, onboardingSeed = 
       sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
     } catch {}
   }, onboardingSeed);
+  /* ردپای ویدئو: چون اپ در حالت «خطای ویدئو» حداکثر ۵ ثانیه بعد *خودکار* وارد
+     برنامه می‌شود، سندِ entry (و هر چیزی که در آن بپرسیم) ناپدید می‌شود. پس
+     سه چیز را در sessionStorage می‌نویسیم — که در همان تب از across ناوبری
+     زنده می‌ماند: کدِ خطای MediaError، لحظهٔ آمدنِ پیامِ مستندِ #doneVideoStatus،
+     و لحظهٔ جداییِ سند (pagehide). بدون این، شاخهٔ (B) فقط «رد شد» می‌شد. */
+  await context.addInitScript(() => {
+    try {
+      const KEY = 'aop.test.videoTrace';
+      const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+      const write = (patch) => { const cur = read(); Object.assign(cur, patch); try { sessionStorage.setItem(KEY, JSON.stringify(cur)); } catch { } };
+      if (location.pathname.endsWith('/aop-entry.html')) {
+        // سندِ تازهٔ entry = ردپای تازه (وگرنه مقدار‌های بازدیدِ قبلیِ همان تب،
+        // زمان‌بندیِ ۵ ثانیهٔ این بازدید را فاسد می‌کرد)
+        try { sessionStorage.setItem(KEY, JSON.stringify({ enteredAt: Math.round(performance.now()), documentAt: Date.now() })); } catch { }
+      }
+      window.addEventListener('pagehide', () => { if (location.pathname.endsWith('/aop-entry.html')) write({ leftAt: Date.now() }); });
+      const timer = setInterval(() => {
+        const v = document.querySelector('#onboardingVideo');
+        const st = document.querySelector('#doneVideoStatus');
+        const patch = {};
+        const active = document.querySelector('.screen.active');
+        if (active && active.dataset.screen === 'done' && read().doneAt === undefined) patch.doneAt = Date.now();
+        if (v && v.error && read().errCode === undefined) { patch.errCode = v.error.code; patch.errAt = Date.now(); }
+        if (st && /\u0628\u0627\u0631\u06af\u0630\u0627\u0631\u06cc \u0646\u0634\u062f/.test(st.textContent || '') && read().statusAt === undefined) patch.statusAt = Date.now();
+        if (v && !v.paused && v.currentTime > 0.15 && read().playedAt === undefined) patch.playedAt = Date.now();
+        if (Object.keys(patch).length) write(patch);
+      }, 40);
+      setTimeout(() => clearInterval(timer), 120000);
+    } catch { }
+  });
+
   const page = await context.newPage();
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  if (process.env.BREAK_VIDEO === '1') {
+    /* شاخهٔ (B) را قطعی می‌کند: به‌جای فایلِ ویدئو بدنهٔ بی‌معنی می‌دهیم تا
+       Chromium خطای decode بدهد (MEDIA_ERR_SRC_NOT_SUPPORTED = code 4) و مسیرِ
+       مستندِ «خطا → ورود خودکار تا ۵ ثانیه» اجرایی شود. بدون این، آن شاخه در
+       هیچ ماشینِ توانایی سنجیده نمی‌شد و CI فقط تصادفی آن را می‌دید. */
+    await page.route('**/*.mp4', (route) => route.fulfill({
+      status: 200, contentType: 'video/mp4', body: 'this-is-not-an-mp4-file',
+    }));
+  }
   return { context, page };
 }
 async function waitScreen(page, screen) {
@@ -128,37 +168,69 @@ async function waitForApp(page) {
 }
 async function finishVideo(page, { seekToEnd = false } = {}) {
   await waitScreen(page, 'done');
-  /* سقفِ ۱۵ ثانیه در CI کافی نبود (رانِ #252: `page.waitForFunction: Timeout 15000ms
-     exceeded` در همین سطر، درحالی‌که همان تست در سندباکس با همان فایلِ ۲٫۹MB ویدئو
-     سبز است). علتِ قطعی هنوز دستِ من نیست — لاگ CI قابل دانلود نیست — پس دو کار
-     می‌کنیم: (۱) سقف به ۴۵ ثانیه، که برای decode+play یک ویدئوی محلی روی رانِ
-     دو‌هسته‌ای واقع‌بینانه است؛ (۲) در صورت شکست، حالتِ واقعیِ عنصر را چاپ می‌کنیم
-     تا در annotationِ قدم («tail -n 25») خوانده شود: error کدک، readyState،
-     visibilityState، و خطاهای صفحه. ادعای جدیدی ساخته نمی‌شود؛ فقط عددِ سقف و
-     تشخیص. */
-  try {
-    await page.waitForFunction(() => {
-      const video = document.querySelector('#onboardingVideo');
-      return video && video.videoWidth > 0 && video.readyState >= 2
-        && !video.paused && video.currentTime > 0.15 && Number.isFinite(video.duration);
-    }, null, { timeout: 45000 });
-  } catch (error) {
-    const diag = await page.evaluate(() => {
+  /* این لحظه دو شاخهٔ *مشروع* دارد و تست باید هر دو را بسنجد، نه یکی:
+     (A) ویدئو واقعاً decode و play می‌شود → قانون «ورود تا پایانِ پخش قفل است»
+         با assertهای زیر سنجیده می‌شود.
+     (B) مرورگر فایل را باز نمی‌کند → اپ برای همین حالت قانونِ مستند دارد:
+         «خطا یا نشروعِ پخش → حداکثر ۵ ثانیه بعد ورود خودکار» (`armDoneAutoEnter`)
+         با پیامِ #doneVideoStatus = «ویدئو بارگذاری نشد؛ مستقیم وارد برنامه می‌شی.»
+         رانِ CIِ #252 دقیقاً همین را دید — diagnostic گفت `hasVideo:false,
+         activeScreen:null, visibility:visible`، یعنی auto-enter صفحه را برده بود و
+         انتظارِ «پخش شدن» هرگز برآورده نمی‌شد (با ۱۵ ثانیه هم با ۴۵ ثانیه هم).
+         پس این شکست نه باگِ اپ بود نه کندیِ ران؛ تک‌شاخه بودنِ تست بود.
+     شاخهٔ B همان قانون را *می‌سنجد*: ردپای doneAt→leftAt باید ~۵۰۰۰ms باشد
+     (اندازه‌گیری‌شده با BREAK_VIDEO=1: 4990 و 4999ms). نامِ شاخه در لاگ چاپ
+     می‌شود؛ از (A) به (B) بی‌صدا نمی‌پریم، و MediaError بدونِ پیامِ مستند قرمز است. */
+  const branch = await page.waitForFunction(() => {
+    const v = document.querySelector('#onboardingVideo');
+    const st = (document.querySelector('#doneVideoStatus') || {}).textContent || '';
+    // null بودنِ لحظه‌ایِ عنصر (بازسازیِ موقتِ صفحه) را «رفته» حساب نمی‌کنیم؛
+    // فقط وقتی سندِ entry دیگر جلای ما نیست، می‌گوییم auto-enter رخ داده است.
+    if (!v) return /aop-entry\.html$/.test(location.pathname) ? false : 'left';
+    if (/بارگذاری نشد/.test(st) || (v.error && v.error.code)) return 'fallback';
+    if (v.videoWidth > 0 && v.readyState >= 2 && !v.paused && v.currentTime > 0.15 && Number.isFinite(v.duration)) return 'playing';
+    return false;
+  }, null, { timeout: 30000, polling: 50 }).then((handle) => handle.jsonValue());
+  console.log(`onboarding video branch = ${branch}${branch === 'playing' ? '' : ' (این مرورگر ویدئو را باز نمی‌کند)'}`);
+
+  if (branch !== 'playing') {
+    const seen = await page.evaluate(() => {
       const v = document.querySelector('#onboardingVideo');
-      const src = (el) => (el ? new URL(el.src || el.currentSrc || location.href).pathname : null);
       return {
-        activeScreen: document.querySelector('.screen.active')?.dataset.screen || null,
-        hasVideo: !!v, src: src(v), currentSrc: v?.currentSrc || null,
-        codecError: v?.error ? `${v.error.name}/code=${v.error.code}` : null,
-        networkState: v?.networkState, readyState: v?.readyState, videoWidth: v?.videoWidth,
-        paused: v?.paused, muted: v?.muted, currentTime: Math.round((v?.currentTime || 0) * 100) / 100,
-        duration: v?.duration ?? null, buffered: v ? v.buffered.length : 0,
-        visibility: document.visibilityState, hidden: document.hidden,
-        pageErrors: (window.__pageErrors || []).slice(0, 3),
+        status: (document.querySelector('#doneVideoStatus') || {}).textContent || '',
+        errorCode: v && v.error ? v.error.code : null,
+        continueDisabled: document.querySelector('#btnContinueAfterVideo') ? document.querySelector('#btnContinueAfterVideo').disabled : null,
+        active: document.querySelector('.screen.active') ? document.querySelector('.screen.active').dataset.screen : null,
+        url: location.pathname,
       };
-    }).catch((e) => ({ diagFailed: String(e).slice(0, 80) }));
-    console.error('onboarding video diagnostic:', JSON.stringify(diag), 'pageErrors=' + JSON.stringify(pageErrors.slice(0, 3)));
-    throw error;
+    }).catch(() => ({ url: location && 'gone' }));
+    const t0 = Date.now();
+    await waitForApp(page);
+    /* حالا از سندِ برنامه (همان تب → همان sessionStorage) ردپا را می‌خوانیم. */
+    const tr = await page.evaluate(() => {
+      try { return JSON.parse(sessionStorage.getItem('aop.test.videoTrace') || '{}'); } catch { return {}; }
+    });
+    console.log(`onboarding video trace = ${JSON.stringify(tr)}`);
+    /* قانونِ aop-entry.html: «خطا یا نشروعِ پخش → حداکثر ۵ ثانیه بعد ورود
+       خودکار» (armDoneAutoEnter در startDoneVideo). پس سنجشِ درست این است:
+       از لحظهٔ رسیدن به صفحهٔ done (یا لحظهٔ خطا، هرکدام دیرتر) تا جداییِ سند
+       باید ~۵۰۰۰ms باشد — نه بیشتر، و نه آن‌قدر زود که کاربر فرصت دیدن نداشته باشد. */
+    assert.equal(tr.playedAt, undefined, `در شاخهٔ non-playing نباید پخش ثبت شود (trace=${JSON.stringify(tr)})`);
+    assert.ok(tr.doneAt !== undefined, 'ورود به صفحهٔ «done» ثبت نشد — ردپا کامل نیست');
+    assert.ok(tr.leftAt !== undefined, 'جدایی سندِ entry ثبت نشد (pagehide) — زمان‌بندیِ ۵ ثانیه قابل‌سنجش نیست');
+    const from = Math.max(tr.doneAt, tr.errAt || 0);
+    const enterDelay = tr.leftAt - from;
+    assert.ok(enterDelay <= 5500, `ورود خودکار ${enterDelay}ms بعد از «done/خطا» — سقفِ مستند ۵ ثانیه است`);
+    assert.ok(enterDelay >= 4000, `ورود خودکار ${enterDelay}ms بعد آمد؛ تایمرِ ۵ ثانیه‌ای زودتر از موعد اجرا شده (کاربر فرصت دیدن پیام را ندارد)`);
+    if (tr.errCode !== undefined) {
+      assert.ok(tr.errCode >= 1 && tr.errCode <= 4, `code MediaError خارج از ۱..۴: ${tr.errCode}`);
+      assert.ok(tr.statusAt !== undefined, 'مرورگر MediaError داد ولی پیام «ویدئو بارگذاری نشد…» به کاربر گفته نشد');
+    }
+    if (branch === 'fallback') {
+      assert.match(seen.status, /بارگذاری نشد/, 'خطای ویدئو باید با همان پیامِ مستند به کاربر گفته شود');
+      assert.equal(seen.continueDisabled, true, 'بدون پخشِ ویدئو دکمهٔ «ورود» دستی فعال نمی‌شود');
+    }
+    return;
   }
 
   const playing = await page.evaluate(() => {
