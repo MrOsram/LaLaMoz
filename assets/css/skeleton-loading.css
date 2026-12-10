@@ -1,7 +1,17 @@
-/* Skeleton loading — کارت‌های صفحه‌های اصلی و دکمه‌های هدر (فقط UI؛ کلاس‌ها از skeleton-loading.js)
-   اصول: یک نور یکنواخت که از چپ به راست می‌گذرد (linear)، لبه‌های نرم بدون خط تیز،
-   دورهٔ ~۲ ثانیه، کنتراست پایین، و محو ۱۸۰ms هنگام نمایش محتوا.
-   شیمر روی لایهٔ پس‌زمینه است (نه ::after)، چون app.css برای کارت‌ها ::after را با content:none می‌بندد. */
+/* Skeleton loading — اسکلت بارگذاری حرفه‌ای برای «همهٔ» محتوای صفحه (کارت‌های قاب‌دار،
+   نوار ابزارها، فیلترها، آمارها و صفحه‌های بدون کارت) با سایهٔ نرم و عبور نور ظریف.
+   کلاس‌ها و نشانه‌گذاری کارت‌ها (.aop-skel-card) را skeleton-loading.js می‌گذارد؛ این
+   فایل فقط UI است و هیچ داده‌ای را نمی‌خواند.
+   - فعال‌سازی: html.aop-skel-on (ورود — یک بار در هر بارگذاری/رفرش) و html.aop-skel-cards
+     (فقط اولین بازدید هر صفحه در همین بارگذاری).
+   - پوشش: همهٔ نوادگان main#aop-main-content به‌جز دیالوگ‌ها پنهان می‌شوند؛ کارت‌های
+     نشانه‌خورده و دکمه‌های هدر خودشان را با همان اسکلت نشان می‌دهند. ناوبری و هدر (کروم
+     صفحه) سر جایشان می‌مانند تا کاربر بتواند حرکت کند.
+   - خروج: لایهٔ اسکلت با --aop-skel-a در ۲۴۰ms محو می‌شود و محتوا همزمان با aop-skel-reveal
+     (۳۶۰ms، فقط opacity تا شفافیت واقعی هر عنصر حفظ شود) ظاهر می‌شود.
+   شیمر روی background-image است (نه ::after) چون app.css برای کارت‌ها ::after را
+   می‌بندد؛ سایه با filter: drop-shadow می‌شود چون clip-path گوشه‌های کارت box-shadow
+   بیرونی را می‌برد. */
 
 /* شدت لایهٔ اسکلت؛ ثبت‌شده تا بتوان آن را انیمیت (محو) کرد */
 @property --aop-skel-a {
@@ -15,44 +25,135 @@
   to   { background-position: -160% 0, 0 0; }
 }
 
-/* محتوا پنهان می‌شود، اما جای همان را نگه می‌دارد تا چیدمان نپرد */
-:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *),
-html.aop-skel-on #root header button:not([role="dialog"] *) {
-  color: transparent !important;
-  border-color: rgba(120, 160, 200, 0.12) !important;
-  pointer-events: none;
+/* ظاهر شدن نرم محتوا هنگام خروج: فقط opacity و مقدار مقصدِ ضمنی، تا شفافیت
+   واقعی هر عنصر (مثلاً iconهای opacity-70) بعد از انیمیشن دست‌نخورده بماند */
+@keyframes aop-skel-reveal {
+  from { opacity: 0; }
 }
-:is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *) *,
-html.aop-skel-on #root header button:not([role="dialog"] *) * {
+
+/* — ۱) پنهان‌کردن محتوا: همهٔ نوادگان main به‌جز دیالوگ‌ها —
+   در خروج (aop-skel-exit) این قانون خاموش می‌شود تا محتوا دوباره دیده شود. */
+:is(html.aop-skel-on, html.aop-skel-cards)
+  main#aop-main-content
+  :not([role="dialog"], [role="dialog"] *) {
   visibility: hidden !important;
 }
 
-/* لایهٔ شیمر (زمینهٔ خاکستری کم‌کنتراست + نور نرم با افت تدریجی) — در حالت خروج هم می‌ماند تا محو شود */
-:is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit) #root section.frame:not([role="dialog"] *),
-:is(html.aop-skel-on, html.aop-skel-exit) #root header button:not([role="dialog"] *) {
-  background-image:
-    linear-gradient(100deg,
-      rgba(170, 210, 255, 0) 0%,
-      rgba(170, 210, 255, calc(0.06 * var(--aop-skel-a))) 45%,
-      rgba(170, 210, 255, calc(0.06 * var(--aop-skel-a))) 55%,
-      rgba(170, 210, 255, 0) 100%),
-    linear-gradient(rgba(22, 34, 52, calc(0.66 * var(--aop-skel-a))), rgba(22, 34, 52, calc(0.66 * var(--aop-skel-a))));
-  background-size: 300% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  animation: aop-skel-sweep 2.1s linear infinite;
+/* دیالوگ‌های باز داخل محتوا (منو، ویرایش، …) همیشه دیده می‌شوند */
+:is(html.aop-skel-on, html.aop-skel-cards)
+  main#aop-main-content
+  [role="dialog"] {
+  visibility: visible !important;
 }
 
-/* خروج: شدت لایه از ۱ به ۰ در ۱۸۰ms محو می‌شود؛ محتوا همزمان زیرش ظاهر می‌شود */
-html.aop-skel-exit #root section.frame:not([role="dialog"] *),
-html.aop-skel-exit #root header button:not([role="dialog"] *) {
+/* — ۲) سطح اسکلتِ کارت‌ها: زمینهٔ تیرهٔ نرم + نور عبوری + حلقهٔ داخلی + سایهٔ دو لایه.
+   این قانون در aop-skel-exit هم می‌ماند تا --aop-skel-a لایه را محو کند؛ فقط
+   pointer-events/color از قانون «وضعیت» می‌آیند که در خروج خاموش می‌شود. */
+:is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit)
+  main#aop-main-content
+  .aop-skel-card {
+  background-image:
+    linear-gradient(100deg,
+      rgba(174, 212, 255, 0) 38%,
+      rgba(174, 212, 255, calc(0.10 * var(--aop-skel-a))) 47%,
+      rgba(206, 232, 255, calc(0.17 * var(--aop-skel-a))) 50%,
+      rgba(174, 212, 255, calc(0.10 * var(--aop-skel-a))) 53%,
+      rgba(174, 212, 255, 0) 62%),
+    linear-gradient(180deg,
+      rgba(27, 40, 61, calc(0.74 * var(--aop-skel-a))),
+      rgba(17, 27, 44, calc(0.74 * var(--aop-skel-a))));
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgba(146, 182, 224, calc(0.12 * var(--aop-skel-a))),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.05 * var(--aop-skel-a)));
+  filter:
+    drop-shadow(0 14px 26px rgba(3, 7, 14, calc(0.55 * var(--aop-skel-a))))
+    drop-shadow(0 2px 6px rgba(3, 7, 14, calc(0.38 * var(--aop-skel-a))));
+  animation: aop-skel-sweep 2s linear infinite;
+}
+
+/* وضعیت کارت‌ها حین اسکلت (در خروج برمی‌گردد تا محتوا و کلیک‌ها فوری شوند) */
+:is(html.aop-skel-on, html.aop-skel-cards)
+  main#aop-main-content
+  .aop-skel-card {
+  visibility: visible !important;
+  pointer-events: none;
+  color: transparent !important;
+  border-color: rgba(120, 160, 200, 0.14) !important;
+}
+
+/* — ۳) دکمه‌های هدر (کروم بالای صفحه) در هر دو حالت، همان اسکلت — */
+:is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit)
+  #root header button:not([role="dialog"] *) {
+  background-image:
+    linear-gradient(100deg,
+      rgba(174, 212, 255, 0) 38%,
+      rgba(174, 212, 255, calc(0.10 * var(--aop-skel-a))) 47%,
+      rgba(206, 232, 255, calc(0.17 * var(--aop-skel-a))) 50%,
+      rgba(174, 212, 255, calc(0.10 * var(--aop-skel-a))) 53%,
+      rgba(174, 212, 255, 0) 62%),
+    linear-gradient(180deg,
+      rgba(27, 40, 61, calc(0.74 * var(--aop-skel-a))),
+      rgba(17, 27, 44, calc(0.74 * var(--aop-skel-a))));
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgba(146, 182, 224, calc(0.12 * var(--aop-skel-a))),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.05 * var(--aop-skel-a)));
+  filter:
+    drop-shadow(0 14px 26px rgba(3, 7, 14, calc(0.55 * var(--aop-skel-a))))
+    drop-shadow(0 2px 6px rgba(3, 7, 14, calc(0.38 * var(--aop-skel-a))));
+  animation: aop-skel-sweep 2s linear infinite;
+}
+
+:is(html.aop-skel-on, html.aop-skel-cards)
+  #root header button:not([role="dialog"] *) {
+  color: transparent !important;
+  border-color: rgba(120, 160, 200, 0.14) !important;
+  pointer-events: none;
+}
+
+:is(html.aop-skel-on, html.aop-skel-cards)
+  #root header button:not([role="dialog"] *) * {
+  visibility: hidden !important;
+}
+
+/* — ۴) خروج: محو شدنلایهٔ اسکلت (۲۴۰ms)؛ reveal (پایین) بعداً همین دکمه را می‌گیرد — */
+html.aop-skel-exit
+  main#aop-main-content
+  .aop-skel-card,
+html.aop-skel-exit
+  #root header button:not([role="dialog"] *) {
   --aop-skel-a: 0;
   animation: none;
-  transition: --aop-skel-a 180ms ease-out;
+  transition: --aop-skel-a 240ms ease-out;
+}
+
+/* ظاهر شدن نرم محتوا: محتوای کارت‌ها و خودِ دکمه‌های هدر (۳۶۰ms).
+   باید بعد از قانون محو بیاید تا animation دکمه‌ها reveal شود نه sweep متوقف‌شده. */
+html.aop-skel-exit
+  main#aop-main-content
+  .aop-skel-card > *,
+html.aop-skel-exit
+  #root header button:not([role="dialog"] *) {
+  animation: aop-skel-reveal 360ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(html.aop-skel-on, html.aop-skel-cards) #root section.frame:not([role="dialog"] *),
-  html.aop-skel-on #root header button:not([role="dialog"] *) {
+  :is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit)
+    main#aop-main-content
+    .aop-skel-card,
+  :is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit)
+    #root header button:not([role="dialog"] *) {
+    animation: none;
+    background-position: 50% 0, 0 0;
+  }
+  html.aop-skel-exit
+    main#aop-main-content
+    .aop-skel-card > *,
+  html.aop-skel-exit
+    #root header button:not([role="dialog"] *) {
     animation: none;
   }
 }

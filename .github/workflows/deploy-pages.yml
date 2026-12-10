@@ -261,6 +261,14 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_install_prompt.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_install_prompt.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      - name: Browser test — skeleton loading styles
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_skeleton_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_skeleton_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_skeleton_browser.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_skeleton_browser.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_skeleton_browser.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       # لاگ اکشن‌ها روی این ریپو قابل دانلود نیست؛ لاگ تست‌های مرورگری را به‌عنوان
       # artifact می‌گذاریم تا در شکست، علت واقعی قابل خواندن باشد.
       # چهار تست مرورگری به Playwright نیاز داشتند. چون playwright در CI نصب
