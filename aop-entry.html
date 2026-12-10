@@ -2516,8 +2516,20 @@ function doneEnter() {
   doneVideoContinue.disabled = false;
 }
 /* قانون ویدئو: خطا یا نشروعِ پخش → حداکثر ۵ ثانیه بعد ورود خودکار؛ پخشِ واقعی → پخش تا انتها */
+/* QA-only: #…&demo=1&qaHold=1 این تایمر راآرم نمی‌کند تست‌هایِ چیدمان
+   (test_entry_layout) صفحهٔ done را برای اندازه‌گیری باز می‌کنند و اگر همین‌جا
+   ناوبریِ ۵ ثانیه‌ای بیفتد، evaluate با «Execution context was destroyed» می‌شکند
+   — همان چیزی که در CI وقتی ویدئو decode نمی‌شود دیدیم. دروازه‌اش همان
+   AOP_LOCAL_DEMO است (localhost/127.0.0.1/[::1]/file) پس در پروداکشن بی‌اثر است.
+   عمداً host را دوباره می‌خواند تا اگر زودتر از تعریفِ AOP_LOCAL_DEMO صدا زده
+   شد، به TDZ نخورد. */
+function qaHoldsAutoEnter() {
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+  return local && /(^|&)qaHold=/.test(location.hash.replace(/^#/, ""));
+}
 function armDoneAutoEnter() {
   clearTimeout(doneEnterTimer);
+  if (qaHoldsAutoEnter()) return;
   doneEnterTimer = setTimeout(() => { if (current === "done") doneEnter(); }, 5000);
 }
 function enterDoneScreen() {
