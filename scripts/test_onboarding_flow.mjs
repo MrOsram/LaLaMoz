@@ -64,6 +64,17 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
+
+// یک نسخهٔ یکتا برای هر ران: همان context چند بار به aop-entry.html می‌رود
+// (سؤالات، ویدئو، دوباره) و این مطمئن می‌شود هر بار همان buildِ همین checkout
+// خوانده می‌شود، نه چیزی که پروفایلِ مرورگر برای آدرسِ یکسان نگه داشته.
+const stamp = `${Date.now()}-${process.pid}`;
+function url(path) {
+  const hashAt = path.indexOf('#');                    // #step=goal&demo=1 باید هاش بماند
+  const file = hashAt === -1 ? path : path.slice(0, hashAt);
+  const hash = hashAt === -1 ? '' : path.slice(hashAt);
+  return `${base}${file}${file.includes('?') ? '&' : '?'}v=${stamp}${hash}`;
+}
 let browser;
 try {
   browser = await playwright.chromium.launch({
@@ -286,7 +297,7 @@ try {
       goal: 'maintain', step: 'result', optionalStarted: false,
     };
     const { context, page } = await newPage({ width: 390, height: 844 }, legacyState);
-    await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
+    await page.goto(url('/aop-entry.html'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'welcome');
     assert.equal(await page.locator('#btnResume').isVisible(), true, 'legacy state should offer a safe resume');
     await page.click('#btnResume');
@@ -299,7 +310,7 @@ try {
   // can be skipped, but the final video must play before explicit app entry.
   {
     const { context, page } = await newPage();
-    await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
+    await page.goto(url('/aop-entry.html'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'welcome');
     assert.equal(await page.locator('.screen[data-screen="result"],.screen[data-screen="calc"]').count(), 0);
     await page.click('#btnStart');
@@ -386,7 +397,7 @@ try {
   // The required-to-optional interstitial also offers the direct account route.
   {
     const { context, page } = await newPage();
-    await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded' });
+    await page.goto(url('/aop-entry.html#step=goal&demo=1'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'goal');
     await page.click('#nextGoal');
     await waitScreen(page, 'optional-gate');
@@ -401,7 +412,7 @@ try {
   // and name are transferred only after the final clip ends.
   {
     const { context, page } = await newPage();
-    await page.goto(`${base}/aop-entry.html#step=target&demo=1`, { waitUntil: 'domcontentloaded' });
+    await page.goto(url('/aop-entry.html#step=target&demo=1'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'target');
     const coreProgress = await page.locator('#progress').evaluate((el) => el.getAttribute('aria-valuemax'));
     assert.equal(coreProgress, '9', 'the weighted route also includes pace, target, and the account step');

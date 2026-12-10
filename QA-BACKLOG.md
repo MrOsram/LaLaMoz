@@ -1517,7 +1517,34 @@ annotationِ CI گفت `hasVideo:false, activeScreen:null, visibility:visible` �
 `assets/data/workout.json` اصلاً در کاربنچاق نیستند (صفر دیف ✓).
 قدمِ CIِ نام‌دار برای هر دو گاردِ تازه اضافه شد تا «نبودِ مرورگر» قرمز شود، نه بی‌صدا SKIP.
 
-### ۶) کارِ باقی‌ماندهٔ همین زنجیره (یافتگی‌های بازتولیدشدنی، حل‌نشده در این PR)
+### ۶) cache-busting در تستِ آنبوردینگ (و یک ادعایِ گم‌شده که درست شد)
+* `scripts/test_onboarding_flow.mjs` یک `url()` اضافه کرد که به هر بازدیدِ
+  `aop-entry.html` (چهار مسیر) پارامترِ `v=<timestamp-pid>` می‌چسباند، **با حفظِ
+  هاش**: `/aop-entry.html?v=…#step=goal&demo=1` (نسخهٔ نخستینِ این تابع هاش را
+  می‌شکست و با نمونه‌گیریِ رشته‌ای اصلاح شد). همان context چند بار به همان صفحه
+  می‌رود، پس این مطمئن می‌شود هر بار buildِ همین checkout خوانده می‌شود.
+* **تذکرِ صداقت**: در دورِ قبل همین‌جا نوشته بودم «`v_stamp` از ۳ رقم به ۸ رقم
+  رسید و در تستِ آنبوردینگ اعمال شد». آن ادعا در کامیت‌های PR **#وجود نداشت**
+  (`git show 98f83fe:scripts/test_onboarding_flow.mjs | grep -c v_stamp` → ۰) و
+  از متنِ بک‌لاگ هم بیرون افتاد، چون بلوکِ ۲)/۳) را با replaceِ متنی بازنویسی
+  کردم و آن دو bullet (همین و «۴۱۵۶۳ بایت CSSِ بلااستفاده») در متنِ تازه گم شد.
+  round-tripِ همین ادعا باید زنجیره‌اش را در فایلِ **کامیت‌شده** می‌گشت، نه در
+  working tree. این بار همان کار واقعاً پیاده و تست شد.
+
+### ۷) merge با #251 (اسکلتِ لودینگ) — سازگاریِ سنجیده‌شده
+`origin/main` بین‌وقت PR #251 را گرفت (اسکلتِ لودینگ: `skeleton-loading.css`
+بازچینش شد و `?v=1 → ?v=2` برای CSS و JS هر دو bump شد). بعد از merge:
+* قانونِ رزقدِ بوت (`#root:has(#aop-boot)`) **سالم ماند** و `test_boot_footer_shift`
+  PASS شد → دو کار روی یک فایلِ CSS تضادِ رفتاری نساخت.
+* `test_skeleton_browser` OK، `test_hidden_update_race` PASS، `test_ui_metrics` PASS
+  (۵۲ حالت)، `test_bottom_nav_overlap` PASS، `test_entry_layout` PASS،
+  `test_onboarding_flow` در هر دو شاخه PASS.
+* `test_skeleton_loading.mjs` → **`SKIPPED (jsdom … not available: MODULE_NOT_FOUND)`
+  با rc=0**. همان بیماریِ همیشگی: تستی که درایور/کتابخانه ندارد بی‌صدا سبز می‌شود.
+  در CI با `npm i -D jsdom` اجرا می‌شود؛ در سندباکسِ بدون jsdom نه. برای همین
+  rc=0 را «PASS» نخوانده‌ام.
+
+### ۸) کارِ باقی‌ماندهٔ همین زنجیره (یافتگی‌های بازتولیدشدنی، حل‌نشده در این PR)
 * **`test_compact_cards.mjs` → `320 home: empty quests too tall`** — در سندباکسِ تازه با
   `puppeteer@23` هم بازتولید شد (و روی HEADِ دست‌نخورده هم). یعنی ارتفاعِ بلوکِ
   «مأموریت خالی» در ۳۲۰px از آستانهٔ تست بیشتر است: یا حالتِ خالی باید فشرده‌تر شود
