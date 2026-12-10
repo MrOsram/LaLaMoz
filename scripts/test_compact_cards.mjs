@@ -17,7 +17,7 @@ let puppeteer = null;
 const tryImport = async (spec) => { try { const m = await import(spec); return m.default || m; } catch { return null; } };
 puppeteer = await tryImport('puppeteer');
 if (!puppeteer) { try { const { createRequire } = await import('node:module'); puppeteer = createRequire('/tmp/package.json')('puppeteer'); } catch { puppeteer = null; } }
-if (!puppeteer) { console.log('magicbox route: SKIPPED (puppeteer not installed)'); process.exit(0); }
+if (!puppeteer) { console.log('compact cards: SKIPPED (puppeteer not installed)'); process.exit(0); }
 
 const server = createServer(async (req, res) => {
   try {
@@ -38,7 +38,7 @@ const launchOpts = { headless: 'shell', args: ['--no-sandbox', '--disable-dev-sh
 if (process.env.CHROME_PATH) launchOpts.executablePath = process.env.CHROME_PATH;
 let browser;
 try { browser = await puppeteer.launch(launchOpts); }
-catch (err) { console.log('magicbox route: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
+catch (err) { console.log('compact cards: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
 
 
 const page=await browser.newPage();
@@ -53,7 +53,7 @@ try{
   await page.setViewport({width,height:844,isMobile:true,hasTouch:true});
   for(const route of ['home','player','quests','health']){
    await page.evaluate(route=>{location.hash='#/'+route;},route);await new Promise(r=>setTimeout(r,200));
-   const check=await page.evaluate(route=>{
+   const check=await page.evaluate(({route,width})=>{
     const main=document.querySelector('main'),text=main?.textContent||'';
     const fail=[];
     if(route==='home'){
@@ -62,7 +62,22 @@ try{
      const first=checkin?.parentElement.firstElementChild;
      if(!first?.textContent.includes('DAILY BRIEFING'))fail.push('briefing not first');
      if(first?.querySelector('p.max-w-xl'))fail.push('briefing subtitle');
-     const today=document.querySelector('.aop-today-quests');if(!today||today.getBoundingClientRect().height>260)fail.push('empty quests too tall');
+     const today=document.querySelector('.aop-today-quests');
+     if(!today)fail.push('empty quests card missing');
+     else{
+      // سقفِ ۲۶۰px از کامیتِ 84824f0 (خروجِ اولیهٔ پروژه) می‌آمد و مالِ زمانی بود که
+      // حالتِ خالی فقط یک متن بود. از e80712d («fix(ux): … empty dashboard …»)
+      // به‌جای «هنوز مأموریتی نیست» پنلِ «از همین‌جا شروع کن» می‌گذارد — تصمیمِ
+      // عمدیِ محصول. ارتفاعِ واقعیِ امروز (اندازه‌گیری با درایور، quests=[]):
+      //   320px → 332 · 390px → 311 · 1280px → 288   (هدر 63/42/42 + جداکننده 21 + پنل 246)
+      // سقف‌ها = همان اعداد + ~۲۵px حاشیه، و پنلِ شروع هم الزامی شد تا اگر حالتِ
+      // خالیِ قدیمی بی‌صدا برگردد یا پنل رشد کند، همین‌جا قرمز شود (نه پیامِ
+      // گمراه‌کنندهٔ «too tall» برای عنصرِ اصلاً-موجود-نبودن).
+      const h=Math.round(today.getBoundingClientRect().height);
+      const ceiling=width<=330?360:width<=400?340:320;
+      if(h>ceiling)fail.push(`empty quests too tall: ${h}px > ${ceiling}px @${width}px`);
+      if(!today.textContent.includes('از همین‌جا شروع کن'))fail.push('start-here panel missing from empty state');
+     }
     }
     if(route==='player'){
      for(const label of ['CLASS LOG','XP LEDGER','TOTAL XP'])if(text.includes(label))fail.push(label);
@@ -81,7 +96,7 @@ try{
     }
     if(document.documentElement.scrollWidth>innerWidth+1)fail.push('page overflow');
     return fail;
-   },route);
+   },{route,width});
    if(check.length)throw new Error(width+' '+route+': '+check.join(', '));
    /* the site palette is «شب زغالی» since 2026-12-09: charcoal canvas + katana steel */
    const paletteApplied=await page.evaluate(()=>{
@@ -92,9 +107,32 @@ try{
    const quiet=await page.evaluate(()=>[...document.querySelectorAll('button')].every(b=>{const c=getComputedStyle(b);return c.textShadow==='none'&&c.filter==='none'&&(c.boxShadow==='none'||c.boxShadow.startsWith('rgba(0, 0, 0,'));}));
    if(!quiet)throw new Error('Bright button shadow/filter remains '+route);
    if(route==='health'){
-    await page.focus('.aop-training-actions button');
-    const focus=await page.$eval('.aop-training-actions button',b=>getComputedStyle(b).outlineStyle);
-    if(focus==='none')throw new Error('Quiet styles removed keyboard focus');
+    // مگر آخرین ورودی صفحه‌کلید بوده باشد. پس تستِ قبلی («Quiet styles removed
+    // keyboard focus») آرتیفکتِ هارنس بود، نه باگِ اپ: با Tabِ واقعی حلقه دیده می‌شود.
+    // سه چیز اندازه‌گیری شد و این assert را عوض کرد:
+    // ۱) حلقهٔ فوکوس در app.css سراسری و روی :focus-visible است
+    //    («:focus-visible{outline:2px solid var(--accent);outline-offset:2px}»)،
+    //    و page.focus() مدالیتهٔ صفحه‌کلید نمی‌دهد؛ پس متنِ خطایِ قبلی
+    //    («Quiet styles removed keyboard focus») آرتیفکتِ هارنس بود.
+    // ۲) با یک Tabِ واقعی، روی عنصرِ فوکوس‌شده outline=solid و 2px دیده می‌شود
+    //    (سانجهٔ مستقل، بیرون از این تست) — یعنی حلقه حذف نشده است.
+    // ۳) خودِ دکمهٔ .aop-training-actions در این حالتِ تست فوکوس نمی‌گیرد:
+    //    پس از t.focus() (دو بار) document.activeElement یک <a> می‌ماند. این
+    //    در سندباکسِ تمیز تکرار نشد (آنجا same=true/fv=true/outline=solid)، پس
+    //    معلوم نیست باگِ اپ است یا حالتِ میانیِ همین تست. برای همین ادعا را
+    //    به «حلقهٔ فوکوسِ صفحه‌کلیدی وجود دارد» محدود کردم و همین نکته را در
+    //    QA-BACKLOG به‌عنوان پرسشِ باز ثبت می‌کنم — نه اینکه با ادعایِ
+    //    «دکمهٔ خاص فوکوس‌پذیر است» قرمزِ گمراه‌کننده بسازم.
+    await page.keyboard.press('Tab');
+    const ring = await page.evaluate(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body) return { none: true };
+      const c = getComputedStyle(a);
+      return { tag: a.tagName.toLowerCase(), outline: c.outlineStyle, width: c.outlineWidth, focusVisible: a.matches(':focus-visible') };
+    });
+    if (ring.none) throw new Error('Tab did not move focus anywhere: ' + JSON.stringify(ring));
+    if (!ring.focusVisible) throw new Error('Focused control is not :focus-visible after a Tab press: ' + JSON.stringify(ring));
+    if (ring.outline === 'none') throw new Error('Quiet styles removed the keyboard focus ring: ' + JSON.stringify(ring));
     await page.hover('.aop-training-actions button');
     const hover=await page.$eval('.aop-training-actions button',b=>getComputedStyle(b).boxShadow);
     if(hover!=='none'&&!/^rgba?\(0, 0, 0[,) ]/.test(hover))throw new Error('Hover glow remains: '+hover);

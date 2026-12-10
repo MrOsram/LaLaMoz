@@ -167,8 +167,14 @@ test('۱۰ · ویدئوی واقعی تا پایان پخش می‌شود و و
   assert.match(entry, /doneVideo\.addEventListener\("ended",[\s\S]*?classList\.add\("is-leaving"\)[\s\S]*?doneEnter\(\); \}, 700\)/);
   // شروع واقعی پخش → لغو ورودِ زودهنگام (پخش تا انتها ادامه دارد)
   assert.match(entry, /doneVideo\.addEventListener\("playing",[\s\S]{0,240}?clearTimeout\(doneEnterTimer\)/);
-  // خطا/نارسایی پخش → ورود خودکارِ ۵ثانیه‌ای
-  assert.match(entry, /armDoneAutoEnter[\s\S]{0,120}?}, 5000\)/);
+  // خطا/نارسایی پخش → ورود خودکارِ ۵ثانیه‌ای.
+  // پنجرهٔ ۱۲۰کاراکتریِ قبلی با «بدنهٔ تابع» بی‌ارتباط بود: هر خطِ تازه بالای
+  // تابع (یا یک فراخوانیِ زودتر) آن را می‌شکست. حالا خودِ تعریف هدف است و
+  // استثنای QA هم صریحاً پایش می‌شود: تایمر باید آرم شود، مگر هاکِ localhost
+  // (qaHold) که برای تستِ چیدمان است و در پروداکشن هیچ اثری ندارد.
+  assert.match(entry, /function armDoneAutoEnter\(\)[\s\S]{0,400}?}, 5000\)/);
+  assert.match(entry, /if \(qaHoldsAutoEnter\(\)\) return;/);
+  assert.match(entry, /function qaHoldsAutoEnter\(\)[\s\S]{0,300}localhost[\s\S]{0,200}qaHold=/);
   // نام تایمر قدیمی نباید برگردد
   assert.doesNotMatch(entry, /VIDEO_START_TIMEOUT/);
 });

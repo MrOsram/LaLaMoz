@@ -57,6 +57,28 @@ try { browser = await puppeteer.launch(launchOpts); }
 catch (err) { console.log('magicbox route: SKIPPED (browser could not launch)'); server.close(); process.exit(0); }
 
 const page=await browser.newPage();
+
+/* `waitFor` عمداً چرخشی است: این تست چند بار *ناوبریِ واقعی* را منتظر می‌ماند
+   (`location.replace` با `?_aop_release=`). `page.waitForFunction` اگر وسطِ
+   همان poll ناوبری بیاید، context‌اش را از دست می‌دهد و شرط دیگر در سندِ تازه
+   سنجیده نمی‌شود — در این ریپو همان، سطرهای ۸۳/۱۲۵ را روی HEAD در ۱ از ۴ ران
+   و روی این درخت در ۳ از ۴ ران می‌سوزاند، درحالی‌که ناوبری انجام شده بود
+   (اثبات: tmp/audit/ubprobe.mjs → بعد از timeout، `window.AOPRelease` سندِ
+   تازهٔ در حالِ پارس بود، یعنی صفحه جابه‌جا شده بود). پس شرط تا سقفِ زمانِ
+   خودش دوباره سنجیده می‌شود؛ خودِ شرط‌ها و سقف‌ها دست‌نخورده‌اند. */
+async function waitFor(fn, budgetMs, label) {
+  const t0 = Date.now();
+  let last = '';
+  while (Date.now() - t0 < budgetMs) {
+    try {
+      const h = await page.waitForFunction(fn, { timeout: Math.max(300, Math.min(2000, budgetMs - (Date.now() - t0))) });
+      if (h) return h;
+    } catch (err) { last = String(err.message).split('\n')[0].slice(0, 60); }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`${label}: ${last || 'شرط برقرار نشد'}`);
+}
+
 const hasRelease=()=>page.evaluate(()=>new URL(location.href).searchParams.has('_aop_release'));
 const metaVersion=()=>page.evaluate(()=>document.querySelector('meta[name="aop-release"]').content);
 async function boot(chat,version,hash=''){
@@ -80,9 +102,9 @@ try{
   if(await page.$('.aop-update-notice'))throw new Error('Updates must not show a notice');
   if(new URL(page.url()).searchParams.has('_aop_release'))throw new Error('Reloaded during editing');
   await page.$eval('textarea',el=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.blur();});
-  await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
+  await waitFor(()=>new URL(location.href).searchParams.has('_aop_release'),12000,'تازه‌سازی پس از امن‌شدنِ پیش‌نویس انجام نشد');
   if(new URL(page.url()).hash!=='#/goals'||new URL(page.url()).searchParams.get('keep')!=='1')throw new Error('Route/query lost');
-  await page.waitForFunction(()=>document.querySelector('meta[name="aop-release"]').content==='b'.repeat(40));
+  await waitFor(()=>document.querySelector('meta[name="aop-release"]').content==='b'.repeat(40),30000,'سندِ تازه نسخهٔ b را ندارد');
   if(await page.evaluate(()=>localStorage.getItem('update-test-draft'))!=='saved')throw new Error('Stored data lost');
 
   // An open, finished chat is not an operation: the update must go through.
@@ -90,9 +112,9 @@ try{
   publish('d'.repeat(40));
   await announce();
   try{
-    await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
+    await waitFor(()=>new URL(location.href).searchParams.has('_aop_release'),12000,'صفحهٔ چتِ بیکار تازه‌سازی را نگه داشت');
   }catch{throw new Error('an idle chat page blocked the update');}
-  await page.waitForFunction(()=>document.querySelector('meta[name="aop-release"]').content==='d'.repeat(40),{timeout:12000});
+  await waitFor(()=>document.querySelector('meta[name="aop-release"]').content==='d'.repeat(40),12000,'سندِ تازه نسخهٔ d را ندارد');
   if(await page.$('.aop-update-notice'))throw new Error('banner left behind after the update');
 
   // A reply that has not arrived yet still defers, then releases on completion.
@@ -104,7 +126,7 @@ try{
   if(await hasRelease())throw new Error('reloaded while a reply was still pending');
   await page.$eval('.aop-msgs',el=>el.lastElementChild.classList.remove('aop-msg-user'));
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:15000});
+  await waitFor(()=>new URL(location.href).searchParams.has('_aop_release'),15000,'تازه‌سازی پس از پایانِ پاسخِ در-flight انجام نشد');
 
   // صفحهٔ مخفی: پیش‌نویس ذخیره‌نشده حتی با پنهان‌شدن قربانی نمی‌شود؛ ولی به‌محض
   // امن‌شدن، همان لحظهٔ پنهان‌شدن تازه‌سازی می‌کند (بی‌صدا و بی‌پرش).
@@ -120,9 +142,9 @@ try{
     document.dispatchEvent(new Event('visibilitychange'));
   });
   try{
-    await page.waitForFunction(()=>new URL(location.href).searchParams.has('_aop_release'),{timeout:12000});
+    await waitFor(()=>new URL(location.href).searchParams.has('_aop_release'),12000,'تب مخفی: تازه‌سازی خودکار نیامد');
   }catch{throw new Error('once the draft is safe the refresh must run by itself');}
-  await page.waitForFunction(()=>document.querySelector('meta[name="aop-release"]').content==='2'.repeat(40),{timeout:12000});
+  await waitFor(()=>document.querySelector('meta[name="aop-release"]').content==='2'.repeat(40),12000,'سندِ تازه نسخهٔ ۲ را ندارد');
   if(await page.$('.aop-update-notice'))throw new Error('updates are always silent');
 
   console.log('PASS — real browser detects a release within 30s silently, defers while editing or while a reply is pending, refreshes off-screen when the tab is hidden, updates from an idle chat page, reloads safely and retains stored data and route.');

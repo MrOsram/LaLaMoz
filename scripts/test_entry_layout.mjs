@@ -84,6 +84,8 @@ const unhittableControls = [];
 const horizontalOverflow = [];
 const goalStabilityFailures = [];
 const welcomeDialogFailures = [];
+const ruleChecks = [];
+const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
 const CONTROL_SELECTOR = 'button,a,input:not([type="hidden"]),textarea,select,[role="button"],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]:not([tabindex="-1"])';
@@ -95,6 +97,10 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', bypassCSP: true });
     await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
     for (const screen of SCREENS) {
+      // qaHold=1: روی صفحهٔ done قانونِ «ورودِ خودکار تا ۵ ثانیه» نباید آرم شود،
+      // وگرنه وسطِ اندازه‌گیری سند عوض می‌شود (CI با ویدئویِ بازنگ played: این را
+      // به شکل «Execution context was destroyed» می‌دید). خودِ قانون در پایانِ
+      // همین ران جدا سنجیده می‌شود، پس چیزی از دسترسِ تست بیرون نرفته است.
       const page = await context.newPage();
       const label = `${width}x${height} ${screen}`;
       page.on('pageerror', (error) => pageErrors.push(`${label}: ${error.message}`));
@@ -104,7 +110,7 @@ try {
         }
       });
       try {
-        await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
@@ -465,6 +471,77 @@ try {
       await context.close();
     }
   }
+  /* هاک‌های تست همه bypassCSP: true دارند، پس هیچ‌کدام ثابت نمی‌کنند صفحه زیرِ
+     CSPِ خودش هم کار می‌کند. ویرایشِ هر <script> inline باید hashِ اعلام‌شده در
+     متای CSP را هم عوض کند؛ اگر نشود، در پروداکشن کلِ اسکریپتِ راه‌اندازی
+     مسدود می‌شود و صفحهٔ ورود می‌میرد، درحالی‌که همهٔ تست‌ها سبزند. این دودانه
+     همان را زنده می‌پاید (بدونِ bypass): نه نقضِ CSP، نه اسکریپتِ بی‌اجرا.
+     ثابتِ آن: با برگرداندنِ hashِ قدیمی، این assert قرمز می‌شود. */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const strict = { violations: [], consoleErrors: [] };
+    await ctx.addInitScript(() => {
+      window.__cspViolations = [];
+      window.addEventListener('securitypolicyviolation', (e) => window.__cspViolations.push(String(e.blockedURI || e.sample || e).slice(0, 90)));
+    });
+    const strictPage = await ctx.newPage();
+    strictPage.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) strict.consoleErrors.push(m.text().slice(0, 140)); });
+    await strictPage.goto(`${base}/aop-entry.html#step=done&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded' });
+    await strictPage.waitForTimeout(3000);
+    const strictRan = await strictPage.evaluate(() => ({
+      screens: document.querySelectorAll('.screen').length,
+      active: !!document.querySelector('.screen.active'),
+      violations: window.__cspViolations || [],
+    })).catch(() => ({ screens: 0, active: false, violations: ['evaluate-errored'] }));
+    cspStrictChecks.push(['اسکریپت inline زیرِ CSP اجرا شد', strictRan.active && strictRan.screens > 1]);
+    cspStrictChecks.push(['هیچ نقضِ CSP نبود', strictRan.violations.length === 0 && strict.consoleErrors.length === 0, [...strictRan.violations, ...strict.consoleErrors].slice(0, 2).join(' | ')]);
+    await strictPage.close();
+    await ctx.close();
+  }
+
+  /* قانونِ done در برابرِ آزمونِ چیدمان: دو حالت، هر دو قطعی.
+     ویدئو عمداً خراب سرو می‌شود تا همان شرطِ CI بازتولید شود (پخش نمی‌شود →
+     تایمر ۵ ثانیه‌ای). با qaHold=1 ناوبری نباید بیفتد؛ بدونش باید بین ۴ تا
+     ۵.۵ ثانیه بیفتد. اگه روزی qaHold گسترده‌تر از حدِ QA اثر کند، این قرمز می‌شود. */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+    await ctx.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
+    await ctx.route('**/*.mp4', (route) => route.fulfill({ status: 200, contentType: 'video/mp4', body: 'not-a-video' }));
+    const holdPage = await ctx.newPage();
+    await holdPage.goto(`${base}/aop-entry.html#step=done&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded' });
+    let heldReached = true;
+    await holdPage.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'done', { timeout: 15000 }).catch(() => { heldReached = false; });
+    await holdPage.waitForTimeout(6500);
+    // اگر گاردِ qaHold روزی برداشته شود، همین‌جا قرمز می‌شود (نه TimeoutError خام:
+    // همان‌طور که در منفی‌کنترل دیدیم، حذفِ گارد این waitForFunction را تا ۳۰s
+    // در سندِ تازهٔ index.html بلوکه می‌کند و پیامِ اصلی گم می‌شود).
+    ruleChecks.push([
+      'qaHold=1 نباید ناوبری کند',
+      heldReached && holdPage.url().includes('aop-entry.html') && String(await holdPage.evaluate(() => location.pathname)).includes('aop-entry'),
+      `heldReached=${heldReached}`,
+    ]);
+    await holdPage.close();
+
+    const rulePage = await ctx.newPage();
+    await rulePage.goto(`${base}/aop-entry.html#step=done&demo=1`, { waitUntil: 'domcontentloaded' });
+    let ruleReached = true;
+    await rulePage.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'done', { timeout: 15000 }).catch(() => { ruleReached = false; });
+    // ساعت را از لحظهٔ رسیدن به done شروع کن، نه از goto: در رانِ منفی‌کنترل
+    // رسیدنِ خودِ صفحه ~۲۵ ثانیه طول کشید و عددِ «۵ ثانیه» بی‌معنا شد.
+    const armedAt = Date.now();
+    let navigatedIn = null;
+    try {
+      await rulePage.waitForFunction(() => !location.pathname.endsWith('/aop-entry.html'), { timeout: 12000, polling: 100 });
+      navigatedIn = Date.now() - armedAt;
+    } catch { }
+    ruleChecks.push([
+      'بدون qaHold و با ویدئویِ بازنگ، ورودِ خودکار باید تا ~۵ ثانیه بیفتد',
+      ruleReached && navigatedIn !== null && navigatedIn >= 3500 && navigatedIn <= 7000,
+      `ruleReached=${ruleReached}, navigatedIn=${navigatedIn === null ? 'هرگز' : `${navigatedIn}ms`}`,
+    ]);
+    await rulePage.close();
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
@@ -479,6 +556,10 @@ if (horizontalOverflow.length) failures.push(`${horizontalOverflow.length} case(
 // emitted as JSON so a failing viewport can be reproduced with LAYOUT_* filters.
 console.log(`entry layout: ${cases} screen/viewport cases; goal tap stability failures=${goalStabilityFailures.length}; welcome dialog failures=${welcomeDialogFailures.length}; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
 console.log(`computed CTA positions: ${JSON.stringify(ctaPositions)}`);
+for (const [what, ok, extra] of cspStrictChecks) if (!ok) failures.push(`CSP (no bypass): ${what}${extra ? ` (${extra})` : ''}`);
+console.log(`CSP (no bypass): ${cspStrictChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
+for (const [what, ok, extra] of ruleChecks) if (!ok) failures.push(`done-screen rule: ${what}${extra ? ` (${extra})` : ''}`);
+console.log(`done-screen rule: ${ruleChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
 if (failures.length || goalStabilityFailures.length || welcomeDialogFailures.length || pageErrors.length) {
   for (const failure of failures) console.error(`FAIL ${failure}`);
   for (const failure of goalStabilityFailures) console.error(`FAIL ${failure}`);

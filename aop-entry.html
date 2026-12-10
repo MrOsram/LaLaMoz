@@ -5,13 +5,13 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-p1kuRHnWv8JOrrs779Aw47b6pu5k1d1m9V9BqpKZP0U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-98jOFmygfagDVOhmWy2dL8hCVjfCRxYT9XR13lwOBq8=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-ZheV3dgDPj1JjTre3cbyuZIcAVBS0CIt30uOdqar1m4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
 <meta name="aop-release" content="development">
-<script src="./assets/js/platform-updates.js?v=10" defer></script>
+<script src="./assets/js/platform-updates.js?v=11" defer></script>
 <script src="./assets/js/reply-lang.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/install-prompt.css?v=1" />
 <script src="./assets/js/install-prompt.js?v=6" defer></script>
@@ -2516,8 +2516,20 @@ function doneEnter() {
   doneVideoContinue.disabled = false;
 }
 /* قانون ویدئو: خطا یا نشروعِ پخش → حداکثر ۵ ثانیه بعد ورود خودکار؛ پخشِ واقعی → پخش تا انتها */
+/* QA-only: #…&demo=1&qaHold=1 این تایمر راآرم نمی‌کند تست‌هایِ چیدمان
+   (test_entry_layout) صفحهٔ done را برای اندازه‌گیری باز می‌کنند و اگر همین‌جا
+   ناوبریِ ۵ ثانیه‌ای بیفتد، evaluate با «Execution context was destroyed» می‌شکند
+   — همان چیزی که در CI وقتی ویدئو decode نمی‌شود دیدیم. دروازه‌اش همان
+   AOP_LOCAL_DEMO است (localhost/127.0.0.1/[::1]/file) پس در پروداکشن بی‌اثر است.
+   عمداً host را دوباره می‌خواند تا اگر زودتر از تعریفِ AOP_LOCAL_DEMO صدا زده
+   شد، به TDZ نخورد. */
+function qaHoldsAutoEnter() {
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+  return local && /(^|&)qaHold=/.test(location.hash.replace(/^#/, ""));
+}
 function armDoneAutoEnter() {
   clearTimeout(doneEnterTimer);
+  if (qaHoldsAutoEnter()) return;
   doneEnterTimer = setTimeout(() => { if (current === "done") doneEnter(); }, 5000);
 }
 function enterDoneScreen() {

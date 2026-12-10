@@ -155,6 +155,7 @@
       if (typeof refreshLegibleVars === "function") refreshLegibleVars();
       return;
     }
+    clearAccentVars();
     html.setAttribute("data-theme", theme.id);
     syncMetaColor(theme);
     if (typeof refreshLegibleVars === "function") refreshLegibleVars();
@@ -165,6 +166,19 @@
     s.setProperty("--accent", hex);
     s.setProperty("--accent-rgb", rgb);
     s.setProperty("--color-cyan", hex);
+  }
+
+  /* یک پیش‌تنظیم «مالکِ accent است» (بالا همین نوشته شده)، پس وقتی تم انتخاب
+     می‌شود باید ردّ inlineِ مسیرِ system پاک شود: پیش از این، --accentِ
+     #9FC6D8 روی <html> می‌ماند و — چون appearance.css دیگر !important ندارد —
+     روی accentِ خودِ پیش‌تنظیم غلبه می‌کرد. clearPaint() در
+     appearance-custom.js همین کار را برای پالت سفارشی می‌کند؛ این نسخهٔ
+     سه‌توکنیِ همان قاعده برای لایهٔ تم است. */
+  function clearAccentVars() {
+    var s = document.documentElement.style;
+    s.removeProperty("--accent");
+    s.removeProperty("--accent-rgb");
+    s.removeProperty("--color-cyan");
   }
   window.AopAppearanceApplyAccent = applyAccentVars;
 

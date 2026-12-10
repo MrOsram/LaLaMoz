@@ -228,7 +228,11 @@
       }
     }catch(_){} // Release checks must never interrupt the app.
     finally{checking=false;}
-    apply();
+    // اگر تب *همین حالا* که این fetch باز بود مخفی شد، همان درخواست باید
+    // تازه‌سازیِ بی‌صدا را انجام دهد: apply()ِ بدون force در صفحهٔ مخفی عمداً
+    // برمی‌گردد، پس pending در این نشست می‌ماند و پرش به دیدِ کاربر منتقل می‌شود
+    // (بازتولیدِ قطعی: scripts/test_hidden_update_race.mjs).
+    apply(document.hidden);
     // Keep the freshness bound even if focus checks shift phase.
     clearTimeout(nextCheck);
     if(!navigating&&!document.hidden){
@@ -245,6 +249,9 @@
     checking=true;
     try{await refresh();}catch(_){}
     finally{checking=false;}
+    // پاسخِ تازه را همان‌جا مصرف می‌کنیم: در حالت مخفی هیچ تایمرِ apply‌ی وجود
+    // ندارد (setInterval(apply,4000) خودش force ندارد و hidden را رد می‌کند).
+    apply(document.hidden);
   }
   // «مشغول» فقط تایپ نیست: لمس، اسکرول و کلید هم یعنی کاربر همین حالا کار می‌کند.
   ['pointerdown','keydown','wheel','scroll','touchstart'].forEach(function(name){
