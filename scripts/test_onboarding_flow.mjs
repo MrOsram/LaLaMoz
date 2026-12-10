@@ -128,11 +128,38 @@ async function waitForApp(page) {
 }
 async function finishVideo(page, { seekToEnd = false } = {}) {
   await waitScreen(page, 'done');
-  await page.waitForFunction(() => {
-    const video = document.querySelector('#onboardingVideo');
-    return video && video.videoWidth > 0 && video.readyState >= 2
-      && !video.paused && video.currentTime > 0.15 && Number.isFinite(video.duration);
-  }, null, { timeout: 15000 });
+  /* سقفِ ۱۵ ثانیه در CI کافی نبود (رانِ #252: `page.waitForFunction: Timeout 15000ms
+     exceeded` در همین سطر، درحالی‌که همان تست در سندباکس با همان فایلِ ۲٫۹MB ویدئو
+     سبز است). علتِ قطعی هنوز دستِ من نیست — لاگ CI قابل دانلود نیست — پس دو کار
+     می‌کنیم: (۱) سقف به ۴۵ ثانیه، که برای decode+play یک ویدئوی محلی روی رانِ
+     دو‌هسته‌ای واقع‌بینانه است؛ (۲) در صورت شکست، حالتِ واقعیِ عنصر را چاپ می‌کنیم
+     تا در annotationِ قدم («tail -n 25») خوانده شود: error کدک، readyState،
+     visibilityState، و خطاهای صفحه. ادعای جدیدی ساخته نمی‌شود؛ فقط عددِ سقف و
+     تشخیص. */
+  try {
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#onboardingVideo');
+      return video && video.videoWidth > 0 && video.readyState >= 2
+        && !video.paused && video.currentTime > 0.15 && Number.isFinite(video.duration);
+    }, null, { timeout: 45000 });
+  } catch (error) {
+    const diag = await page.evaluate(() => {
+      const v = document.querySelector('#onboardingVideo');
+      const src = (el) => (el ? new URL(el.src || el.currentSrc || location.href).pathname : null);
+      return {
+        activeScreen: document.querySelector('.screen.active')?.dataset.screen || null,
+        hasVideo: !!v, src: src(v), currentSrc: v?.currentSrc || null,
+        codecError: v?.error ? `${v.error.name}/code=${v.error.code}` : null,
+        networkState: v?.networkState, readyState: v?.readyState, videoWidth: v?.videoWidth,
+        paused: v?.paused, muted: v?.muted, currentTime: Math.round((v?.currentTime || 0) * 100) / 100,
+        duration: v?.duration ?? null, buffered: v ? v.buffered.length : 0,
+        visibility: document.visibilityState, hidden: document.hidden,
+        pageErrors: (window.__pageErrors || []).slice(0, 3),
+      };
+    }).catch((e) => ({ diagFailed: String(e).slice(0, 80) }));
+    console.error('onboarding video diagnostic:', JSON.stringify(diag), 'pageErrors=' + JSON.stringify(pageErrors.slice(0, 3)));
+    throw error;
+  }
 
   const playing = await page.evaluate(() => {
     const video = document.querySelector('#onboardingVideo');
