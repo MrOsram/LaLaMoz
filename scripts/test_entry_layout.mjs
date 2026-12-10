@@ -85,6 +85,7 @@ const horizontalOverflow = [];
 const goalStabilityFailures = [];
 const welcomeDialogFailures = [];
 const ruleChecks = [];
+const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
 const CONTROL_SELECTOR = 'button,a,input:not([type="hidden"]),textarea,select,[role="button"],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]:not([tabindex="-1"])';
@@ -470,6 +471,34 @@ try {
       await context.close();
     }
   }
+  /* هاک‌های تست همه bypassCSP: true دارند، پس هیچ‌کدام ثابت نمی‌کنند صفحه زیرِ
+     CSPِ خودش هم کار می‌کند. ویرایشِ هر <script> inline باید hashِ اعلام‌شده در
+     متای CSP را هم عوض کند؛ اگر نشود، در پروداکشن کلِ اسکریپتِ راه‌اندازی
+     مسدود می‌شود و صفحهٔ ورود می‌میرد، درحالی‌که همهٔ تست‌ها سبزند. این دودانه
+     همان را زنده می‌پاید (بدونِ bypass): نه نقضِ CSP، نه اسکریپتِ بی‌اجرا.
+     ثابتِ آن: با برگرداندنِ hashِ قدیمی، این assert قرمز می‌شود. */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const strict = { violations: [], consoleErrors: [] };
+    await ctx.addInitScript(() => {
+      window.__cspViolations = [];
+      window.addEventListener('securitypolicyviolation', (e) => window.__cspViolations.push(String(e.blockedURI || e.sample || e).slice(0, 90)));
+    });
+    const strictPage = await ctx.newPage();
+    strictPage.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) strict.consoleErrors.push(m.text().slice(0, 140)); });
+    await strictPage.goto(`${base}/aop-entry.html#step=done&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded' });
+    await strictPage.waitForTimeout(3000);
+    const strictRan = await strictPage.evaluate(() => ({
+      screens: document.querySelectorAll('.screen').length,
+      active: !!document.querySelector('.screen.active'),
+      violations: window.__cspViolations || [],
+    })).catch(() => ({ screens: 0, active: false, violations: ['evaluate-errored'] }));
+    cspStrictChecks.push(['اسکریپت inline زیرِ CSP اجرا شد', strictRan.active && strictRan.screens > 1]);
+    cspStrictChecks.push(['هیچ نقضِ CSP نبود', strictRan.violations.length === 0 && strict.consoleErrors.length === 0, [...strictRan.violations, ...strict.consoleErrors].slice(0, 2).join(' | ')]);
+    await strictPage.close();
+    await ctx.close();
+  }
+
   /* قانونِ done در برابرِ آزمونِ چیدمان: دو حالت، هر دو قطعی.
      ویدئو عمداً خراب سرو می‌شود تا همان شرطِ CI بازتولید شود (پخش نمی‌شود →
      تایمر ۵ ثانیه‌ای). با qaHold=1 ناوبری نباید بیفتد؛ بدونش باید بین ۴ تا
@@ -527,6 +556,8 @@ if (horizontalOverflow.length) failures.push(`${horizontalOverflow.length} case(
 // emitted as JSON so a failing viewport can be reproduced with LAYOUT_* filters.
 console.log(`entry layout: ${cases} screen/viewport cases; goal tap stability failures=${goalStabilityFailures.length}; welcome dialog failures=${welcomeDialogFailures.length}; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
 console.log(`computed CTA positions: ${JSON.stringify(ctaPositions)}`);
+for (const [what, ok, extra] of cspStrictChecks) if (!ok) failures.push(`CSP (no bypass): ${what}${extra ? ` (${extra})` : ''}`);
+console.log(`CSP (no bypass): ${cspStrictChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
 for (const [what, ok, extra] of ruleChecks) if (!ok) failures.push(`done-screen rule: ${what}${extra ? ` (${extra})` : ''}`);
 console.log(`done-screen rule: ${ruleChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
 if (failures.length || goalStabilityFailures.length || welcomeDialogFailures.length || pageErrors.length) {
