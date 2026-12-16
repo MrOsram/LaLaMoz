@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-HRq18763u3CYm6U59oXkdLeA7vg1O6DqpWCm6H/yGN0=' 'sha256-RarSv52/cd2gdi9mClF8sO1VLe+AiZlQ96THYSrz9CY=' 'sha256-9H+iTtWdhey00WtNd42Qmv/ElXUSQhRv+Xr+9DrYxPo=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-4DhIvZV0A9pwF0anwUK87O89SXO2tV0n0VlI5fUVzdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-co+4Ntj8m9pBswuFU3qm5HqyhYVa4EhCRow1M9g47CQ=' 'sha256-52HG/kRNAU2gaCV2HXsaH1rC5PoX5RLXeKuzWIoevvQ=' 'sha256-H2JWdnvleDz6JCWe1W+UC177zjzW8ncqvdVaQc/6kEM=' 'sha256-fBQgMp59b/kaJS3Vlf05JXroRb4BACBBttiatSKAXDc=' 'sha256-5arKcX/uZEP8l/N6rw6ZRWTtqldFXsOBAqJ+fTVh3Fc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -486,6 +486,74 @@
   .scale-shadow{width:170px;height:14px;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);margin-top:6px;border-radius:50%}
   .avatar{border-radius:50%;object-fit:cover;object-position:50% 10%;border:1px solid rgba(var(--accent-rgb),.6);background:var(--panel2)}
 
+
+  /* ---------- Optional onboarding mini-games ---------- */
+  .mini-game{--mg-gold:#edc37f;--mg-gold-rgb:237,195,127;position:relative;isolation:isolate;justify-content:flex-start;gap:clamp(10px,2dvh,18px);
+    overflow-x:hidden;overflow-y:auto;padding:clamp(12px,2.5dvh,22px) 0 0;}
+  .mini-game::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-minigame-ruins.webp") center 48%/cover no-repeat;}
+  .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
+  .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
+  .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
+  .mg-kicker{width:max-content;max-width:100%;margin:0 auto 3px;padding:4px 11px;border:1px solid rgba(var(--mg-gold-rgb),.36);border-radius:999px;
+    color:var(--mg-gold);background:rgba(12,17,25,.62);font-size:.73rem;font-weight:800;letter-spacing:.02em}
+  .mg-instruction{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:12px;
+    background:rgba(8,13,22,.76);color:#f5ead8;font-size:.86rem;text-align:center}
+  .mg-instruction span:first-child{color:var(--mg-gold);font-size:1.1rem}
+  .math-clock{display:grid;grid-template-columns:auto auto minmax(56px,1fr);align-items:center;gap:9px;min-height:38px;padding:7px 11px;border:1px solid rgba(237,195,127,.27);border-radius:11px;background:rgba(6,10,17,.68);color:#f7e8cb;font-size:.8rem;font-variant-numeric:tabular-nums}
+  .math-clock-icon{font-size:1.12rem;color:var(--mg-gold)}
+  .math-clock-track{height:7px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.12)}
+  .math-clock-track i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f0c47c,#fff0c8);transform-origin:right center;transition:transform .25s linear}
+  .math-question{display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,24px);padding:clamp(12px,2.2dvh,20px);border:1px solid rgba(var(--mg-gold-rgb),.48);border-radius:14px;
+    background:linear-gradient(135deg,rgba(8,13,22,.88),rgba(23,24,31,.82));box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);color:#fff1dd;
+    font-family:var(--font-tech);font-size:clamp(2.2rem,12vw,3.6rem);font-weight:800;direction:ltr}
+  .math-question b{color:var(--mg-gold);font-size:.7em}.math-question strong{color:var(--mg-gold)}
+  .math-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:ltr}
+  .math-answer{min-height:60px;border:1px solid rgba(var(--mg-gold-rgb),.52);border-radius:12px;background:rgba(7,12,21,.83);color:#fff2dd;font-family:var(--font-persian);font-size:1.55rem;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+  .math-answer:hover,.math-answer:focus-visible{border-color:#ffe1a8;background:rgba(160,112,44,.24);outline:2px solid rgba(var(--mg-gold-rgb),.7);outline-offset:2px}
+  .math-answer:active{transform:scale(.97)}.math-answer[aria-pressed="true"]{border-color:#f8d99b;background:rgba(214,166,87,.27)}
+  .math-answer.is-correct{border-color:#6ae0a3;background:rgba(43,160,100,.26)}.math-answer.is-wrong{border-color:#ff7682;background:rgba(194,61,82,.22)}
+  .mg-status{min-height:24px;margin:0;text-align:center;color:#e8dfd0;font-size:.83rem;line-height:1.7}
+  .mg-status.is-good{color:#9be6bd}.mg-status.is-bad{color:#ff9ca5}
+  .mg-footnote{display:flex;align-items:center;justify-content:center;gap:9px;color:rgba(235,238,244,.72);font-size:.75rem}
+  .mg-footnote b{color:var(--mg-gold);font-family:var(--font-tech);font-size:1rem}
+  .mini-game .cta-area{margin-top:auto}
+  .mini-game .cta-area .btn{border-color:rgba(var(--mg-gold-rgb),.45);background:linear-gradient(135deg,#9d713d,#dfb979 60%,#a47841);color:#10131a}
+  .mini-game .cta-area .btn:disabled{opacity:.5;filter:saturate(.45)}
+  .memory-panel{display:grid;justify-items:center;gap:12px;width:min(100%,420px);margin:auto auto 4px;padding:clamp(14px,3vw,22px);border:1px solid rgba(var(--mg-gold-rgb),.37);border-radius:16px;
+    background:rgba(7,11,19,.79);box-shadow:0 18px 45px rgba(0,0,0,.24)}
+  .memory-meta{display:flex;align-items:center;justify-content:space-between;width:100%;color:rgba(235,238,244,.74);font-size:.82rem}.memory-meta b{color:var(--mg-gold);font-family:var(--font-tech);font-size:1rem}
+  .memory-board{display:grid;grid-template-columns:repeat(2,clamp(94px,28vw,136px));gap:12px;direction:ltr}
+  .memory-pad{width:clamp(94px,28vw,136px);height:clamp(94px,28vw,136px);min-height:0;border:2px solid rgba(255,255,255,.32);border-radius:50%;opacity:.76;cursor:pointer;transition:filter .13s,transform .13s,opacity .13s,box-shadow .13s}
+  .memory-pad:disabled{cursor:default}.memory-pad:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .pad-blue{background:radial-gradient(circle at 35% 30%,#74d5ff,#167de0 65%,#073c82);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(34,143,255,.32)}
+  .pad-gold{background:radial-gradient(circle at 35% 30%,#ffe8a3,#efa82b 65%,#9a5d09);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(247,177,54,.3)}
+  .pad-red{background:radial-gradient(circle at 35% 30%,#ff9aa8,#d73354 65%,#76162c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(239,55,92,.3)}
+  .pad-green{background:radial-gradient(circle at 35% 30%,#9dffc2,#32b66f 65%,#0d663c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(52,194,112,.3)}
+  .memory-pad.active,.memory-pad.is-lit{opacity:1;filter:brightness(1.65);transform:scale(1.035);box-shadow:0 0 30px rgba(255,240,206,.48),inset 0 0 28px rgba(255,255,255,.4)}
+  .mg-start{min-height:46px;padding:8px 20px;border:1px solid rgba(var(--mg-gold-rgb),.52);border-radius:999px;background:rgba(167,118,52,.16);color:#ffe4b4;font:inherit;font-weight:800;cursor:pointer}
+  .mg-start:hover,.mg-start:focus-visible{outline:2px solid var(--mg-gold);outline-offset:2px;background:rgba(167,118,52,.29)}.mg-start[hidden]{display:none}
+  .reaction-stats{display:flex;justify-content:center;gap:12px}
+  .reaction-stats>div{display:grid;gap:3px;min-width:112px;padding:9px 12px;text-align:center;border:1px solid rgba(var(--mg-gold-rgb),.28);border-radius:11px;background:rgba(7,11,19,.74)}
+  .reaction-stats span{color:rgba(235,238,244,.7);font-size:.72rem}.reaction-stats b{color:#fff1d9;font-family:var(--font-tech);font-size:1.05rem}
+  .reaction-arena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 220px;min-height:210px;max-height:38dvh;width:100%;overflow:hidden;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:18px;
+    background:radial-gradient(ellipse at 50% 55%,rgba(232,176,87,.14),transparent 58%),rgba(5,10,17,.4)}
+  .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.035),0 0 50px rgba(221,166,85,.11);pointer-events:none}
+  .fruit-target{position:relative;z-index:2;display:grid;place-items:center;width:min(54vw,210px);height:min(54vw,210px);padding:0;border:0;background:transparent;cursor:pointer;animation:fruitRise .32s cubic-bezier(.16,.8,.32,1.3) both}
+  .fruit-target[hidden]{display:none}.fruit-target img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.4))}
+  .fruit-target.sliced{animation:fruitSlice .36s ease-in forwards}.reaction-prompt{position:absolute;inset-block-start:12px;left:50%;transform:translateX(-50%);z-index:1;width:max-content;max-width:82%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
+  .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:3}
+  @keyframes fruitRise{from{opacity:0;transform:translateY(28px) rotate(-14deg) scale(.6)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+  @keyframes fruitSlice{to{opacity:0;transform:translateY(-28px) rotate(22deg) scale(.88)}}
+  .focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:center}
+  .focus-chip{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:72px;padding:10px;border:1px solid rgba(237,195,127,.28);border-radius:13px;background:rgba(7,11,19,.76);color:#fff2df;text-align:start;white-space:normal}
+  .focus-chip.selected{border-color:var(--mg-gold);background:rgba(167,118,52,.24);box-shadow:0 0 0 1px rgba(var(--mg-gold-rgb),.2)}
+  .focus-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid rgba(var(--mg-gold-rgb),.31);border-radius:11px;background:rgba(255,255,255,.04);font-size:1.15rem}
+  .focus-chip>span:last-child{display:grid;gap:3px;min-width:0}.focus-chip b{font-size:.78rem;line-height:1.4}.focus-chip small{color:rgba(235,238,244,.64);font-size:.65rem;line-height:1.45}
+  .focus-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  @media(max-width:360px){.mini-game{gap:8px}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.73rem}.focus-chip small{font-size:.6rem}}
+  @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mg-head .q-sub{display:none}.memory-board{grid-template-columns:repeat(2,clamp(72px,20vh,100px));gap:8px}.memory-pad{width:clamp(72px,20vh,100px);height:clamp(72px,20vh,100px)}.reaction-arena{min-height:150px}.math-question{padding:8px}.focus-chip{min-height:58px}}
+
   /* ---------- Age wheel ---------- */
   .wheel-wrap{position:relative;max-width:300px;margin:8px auto 0;width:100%}
   .wheel{height:clamp(190px,34dvh,280px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;z-index:2;overscroll-behavior:contain;
@@ -924,7 +992,7 @@ const STATE_KEY = "aop.state.v1";        /* کلید state اپ اصلی؛ با�
 const APPEARANCE_URL = "./aop-appearance.html";
 const APPEARANCE_ONBOARD_KEY = "aop.appearance.onboarded.v1";
 const KEY = "aop_onboarding_v1";
-const DEFAULTS = { gender: "", age: null, height: null, weight: null, weightEdited: false, ageTouched: false, heightTouched: false, weightTouched: false, activity: "", diet: "", restrictions: [], goal: "", targetWeight: null, pace: "", work: "", moneyFocus: [], learnAreas: [], learnTime: "", sleep: 7.5, water: 8, restSet: false, chrono: "", habits: [], socialStyle: "", socialFocus: [], firstName: "", lastName: "", email: "", phone: "", verified: false, optionalStarted: false, step: "welcome" };
+const DEFAULTS = { gender: "", age: null, height: null, weight: null, weightEdited: false, ageTouched: false, heightTouched: false, weightTouched: false, activity: "", diet: "", restrictions: [], goal: "", targetWeight: null, pace: "", work: "", moneyFocus: [], learnAreas: [], learnTime: "", sleep: 7.5, water: 8, restSet: false, chrono: "", habits: [], socialStyle: "", socialFocus: [], firstName: "", lastName: "", email: "", phone: "", verified: false, optionalStarted: false, gamesStarted: false, focusAreas: [], miniGameResults: {}, step: "welcome" };
 let S = { ...DEFAULTS };
 try { const raw = localStorage.getItem(KEY); if (raw) S = { ...DEFAULTS, ...JSON.parse(raw) }; } catch (e) {}
 /* پس از sync موفق، آنبوردینگ دیگر چیزی در کلید خودش ذخیره نمی‌کند تا دادهٔ
@@ -1148,16 +1216,103 @@ screensEl.innerHTML = `
     <span class="choice-mark" aria-hidden="true">${I.spark}</span>
     <p class="choice-eyebrow">بخش اصلی کامل شد</p>
     <h1 class="q-title" id="optionalGateTitle">دوست داری ادامه بدی؟</h1>
-    <p class="q-sub">اطلاعات اختیاری کمک می‌کنه پیشنهادها دقیق‌تر بشن؛ یا می‌تونی همین حالا برای ساخت حساب اقدام کنی.</p>
+    <p class="q-sub">می‌تونی یک بازی کوتاه انجام بدی، چند پیشنهاد شخصی بگیری یا مستقیم حساب بسازی.</p>
     <div class="choice-summary" role="group" aria-label="انتخاب مسیر">
-      <div><b>ادامهٔ شخصی‌سازی</b><span>چند سؤال کوتاه و قابل رد کردن</span></div>
-      <div><b>رفتن به ساخت حساب</b><span>بدون پاسخ به سؤال‌های اختیاری</span></div>
+      <div><b>بازی‌های کوتاه</b><span>ریاضی، حافظه و سرعت واکنش</span></div>
+      <div><b>شخصی‌سازی</b><span>چند سؤال اختیاری و قابل رد کردن</span></div>
+      <div><b>ساخت حساب</b><span>ادامه بدون سؤال‌های اختیاری</span></div>
     </div>
   </div>
   <div class="cta-area choice-actions">
-    <button class="btn btn-primary" id="btnContinueOptional" type="button">ادامهٔ اختیاری‌ها <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnContinueOptional" type="button">ادامهٔ شخصی‌سازی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost" id="btnTryMiniGames" type="button">بازی‌های کوتاه</button>
     <button class="btn btn-ghost" id="btnCreateAccountNow" type="button">رفتن به ساخت حساب</button>
   </div>
+</section>
+
+
+<!-- بازی‌های کوتاهِ اختیاری؛ پس از تکمیل پرسش‌های اصلی -->
+<section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
+  <div class="mg-head">
+    <span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span>
+    <h1 class="q-title" id="gameMathTitle">یک سؤال کوتاه حل کن</h1>
+    <p class="q-sub">بدون عجله؛ فقط برای گرم‌شدن ذهن.</p>
+  </div>
+  <div class="mg-instruction"><span aria-hidden="true">✦</span><span>جواب درست رو از بین گزینه‌ها پیدا کن.</span></div>
+  <div class="math-clock" aria-label="زمان باقی‌مانده">
+    <span class="math-clock-icon" aria-hidden="true">⌛</span>
+    <span id="mathTime">۲۸ ثانیه</span>
+    <span class="math-clock-track"><i id="mathTimeBar"></i></span>
+  </div>
+  <div class="math-question" dir="ltr" aria-label="هفت ضربدر شش، چند می‌شود؟"><span>۷ × ۶</span><b>=</b><strong>؟</strong></div>
+  <div class="math-answers" id="mathAnswers" role="group" aria-label="گزینه‌های پاسخ">
+    <button type="button" class="math-answer" data-answer="42">۴۲</button>
+    <button type="button" class="math-answer" data-answer="36">۳۶</button>
+    <button type="button" class="math-answer" data-answer="48">۴۸</button>
+    <button type="button" class="math-answer" data-answer="40">۴۰</button>
+  </div>
+  <p class="mg-status" id="mathStatus" role="status" aria-live="polite">یک گزینه رو انتخاب کن.</p>
+  <div class="mg-footnote"><span>امتیاز</span><b id="mathScore">۰</b><span>·</span><span>پاسخ سریع‌تر، امتیاز بیشتر</span></div>
+  <div class="cta-area"><button class="btn btn-primary" id="nextMath" type="button" disabled>ادامه</button></div>
+</section>
+
+<section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
+  <div class="mg-head">
+    <span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span>
+    <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها یادت می‌مونه؟</h1>
+    <p class="q-sub">به ترتیب، روی همین رنگ‌ها کلیک کن.</p>
+  </div>
+  <div class="memory-panel">
+    <div class="memory-meta"><span>مرحله</span><b id="memoryRound" dir="ltr">۰ / ۳</b></div>
+    <div class="memory-board" id="memoryBoard" role="group" aria-label="دکمه‌های رنگی حافظه">
+      <button class="memory-pad pad-blue" type="button" data-pad="0" aria-label="آبی" disabled></button>
+      <button class="memory-pad pad-gold" type="button" data-pad="1" aria-label="زرد" disabled></button>
+      <button class="memory-pad pad-red" type="button" data-pad="2" aria-label="قرمز" disabled></button>
+      <button class="memory-pad pad-green" type="button" data-pad="3" aria-label="سبز" disabled></button>
+    </div>
+    <p class="mg-status" id="memoryStatus" role="status" aria-live="polite">برای شروع آماده‌ای؟</p>
+    <button class="mg-start" id="memoryStart" type="button">شروع بازی</button>
+  </div>
+  <p class="mg-footnote">هر دور فقط یک رنگ به دنباله اضافه می‌شه.</p>
+  <div class="cta-area"><button class="btn btn-primary" id="nextMemory" type="button" disabled>ادامه</button></div>
+</section>
+
+<section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
+  <div class="mg-head">
+    <span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span>
+    <h1 class="q-title" id="gameReactionTitle">آماده‌ای؟ میوه رو نصف کن!</h1>
+    <p class="q-sub">هر وقت هندونه ظاهر شد لمسش کن؛ سه بار فرصت داری.</p>
+  </div>
+  <div class="reaction-stats" aria-live="polite">
+    <div><span>تلاش</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
+    <div><span>بهترین زمان</span><b id="reactionBest">—</b></div>
+  </div>
+  <div class="reaction-arena" id="reactionArena">
+    <div class="reaction-halo" aria-hidden="true"></div>
+    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانه را نصف کن" hidden disabled>
+      <img src="./assets/images/onboarding-minigame-watermelon.webp" alt="هندوانهٔ قاچ‌خورده" width="859" height="1022" decoding="async">
+    </button>
+    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع، دکمه رو بزن.</p>
+    <button class="mg-start" id="reactionStart" type="button">شروع آزمون</button>
+  </div>
+  <div class="cta-area"><button class="btn btn-primary" id="nextReaction" type="button" disabled>دیدن حوزه‌های مورد علاقه</button></div>
+</section>
+
+<section class="screen mini-game" data-screen="game-focus" aria-labelledby="gameFocusTitle">
+  <div class="mg-head">
+    <span class="mg-kicker">یک قدم آخر · پیشنهادهای شخصی</span>
+    <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
+    <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
+  </div>
+  <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
+    <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true">🧠</span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true">💪</span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true">💼</span><span><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true">🤝</span><span><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true">📅</span><span><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true">🌙</span><span><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span></button>
+  </div>
+  <div class="cta-area"><button class="btn btn-primary" id="nextFocus" type="button">ادامهٔ تنظیمات</button></div>
 </section>
 
 <!-- ۶. سبک غذایی -->
@@ -1434,12 +1589,14 @@ window.scr = scr;
 const topbar = $("#topbar"), btnBack = $("#btnBack"), btnSkip = $("#btnSkip");
 
 const OPTIONAL_STEPS = ["diet", "work", "mind", "rest", "habits", "social", "name"];
+const MINI_GAME_STEPS = ["game-math", "game-memory", "game-reaction", "game-focus"];
 /* سوالات ۱ تا۶ اجباری‌اند (جنسیت، سن، قد، وزن، تحرک، هدف)؛ ازسوال۷ به بعد
    (سرعت و هدف وزنِ اهداف وزنی + دم اختیاری) اختیاری و قابل رد شدن‌اند. */
 const REQUIRED_QUESTIONS = ["gender", "age", "height", "weight", "activity", "goal"];
 function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
   if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
+  if (S.gamesStarted) steps.push(...MINI_GAME_STEPS);
   if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
   else steps.push("name");
   return steps;
@@ -1496,16 +1653,22 @@ function paintProgress(name) {
 const NOBAR = ["welcome", "gender", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
-const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
+const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, "game-math": 1, "game-memory": 1, "game-reaction": 1, "game-focus": 1 };
 let current = null, trail = [];
 const enterHooks = {};
+window.enterHooks = enterHooks;
+let activeScreenCleanup = null;
+window.setEntryScreenCleanup = (cleanup) => { activeScreenCleanup = typeof cleanup === "function" ? cleanup : null; };
 
 function go(name, opts = {}) {
   const { push = true } = opts;
   if (current === name) return;
   if (push && current && !["welcome", "done"].includes(current)) trail.push(current);
-  if (current) { const prev = scr(current); prev.classList.remove("active", "is-settled"); }
-  current = name; S.step = name; save();
+  if (current) {
+    if (activeScreenCleanup) { activeScreenCleanup(); activeScreenCleanup = null; }
+    const prev = scr(current); prev.classList.remove("active", "is-settled");
+  }
+  current = name; window.currentEntryStep = name; S.step = name; save();
   const el = scr(name);
   el.classList.remove("is-settled");
   el.classList.add("active");
@@ -2159,17 +2322,30 @@ $$("#goalList .goal-card").forEach((c) => {
 function openOptionalGate() {
   go("optional-gate");
 }
-function beginOptionalSetup() {
-  S.optionalStarted = true;
-  save();
+function continueOptionalDetails() {
   if (WEIGHT_NEUTRAL(S.goal)) go("diet");
   else if (!S.pace) go("pace");
   else if (!S.targetWeight) go("target");
   else go("diet");
 }
+function beginOptionalSetup() {
+  S.optionalStarted = true;
+  S.gamesStarted = false;
+  save();
+  continueOptionalDetails();
+}
+function beginMiniGames() {
+  S.optionalStarted = true;
+  S.gamesStarted = true;
+  S.miniGameResults = S.miniGameResults && typeof S.miniGameResults === "object" ? S.miniGameResults : {};
+  save();
+  go("game-math");
+}
 $("#btnContinueOptional").addEventListener("click", beginOptionalSetup);
+$("#btnTryMiniGames").addEventListener("click", beginMiniGames);
 $("#btnCreateAccountNow").addEventListener("click", () => {
   S.optionalStarted = false;
+  S.gamesStarted = false;
   save();
   go("name");
 });
@@ -2178,6 +2354,268 @@ $("#nextGoal").addEventListener("click", () => {
   if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; }
   openOptionalGate();
 });
+
+/* --- optional math, Simon-style visual memory, reaction and focus screens --- */
+const gameTimeouts = new Set();
+let gameInterval = 0;
+function gameTimeout(callback, ms) {
+  const id = window.setTimeout(() => { gameTimeouts.delete(id); callback(); }, ms);
+  gameTimeouts.add(id);
+  return id;
+}
+function stopMiniGameTasks() {
+  gameTimeouts.forEach((id) => window.clearTimeout(id));
+  gameTimeouts.clear();
+  if (gameInterval) window.clearInterval(gameInterval);
+  gameInterval = 0;
+}
+function setMiniGameResult(key, value) {
+  if (!S.miniGameResults || typeof S.miniGameResults !== "object") S.miniGameResults = {};
+  S.miniGameResults[key] = value;
+  save();
+}
+function setMiniStatus(element, message, kind = "") {
+  element.textContent = message;
+  element.classList.toggle("is-good", kind === "good");
+  element.classList.toggle("is-bad", kind === "bad");
+}
+
+let mathFinished = false, mathRemaining = 28, mathStartedAt = 0;
+const mathAnswers = $$("#mathAnswers .math-answer");
+function finishMathQuestion(score, message) {
+  if (mathFinished) return;
+  mathFinished = true;
+  stopMiniGameTasks();
+  setMiniGameResult("math", { answer: 42, points: score, seconds: Math.max(0, Math.round((performance.now() - mathStartedAt) / 1000)) });
+  $("#mathScore").textContent = fa(score);
+  mathAnswers.forEach((button) => { button.disabled = true; });
+  $("#nextMath").disabled = false;
+  setMiniStatus($("#mathStatus"), message, score ? "good" : "bad");
+}
+window.enterHooks["game-math"] = () => {
+  stopMiniGameTasks();
+  mathFinished = false;
+  mathRemaining = 28;
+  mathStartedAt = performance.now();
+  $("#nextMath").disabled = true;
+  $("#mathScore").textContent = fa(0);
+  $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
+  $("#mathTimeBar").style.transform = "scaleX(1)";
+  setMiniStatus($("#mathStatus"), "یک گزینه رو انتخاب کن.");
+  mathAnswers.forEach((button) => { button.disabled = false; button.classList.remove("is-correct", "is-wrong"); button.setAttribute("aria-pressed", "false"); });
+  gameInterval = window.setInterval(() => {
+    mathRemaining = Math.max(0, 28 - Math.floor((performance.now() - mathStartedAt) / 1000));
+    $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
+    $("#mathTimeBar").style.transform = `scaleX(${mathRemaining / 28})`;
+    if (!mathRemaining) finishMathQuestion(0, "زمان تموم شد؛ می‌تونی ادامه بدی.");
+  }, 200);
+  window.setEntryScreenCleanup(stopMiniGameTasks);
+};
+mathAnswers.forEach((button) => button.addEventListener("click", () => {
+  if (mathFinished) return;
+  const correct = Number(button.dataset.answer) === 42;
+  button.setAttribute("aria-pressed", "true");
+  button.classList.add(correct ? "is-correct" : "is-wrong");
+  if (correct) {
+    mathAnswers.forEach((option) => { option.disabled = true; });
+    const score = Math.max(1, Math.ceil(mathRemaining / 4));
+    finishMathQuestion(score, "آفرین، جواب درست بود!");
+  } else {
+    setMiniStatus($("#mathStatus"), "این یکی نه؛ یک بار دیگه امتحان کن.", "bad");
+    gameTimeout(() => { button.classList.remove("is-wrong"); button.setAttribute("aria-pressed", "false"); setMiniStatus($("#mathStatus"), "هنوز وقت داری."); }, 700);
+  }
+}));
+$("#nextMath").addEventListener("click", () => { if (!$("#nextMath").disabled) go("game-memory"); });
+
+let memorySequence = [], memoryRound = 0, memoryInput = 0, memoryShowing = false, memoryDone = false;
+const memoryPads = $$("#memoryBoard .memory-pad");
+function setMemoryPadsEnabled(enabled) { memoryPads.forEach((pad) => { pad.disabled = !enabled; }); }
+function playMemorySequence() {
+  memoryShowing = true;
+  setMemoryPadsEnabled(false);
+  setMiniStatus($("#memoryStatus"), "ترتیب رو خوب نگاه کن…");
+  let index = 0;
+  const flashNext = () => {
+    if (window.currentEntryStep !== "game-memory") return;
+    if (index >= memorySequence.length) {
+      memoryShowing = false;
+      memoryInput = 0;
+      setMemoryPadsEnabled(true);
+      setMiniStatus($("#memoryStatus"), "حالا نوبت توئه؛ همون ترتیب رو تکرار کن.");
+      return;
+    }
+    const pad = memoryPads[memorySequence[index]];
+    pad.classList.add("active");
+    gameTimeout(() => {
+      pad.classList.remove("active");
+      index += 1;
+      gameTimeout(flashNext, 170);
+    }, 430);
+  };
+  gameTimeout(flashNext, 420);
+}
+function startMemoryGame() {
+  stopMiniGameTasks();
+  memorySequence = [Math.floor(Math.random() * 4)];
+  memoryRound = 1;
+  memoryInput = 0;
+  memoryShowing = false;
+  memoryDone = false;
+  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  $("#memoryStart").hidden = true;
+  $("#nextMemory").disabled = true;
+  playMemorySequence();
+}
+window.enterHooks["game-memory"] = () => {
+  stopMiniGameTasks();
+  memorySequence = [];
+  memoryRound = 0;
+  memoryInput = 0;
+  memoryShowing = false;
+  memoryDone = false;
+  memoryPads.forEach((pad) => pad.classList.remove("active"));
+  setMemoryPadsEnabled(false);
+  $("#memoryRound").textContent = `${fa(0)} / ${fa(3)}`;
+  $("#memoryStart").hidden = false;
+  $("#memoryStart").disabled = false;
+  $("#nextMemory").disabled = true;
+  setMiniStatus($("#memoryStatus"), "برای شروع آماده‌ای؟");
+  window.setEntryScreenCleanup(stopMiniGameTasks);
+};
+$("#memoryStart").addEventListener("click", startMemoryGame);
+memoryPads.forEach((pad) => pad.addEventListener("click", () => {
+  if (memoryShowing || memoryDone || !memorySequence.length) return;
+  const selected = Number(pad.dataset.pad);
+  if (selected !== memorySequence[memoryInput]) {
+    memoryInput = 0;
+    setMemoryPadsEnabled(false);
+    setMiniStatus($("#memoryStatus"), "نزدیک بود؛ دوباره ترتیب رو ببین.", "bad");
+    gameTimeout(playMemorySequence, 650);
+    return;
+  }
+  pad.classList.add("is-lit");
+  gameTimeout(() => pad.classList.remove("is-lit"), 180);
+  memoryInput += 1;
+  if (memoryInput !== memorySequence.length) return;
+  setMemoryPadsEnabled(false);
+  if (memoryRound >= 3) {
+    memoryDone = true;
+    setMemoryPadsEnabled(false);
+    $("#nextMemory").disabled = false;
+    setMiniGameResult("memory", { rounds: 3 });
+    setMiniStatus($("#memoryStatus"), "عالی بود! هر سه مرحله رو گذروندی.", "good");
+    return;
+  }
+  memoryRound += 1;
+  memorySequence.push(Math.floor(Math.random() * 4));
+  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  gameTimeout(playMemorySequence, 520);
+}));
+$("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disabled) go("game-reaction"); });
+
+let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionStartedAt = 0;
+const reactionTarget = $("#reactionTarget");
+function updateReactionStats() {
+  $("#reactionRound").textContent = `${fa(reactionAttempt)} / ${fa(3)}`;
+  const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
+  $("#reactionBest").textContent = best == null ? "—" : `${fa(best)} میلی‌ثانیه`;
+}
+function armReactionTrial() {
+  if (window.currentEntryStep !== "game-reaction") return;
+  reactionAttempt = Math.min(3, reactionTimes.length + 1);
+  updateReactionStats();
+  reactionPhase = "waiting";
+  reactionTarget.hidden = true;
+  reactionTarget.disabled = true;
+  reactionTarget.classList.remove("sliced");
+  setMiniStatus($("#reactionPrompt"), "منتظر بمون… هنوز نه!");
+  const wait = 850 + Math.floor(Math.random() * 1050);
+  gameTimeout(() => {
+    if (window.currentEntryStep !== "game-reaction" || reactionPhase !== "waiting") return;
+    reactionPhase = "ready";
+    reactionStartedAt = performance.now();
+    reactionTarget.hidden = false;
+    reactionTarget.disabled = false;
+    setMiniStatus($("#reactionPrompt"), "الان! هندونه رو لمس کن.");
+  }, wait);
+}
+function finishReactionGame() {
+  reactionPhase = "done";
+  const best = Math.min(...reactionTimes);
+  const average = Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length);
+  setMiniGameResult("reaction", { attempts: reactionTimes.length, bestMs: best, averageMs: average });
+  $("#nextReaction").disabled = false;
+  reactionTarget.hidden = true;
+  setMiniStatus($("#reactionPrompt"), `ثبت شد! بهترین زمانت ${fa(best)} میلی‌ثانیه بود.`, "good");
+}
+function startReactionGame() {
+  stopMiniGameTasks();
+  reactionPhase = "idle";
+  reactionAttempt = 0;
+  reactionTimes = [];
+  reactionStartedAt = 0;
+  updateReactionStats();
+  $("#nextReaction").disabled = true;
+  $("#reactionStart").hidden = true;
+  setMiniStatus($("#reactionPrompt"), "آماده باش…");
+  gameTimeout(armReactionTrial, 350);
+}
+window.enterHooks["game-reaction"] = () => {
+  stopMiniGameTasks();
+  reactionPhase = "idle";
+  reactionAttempt = 0;
+  reactionTimes = [];
+  reactionTarget.hidden = true;
+  reactionTarget.disabled = true;
+  reactionTarget.classList.remove("sliced");
+  $("#reactionStart").hidden = false;
+  $("#reactionStart").disabled = false;
+  $("#nextReaction").disabled = true;
+  updateReactionStats();
+  setMiniStatus($("#reactionPrompt"), "برای شروع، دکمه رو بزن.");
+  window.setEntryScreenCleanup(stopMiniGameTasks);
+};
+$("#reactionStart").addEventListener("click", startReactionGame);
+reactionTarget.addEventListener("click", () => {
+  if (reactionPhase === "waiting") {
+    stopMiniGameTasks();
+    reactionPhase = "false-start";
+    reactionTarget.hidden = true;
+    setMiniStatus($("#reactionPrompt"), "زود زدی! این بار منتظر علامت بمون.", "bad");
+    gameTimeout(armReactionTrial, 700);
+    return;
+  }
+  if (reactionPhase !== "ready") return;
+  reactionPhase = "sliced";
+  reactionTarget.disabled = true;
+  reactionTarget.classList.add("sliced");
+  reactionTimes.push(Math.max(1, Math.round(performance.now() - reactionStartedAt)));
+  updateReactionStats();
+  if (reactionTimes.length >= 3) {
+    gameTimeout(finishReactionGame, 360);
+  } else {
+    setMiniStatus($("#reactionPrompt"), "خوبه! یک بار دیگه…", "good");
+    gameTimeout(armReactionTrial, 620);
+  }
+});
+$("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
+
+$$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click", () => {
+  chip.classList.toggle("selected");
+  S.focusAreas = $$("#gameFocusGrid .focus-chip.selected").map((selected) => selected.dataset.focus);
+  save();
+}));
+$("#nextFocus").addEventListener("click", () => {
+  S.focusAreas = $$("#gameFocusGrid .focus-chip.selected").map((chip) => chip.dataset.focus);
+  save();
+  continueOptionalDetails();
+});
+function skipMiniGame(step) {
+  const index = MINI_GAME_STEPS.indexOf(step);
+  if (step === "game-focus") { continueOptionalDetails(); return; }
+  const next = MINI_GAME_STEPS[index + 1];
+  if (next) go(next);
+}
 
 /* --- pace --- */
 function buildPace() {
@@ -2253,6 +2691,7 @@ btnSkip.addEventListener("click", () => {
   if (current === "diet") {
     /* «رد کردن» مراحل اختیاری نباید صفحهٔ حساب (الزامی) را دور بزند. */
     S.optionalStarted = false;
+    S.gamesStarted = false;
     save();
     if (accountReady()) go("done");
     else go("name");
@@ -2263,7 +2702,8 @@ btnSkip.addEventListener("click", () => {
   } else if (current === "target") {
     if (S.optionalStarted) go("diet");
     else openOptionalGate();
-  } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
+  } else if (MINI_GAME_STEPS.includes(current)) skipMiniGame(current);
+  else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
 /* =============== Calculation =============== */
@@ -2411,7 +2851,7 @@ function syncToApp(R) {
     const workT = pick(WORKS, S.work), chronoT = pick(CHRONO, S.chrono), socT = pick(SOC_STYLES, S.socialStyle), ltT = pick(LEARN_TIMES, S.learnTime);
     const money = labs(MONEY, S.moneyFocus), learn = labs(LEARN, S.learnAreas), habits = labs(HABITS, S.habits), socF = labs(SOC_FOCUS, S.socialFocus);
     const uniq = (a, b, n) => Array.from(new Set([...(Array.isArray(a) ? a : []), ...b])).slice(0, n);
-    const TAGS = ["مالی:", "یادگیری:", "عادت‌ها:", "روابط:"];
+    const TAGS = ["مالی:", "یادگیری:", "عادت‌ها:", "روابط:", "حوزه‌های مورد علاقه:"];
     const keepOld = (arr) => (Array.isArray(arr) ? arr : []).filter((x) => !TAGS.some((t) => String(x).startsWith(t)));
 
     const goals = [], prefs = [], lifeGoals = [];
@@ -2420,6 +2860,9 @@ function syncToApp(R) {
     if (learn.length) lifeGoals.push(`یادگیری: ${learn.join("، ")}${ltT ? ` (روزانه ${ltT})` : ""}`);
     if (habits.length) lifeGoals.push(`عادت‌ها: ${habits.join("، ")}`);
     if (socF.length) lifeGoals.push(`روابط: ${socF.join("، ")}`);
+    const focusLabels = { mind: "ذهن و یادگیری", health: "بدن و سلامتی", work: "کار و درآمد", relationships: "روابط", habits: "عادت‌ها و نظم", wellbeing: "آرامش و حال خوب" };
+    const selectedFocus = (Array.isArray(S.focusAreas) ? S.focusAreas : []).map((id) => focusLabels[id]).filter(Boolean);
+    if (selectedFocus.length) lifeGoals.push(`حوزه‌های مورد علاقه: ${selectedFocus.join("، ")}`);
     if (dietT) prefs.push(`سبک غذایی: ${dietT}`);
     if (resT.length) prefs.push(`حساسیت/محدودیت غذایی: ${resT.join("، ")}`);
     if (socT) prefs.push(`انرژی اجتماعی: ${socT}`);
@@ -2440,7 +2883,7 @@ function syncToApp(R) {
       name: name || prevProfile.name || "",
       focus: prevProfile.focus || goalT,
       body: { gender: S.gender, age: S.age, height: S.height, weight: S.weight, targetWeight: S.targetWeight, activity: S.activity, diet: S.diet, restrictions: S.restrictions, goal: S.goal, pace: S.pace, plan: R },
-      life: { work: S.work, moneyFocus: S.moneyFocus, learnAreas: S.learnAreas, learnTime: S.learnTime, sleep: S.restSet ? S.sleep : null, water: S.restSet ? S.water : null, chrono: S.chrono, habits: S.habits, socialStyle: S.socialStyle, socialFocus: S.socialFocus },
+      life: { work: S.work, moneyFocus: S.moneyFocus, learnAreas: S.learnAreas, learnTime: S.learnTime, focusAreas: S.focusAreas || [], sleep: S.restSet ? S.sleep : null, water: S.restSet ? S.water : null, chrono: S.chrono, habits: S.habits, socialStyle: S.socialStyle, socialFocus: S.socialFocus },
     };
     const st = { ...(cur.settings || {}), kcalTarget: Math.max(800, Math.min(6000, R.cal)), onboarded: true };
     if (S.restSet) { st.sleepTarget = lifeClamp(+S.sleep || 7.5, 4, 10); st.waterTarget = lifeClamp(+S.water || 8, 4, 14); }
@@ -2646,6 +3089,7 @@ function restoreUI() {
   if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
   if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; } }
+  (Array.isArray(S.focusAreas) ? S.focusAreas : []).forEach((id) => { const c = $(`#gameFocusGrid .focus-chip[data-focus="${id}"]`); if (c) c.classList.add("selected"); });
   paintPath();
   if (S.firstName) fNameIn.value = S.firstName;
   if (fPhoneIn && S.phone) fPhoneIn.value = S.phone;
@@ -2665,9 +3109,10 @@ function initFromHash() {
   if (!step || !scr(step)) return false;
   if (!AOP_LOCAL_DEMO) return false;
   if (h.get("demo")) {
-    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "", optionalStarted: OPTIONAL_STEPS.includes(step) });
+    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "", optionalStarted: OPTIONAL_STEPS.includes(step) || MINI_GAME_STEPS.includes(step), gamesStarted: MINI_GAME_STEPS.includes(step) });
   }
   if (OPTIONAL_STEPS.includes(step)) S.optionalStarted = true;
+  if (MINI_GAME_STEPS.includes(step)) { S.optionalStarted = true; S.gamesStarted = true; }
   restoreUI();
   trail = canonicalTrail(step);
   go(step, { push: false });
@@ -2683,9 +3128,9 @@ function boot() {
      screen, not revive a removed estimate route. */
   if (target && !scr(target)) target = S.goal ? "done" : "goal";
   if (target === "done" && !S.goal) target = "goal";
-  if (OPTIONAL_STEPS.includes(target)) {
-    if (S.goal) S.optionalStarted = true;
-    else { S.optionalStarted = false; target = "goal"; }
+  if (OPTIONAL_STEPS.includes(target) || MINI_GAME_STEPS.includes(target)) {
+    if (S.goal) { S.optionalStarted = true; if (MINI_GAME_STEPS.includes(target)) S.gamesStarted = true; }
+    else { S.optionalStarted = false; S.gamesStarted = false; target = "goal"; }
   }
   if (WEIGHT_NEUTRAL(S.goal) && ["pace", "target"].includes(target)) target = "goal";
   const resumable = target && target !== "welcome" && S.gender && scr(target);
