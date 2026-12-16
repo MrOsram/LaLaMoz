@@ -133,7 +133,8 @@ test('۱۰ · صفحهٔ برآورد، استایل‌هایش و مسیر مس
   const route = (entry.match(/function routeSteps\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
   assert.match(route, /if \(!WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
   assert.doesNotMatch(route, /calc|result/);
-  assert.match(entry, /function beginOptionalSetup\(\)[\s\S]*?S\.optionalStarted = true;[\s\S]*?go\("diet"\)/);
+  assert.match(entry, /function beginOptionalSetup\(\)[\s\S]*?S\.optionalStarted = true;[\s\S]*?continueOptionalDetails\(\)/);
+  assert.match(entry, /function continueOptionalDetails\(\)[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\)/);
   assert.match(entry, /function finishOnboarding\(\)[\s\S]*?go\("done"\)/);
 });
 test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن است و متن حریم خصوصی حذف شده', () => {
@@ -151,7 +152,8 @@ test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کر�
      نمی‌رود؛ هدف خنثی فقط pace/target را پاک می‌کند و «ادامه» از دروازهٔ اختیاری
      به‌صورت صریح به diet می‌رود. */
   assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}\s*openOptionalGate\(\);/);
-  assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
+  assert.match(entry, /function continueOptionalDetails\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
+  assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?S\.optionalStarted = true;[\s\S]*?continueOptionalDetails\(\)/);
   assert.doesNotMatch(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{[^}]*beginOptionalSetup\(\); \}/,
     'هدف خنثی نباید مستقیم beginOptionalSetup را صدا بزند (چرخهٔ pace/target)');
 });
