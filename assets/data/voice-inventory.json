@@ -1383,12 +1383,6 @@
       ]
     },
     {
-      "text": "انتخاب مسیر",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "انتخاب نمودارها",
       "sources": [
         "assets/js/app.js"
@@ -8004,6 +7998,12 @@
     },
     {
       "text": "مرحلهٔ ۱ از ۱",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "مرحله‌های بعد",
       "sources": [
         "aop-entry.html"
       ]

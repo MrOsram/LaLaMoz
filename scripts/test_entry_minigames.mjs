@@ -1,4 +1,4 @@
-/* Browser regression for the optional onboarding mini-game route.
+/* Browser regression for mandatory onboarding assessment mini-games.
  * Run with: scripts/with-local-chromium.sh node scripts/test_entry_minigames.mjs
  */
 import assert from 'node:assert/strict';
@@ -69,14 +69,14 @@ async function open(screen = 'optional-gate', viewport = { width: 390, height: 8
 }
 
 try {
-  // The game branch is opt-in from the existing optional gate; the regular
-  // personalization/account buttons remain available alongside it.
+  // Main onboarding answers lead directly to mandatory assessments; only
+  // additional personalization/account creation remains optional afterward.
   {
-    const { context, page } = await open();
+    const { context, page } = await open('goal');
     try {
-      await capture(page, 'optional-gate');
-      await page.locator('#btnTryMiniGames').click();
+      await page.locator('#nextGoal').click();
       await page.waitForSelector('.screen.active[data-screen="game-math"]');
+      assert.equal(await page.locator('#btnSkip').isVisible(), false, 'required assessment cannot be skipped');
       await capture(page, 'math');
       await page.locator('.math-answer[data-answer="36"]').click();
       assert.match(await page.locator('#mathStatus').textContent(), /دیگه/);
@@ -131,28 +131,49 @@ try {
       await page.locator('.focus-chip[data-focus="mind"]').click();
       await page.locator('.focus-chip[data-focus="wellbeing"]').click();
       await page.locator('#nextFocus').click();
+      await page.waitForSelector('.screen.active[data-screen="optional-gate"]');
+      assert.equal(await page.locator('#btnTryMiniGames').count(), 0, 'there is no optional assessment entry point');
+      const tested = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}'));
+      assert.deepEqual(tested.focusAreas, ['mind', 'wellbeing']);
+      assert.ok(['math', 'memory', 'reaction', 'focus'].every((key) => tested.miniGameResults?.[key]), 'all assessment results are saved');
+      await page.locator('#btnContinueOptional').click();
       await page.waitForSelector('.screen.active[data-screen="diet"]');
-      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}'));
-      assert.deepEqual(saved.focusAreas, ['mind', 'wellbeing']);
-      assert.equal(saved.gamesStarted, true);
       await page.locator('#btnSkip').click();
       await page.waitForSelector('.screen.active[data-screen="name"]');
       const doneSkipping = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}'));
-      assert.equal(doneSkipping.gamesStarted, false, 'skipping optional personalization does not leave game steps in the resumed route');
+      assert.equal(doneSkipping.gamesStarted, true, 'skipping only the optional personalization does not undo completed onboarding tests');
     } finally { await context.close(); }
   }
 
-  // Every game and the focus selector remains skippable from the global control.
+  // Previously saved onboarding state from before the assessment rollout is
+  // migrated back into the required test sequence rather than bypassing it.
   {
-    const { context, page } = await open('game-math');
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', bypassCSP: true });
     try {
-      for (const next of ['game-memory', 'game-reaction', 'game-focus']) {
-        await page.locator('#btnSkip').click();
-        await page.waitForSelector(`.screen.active[data-screen="${next}"]`);
-      }
-      await page.locator('#btnSkip').click();
-      await page.waitForSelector('.screen.active[data-screen="diet"]');
+      await context.addInitScript(() => {
+        localStorage.setItem('aop_onboarding_v1', JSON.stringify({ gender: 'female', goal: 'lose', age: 27, height: 165, weight: 65, step: 'name', optionalStarted: false, miniGameResults: {} }));
+        sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
+      });
+      const page = await context.newPage();
+      page.on('pageerror', (error) => pageErrors.push(error.message));
+      await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForSelector('.screen.active[data-screen="welcome"]');
+      assert.equal(await page.locator('#btnResume').isVisible(), true, 'saved onboarding can resume');
+      await page.locator('#btnResume').click();
+      await page.waitForSelector('.screen.active[data-screen="game-math"]');
     } finally { await context.close(); }
+  }
+
+  // No assessment can be skipped through the global skip control or keyboard tab order.
+  {
+    for (const screen of ['game-math', 'game-memory', 'game-reaction', 'game-focus']) {
+      const { context, page } = await open(screen);
+      try {
+        assert.equal(await page.locator('#btnSkip').isVisible(), false, `${screen} has no skip action`);
+        assert.equal(await page.locator('#btnSkip').getAttribute('aria-hidden'), 'true');
+        assert.equal(await page.locator('#btnSkip').evaluate((button) => button.tabIndex), -1);
+      } finally { await context.close(); }
+    }
   }
 
   for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
@@ -178,7 +199,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding mini-game page errors: ${pageErrors.join(' | ')}`);
-  console.log('entry mini-games: PASS — optional entry, arithmetic feedback/scoring, three Simon rounds, three reaction trials, persisted focus areas, skip route, and no page errors');
+  console.log('entry assessments: PASS — mandatory route, math scoring, three Simon rounds, three reaction trials, saved focus areas/results, optional-detail skip, mobile controls, and no page errors');
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

@@ -301,7 +301,8 @@ try {
     await waitScreen(page, 'welcome');
     assert.equal(await page.locator('#btnResume').isVisible(), true, 'legacy state should offer a safe resume');
     await page.click('#btnResume');
-    await waitScreen(page, 'done');
+    await waitScreen(page, 'game-math');
+    assert.equal(await page.locator('#btnSkip').isVisible(), false, 'legacy onboarding must complete required assessment games');
     assert.equal(await page.locator('.screen[data-screen="result"],.screen[data-screen="calc"]').count(), 0);
     await context.close();
   }
@@ -334,7 +335,7 @@ try {
     const neutralProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(neutralProgress.max, '7', 'the neutral route includes six required answers and the account step');
+    assert.equal(neutralProgress.max, '11', 'the neutral route includes six core answers, four mandatory assessments, and the account step');
     const goalChart = await page.locator('#pathSvg').evaluate((svg) => ({
       title: svg.querySelector('title')?.textContent || '',
       description: svg.querySelector('desc')?.textContent || '',
@@ -345,14 +346,22 @@ try {
     assert.match(goalChart.description, /حفظ وزن/);
     assert.ok(goalChart.path && goalChart.hasFill, 'the selected goal draws an accessible line and trend area');
     await page.click('#nextGoal');
+    await waitScreen(page, 'game-math');
+    assert.equal(await page.locator('#btnSkip').isVisible(), false, 'assessment screens cannot be skipped');
+    assert.equal(await page.locator('#nextMath').isEnabled(), false, 'the assessment must be answered before continuing');
+    await page.evaluate(() => {
+      S.miniGameResults = { math: { points: 1 }, memory: { rounds: 3 }, reaction: { attempts: 3 }, focus: { areas: [] } };
+      save();
+      go('optional-gate');
+    });
     await waitScreen(page, 'optional-gate');
     await page.click('#btnContinueOptional');
     await waitScreen(page, 'diet');
     const optionalProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(optionalProgress.max, '13', 'optional questions extend the route without an estimate page');
-    assert.equal(optionalProgress.now, '7');
+    assert.equal(optionalProgress.max, '17', 'optional personalization follows the four mandatory assessments');
+    assert.equal(optionalProgress.now, '11');
     await page.click('#btnSkip');
     /* سیاست فعلی: رد کردن اختیاری‌ها نباید صفحهٔ حساب (الزامی) را دور بزند. */
     await waitScreen(page, 'name');
@@ -389,17 +398,25 @@ try {
     assert.equal(saved.state?.settings?.onboarded, true);
     assert.equal(saved.state?.profile?.body?.goal, 'maintain');
     assert.equal(saved.state?.profile?.body?.plan?.cal, saved.state?.settings?.kcalTarget);
+    assert.deepEqual(Object.keys(saved.state?.profile?.life?.onboardingAssessments || {}).sort(), ['focus', 'math', 'memory', 'reaction']);
     assert.equal(saved.state?.profile?.phone, undefined, 'a new flow must not create a phone field');
     assert.equal(saved.onboarding, null, 'temporary onboarding data is removed only after successful transfer');
     await context.close();
   }
 
-  // The required-to-optional interstitial also offers the direct account route.
+  // After mandatory assessments, the user may skip extra personalization and create an account.
   {
     const { context, page } = await newPage();
     await page.goto(url('/aop-entry.html#step=goal&demo=1'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'goal');
     await page.click('#nextGoal');
+    await waitScreen(page, 'game-math');
+    assert.equal(await page.locator('#btnSkip').isVisible(), false);
+    await page.evaluate(() => {
+      S.miniGameResults = { math: { points: 1 }, memory: { rounds: 3 }, reaction: { attempts: 3 }, focus: { areas: [] } };
+      save();
+      go('optional-gate');
+    });
     await waitScreen(page, 'optional-gate');
     await page.click('#btnCreateAccountNow');
     await waitScreen(page, 'name');
@@ -415,7 +432,7 @@ try {
     await page.goto(url('/aop-entry.html#step=target&demo=1'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'target');
     const coreProgress = await page.locator('#progress').evaluate((el) => el.getAttribute('aria-valuemax'));
-    assert.equal(coreProgress, '9', 'the weighted route also includes pace, target, and the account step');
+    assert.equal(coreProgress, '13', 'the weighted route includes six core answers, pace/target, four required tests, and account');
     await page.click('#nextTarget');
     await waitScreen(page, 'optional-gate');
     await page.click('#btnContinueOptional');
@@ -423,8 +440,8 @@ try {
     const optionalProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(optionalProgress.max, '15');
-    assert.equal(optionalProgress.now, '9');
+    assert.equal(optionalProgress.max, '19');
+    assert.equal(optionalProgress.now, '13');
     await page.click('#dietGrid .opt[data-v="keto"]');
     await page.click('#nextDiet');
     for (const screen of ['work', 'mind', 'rest', 'habits', 'social']) {

@@ -1,6 +1,6 @@
-# Onboarding mini-games
+# Onboarding assessment games
 
-The optional mini-game route is offered after the required onboarding questions. It contains a single arithmetic quiz, a three-round Simon-style color sequence, a three-hit reaction test, and a multi-select focus-area screen. Each game can be skipped; choosing the existing personalization or account route remains unchanged.
+The assessment sequence is a required part of onboarding, immediately after the core profile questions. It contains a timed arithmetic question, a three-round Simon-style color-sequence test, a three-attempt fruit reaction test, and a focus-area selection. There is no skip action; users can proceed only after recording each assessment. Results are saved with the onboarding state, and the focus areas are transferred into the profile. Once the assessments are complete, users may skip the separate, additional personalization questions or go straight to account creation.
 
 ## Reference projects
 

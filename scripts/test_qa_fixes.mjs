@@ -131,7 +131,8 @@ test('۱۰ · صفحهٔ برآورد، استایل‌هایش و مسیر مس
   assert.match(entry, /if \(target && !scr\(target\)\) target = S\.goal \? "done" : "goal";/);
   assert.doesNotMatch(onboardingCss, /\.result-(?:status|hero|macros|details|disclaimer)/);
   const route = (entry.match(/function routeSteps\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
-  assert.match(route, /if \(!WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
+  assert.match(route, /steps\.push\(\.\.\.MINI_GAME_STEPS\)/, 'onboarding route always includes the required assessments');
+  assert.match(route, /if \(\(S\.optionalStarted \|\| S\.pace \|\| S\.targetWeight\) && !WEIGHT_NEUTRAL\(S\.goal\)\) steps\.push\("pace", "target"\)/);
   assert.doesNotMatch(route, /calc|result/);
   assert.match(entry, /function beginOptionalSetup\(\)[\s\S]*?S\.optionalStarted = true;[\s\S]*?continueOptionalDetails\(\)/);
   assert.match(entry, /function continueOptionalDetails\(\)[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\)/);
@@ -148,10 +149,12 @@ test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن 
 test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کرد و مسیر خنثی pace و target را ندارد', () => {
   assert.match(entry, /btnSkip\.textContent = name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
-  /* 74ffade («Refine onboarding choice»): مسیر وزن‌خنثی دیگر مستقیم به pace/target
-     نمی‌رود؛ هدف خنثی فقط pace/target را پاک می‌کند و «ادامه» از دروازهٔ اختیاری
-     به‌صورت صریح به diet می‌رود. */
-  assert.match(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}\s*openOptionalGate\(\);/);
+  /* آزمون‌های کوتاه پس از هدف مستقیماً و اجباری آغاز می‌شوند؛ دروازه فقط
+     بعد از ثبت هر چهار نتیجه برای شخصی‌سازی تکمیلی نمایش داده می‌شود. */
+  assert.match(entry, /\$\("#nextGoal"\)\.addEventListener\("click", \(\) => \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}[\s\S]*?beginMiniGames\(\);/);
+  assert.match(entry, /function beginMiniGames\(\) \{[\s\S]*?S\.gamesStarted = true;[\s\S]*?go\("game-math"\)/);
+  assert.doesNotMatch(entry, /id="btnTryMiniGames"/);
+  assert.doesNotMatch(entry, /"game-(?:math|memory|reaction|focus)": 1/);
   assert.match(entry, /function continueOptionalDetails\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
   assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?S\.optionalStarted = true;[\s\S]*?continueOptionalDetails\(\)/);
   assert.doesNotMatch(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{[^}]*beginOptionalSetup\(\); \}/,

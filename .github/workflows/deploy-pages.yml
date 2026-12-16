@@ -315,7 +315,7 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_ruler.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_ruler.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
-      - name: Browser test — optional onboarding mini-games
+      - name: Browser test — required onboarding assessments
         run: |
           mkdir -p /tmp/browser-logs
           node scripts/test_entry_minigames.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigames.mjs.log"; rc=${PIPESTATUS[0]}
