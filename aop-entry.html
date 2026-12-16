@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-co+4Ntj8m9pBswuFU3qm5HqyhYVa4EhCRow1M9g47CQ=' 'sha256-52HG/kRNAU2gaCV2HXsaH1rC5PoX5RLXeKuzWIoevvQ=' 'sha256-H2JWdnvleDz6JCWe1W+UC177zjzW8ncqvdVaQc/6kEM=' 'sha256-fBQgMp59b/kaJS3Vlf05JXroRb4BACBBttiatSKAXDc=' 'sha256-5arKcX/uZEP8l/N6rw6ZRWTtqldFXsOBAqJ+fTVh3Fc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-WQbB5aUWxv0ww8mNrcIrG39N69k8Th5VZweP21K50MA=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-9LRcDjpMwovJNKSpAq5Gi6PKdBnLnNUrbFnY078NjgY=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -1210,28 +1210,27 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
-<!-- گذار از سوال‌های الزامی به شخصی‌سازی اختیاری یا ساخت حساب -->
+<!-- گذار پس از آزمون‌های اجباری به شخصی‌سازی تکمیلی یا ساخت حساب -->
 <section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
   <div class="choice-panel frame">
     <span class="choice-mark" aria-hidden="true">${I.spark}</span>
-    <p class="choice-eyebrow">بخش اصلی کامل شد</p>
-    <h1 class="q-title" id="optionalGateTitle">دوست داری ادامه بدی؟</h1>
-    <p class="q-sub">می‌تونی یک بازی کوتاه انجام بدی، چند پیشنهاد شخصی بگیری یا مستقیم حساب بسازی.</p>
-    <div class="choice-summary" role="group" aria-label="انتخاب مسیر">
-      <div><b>بازی‌های کوتاه</b><span>ریاضی، حافظه و سرعت واکنش</span></div>
-      <div><b>شخصی‌سازی</b><span>چند سؤال اختیاری و قابل رد کردن</span></div>
-      <div><b>ساخت حساب</b><span>ادامه بدون سؤال‌های اختیاری</span></div>
+    <p class="choice-eyebrow">آزمون‌های آنبوردینگ کامل شد</p>
+    <h1 class="q-title" id="optionalGateTitle">آفرین، آزمون‌ها رو تموم کردی</h1>
+    <p class="q-sub">نتیجهٔ بازی‌ها برای شناخت بهتر سبک و علایقت ثبت شد. حالا می‌تونی چند سؤال تکمیلی جواب بدی یا حسابت رو بسازی.</p>
+    <div class="choice-summary" role="group" aria-label="مرحله‌های بعد">
+      <div><b>آزمون‌های انجام‌شده</b><span>محاسبه، حافظهٔ دیداری و سرعت واکنش</span></div>
+      <div><b>شخصی‌سازی تکمیلی</b><span>چند سؤال بیشتر برای پیشنهادهای دقیق‌تر</span></div>
+      <div><b>ساخت حساب</b><span>رفتن مستقیم به مرحلهٔ حساب</span></div>
     </div>
   </div>
   <div class="cta-area choice-actions">
     <button class="btn btn-primary" id="btnContinueOptional" type="button">ادامهٔ شخصی‌سازی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-    <button class="btn btn-ghost" id="btnTryMiniGames" type="button">بازی‌های کوتاه</button>
     <button class="btn btn-ghost" id="btnCreateAccountNow" type="button">رفتن به ساخت حساب</button>
   </div>
 </section>
 
 
-<!-- بازی‌های کوتاهِ اختیاری؛ پس از تکمیل پرسش‌های اصلی -->
+<!-- آزمون‌های اجباری آنبوردینگ؛ پس از تکمیل پرسش‌های اصلی -->
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
     <span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span>
@@ -1595,8 +1594,8 @@ const MINI_GAME_STEPS = ["game-math", "game-memory", "game-reaction", "game-focu
 const REQUIRED_QUESTIONS = ["gender", "age", "height", "weight", "activity", "goal"];
 function routeSteps() {
   const steps = ["gender", "age", "height", "weight", "activity", "goal"];
-  if (!WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
-  if (S.gamesStarted) steps.push(...MINI_GAME_STEPS);
+  steps.push(...MINI_GAME_STEPS);
+  if ((S.optionalStarted || S.pace || S.targetWeight) && !WEIGHT_NEUTRAL(S.goal)) steps.push("pace", "target");
   if (S.optionalStarted) steps.push(...OPTIONAL_STEPS);
   else steps.push("name");
   return steps;
@@ -1653,7 +1652,7 @@ function paintProgress(name) {
 const NOBAR = ["welcome", "gender", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
-const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1, "game-math": 1, "game-memory": 1, "game-reaction": 1, "game-focus": 1 };
+const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
 let current = null, trail = [];
 const enterHooks = {};
 window.enterHooks = enterHooks;
@@ -2330,29 +2329,27 @@ function continueOptionalDetails() {
 }
 function beginOptionalSetup() {
   S.optionalStarted = true;
-  S.gamesStarted = false;
+  S.gamesStarted = true;
   save();
   continueOptionalDetails();
 }
 function beginMiniGames() {
-  S.optionalStarted = true;
   S.gamesStarted = true;
   S.miniGameResults = S.miniGameResults && typeof S.miniGameResults === "object" ? S.miniGameResults : {};
   save();
   go("game-math");
 }
 $("#btnContinueOptional").addEventListener("click", beginOptionalSetup);
-$("#btnTryMiniGames").addEventListener("click", beginMiniGames);
 $("#btnCreateAccountNow").addEventListener("click", () => {
   S.optionalStarted = false;
-  S.gamesStarted = false;
+  S.gamesStarted = true;
   save();
   go("name");
 });
 $("#nextGoal").addEventListener("click", () => {
   if (!S.goal) return;
   if (WEIGHT_NEUTRAL(S.goal)) { S.pace = ""; S.targetWeight = null; }
-  openOptionalGate();
+  beginMiniGames();
 });
 
 /* --- optional math, Simon-style visual memory, reaction and focus screens --- */
@@ -2607,15 +2604,9 @@ $$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click"
 }));
 $("#nextFocus").addEventListener("click", () => {
   S.focusAreas = $$("#gameFocusGrid .focus-chip.selected").map((chip) => chip.dataset.focus);
-  save();
-  continueOptionalDetails();
+  setMiniGameResult("focus", { areas: [...S.focusAreas] });
+  openOptionalGate();
 });
-function skipMiniGame(step) {
-  const index = MINI_GAME_STEPS.indexOf(step);
-  if (step === "game-focus") { continueOptionalDetails(); return; }
-  const next = MINI_GAME_STEPS[index + 1];
-  if (next) go(next);
-}
 
 /* --- pace --- */
 function buildPace() {
@@ -2691,7 +2682,7 @@ btnSkip.addEventListener("click", () => {
   if (current === "diet") {
     /* «رد کردن» مراحل اختیاری نباید صفحهٔ حساب (الزامی) را دور بزند. */
     S.optionalStarted = false;
-    S.gamesStarted = false;
+    S.gamesStarted = true;
     save();
     if (accountReady()) go("done");
     else go("name");
@@ -2702,8 +2693,7 @@ btnSkip.addEventListener("click", () => {
   } else if (current === "target") {
     if (S.optionalStarted) go("diet");
     else openOptionalGate();
-  } else if (MINI_GAME_STEPS.includes(current)) skipMiniGame(current);
-  else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
+  } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
 /* =============== Calculation =============== */
@@ -2883,7 +2873,7 @@ function syncToApp(R) {
       name: name || prevProfile.name || "",
       focus: prevProfile.focus || goalT,
       body: { gender: S.gender, age: S.age, height: S.height, weight: S.weight, targetWeight: S.targetWeight, activity: S.activity, diet: S.diet, restrictions: S.restrictions, goal: S.goal, pace: S.pace, plan: R },
-      life: { work: S.work, moneyFocus: S.moneyFocus, learnAreas: S.learnAreas, learnTime: S.learnTime, focusAreas: S.focusAreas || [], sleep: S.restSet ? S.sleep : null, water: S.restSet ? S.water : null, chrono: S.chrono, habits: S.habits, socialStyle: S.socialStyle, socialFocus: S.socialFocus },
+      life: { work: S.work, moneyFocus: S.moneyFocus, learnAreas: S.learnAreas, learnTime: S.learnTime, focusAreas: S.focusAreas || [], onboardingAssessments: S.miniGameResults || {}, sleep: S.restSet ? S.sleep : null, water: S.restSet ? S.water : null, chrono: S.chrono, habits: S.habits, socialStyle: S.socialStyle, socialFocus: S.socialFocus },
     };
     const st = { ...(cur.settings || {}), kcalTarget: Math.max(800, Math.min(6000, R.cal)), onboarded: true };
     if (S.restSet) { st.sleepTarget = lifeClamp(+S.sleep || 7.5, 4, 10); st.waterTarget = lifeClamp(+S.water || 8, 4, 14); }
@@ -3096,6 +3086,10 @@ function restoreUI() {
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }
+function onboardingAssessmentsComplete() {
+  const results = S.miniGameResults && typeof S.miniGameResults === "object" ? S.miniGameResults : {};
+  return ["math", "memory", "reaction", "focus"].every((key) => results[key] && typeof results[key] === "object");
+}
 function canonicalTrail(upTo) {
   const order = routeSteps();
   const i = order.indexOf(upTo);
@@ -3109,10 +3103,10 @@ function initFromHash() {
   if (!step || !scr(step)) return false;
   if (!AOP_LOCAL_DEMO) return false;
   if (h.get("demo")) {
-    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "", optionalStarted: OPTIONAL_STEPS.includes(step) || MINI_GAME_STEPS.includes(step), gamesStarted: MINI_GAME_STEPS.includes(step) });
+    Object.assign(S, { gender: h.get("g") === "m" ? "male" : "female", age: 27, height: 165, weight: 65.5, activity: "light", diet: "normal", restrictions: ["gluten"], goal: "lose", pace: "mid", targetWeight: 58, firstName: "آرمان", lastName: "", optionalStarted: OPTIONAL_STEPS.includes(step), gamesStarted: MINI_GAME_STEPS.includes(step) });
   }
   if (OPTIONAL_STEPS.includes(step)) S.optionalStarted = true;
-  if (MINI_GAME_STEPS.includes(step)) { S.optionalStarted = true; S.gamesStarted = true; }
+  if (MINI_GAME_STEPS.includes(step)) S.gamesStarted = true;
   restoreUI();
   trail = canonicalTrail(step);
   go(step, { push: false });
@@ -3128,8 +3122,19 @@ function boot() {
      screen, not revive a removed estimate route. */
   if (target && !scr(target)) target = S.goal ? "done" : "goal";
   if (target === "done" && !S.goal) target = "goal";
-  if (OPTIONAL_STEPS.includes(target) || MINI_GAME_STEPS.includes(target)) {
-    if (S.goal) { S.optionalStarted = true; if (MINI_GAME_STEPS.includes(target)) S.gamesStarted = true; }
+  const preAssessmentSteps = ["welcome", "gender", "age", "height", "weight", "activity", "goal"];
+  if (S.goal && !onboardingAssessmentsComplete() && !preAssessmentSteps.includes(target) && !MINI_GAME_STEPS.includes(target)) {
+    target = "game-math";
+    S.gamesStarted = true;
+    S.optionalStarted = false;
+    save();
+  }
+  if (OPTIONAL_STEPS.includes(target)) {
+    if (S.goal) S.optionalStarted = true;
+    else { S.optionalStarted = false; S.gamesStarted = false; target = "goal"; }
+  }
+  if (MINI_GAME_STEPS.includes(target)) {
+    if (S.goal) S.gamesStarted = true;
     else { S.optionalStarted = false; S.gamesStarted = false; target = "goal"; }
   }
   if (WEIGHT_NEUTRAL(S.goal) && ["pace", "target"].includes(target)) target = "goal";
