@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-pcKJhduWNEQJcZ4OKmcVLL/rD0UCU6uAOMi9t95lUSE=' 'sha256-AYUtVVIjPmT+SD4MyRFOrui2T6EU3lJV2+ZWDrZrybs=' 'sha256-9H+iTtWdhey00WtNd42Qmv/ElXUSQhRv+Xr+9DrYxPo=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-4DhIvZV0A9pwF0anwUK87O89SXO2tV0n0VlI5fUVzdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-HRq18763u3CYm6U59oXkdLeA7vg1O6DqpWCm6H/yGN0=' 'sha256-RarSv52/cd2gdi9mClF8sO1VLe+AiZlQ96THYSrz9CY=' 'sha256-9H+iTtWdhey00WtNd42Qmv/ElXUSQhRv+Xr+9DrYxPo=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-4DhIvZV0A9pwF0anwUK87O89SXO2tV0n0VlI5fUVzdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -460,7 +460,7 @@
   .fade-fig{border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
   .h-hero{display:flex;align-items:flex-end;justify-content:center;height:clamp(168px,min(50vw,28dvh),236px);margin:2px 0 14px;position:relative;isolation:isolate}
   .body-scene{position:absolute;inset:8px 7% 4px;z-index:-1;overflow:hidden;opacity:.28;
-    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-body-bg.png") center 44%/cover;
+    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-body-bg.webp") center 44%/cover;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent)}
   /* خط زمین: یک هیرلاین نازک با هاله، مشترک بین قد و وزن */
   .h-hero::after,.w-hero::after{content:"";position:absolute;inset-inline:12%;bottom:6px;height:1px;
@@ -1092,7 +1092,7 @@ screensEl.innerHTML = `
   </div>
   <div class="h-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.png" alt="" loading="lazy" decoding="async"></div>
+    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async"></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="hMinus" aria-label="کم کردن">−</button>
@@ -1112,7 +1112,7 @@ screensEl.innerHTML = `
   </div>
   <div class="w-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.png" alt="" loading="lazy" decoding="async">
+    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
     <div class="scale-device" aria-hidden="true"><span class="scale-led"></span><span class="scale-lbl">- · SCALE</span></div>
   </div>
   <div class="stepper-row">
@@ -1562,7 +1562,7 @@ btnBack.addEventListener("click", () => { const p = trail.pop(); if (p) go(p, { 
 
 function mascotSrc() { return S.gender === "female" ? MASCOTS.girl : S.gender === "male" ? MASCOTS.boy : MASCOTS.main; }
 function applyGenderImgs() {
-  const bodySrc = S.gender === "female" ? "./assets/images/onboarding-body-female.png" : "./assets/images/onboarding-body-male.png";
+  const bodySrc = S.gender === "female" ? "./assets/images/onboarding-body-female.webp" : "./assets/images/onboarding-body-male.webp";
   ["heightMascot", "weightMascot"].forEach((id) => { const el = document.getElementById(id); if (el) el.src = bodySrc; });
 }
 
