@@ -315,6 +315,14 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_ruler.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_ruler.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      - name: Browser test — optional onboarding mini-games
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_entry_minigames.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigames.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_minigames.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_entry_minigames.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_minigames.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       # پنج پیش‌تنظیم + پالت سفارشی: با همین step است که باگِ «--accent با
       # !important قفل شده» از قرمز به سبز رفت (appearance.css?v=11).
       - name: Browser test — appearance themes (presets + custom palette)

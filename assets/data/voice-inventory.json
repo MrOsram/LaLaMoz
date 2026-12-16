@@ -425,6 +425,12 @@
       ]
     },
     {
+      "text": "آبی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "آجیل",
       "sources": [
         "aop-entry.html",
@@ -441,6 +447,12 @@
       "text": "آخر صفحه",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "آرامش و حال خوب",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -547,6 +559,12 @@
       ]
     },
     {
+      "text": "آفرین، جواب درست بود!",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "آفلاینی؛ تغییرات بعداً همگام می‌شن.",
       "sources": [
         "assets/js/api-client.js"
@@ -556,6 +574,12 @@
       "text": "آماده",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "آماده باش…",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -1258,6 +1282,12 @@
       ]
     },
     {
+      "text": "الان! هندونه رو لمس کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "الزامی",
       "sources": [
         "aop-entry.html"
@@ -1724,6 +1754,12 @@
       ]
     },
     {
+      "text": "این یکی نه؛ یک بار دیگه امتحان کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "اینجا بگو جدول چه بسازد؛ مثلاً «A2 تا A5 نام درس‌ها، B خالی». فرمول‌ها زنده محاسبه می‌شوند.",
       "sources": [
         "assets/js/site-tour.js"
@@ -2055,6 +2091,12 @@
       ]
     },
     {
+      "text": "بدن و سلامتی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "بدون ابزار",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -2190,6 +2232,18 @@
       "text": "برای دیکته اجازهٔ میکروفون داده نشد.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "برای شروع آماده‌ای؟",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "برای شروع، دکمه رو بزن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -3114,6 +3168,12 @@
       ]
     },
     {
+      "text": "ترتیب رو خوب نگاه کن…",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ترجمه",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -3936,6 +3996,12 @@
       ]
     },
     {
+      "text": "حالا نوبت توئه؛ همون ترتیب رو تکرار کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "حالت ابزار",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4133,6 +4199,18 @@
       "text": "حفظ وضعیت",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "حوزه‌های مورد علاقه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "حوزه‌های مورد علاقه:",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -4366,6 +4444,12 @@
       "text": "خوبم، مرسی! تو چطوری؟ امروز چه خبره؟",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "خوبه! یک بار دیگه…",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5077,6 +5161,12 @@
       ]
     },
     {
+      "text": "دکمه‌های رنگی حافظه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "دیدن",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -5176,6 +5266,12 @@
       "text": "ذخیره کن",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ذهن و یادگیری",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5371,6 +5467,12 @@
       ]
     },
     {
+      "text": "روابط",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "روابط:",
       "sources": [
         "aop-entry.html"
@@ -5479,6 +5581,12 @@
       ]
     },
     {
+      "text": "زرد",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "زرشک پلو",
       "sources": [
         "assets/js/app.js"
@@ -5497,9 +5605,21 @@
       ]
     },
     {
+      "text": "زمان باقی‌مانده",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "زمان تأیید تموم شد؛ دوباره درخواست بده.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "زمان تموم شد؛ می‌تونی ادامه بدی.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5548,6 +5668,12 @@
       "text": "زنجیرهٔ فعالیت",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "زود زدی! این بار منتظر علامت بمون.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5723,6 +5849,12 @@
       "text": "ساندویچ فلافل",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "سبز",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -6734,7 +6866,19 @@
       ]
     },
     {
+      "text": "عادت‌ها و نظم",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "عادت‌ها:",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "عالی بود! هر سه مرحله رو گذروندی.",
       "sources": [
         "aop-entry.html"
       ]
@@ -7225,6 +7369,12 @@
     },
     {
       "text": "قدرت، استقامت و انعطاف بیشتر",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "قرمز",
       "sources": [
         "aop-entry.html"
       ]
@@ -8051,6 +8201,12 @@
       ]
     },
     {
+      "text": "منتظر بمون… هنوز نه!",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "منتظر تأییدت…",
       "sources": [
         "assets/js/arman.js"
@@ -8430,6 +8586,12 @@
       "text": "نرمی گوشه‌ها",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "نزدیک بود؛ دوباره ترتیب رو ببین.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -8947,6 +9109,12 @@
       ]
     },
     {
+      "text": "هفت ضربدر شش، چند می‌شود؟",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "هفتم",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -9032,6 +9200,18 @@
       ]
     },
     {
+      "text": "هندوانه را نصف کن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "هندوانهٔ قاچ‌خورده",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "هنوز برنامهٔ تمرینی نداری",
       "sources": [
         "assets/js/app.js"
@@ -9083,6 +9263,12 @@
       "text": "هنوز نموداری انتخاب نشده؛ از بخش انتخاب نمودارها شروع کن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "هنوز وقت داری.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -10335,6 +10521,12 @@
       ]
     },
     {
+      "text": "کار و درآمد",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "کاربر صریحاً پاسخ به زبان «",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -10867,6 +11059,12 @@
       ]
     },
     {
+      "text": "گزینه‌های پاسخ",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "گفت و گو",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -11137,6 +11335,12 @@
       "text": "یک کاسه ماست و یک عدد موز",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "یک گزینه رو انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
