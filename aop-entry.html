@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-OrYcgiZYlKZDWeXd7Nkvim1zFcV5Xlx4PyS6/gHU2Wk=' 'sha256-6PKKhrmLqzWnlEy8K5wIJWW5a2UX+5zBRE51HV4uQnk=' 'sha256-ZTx8MrKmosHxR8KLUvxM/jHknLfBXndFMcNvgPvFr5A=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-ZheV3dgDPj1JjTre3cbyuZIcAVBS0CIt30uOdqar1m4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-+xZcLJhfWiIIO8KF0p31UC+2e+6GQkPGkFQyqjm/73E=' 'sha256-ZjTfqvP7NU3nXP6QwdRszV7EWnI0eJiPkghDoHr76Gs=' 'sha256-ebF5PhW4NQAHJ8mxgGQP1UeYlftd38CbpwKxHyhPQj8=' 'sha256-VEKTeVVzQdfEGfRK8i3sjeL1t4zt4yFB2+9BiR91gi8=' 'sha256-rhSwI4CEgJz9m1ccxWDKSkLo6PwXem5omI7A2RJ/uMs=' 'sha256-4DhIvZV0A9pwF0anwUK87O89SXO2tV0n0VlI5fUVzdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -781,7 +781,7 @@
 <script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=11" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=13" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=5" />
@@ -1034,24 +1034,32 @@ screensEl.innerHTML = `
 </section>
 
 <!-- ۱. جنسیت -->
-<section class="screen" data-screen="gender">
-  <div class="q-head">
-    <h1 class="q-title">جنسیتت چیه<span class="accent">؟</span></h1>
-    <p class="q-sub">جنسیتت رو برای برنامهٔ شخصی‌تر انتخاب کن.</p>
+<section class="screen gender-screen" data-screen="gender">
+  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <div class="gender-shade" aria-hidden="true"></div>
+
+  <div class="card-grid grid-2 gender-grid" role="group" aria-label="انتخاب جنسیت">
+    <button class="choice-card gender-card" data-gender="male" type="button" aria-label="مرد" aria-pressed="false">
+      <span class="check" aria-hidden="true">${I.check}</span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-male.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-label"><span class="g-name">مرد</span></span>
+    </button>
+    <button class="choice-card gender-card" data-gender="female" type="button" aria-label="زن" aria-pressed="false">
+      <span class="check" aria-hidden="true">${I.check}</span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-female.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-label"><span class="g-name">زن</span></span>
+    </button>
   </div>
-  <div class="card-grid grid-2 gender-grid">
-    <div class="choice-card gender-card" data-gender="male" role="button" tabindex="0" aria-label="مرد">
-      <span class="check">${I.check}</span>
-      <div class="g-img"><img src="${IMG_M}" alt="مرد" width="346" height="684" decoding="async"></div>
-      <div class="g-label"><span class="g-name">مرد</span></div>
-    </div>
-    <div class="choice-card gender-card" data-gender="female" role="button" tabindex="0" aria-label="زن">
-      <span class="check">${I.check}</span>
-      <div class="g-img"><img src="${IMG_F}" alt="زن" width="346" height="684" decoding="async"></div>
-      <div class="g-label"><span class="g-name">زن</span></div>
-    </div>
+
+  <div class="gender-question">
+    <h1 class="q-title">جنسیتت چیه؟</h1>
+    <p class="q-sub">فقط کافیه یکی رو انتخاب کنی</p>
   </div>
-  <div class="cta-area"><button class="btn btn-primary" id="nextGender" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
+  <div class="gender-dots" aria-hidden="true"><i class="is-current"></i><i></i><i></i></div>
+  <div class="cta-area gender-actions">
+    <button class="btn btn-primary" id="nextGender" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost gender-back" id="genderBack" type="button">بازگشت</button>
+  </div>
 </section>
 
 <!-- ۲. سن -->
@@ -1476,7 +1484,7 @@ function paintProgress(name) {
     counter.textContent = `${fa(step)} از ${fa(total)}`;
   }
 }
-const NOBAR = ["welcome", "done", "optional-gate"];
+const NOBAR = ["welcome", "gender", "done", "optional-gate"];
 /* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
    حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
 const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
@@ -1771,8 +1779,12 @@ $("#btnStart").addEventListener("click", () => { trail = []; go("gender"); });
 /* --- gender --- */
 $$(".gender-card").forEach((c) => {
   const pick = () => {
-    $$(".gender-card").forEach((x) => x.classList.remove("selected"));
+    $$(".gender-card").forEach((x) => {
+      x.classList.remove("selected");
+      x.setAttribute("aria-pressed", "false");
+    });
     c.classList.add("selected");
+    c.setAttribute("aria-pressed", "true");
     S.gender = c.dataset.gender;
     if (!weightUserEdited) {
       const defaultWeight = defaultWeightForGender(S.gender);
@@ -1784,9 +1796,9 @@ $$(".gender-card").forEach((c) => {
     $("#nextGender").disabled = false;
   };
   c.addEventListener("click", pick);
-  c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 });
 $("#nextGender").addEventListener("click", () => go("age"));
+$("#genderBack").addEventListener("click", () => go("welcome"));
 $("#nextAge").addEventListener("click", () => { save(); go("height"); });
 
 /* --- height --- */
@@ -2600,7 +2612,7 @@ async function finishOnboarding() {
 /* =============== Restore & init =============== */
 function restoreUI() {
   paintLife();
-  if (S.gender) { const c = $(`.gender-card[data-gender="${S.gender}"]`); if (c) { c.classList.add("selected"); $("#nextGender").disabled = false; } applyGenderImgs(); }
+  if (S.gender) { const c = $(`.gender-card[data-gender="${S.gender}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#nextGender").disabled = false; } applyGenderImgs(); }
   if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); $("#nextActivity").disabled = false; } }
   if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
