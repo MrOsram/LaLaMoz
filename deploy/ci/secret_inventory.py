@@ -20,14 +20,15 @@ REQUIRED = [
 OPTIONAL = [
     ("secret", "VPS_PORT", "پورت SSH (پیش‌فرض ۲۲)"),
     ("variable", "VPS_APP_DIR", "مسیر نصب (پیش‌فرض /opt/aop)"),
-    ("secret", "AI_API_KEY", "کلید ارائه‌دهندهٔ اصلی OpenAI-compatible، فقط سمت سرور"),
-    ("variable", "AI_BASE_URL", "آدرس HTTPS ارائه‌دهندهٔ اصلی"),
-    ("variable", "AI_MODEL", "مدل اصلی ارائه‌دهنده"),
+    ("secret", "AI_API_KEY", "کلید ارائه‌دهندهٔ اصلی Ahura، فقط سمت سرور"),
+    ("secret", "COARENA_API_KEY", "کلید پشتیبان اول بعد از Ahura، فقط سمت سرور"),
+    ("variable", "AI_BASE_URL", "قدیمی؛ دیپلوی Production روی Ahura ثابت است"),
+    ("variable", "AI_MODEL", "قدیمی؛ دیپلوی Production روی puta ثابت است"),
     ("variable", "AI_AUTH_SCHEME", "طرح احراز هویت، معمولاً bearer"),
     ("variable", "AI_MODEL_FALLBACKS", "مدل‌های جایگزین ارائه‌دهنده"),
-    ("secret", "AI_UPSTREAM_KEYS", "استخر کلیدهای اصلی هوش مصنوعی — مرجع قطعی Deploy"),
-    ("secret", "AI_UPSTREAM_KEY", "کلید تکی اختیاری — سمت سرور، هرگز در فرانت‌اند"),
-    ("variable", "AI_UPSTREAM_BASE", "آدرس بالادست (پیش‌فرض https://coarena.ai/api/v1)"),
+    ("secret", "AI_UPSTREAM_KEYS", "استخر کلیدهای پشتیبان Coarena و ارائه‌دهنده‌های قدیمی"),
+    ("secret", "AI_UPSTREAM_KEY", "کلید پشتیبان تکی قدیمی — فقط سمت سرور"),
+    ("variable", "AI_UPSTREAM_BASE", "قدیمی؛ دیپلوی Production روی Coarena ثابت است"),
     ("variable", "AI_PROXY_ENABLED", "1 تا پروکسی AI فعال شود"),
 ]
 

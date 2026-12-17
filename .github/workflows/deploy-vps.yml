@@ -50,13 +50,13 @@ jobs:
       # اسرار فقط در حافظهٔ رانر؛ در گیت/آرشیو ریلیز نمی‌روند.
       # ارائه‌دهندهٔ اصلی OpenAI-compatible؛ کلید فقط در GitHub Secret است.
       AI_API_KEY: ${{ secrets.AI_API_KEY }}
-      AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://ahura.site/v1' }}
-      AI_MODEL: ${{ vars.AI_MODEL || 'puta' }}
+      AI_BASE_URL: https://ahura.site/v1
+      AI_MODEL: puta
       AI_AUTH_SCHEME: ${{ vars.AI_AUTH_SCHEME || 'bearer' }}
       # پشتیبان قدیمی Coarena (استخر کلیدها با failover)
       AI_UPSTREAM_KEY: ${{ secrets.AI_UPSTREAM_KEY }}
       AI_UPSTREAM_KEYS: ${{ secrets.AI_UPSTREAM_KEYS }}
-      AI_UPSTREAM_BASE: ${{ vars.AI_UPSTREAM_BASE || 'https://coarena.ai/api/v1' }}
+      AI_UPSTREAM_BASE: https://coarena.ai/api/v1
       AI_PROXY_ENABLED: ${{ vars.AI_PROXY_ENABLED || '1' }}
       AI_PREFERRED_MODEL: ${{ vars.AI_PREFERRED_MODEL || 'gemini-3-8-flash' }}
       AI_MODEL_FALLBACKS: ${{ vars.AI_MODEL_FALLBACKS }}
@@ -193,11 +193,23 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/aop' }}
+          COARENA_API_KEY: ${{ secrets.COARENA_API_KEY }}
         run: |
           set -euo pipefail
-          # این اجرا فقط وقتی مجاز است ادامه یابد که کلید معتبر از GitHub Secrets برسد.
-          if [ -z "${AI_API_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEY:-}" ] && [ -z "${AI_UPSTREAM_KEYS:-}" ]; then
-            echo "::error title=ai::AI_API_KEY و کلیدهای پشتیبان AI_UPSTREAM_* در GitHub Secrets خالی‌اند؛ تنظیمات VPS دست‌کاری نمی‌شود."
+          # کلید Coarena به‌عنوان اولین fallback بعد از Ahura می‌آید؛ بقیهٔ
+          # استخرهای قدیمی پس از آن می‌مانند. مقدار هیچ‌وقت در لاگ چاپ نمی‌شود.
+          COARENA_KEY_CLEAN="$(printf '%s' "${COARENA_API_KEY:-}" | tr -d '\n\r ')"
+          UPSTREAM_KEYS="$(printf '%s' "${AI_UPSTREAM_KEYS:-}" | tr -d '\n\r ')"
+          if [ -n "$COARENA_KEY_CLEAN" ]; then
+            if [ -n "$UPSTREAM_KEYS" ]; then
+              UPSTREAM_KEYS="$COARENA_KEY_CLEAN,$UPSTREAM_KEYS"
+            else
+              UPSTREAM_KEYS="$COARENA_KEY_CLEAN"
+            fi
+          fi
+          # Ahura اولویت اصلی است؛ دیپلوی بدون کلید آن نباید به‌اشتباه فقط از Coarena استفاده کند.
+          if [ -z "${AI_API_KEY:-}" ]; then
+            echo "::error title=ai::کلید اصلی Ahura در GitHub Secret با نام AI_API_KEY تنظیم نشده؛ تنظیمات VPS دست‌کاری نمی‌شود."
             exit 1
           fi
           {
@@ -208,7 +220,7 @@ jobs:
             printf 'AI_AUTH_SCHEME=%s\n' "${AI_AUTH_SCHEME:-bearer}"
             # این خطوط عمداً همیشه نوشته می‌شوند: کلیدهای پشتیبان قدیمی نیز از GitHub همگام می‌شوند.
             printf 'AI_UPSTREAM_KEY=%s\n' "${AI_UPSTREAM_KEY:-}"
-            printf 'AI_UPSTREAM_KEYS=%s\n' "$(printf '%s' "${AI_UPSTREAM_KEYS:-}" | tr -d '\n\r ')"
+            printf 'AI_UPSTREAM_KEYS=%s\n' "$UPSTREAM_KEYS"
             printf 'AI_UPSTREAM_KEYS_FILE=\n'
             printf 'AI_UPSTREAM_BASE=%s\n' "${AI_UPSTREAM_BASE:-https://coarena.ai/api/v1}"
             printf 'AI_PROXY_ENABLED=%s\n' "${AI_PROXY_ENABLED:-1}"
@@ -414,6 +426,7 @@ jobs:
           INV_SECRET_VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           INV_SECRET_VPS_PORT: ${{ secrets.VPS_PORT }}
           INV_SECRET_AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          INV_SECRET_COARENA_API_KEY: ${{ secrets.COARENA_API_KEY }}
           INV_VARIABLE_AI_BASE_URL: ${{ vars.AI_BASE_URL }}
           INV_VARIABLE_AI_MODEL: ${{ vars.AI_MODEL }}
           INV_VARIABLE_AI_AUTH_SCHEME: ${{ vars.AI_AUTH_SCHEME }}

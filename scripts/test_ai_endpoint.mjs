@@ -2,10 +2,25 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const source=await readFile(new URL('../assets/js/app.js',import.meta.url),'utf8');
+const deploy=await readFile(new URL('../.github/workflows/deploy-vps.yml',import.meta.url),'utf8');
+const settings=await readFile(new URL('../backend/config/settings/base.py',import.meta.url),'utf8');
+const secretInventory=await readFile(new URL('../deploy/ci/secret_inventory.py',import.meta.url),'utf8');
 assert(source.includes('var R4="/api/v1/ai",'));
 assert.equal(source.includes('coarena.ai'), false, 'app.js must not depend on an external AI origin');
 assert(source.includes('`${P?P.base:AIBase()}/chat/completions`'));
 assert(source.includes('pe=()=>"gemini-3-8-flash"'));
+// Production routes every shared AI feature through the server-side Ahura
+// provider first; Coarena's secret becomes the first fallback-pool key.
+assert.match(settings,/AI_BASE_URL\s*=\s*env\("AI_BASE_URL", default="https:\/\/ahura\.site\/v1"\)/);
+assert.match(settings,/AI_MODEL\s*=\s*env\("AI_MODEL", default="puta"\)/);
+assert.match(deploy,/AI_API_KEY:\s*\$\{\{\s*secrets\.AI_API_KEY\s*\}\}/);
+assert.match(deploy,/AI_BASE_URL:\s*https:\/\/ahura\.site\/v1/);
+assert.match(deploy,/AI_MODEL:\s*puta/);
+assert.match(deploy,/COARENA_API_KEY:\s*\$\{\{\s*secrets\.COARENA_API_KEY\s*\}\}/);
+assert(deploy.includes('UPSTREAM_KEYS="$COARENA_KEY_CLEAN,$UPSTREAM_KEYS"'), 'Coarena key must lead the fallback pool');
+assert.match(deploy,/AI_UPSTREAM_BASE:\s*https:\/\/coarena\.ai\/api\/v1/);
+assert(secretInventory.includes('"secret", "COARENA_API_KEY"'));
+assert(!source.includes('COARENA_API_KEY'), 'the server-only fallback secret must never be exposed in app.js');
 const start=source.indexOf('function O4('),end=source.indexOf('var Hx=',start);
 assert(start>=0&&end>start);
 const context=vm.createContext({Dt:class extends Error{constructor(code,message,status){super(message);this.code=code;this.status=status}}});

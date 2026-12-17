@@ -103,16 +103,16 @@ sudo bash /opt/aop/current/deploy/from-zip.sh /root/LaLaMoz-main.zip
 | Secret | `VPS_USER` | `aopdeploy` |
 | Secret | `VPS_SSH_KEY` | محتوای کامل کلید خصوصی |
 | Secret | `VPS_PORT` *(اختیاری)* | `22` اگر پورت دیگری است |
-| Secret | `AI_API_KEY` | کلید ارائه‌دهندهٔ OpenAI-compatible (فقط سمت سرور) |
-| Variable | `AI_BASE_URL` *(اختیاری)* | پیش‌فرض: `https://ahura.site/v1` |
-| Variable | `AI_MODEL` *(اختیاری)* | پیش‌فرض: `puta` |
+| Secret | `AI_API_KEY` | کلید Ahura، فقط سمت سرور |
+| Secret | `COARENA_API_KEY` *(پشتیبان)* | کلید Coarena؛ بعد از Ahura و قبل از استخرهای قدیمی امتحان می‌شود |
 | Variable | `AI_AUTH_SCHEME` *(اختیاری)* | پیش‌فرض: `bearer` |
 
-مدل `puta` همیشه اولین تلاش است؛ اگر پاسخ معتبر ندهد، مدل‌های فهرست‌شده در
-`AI_MODEL_FALLBACKS` به‌ترتیب امتحان می‌شوند و پس از آن استخر قدیمی
-`AI_UPSTREAM_KEY(S)` با `AI_UPSTREAM_BASE` وارد عمل می‌شود. درخواست چت به مسیر
-`/chat/completions` با متد **POST** ارسال می‌شود. کلید تازه را در **Actions Secret**
-با نام دقیق `AI_API_KEY` قرار دهید؛ مقدار آن را در Variable یا فایل مخزن نگذارید.
+مسیر اصلی در دیپلوی روی `https://ahura.site/v1` و مدل `puta` ثابت است؛ تغییر متغیرهای
+قدیمی `AI_BASE_URL` یا `AI_MODEL` آن را عوض نمی‌کند. اگر Ahura پاسخ ندهد، Coarena با
+کلید `COARENA_API_KEY` در اولویت بعدی استفاده می‌شود؛ سپس مدل‌های جایگزینِ صریح و
+استخرهای قدیمی `AI_UPSTREAM_KEY(S)` طبق پیکربندی سرور به کار می‌روند. درخواست چت
+به مسیر `/chat/completions` با متد **POST** ارسال می‌شود. کلیدهای API را فقط در
+**Actions Secrets** نگه دارید؛ هیچ مقداری را در Variable یا فایل مخزن نگذارید.
 چون workflow از Environment با نام `production` استفاده می‌کند، اگر Secret هم‌نامی
 در همان Environment تعریف شده باشد، همان مقدار Environment اعمال می‌شود.
 
