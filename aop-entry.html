@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-wh7IVlxSFX1u1CFJ8nM0pvzrO+l6sRnDq0RHVPMsvUw=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-fzHSk45/b+k0ukwrDVe1fZA6NHy0ZQcMLNK4bNV98Gk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-rHPMbS4rqJT7H/OBhFkyeIawuN1PAbFSRudPfjUEeuI=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-rUdzseeiu9V+xl7hMpiHEA0uHFXTVF0DNjLUHjBCPzk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -460,7 +460,7 @@
   .fade-fig{border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
   .h-hero{display:flex;align-items:flex-end;justify-content:center;height:clamp(168px,min(50vw,28dvh),236px);margin:2px 0 14px;position:relative;isolation:isolate}
   .body-scene{position:absolute;inset:8px 7% 4px;z-index:-1;overflow:hidden;opacity:.28;
-    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-body-bg.webp") center 44%/cover;
+    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-gender-bg.webp?v=3") center 44%/cover;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent)}
   /* خط زمین: یک هیرلاین نازک با هاله، مشترک بین قد و وزن */
   .h-hero::after,.w-hero::after{content:"";position:absolute;inset-inline:12%;bottom:6px;height:1px;
@@ -491,7 +491,7 @@
   .mini-game{--mg-gold:#edc37f;--mg-gold-rgb:237,195,127;position:relative;isolation:isolate;justify-content:flex-start;gap:clamp(10px,2dvh,18px);
     overflow-x:hidden;overflow-y:auto;padding:clamp(12px,2.5dvh,22px) 0 0;}
   .mini-game::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-minigame-ruins.webp") center 48%/cover no-repeat;}
+    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-minigame-ruins.webp?v=2") center 48%/cover no-repeat;}
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
@@ -1046,7 +1046,7 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="welcome-vignette" aria-hidden="true"></div>
 
   <div class="welcome-brand-lockup">
@@ -1111,18 +1111,18 @@ screensEl.innerHTML = `
 
 <!-- ۱. جنسیت -->
 <section class="screen gender-screen" data-screen="gender">
-  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=3" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="gender-shade" aria-hidden="true"></div>
 
   <div class="card-grid grid-2 gender-grid" role="group" aria-label="انتخاب جنسیت">
     <button class="choice-card gender-card" data-gender="male" type="button" aria-label="مرد" aria-pressed="false">
       <span class="check" aria-hidden="true">${I.check}</span>
-      <span class="g-img"><img src="./assets/images/onboarding-gender-male.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-male.webp?v=2" alt="" width="900" height="1200" decoding="async"></span>
       <span class="g-label"><span class="g-name">مرد</span></span>
     </button>
     <button class="choice-card gender-card" data-gender="female" type="button" aria-label="زن" aria-pressed="false">
       <span class="check" aria-hidden="true">${I.check}</span>
-      <span class="g-img"><img src="./assets/images/onboarding-gender-female.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-female.webp?v=2" alt="" width="900" height="1200" decoding="async"></span>
       <span class="g-label"><span class="g-name">زن</span></span>
     </button>
   </div>
@@ -2551,48 +2551,123 @@ function rotateFruitVertex(vertex, rotation) {
   c = Math.cos(rz); sn = Math.sin(rz);
   return [x * c - y * sn, x * sn + y * c, z];
 }
+function convexHull2D(points) {
+  const unique = new Map(points.map((point) => [`${point.x.toFixed(3)},${point.y.toFixed(3)}`, point]));
+  const ordered = [...unique.values()].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (ordered.length < 3) return ordered;
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower = [], upper = [];
+  ordered.forEach((point) => { while (lower.length > 1 && cross(lower.at(-2), lower.at(-1), point) <= 0) lower.pop(); lower.push(point); });
+  for (let i = ordered.length - 1; i >= 0; i--) { const point = ordered[i]; while (upper.length > 1 && cross(upper.at(-2), upper.at(-1), point) <= 0) upper.pop(); upper.push(point); }
+  lower.pop(); upper.pop(); return lower.concat(upper);
+}
 function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
   if (!mesh || !mesh.positions?.length || !mesh.triangles?.length) return;
-  const positions = mesh.positions, projected = new Array(positions.length / 3);
+  const positions = mesh.positions, projected = new Array(positions.length / 3), world = new Array(positions.length / 3);
   const focal = 4.2, scaleX = width * .48, scaleY = height * .48;
   for (let index = 0; index < positions.length; index += 3) {
-    const [vx, vy, vz] = rotateFruitVertex([positions[index], positions[index + 1], positions[index + 2]], rotation);
-    const perspective = focal / (focal - vz * .42);
+    const point = rotateFruitVertex([positions[index], positions[index + 1], positions[index + 2]], rotation);
+    world[index / 3] = point;
+    const [vx, vy, vz] = point;
+    const perspective = focal / (focal - vz * .34);
     projected[index / 3] = { x: x + vx * scaleX * perspective, y: y - vy * scaleY * perspective, z: vz };
   }
   const faces = [];
   for (let i = 0; i < mesh.triangles.length; i += 3) {
-    const a = projected[mesh.triangles[i]], b = projected[mesh.triangles[i + 1]], c = projected[mesh.triangles[i + 2]];
-    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
-    const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    const faceIndex = i / 3;
+    const vertexA = mesh.triangles[i], vertexB = mesh.triangles[i + 1], vertexC = mesh.triangles[i + 2];
+    const a = projected[vertexA], b = projected[vertexB], c = projected[vertexC];
+    const pa = world[vertexA], pb = world[vertexB], pc = world[vertexC];
+    const ux = pb[0] - pa[0], uy = pb[1] - pa[1], uz = pb[2] - pa[2];
+    const vx = pc[0] - pa[0], vy = pc[1] - pa[1], vz = pc[2] - pa[2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const normalLength = Math.hypot(nx, ny, nz) || 1;
-    const light = Math.max(0, (nx * -.32 + ny * -.48 + nz * .82) / normalLength);
-    const material = mesh.materials?.[i / 3] === 1 ? [221, 40, 52] : [42, 127, 43];
-    const shade = .42 + light * .58;
-    faces.push({ a, b, c, depth: (a.z + b.z + c.z) / 3,
-      color: `rgb(${Math.round(material[0] * shade)},${Math.round(material[1] * shade)},${Math.round(material[2] * shade)})` });
+    const diffuse = Math.abs((nx * -.38 + ny * .58 + nz * .72) / normalLength);
+    const materialIndex = mesh.materials?.[faceIndex] || 0;
+    let base;
+    if (materialIndex === 1) {
+      base = [231, 54, 66];
+    } else {
+      base = [37, 119, 50];
+    }
+    const shade = materialIndex === 1 ? .78 + diffuse * .22 : .86 + diffuse * .14;
+    faces.push({ a, b, c, pa, pb, pc, faceIndex, materialIndex,
+      depth: (a.z + b.z + c.z) / 3 + (materialIndex === 1 ? .18 : 0),
+      color: `rgb(${Math.round(base[0] * shade)},${Math.round(base[1] * shade)},${Math.round(base[2] * shade)})` });
   }
   faces.sort((first, second) => first.depth - second.depth);
-  ctx.save(); ctx.globalAlpha = alpha;
-  faces.forEach(({ a, b, c, color }) => {
+  const isWholeMesh = mesh === fruitNinjaMeshes?.whole;
+  ctx.save();
+  if (isWholeMesh) {
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.ellipse(x, y, width * .46, height * .46, rotation[2], 0, Math.PI * 2); ctx.clip();
+    const rind = ctx.createRadialGradient(x - width * .2, y - height * .25, 1, x, y, Math.max(width, height) * .58);
+    rind.addColorStop(0, "#78dc65"); rind.addColorStop(.42, "#35a449"); rind.addColorStop(1, "#116031");
+    ctx.fillStyle = rind; ctx.fillRect(x - width, y - height, width * 2, height * 2);
+    ctx.translate(x, y); ctx.rotate(rotation[2]);
+    ctx.strokeStyle = "rgba(10,67,31,.42)"; ctx.lineWidth = Math.max(2, width * .038); ctx.lineCap = "round";
+    for (let band = -2; band <= 2; band++) {
+      const bandX = band * width * .145;
+      ctx.beginPath(); ctx.moveTo(bandX, -height * .42);
+      ctx.quadraticCurveTo(bandX - width * .1, 0, bandX + width * .02, height * .42); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+  }
+  ctx.globalAlpha = alpha * (isWholeMesh ? .16 : 1);
+  faces.filter((face) => face.materialIndex !== 1).forEach(({ a, b, c, color }) => {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
     ctx.fillStyle = color; ctx.fill();
   });
+  // Rebuild the mesh's actual cut-face outline as a smooth, camera-facing flesh disk.
+  // The source Blender split faces point sideways in some poses; drawing the exported
+  // cut-face hull last preserves the real mesh shape and keeps both slices readable.
+  const cutFaces = faces.filter((face) => face.materialIndex === 1);
+  if (cutFaces.length) {
+    const cutHull = convexHull2D(cutFaces.flatMap(({ a, b, c }) => [a, b, c]));
+    if (cutHull.length >= 3) {
+      const center = cutHull.reduce((point, next) => ({ x: point.x + next.x / cutHull.length, y: point.y + next.y / cutHull.length }), { x: 0, y: 0 });
+      const radiusX = Math.max(...cutHull.map((point) => Math.abs(point.x - center.x)));
+      const radiusY = Math.max(...cutHull.map((point) => Math.abs(point.y - center.y)));
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); cutHull.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)); ctx.closePath();
+      ctx.fillStyle = "#f3d8a2"; ctx.fill();
+      const inner = cutHull.map((point) => ({ x: center.x + (point.x - center.x) * .91, y: center.y + (point.y - center.y) * .91 }));
+      const flesh = ctx.createRadialGradient(center.x - radiusX * .22, center.y - radiusY * .24, 1, center.x, center.y, Math.max(radiusX, radiusY));
+      flesh.addColorStop(0, "#ff7771"); flesh.addColorStop(.7, "#e5394b"); flesh.addColorStop(1, "#b91f3d");
+      ctx.beginPath(); inner.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)); ctx.closePath();
+      ctx.fillStyle = flesh; ctx.fill();
+      const seedCount = 9;
+      for (let seed = 0; seed < seedCount; seed++) {
+        const angle = seed * 2.399 + cutFaces[0].faceIndex * .13;
+        const distance = .2 + (seed % 3) * .17;
+        const seedX = center.x + Math.cos(angle) * radiusX * distance;
+        const seedY = center.y + Math.sin(angle) * radiusY * distance;
+        ctx.fillStyle = seed % 3 === 0 ? "#f8dfaa" : "#541822";
+        ctx.beginPath(); ctx.ellipse(seedX, seedY, Math.max(1, width * .009), Math.max(1.6, height * .016), angle, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  // A restrained specular glint gives the low-poly source mesh a polished rind.
+  if (mesh.materials?.every((material) => material === 0)) {
+    ctx.globalAlpha = alpha * .24;
+    ctx.strokeStyle = "rgba(240,255,224,.9)"; ctx.lineWidth = Math.max(1.5, width * .018); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.ellipse(x - width * .14, y - height * .17, width * .19, height * .25, -.55, Math.PI * 1.12, Math.PI * 1.62); ctx.stroke();
+  }
   ctx.restore();
 }
 function drawGameFruit(ctx, now) {
   if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
     const size = reactionTarget.getBoundingClientRect(), age = (now - reactionStartedAt) / 1000;
     drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height,
-      [Math.sin(age * 2.2) * .28, age * .85, fruitMotion.angle]);
+      [Math.PI / 2 + Math.sin(age * 2.2) * .12, age * .85, fruitMotion.angle]);
   }
   melonPieces.forEach((piece) => {
     const model = fruitNinjaMeshes?.sliced?.[piece.meshIndex];
     if (!model) return;
     const rotation = model.rotation || [0, 0, 0];
     drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
-      [rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], Math.max(0, 1 - (now - piece.born) / piece.life));
+      [Math.PI / 2 + rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], Math.max(0, 1 - (now - piece.born) / piece.life));
   });
 }
 function addJuiceBurst(x, y, direction) {
@@ -2756,7 +2831,7 @@ function sliceReactionFruit(from, to) {
   const targetSize = reactionTarget.getBoundingClientRect();
   [-1, 1].forEach((side) => melonPieces.push({
     meshIndex: side < 0 ? 0 : 1,
-    x: fruitMotion.x + normalX * side * 5, y: fruitMotion.y + normalY * side * 5,
+    x: fruitMotion.x + normalX * side * 18, y: fruitMotion.y + normalY * side * 18,
     pitch: 0, yaw: 0,
     vx: fruitMotion.vx + normalX * side * 140, vy: fruitMotion.vy + normalY * side * 130 - 45,
     gravity: 860, angle: fruitMotion.angle, spin: fruitMotion.spin + side * 4.8,
