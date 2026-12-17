@@ -251,6 +251,26 @@ try {
     } finally { await context.close(); }
   }
 
+  // Ancient-Iran onboarding illustrations are served locally and load without external requests.
+  {
+    const { context, page } = await open('welcome');
+    try {
+      await page.waitForFunction(() => {
+        const image = document.querySelector('.welcome-art');
+        return image?.complete && image.naturalWidth > 0;
+      }, null, { timeout: 5000 });
+      const statuses = await page.evaluate(async () => {
+        const paths = [
+          './assets/images/onboarding-ancient-persepolis.svg?v=1',
+          './assets/images/onboarding-ancient-gate.svg?v=1',
+          './assets/images/onboarding-ancient-sunrise.svg?v=1',
+        ];
+        return Promise.all(paths.map(async (path) => (await fetch(path)).status));
+      });
+      assert.deepEqual(statuses, [200, 200, 200], 'all ancient-Iran onboarding art stays first-party and available');
+    } finally { await context.close(); }
+  }
+
   // No assessment can be skipped through the global skip control or keyboard tab order.
   {
     for (const screen of ['game-math', 'game-memory', 'game-reaction', 'game-focus']) {

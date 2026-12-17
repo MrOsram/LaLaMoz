@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-7nZyO8rxq2NqKlGL+DYcqRX/gWkD8FMhrsnvzV5Rvjo=' 'sha256-d2PQOzZwGGkFi9cynlAi6iNtEEC8RhSCL/vnzwRyAUo=' 'sha256-m45Xnrh4Jf2dde35FrSZp8rrD4Hf2Yf2oJLKuixKHk8=' 'sha256-I9DTXl0H/j5rmh+YsdaBbhB0urW3bU3p0K/hOaiSnqc=' 'sha256-wWqmD/koz4p3jJhzdDIRzIeNwOkV/UaNpFG3FDNyIdM=' 'sha256-GvvV20WltsOSGxfICrdJFzdROZ3NnhNxffjptlSemps='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-c5EW+Mf/m5f0B8UKTQbCWL6rbjILmVM8AWTKBxeFgDU=' 'sha256-NiYnpMGTx4uRJ6anFGk7/WOh4dWktCvMpMt0+qg2Zjw=' 'sha256-uFB5DTX3h8sbbOaSlNGX9EMYr3RwVL1xvcQ71beJ86s=' 'sha256-pWE7Vzcej/XnHGYV/5w3pS5BntB6NteYCZXZtHcWUxI=' 'sha256-UDdJOmXpGdzuw5h4FwbEn1R/debcpGGrv7mnreRbc20=' 'sha256-ZahdGhYzIaBIOb5bw+qgCQ6p7V4fX5r6FZW4rgJKqa8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -491,7 +491,7 @@
   .mini-game{--mg-gold:#edc37f;--mg-gold-rgb:237,195,127;position:relative;isolation:isolate;justify-content:flex-start;gap:clamp(10px,2dvh,18px);
     overflow-x:hidden;overflow-y:auto;padding:clamp(12px,2.5dvh,22px) 0 0;}
   .mini-game::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-ancient-gate.webp?v=1") center 48%/cover no-repeat;}
+    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-ancient-gate.svg?v=1") center 48%/cover no-repeat;}
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
@@ -1046,7 +1046,7 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <img class="welcome-art" src="./assets/images/onboarding-ancient-persepolis.webp?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="welcome-art" src="./assets/images/onboarding-ancient-persepolis.svg?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="welcome-vignette" aria-hidden="true"></div>
 
   <div class="welcome-brand-lockup">
@@ -1111,7 +1111,7 @@ screensEl.innerHTML = `
 
 <!-- ۱. جنسیت -->
 <section class="screen gender-screen" data-screen="gender">
-  <img class="gender-scene" src="./assets/images/onboarding-ancient-sunrise.webp?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="gender-scene" src="./assets/images/onboarding-ancient-sunrise.svg?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="gender-shade" aria-hidden="true"></div>
 
   <div class="card-grid grid-2 gender-grid" role="group" aria-label="انتخاب جنسیت">

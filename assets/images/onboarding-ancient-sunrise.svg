@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Persian garden at sunrise</title><desc id="desc">A symmetrical Persian garden with water channels, cypress trees, flowers and a distant stone pavilion.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#14213a"/><stop offset=".48" stop-color="#617487"/><stop offset=".78" stop-color="#d7a775"/><stop offset="1" stop-color="#f0d2a0"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#6e9a9e"/><stop offset=".45" stop-color="#1b5666"/><stop offset="1" stop-color="#0e2838"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#e3c89d"/><stop offset="1" stop-color="#665545"/></linearGradient>
+ <radialGradient id="dawn"><stop stop-color="#ffe5b5" stop-opacity=".72"/><stop offset="1" stop-color="#ffe5b5" stop-opacity="0"/></radialGradient>
+ <pattern id="tiles" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M19 0 38 19 19 38 0 19Z" fill="none" stroke="#d8bb86" stroke-opacity=".38" stroke-width="2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<circle cx="800" cy="265" r="310" fill="url(#dawn)"/>
+<circle cx="800" cy="265" r="62" fill="#f7d8a1" opacity=".6"/>
+<path d="M0 510 210 390l140 95 178-145 170 135 190-155 168 160 170-115 194 155 180-125v405H0Z" fill="#314155" opacity=".7"/>
+<path d="M0 620q300-80 620-10t980 2v288H0Z" fill="#26313b"/>
+<!-- distant pavilion -->
+<g transform="translate(800 420)">
+ <path d="M-190 85 0-5 190 85z" fill="#997c5a" stroke="#473f39" stroke-width="8"/>
+ <path d="M-165 85h330v90h-330z" fill="url(#stone)" stroke="#544a40" stroke-width="6"/>
+ <path d="M-125 90v84m83-84v84m84-84v84m83-84v84" stroke="#5c554a" stroke-width="17"/>
+ <path d="M-155 175h310v26h-310z" fill="#6a5a49"/>
+ <path d="M-40 115h80v60h-80z" fill="#243342"/>
+ <path d="M-196 84h392" stroke="#e8d0a6" stroke-width="9"/>
+</g>
+<!-- garden quadrants -->
+<path d="M0 665h1600v235H0z" fill="#314537"/>
+<path d="M0 680h710v220H0zM890 680h710v220H890z" fill="#4a664c" opacity=".7"/>
+<path d="M0 694h670v206H0zM930 694h670v206H930z" fill="url(#tiles)" opacity=".55"/>
+<!-- central reflecting water and four channels -->
+<path d="M750 525h100v375H750z" fill="url(#water)" stroke="#d7b982" stroke-width="8"/>
+<path d="M0 690h750v56H0zM850 690h750v56H850z" fill="url(#water)" stroke="#d7b982" stroke-width="7"/>
+<path d="M800 525v375M0 718h750m100 0h750" stroke="#c3e0d9" stroke-opacity=".45" stroke-width="3"/>
+<path d="M772 540h56v340h-56z" fill="#9fc6d8" opacity=".12"/>
+<!-- bridges and paths -->
+<path d="M680 680h240v78H680zM680 804h240v60H680z" fill="url(#stone)" stroke="#53483c" stroke-width="5"/>
+<path d="M690 699h220M690 824h220" stroke="#f1dbb0" stroke-width="6" opacity=".5"/>
+<!-- cypress trees -->
+<g fill="#102c2c" stroke="#294d40" stroke-width="5">
+ <path d="M155 680q12-100 40-180 25 75 42 180zM135 680q25-140 61-235 34 95 67 235z"/>
+ <path d="M350 680q12-95 40-172 26 72 43 172zM330 680q25-132 61-220 34 88 67 220z"/>
+ <path d="M1200 680q12-100 40-180 25 75 42 180zM1180 680q25-140 61-235 34 95 67 235z"/>
+ <path d="M1400 680q12-95 40-172 26 72 43 172zM1380 680q25-132 61-220 34 88 67 220z"/>
+</g>
+<!-- fruit trees and garden clusters -->
+<g fill="#376044" stroke="#173b32" stroke-width="5">
+ <circle cx="520" cy="650" r="62"/><circle cx="1080" cy="650" r="62"/>
+ <circle cx="530" cy="745" r="44"/><circle cx="1070" cy="745" r="44"/>
+</g>
+<g fill="#bc6657"><circle cx="500" cy="635" r="10"/><circle cx="550" cy="670" r="9"/><circle cx="1060" cy="634" r="10"/><circle cx="1100" cy="666" r="9"/></g>
+<g fill="#e4c78d" opacity=".8">
+ <circle cx="70" cy="845" r="6"/><circle cx="240" cy="790" r="5"/><circle cx="400" cy="860" r="6"/>
+ <circle cx="1200" cy="830" r="6"/><circle cx="1390" cy="790" r="5"/><circle cx="1530" cy="855" r="6"/>
+</g>
+<!-- foreground water edge -->
+<path d="M0 887q360-35 800-12t800 0v25H0Z" fill="#101e26"/>
+<path d="M0 680h680m240 0h680" stroke="#e7cf9f" stroke-width="8" opacity=".7"/>
+</svg>
