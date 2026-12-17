@@ -20,15 +20,16 @@ let playwright = null;
 for (const name of ['playwright', 'playwright-core']) {
   try { playwright = require(name); break; } catch {}
 }
+const REQUIRE_BROWSER = process.env.REQUIRE_BROWSER_TESTS === '1';
 if (!playwright?.chromium) {
   console.log('entry ruler: SKIPPED (install Playwright and provide local Chromium)');
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webp': 'image/png',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json',
@@ -65,7 +66,7 @@ try {
 } catch (error) {
   await new Promise((resolve) => server.close(resolve));
   console.log(`entry ruler: SKIPPED (local Chromium could not launch: ${String(error).split('\n')[0]})`);
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const pageErrors = [];
@@ -370,6 +371,21 @@ try {
         const src = await page.locator('#heightMascot').getAttribute('src');
         assert.ok(src.endsWith(`onboarding-body-${expected}.webp`), `${gender} selection loads the matching generated body illustration`);
       }
+    } finally { await context.close(); }
+  }
+
+  // Runtime orientation / resize check on weight ruler
+  {
+    const { context, page } = await openScreen(390, 844, 'weight', { mobile: true });
+    page.on('pageerror', (error) => pageErrors.push(`ruler resize: ${error.message}`));
+    try {
+      const beforeVal = await page.locator('#rulerW').getAttribute('aria-valuenow');
+      await page.setViewportSize({ width: 667, height: 375 });
+      await page.waitForTimeout(260);
+      const afterVal = await page.locator('#rulerW').getAttribute('aria-valuenow');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.equal(afterVal, beforeVal, 'weight ruler preserves selected value across orientation change');
+      assert.ok(overflow <= 1, 'weight ruler introduces no horizontal overflow in landscape');
     } finally { await context.close(); }
   }
 
