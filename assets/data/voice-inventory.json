@@ -577,7 +577,7 @@
       ]
     },
     {
-      "text": "آماده باش…",
+      "text": "آماده باش؛ هندونه داره پرتاب می‌شه.",
       "sources": [
         "aop-entry.html"
       ]
@@ -1006,6 +1006,12 @@
       ]
     },
     {
+      "text": "از دست رفت! برای میوهٔ بعدی آماده شو.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "از دکمهٔ «+ خانه» یا شرح پرامپت برای ساخت سطرهای تازه استفاده کنید.",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -1277,12 +1283,6 @@
     },
     {
       "text": "الان وقت خوبیه برای ساخت عادت سالم",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "الان! هندونه رو لمس کن.",
       "sources": [
         "aop-entry.html"
       ]
@@ -2235,12 +2235,6 @@
       ]
     },
     {
-      "text": "برای شروع، دکمه رو بزن.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "برای فعال‌سازی میکروفون باید سایت را با HTTPS باز کنی.",
       "sources": [
         "assets/js/voice-control.js"
@@ -2340,6 +2334,12 @@
       "text": "برش",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "برش خورد! میوهٔ بعدی در راهه.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -4441,12 +4441,6 @@
       ]
     },
     {
-      "text": "خوبه! یک بار دیگه…",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "خوبی",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -5155,6 +5149,12 @@
       ]
     },
     {
+      "text": "دکمهٔ شروع رو بزن و بعد روی هندونه بکش.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "دکمه‌های رنگی حافظه",
       "sources": [
         "aop-entry.html"
@@ -5665,7 +5665,7 @@
       ]
     },
     {
-      "text": "زود زدی! این بار منتظر علامت بمون.",
+      "text": "زود زدی؛ صبر کن تا هندونه پرتاب بشه.",
       "sources": [
         "aop-entry.html"
       ]
@@ -6138,6 +6138,12 @@
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "سه میوه رو دیدی؛ دفعهٔ بعد سعی کن برششون بزنی.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -8201,7 +8207,7 @@
       ]
     },
     {
-      "text": "منتظر بمون… هنوز نه!",
+      "text": "منتظر بمون… میوه داره میاد.",
       "sources": [
         "aop-entry.html"
       ]
@@ -8369,6 +8375,12 @@
       "text": "میخوام حرف",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "میدان بازی برش میوه",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -9200,13 +9212,13 @@
       ]
     },
     {
-      "text": "هندوانه را نصف کن",
+      "text": "هندوانهٔ پرتاب‌شده؛ با کشیدن انگشت یا ماوس از روی آن برشش بزن",
       "sources": [
         "aop-entry.html"
       ]
     },
     {
-      "text": "هندوانهٔ قاچ‌خورده",
+      "text": "هندونه رو ببُر! انگشت یا ماوس رو بکش.",
       "sources": [
         "aop-entry.html"
       ]
