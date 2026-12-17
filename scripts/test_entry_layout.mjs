@@ -90,17 +90,31 @@ const ruleChecks = [];
 const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
-// Keep the actual FontFaceSet inside Chromium; serialize only primitives.
-// If it never settles, preserve the loading-face details for CI annotations.
+// FontFaceSet.ready also waits for a document-wide layout opportunity and can
+// remain pending in headless Chromium despite the relevant faces having loaded.
+// Load the actual self-hosted families/weights used by this page instead. A
+// missing or failed face remains a test failure, not a fallback-font pass.
 async function waitForFonts(page) {
   try {
-    await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, 'entry layout: fonts ready');
+    const loaded = await withDeadline(() => page.evaluate(async () => {
+      if (!document.fonts) throw new Error('FontFaceSet unavailable');
+      const samples = [
+        ...[400, 700, 800].map(weight => ({font: `${weight} 16px Vazirmatn`, text: 'فارسی ۱۲۳ ABC'})),
+        ...[400, 500, 600, 700].map(weight => ({font: `${weight} 16px "Chakra Petch"`, text: 'ABC 123'})),
+      ];
+      return Promise.all(samples.map(async ({font, text}) => {
+        const faces = await document.fonts.load(font, text);
+        return {font, count: faces.length, loaded: faces.every(face => face.status === 'loaded')};
+      }));
+    }), 10000, 'entry layout: font loading');
+    const failed = loaded.filter(item => !item.count || !item.loaded);
+    if (failed.length) throw new Error(`font faces missing or not loaded: ${JSON.stringify(failed)}`);
   } catch (error) {
     let detail = 'unavailable';
     try {
       detail = await withDeadline(() => page.evaluate(() => {
         if (!document.fonts) return 'FontFaceSet unavailable';
-        return JSON.stringify({status: document.fonts.status, faces: [...document.fonts].filter(f => f.status !== 'loaded').map(f => ({family: f.family, status: f.status})).slice(0, 12)});
+        return JSON.stringify({status: document.fonts.status, faces: [...document.fonts].filter(f => f.status === 'loading' || f.status === 'error').map(f => ({family: f.family, status: f.status})).slice(0, 12)});
       }), 2000, 'entry layout: font diagnostics');
     } catch { /* preserve the original timeout */ }
     throw new Error(`${error.message}; fonts=${detail}`);
