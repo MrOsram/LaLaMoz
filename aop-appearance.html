@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <!-- Security policy — same canonical policy as index.html / aop-entry.html.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-utcBuKKupu8N0Q2WEN5hDRZn5dKoVyIz+hKXq+glt3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-2XQxmupLU8aF3oL+SF9jTv96Ar1GMrPESXX4DonLrMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <script src="./assets/js/security-guard.js?v=3"></script>
 <meta name="theme-color" content="#0B0D10" />
@@ -80,7 +80,23 @@ body{
 .apg-shell .aop-appearance-grid{order:1}
 .apg-shell #aopCustomTheme{order:2}
 .apg-shell .aop-appearance{padding:0}
+.apg-shell .aop-appearance-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .apg-shell .aop-appearance-head{padding:0 0 10px}
+.apg-shell .aop-appearance-eyebrow,.apg-shell .aop-custom-eyebrow,.apg-shell .aop-custom-badge{display:none}
+.apg-custom-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:38px;padding:8px 13px;border:1px solid var(--t-line2);border-radius:10px;
+  background:var(--t-s2);color:var(--t-ink);font:inherit;font-size:12.5px;font-weight:750;
+  cursor:pointer;transition:border-color .16s ease,background-color .16s ease,transform .16s ease;
+}
+.apg-custom-toggle:hover{border-color:var(--accent);background:var(--t-s3)}
+.apg-custom-toggle:active{transform:translateY(1px)}
+.apg-custom-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.apg-custom-toggle::before{content:"＋";color:var(--accent);font-size:16px;line-height:1}
+.apg-custom-toggle[aria-expanded="true"]::before{content:"−"}
+.apg-custom-shell[hidden]{display:none!important}
+@media(max-width:760px){.apg-shell .aop-appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.apg-shell .aop-appearance-grid{grid-template-columns:1fr}}
 .apg-shell .aop-appearance-title{font-size:13.5px}
 .apg-shell .aop-appearance-desc{margin:6px 0 10px}
 
@@ -163,7 +179,7 @@ body.is-leaving .apg-card{animation-delay:.05s}
 
 <!-- painted immediately, before the builder mounts, so there is no flash of
      the wrong palette while appearance.js/custom mount in <head> -->
-<script src="./assets/js/appearance.js?v=10"></script>
+<script src="./assets/js/appearance.js?v=11"></script>
 <script src="./assets/js/appearance-custom.js?v=4" defer></script>
 
 <main class="apg" id="apgMain">
@@ -296,10 +312,36 @@ body.is-leaving .apg-card{animation-delay:.05s}
 
   var tries = 0;
   var builderWatched = false;
+  var customDisclosureReady = false;
+  function configureCustomDisclosure() {
+    var panel = document.getElementById("aopCustomTheme");
+    var head = panel && panel.querySelector(".aop-custom-head");
+    var shell = panel && panel.querySelector(".aop-custom-shell");
+    if (!panel || !head || !shell) return false;
+    if (panel.querySelector(".apg-custom-toggle")) return true;
+    shell.id = "apgCustomEditor";
+    shell.classList.add("apg-custom-shell");
+    shell.hidden = true;
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "apg-custom-toggle";
+    toggle.textContent = "ساخت تم دلخواه";
+    toggle.setAttribute("aria-controls", shell.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", function () {
+      var open = shell.hidden;
+      shell.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "بستن ویرایشگر" : "ساخت تم دلخواه";
+    });
+    panel.insertBefore(toggle, shell);
+    return true;
+  }
   function boot() {
     tries++;
     var ok = mountBuilder();
     var hasCustom = !!document.getElementById("aopCustomTheme");
+    if (hasCustom && !customDisclosureReady) customDisclosureReady = configureCustomDisclosure();
     if (hasCustom && !builderWatched) builderWatched = watchBuilder();
     if ((!ok || !hasCustom) && tries < 120) { setTimeout(boot, 60); return; }
     if (!ok) {

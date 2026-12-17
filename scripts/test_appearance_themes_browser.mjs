@@ -486,12 +486,18 @@ try {
     cards: [...document.querySelectorAll('#apgShell .aop-appearance-card')].map(c => c.getAttribute('data-theme-id')),
     presetsBefore: document.querySelectorAll('#aopAppearanceSection .aop-appearance-grid .aop-appearance-card').length,
     builderInSection: !!document.querySelector('#aopAppearanceSection #aopCustomTheme'),
+    builderCollapsed: !!document.querySelector('#aopCustomTheme .aop-custom-shell[hidden]'),
+    customToggle: document.querySelector('#aopCustomTheme .apg-custom-toggle')?.textContent.trim() || '',
     goLabel: document.getElementById('apgGo').textContent.trim(),
     overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
   }));
   assert.deepEqual(gateState.cards.sort(), THEME_IDS, 'the appearance page must offer the whole preset catalogue');
   assert.equal(gateState.presetsBefore, THEMES.length, 'the presets must live in the same section the builder anchors to');
   assert.ok(gateState.builderInSection, '«تم من» must be present on the appearance page too');
+  assert.ok(gateState.builderCollapsed, 'the advanced custom editor should start collapsed on the onboarding page');
+  assert.equal(gateState.customToggle, 'ساخت تم دلخواه', 'the custom editor must have a clear expand control');
+  await gatePage.evaluate(() => document.querySelector('#aopCustomTheme .apg-custom-toggle').click());
+  assert.ok(await gatePage.evaluate(() => !document.querySelector('#aopCustomTheme .aop-custom-shell').hidden), 'the custom editor toggle must reveal the editor');
   assert.match(gateState.goLabel, /تایید و ورود/, 'the confirm button must be labelled clearly');
   assert.ok(!gateState.overflowX, 'the appearance page must not scroll sideways');
 
