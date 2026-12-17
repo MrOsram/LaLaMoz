@@ -69,6 +69,26 @@ async function open(screen = 'optional-gate', viewport = { width: 390, height: 8
 }
 
 try {
+  // Generated ancient-Iran artwork is loaded by the welcome and gender steps,
+  // not just stored as unused files.
+  {
+    const { context, page } = await open('welcome');
+    try {
+      await page.locator('.welcome-art').evaluate((image) => image.decode());
+      const welcomeSize = await page.locator('.welcome-art').evaluate((image) => [image.naturalWidth, image.naturalHeight]);
+      assert.ok(welcomeSize[0] >= 700 && welcomeSize[1] >= 1000, 'the new portrait Persepolis hero image is loaded');
+      await capture(page, 'welcome-persian');
+      await page.evaluate(() => go('gender'));
+      await page.waitForSelector('.screen.active[data-screen="gender"]');
+      await page.locator('.gender-scene').evaluate((image) => image.decode());
+      await page.locator('.gender-card img').first().evaluate((image) => image.decode());
+      await page.locator('.gender-card img').last().evaluate((image) => image.decode());
+      const genderArt = await page.locator('.gender-scene, .gender-card img').evaluateAll((images) => images.map((image) => image.naturalWidth));
+      assert.ok(genderArt.length === 3 && genderArt.every((width) => width >= 700), 'gender backdrop and both generated Persian portraits load');
+      await capture(page, 'gender-persian');
+    } finally { await context.close(); }
+  }
+
   // Main onboarding answers lead directly to mandatory assessments; only
   // additional personalization/account creation remains optional afterward.
   {
@@ -108,6 +128,15 @@ try {
         }, round, { timeout: 8000 });
         const sequence = await page.evaluate((length) => window.__memoryFlashes.slice(-length), round);
         assert.equal(sequence.length, round, `Simon sequence should contain ${round} color(s)`);
+        if (round === 1) {
+          const flashCount = await page.evaluate(() => window.__memoryFlashes.length);
+          await page.locator(`#memoryBoard .memory-pad[data-pad="${(sequence[0] + 1) % 4}"]`).click();
+          await page.waitForFunction(() => document.querySelector('#memoryStatus')?.textContent.includes('نزدیک بود'));
+          assert.equal(await page.locator('#nextMemory').isEnabled(), false, 'an incorrect memory tap cannot pass the round');
+          await page.waitForFunction(() => [...document.querySelectorAll('#memoryBoard .memory-pad')].every((pad) => !pad.disabled), { timeout: 5000 });
+          const replay = await page.evaluate((start) => window.__memoryFlashes.slice(start, start + 1), flashCount);
+          assert.deepEqual(replay, sequence, 'an incorrect tap replays the exact current sequence without erasing progress');
+        }
         for (const color of sequence) await page.locator(`#memoryBoard .memory-pad[data-pad="${color}"]`).click();
       }
       await page.waitForFunction(() => !document.querySelector('#nextMemory').disabled, { timeout: 5000 });
@@ -140,18 +169,35 @@ try {
             for (let i = 3; i < data.length; i += 16) if (data[i] > 0) visible++;
             return visible;
           });
-          assert.ok(meshPixels > 20, 'the copied Blender mesh is rendered into the gameplay canvas');
+          const rindPixels = await page.locator('#bladeCanvas').evaluate((canvas) => {
+            const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+            let green = 0;
+            for (let i = 0; i < data.length; i += 16) if (data[i + 1] > data[i] * 1.2 && data[i + 3] > 100) green++;
+            return green;
+          });
+          assert.ok(meshPixels > 20 && rindPixels > 20, 'the copied low-poly Blender rind is visibly drawn on Canvas');
           await page.mouse.click(fruitInMotion.x + fruitInMotion.width / 2, fruitInMotion.y + fruitInMotion.height / 2);
           assert.equal(await page.locator('#reactionTarget').evaluate((node) => node.classList.contains('is-sliced')), false, 'a tap alone does not count as a fruit slice');
           fruit = await page.locator('#reactionTarget').boundingBox();
         }
-        const y = fruit.y + fruit.height * 0.54;
-        await page.mouse.move(fruit.x - 18, y);
+        const fromY = fruit.y + fruit.height * 0.76;
+        const toY = fruit.y + fruit.height * 0.24;
+        await page.mouse.move(fruit.x - 32, fromY);
         await page.mouse.down();
-        await page.mouse.move(fruit.x + fruit.width + 18, y - 8, { steps: 2 });
+        await page.mouse.move(fruit.x + fruit.width + 32, toY, { steps: 3 });
         await page.mouse.up();
         await page.waitForFunction(() => document.querySelector('#reactionTarget')?.classList.contains('is-sliced'), null, { timeout: 2500 });
-        if (attempt === 0 && shotDir) await page.screenshot({ path: join(shotDir, 'reaction-sliced.png'), fullPage: true });
+        if (attempt === 0) {
+          await page.waitForTimeout(100);
+          const fleshPixels = await page.locator('#bladeCanvas').evaluate((canvas) => {
+            const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+            let red = 0;
+            for (let i = 0; i < data.length; i += 16) if (data[i] > data[i + 1] * 1.35 && data[i] > data[i + 2] * 1.18 && data[i + 3] > 100) red++;
+            return red;
+          });
+          assert.ok(fleshPixels > 5, 'the sliced Blender mesh exposes its camera-facing red cut surfaces');
+          if (shotDir) await page.screenshot({ path: join(shotDir, 'reaction-sliced.png'), fullPage: true });
+        }
       }
       await page.waitForFunction(() => !document.querySelector('#nextReaction').disabled, { timeout: 6000 });
       assert.match(await page.locator('#reactionBest').textContent(), /میلی‌ثانیه/);
