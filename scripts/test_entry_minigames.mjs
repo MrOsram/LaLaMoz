@@ -113,16 +113,14 @@ try {
       await page.waitForFunction(() => !document.querySelector('#nextMemory').disabled, { timeout: 5000 });
       await page.locator('#nextMemory').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
-      const fruitArtwork = await page.evaluate(() => ({
-        whole: document.querySelector('#fruitWhole img')?.getAttribute('src'),
-        halves: [...document.querySelectorAll('#fruitHalves img')].map((image) => image.getAttribute('src')),
+      const fruitRenderer = await page.evaluate(() => ({
+        images: document.querySelectorAll('#reactionArena img').length,
         canvas: !!document.querySelector('#bladeCanvas'),
       }));
-      assert.match(fruitArtwork.whole, /watermelon-whole\.webp$/);
-      assert.equal(fruitArtwork.halves.length, 2);
-      assert.ok(fruitArtwork.halves.every((src) => /watermelon-half\.webp$/.test(src)), 'slicing reveals two flesh-side fruit halves');
-      assert.equal(fruitArtwork.canvas, true, 'the blade trail and juice effects render on canvas');
+      assert.equal(fruitRenderer.images, 0, 'the fruit is drawn procedurally, without any watermelon image');
+      assert.equal(fruitRenderer.canvas, true, 'fruit, halves, blade trail, and juice are rendered on canvas');
       await capture(page, 'reaction');
+      await page.waitForFunction(() => window.__fruitNinjaMeshLoaded === true, { timeout: 8000 });
       await page.locator('#reactionStart').click();
       for (let attempt = 0; attempt < 3; attempt++) {
         await page.waitForFunction(() => {
@@ -133,11 +131,17 @@ try {
         let fruit = await page.locator('#reactionTarget').boundingBox();
         assert.ok(fruit && fruit.width > 70, 'a whole fruit is launched into the play area');
         if (attempt === 0) {
-          assert.equal(await page.locator('#fruitHalves').evaluate((node) => getComputedStyle(node).opacity), '0', 'the in-flight fruit is intact before a swipe');
           await page.waitForTimeout(80);
           const fruitInMotion = await page.locator('#reactionTarget').boundingBox();
           assert.ok(Math.abs(fruitInMotion.y - fruit.y) > 5, 'the fruit follows a live throw arc rather than staying static');
-          await page.locator('#reactionTarget').click();
+          const meshPixels = await page.locator('#bladeCanvas').evaluate((canvas) => {
+            const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+            let visible = 0;
+            for (let i = 3; i < data.length; i += 16) if (data[i] > 0) visible++;
+            return visible;
+          });
+          assert.ok(meshPixels > 20, 'the copied Blender mesh is rendered into the gameplay canvas');
+          await page.mouse.click(fruitInMotion.x + fruitInMotion.width / 2, fruitInMotion.y + fruitInMotion.height / 2);
           assert.equal(await page.locator('#reactionTarget').evaluate((node) => node.classList.contains('is-sliced')), false, 'a tap alone does not count as a fruit slice');
           fruit = await page.locator('#reactionTarget').boundingBox();
         }
@@ -228,7 +232,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding mini-game page errors: ${pageErrors.join(' | ')}`);
-  console.log('entry assessments: PASS — mandatory route, math scoring, three Simon rounds, three reaction trials, saved focus areas/results, optional-detail skip, mobile controls, and no page errors');
+  console.log('entry assessments: PASS — mandatory route, math scoring, three Simon rounds, three reaction trials with copied Blender mesh rendering, saved results, optional-detail skip, mobile controls, and no page errors');
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
