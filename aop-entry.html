@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-Da24TXTSVTuVCpqFnjw7hVrgimLE7ZbL1PNQ4I59w2M=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-niEAb26oKByCnNydSA6sKjnTyfWBQJTSd6FNEaUlsBk=' 'sha256-R+EzLfA0RVmIMA5Gt8sD1m2EojBd0E7ltI+1zBa4Es8=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-Da24TXTSVTuVCpqFnjw7hVrgimLE7ZbL1PNQ4I59w2M=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-bhWhHcBXXxBCQEAnlkcq6xoFh4SMVwf/QoAp/DUiK+k=' 'sha256-R+EzLfA0RVmIMA5Gt8sD1m2EojBd0E7ltI+1zBa4Es8=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -2198,12 +2198,15 @@ $("#nextHeight").addEventListener("click", () => go("weight"));
 /* --- weight --- */
 const wNum = $("#wVal .num");
 function defaultWeightForGender(gender = S.gender) { return gender === "female" ? 50 : gender === "male" ? 70 : 50; }
-let weightUserEdited = !!S.weightEdited || (S.gender && S.weight != null && S.weight !== 50);
+let weightUserEdited = !!S.weightEdited || !!(S.gender && S.weight != null
+  && Math.abs(Number(S.weight) - defaultWeightForGender(S.gender)) > 0.05);
 function paintWeightFigure(weight) {
   const heightM = Math.max(1.2, Number(S.height || 170) / 100);
   const bmi = Number(weight) / (heightM * heightM);
-  // Map plausible BMI values to a clear, smooth silhouette-width change.
-  const width = Math.max(.72, Math.min(1.34, .78 + (bmi - 18) * .028));
+  const referenceBmi = defaultWeightForGender() / (heightM * heightM);
+  // Gender-specific healthy defaults are the neutral, normal-proportion baseline;
+  // changes in weight smoothly widen/narrow the figure from that baseline.
+  const width = Math.max(.72, Math.min(1.34, 1 + (bmi - referenceBmi) * .028));
   document.getElementById("weightMascot").style.setProperty("--figure-width", width.toFixed(4));
 }
 function paintWeight(v) {
