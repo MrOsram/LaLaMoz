@@ -839,3 +839,715 @@ body[data-aop-shell="entry"] .screen--choice .choice-actions .btn { width: 100%;
 @media (prefers-reduced-motion: reduce) {
   body[data-aop-shell="entry"] .screen--choice.active { animation: none; }
 }
+
+/* ── Immersive welcome cover ────────────────────────────────────────────────
+   A single illustrated welcome moment, with the onboarding actions always
+   anchored inside the viewport. All other onboarding steps keep their layout. */
+body[data-aop-shell="entry"] #app:has(.screen--welcome.active) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen--welcome.active) #masthead {
+  display: none;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen--welcome.active) #screens {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-aop-shell="entry"] .screen--welcome.active {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(24px, 5vh, 48px))
+    clamp(20px, 6vw, 56px)
+    calc(env(safe-area-inset-bottom, 0px) + clamp(22px, 4vh, 38px));
+  gap: clamp(16px, 3vh, 30px);
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  background: #080d16;
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .welcome-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .welcome-vignette {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 8, 15, .32) 0%, transparent 28%, transparent 43%, rgba(4, 8, 15, .2) 54%, rgba(4, 8, 15, .9) 100%),
+    linear-gradient(90deg, rgba(4, 8, 15, .2), transparent 48%, rgba(4, 8, 15, .08));
+}
+
+body[data-aop-shell="entry"] .welcome-brand-lockup {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + clamp(22px, 4vh, 42px));
+  inset-inline: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(24px, 64px) auto minmax(24px, 64px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 28px);
+  width: min(100% - 36px, 420px);
+  max-width: none;
+  margin: 0 auto;
+  direction: ltr;
+}
+
+body[data-aop-shell="entry"] .welcome-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 232, 216, .68));
+}
+
+body[data-aop-shell="entry"] .welcome-rule:last-of-type {
+  transform: scaleX(-1);
+}
+
+body[data-aop-shell="entry"] .screen--welcome .wlc-brand {
+  grid-column: 2;
+  margin: 0;
+  gap: 0;
+}
+
+body[data-aop-shell="entry"] .screen--welcome .wlc-brand .nm {
+  color: #f4f0eb;
+  font-family: "Vazirmatn", "Segoe UI", sans-serif;
+  font-size: clamp(27px, 7.2vw, 40px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .55);
+}
+
+body[data-aop-shell="entry"] .welcome-brand-caption {
+  grid-column: 1 / -1;
+  margin-block-start: -5px;
+  color: rgba(216, 225, 235, .64);
+  font: 600 12px/1.2 "Chakra Petch", sans-serif;
+  letter-spacing: .34em;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .welcome-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 680px);
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+}
+
+body[data-aop-shell="entry"] .welcome-kicker {
+  margin: 0 0 8px;
+  color: #e7bd8e;
+  font-size: clamp(.78rem, 2.5vw, .94rem);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+body[data-aop-shell="entry"] .welcome-title {
+  margin: 0;
+  color: #f6f2ed;
+  font-size: clamp(1.8rem, 7.8vw, 3.35rem);
+  font-weight: 850;
+  line-height: 1.3;
+  text-shadow: 0 3px 26px rgba(0, 0, 0, .62);
+}
+
+body[data-aop-shell="entry"] .welcome-title span {
+  color: #e7bd8e;
+}
+
+body[data-aop-shell="entry"] .welcome-subtitle {
+  max-width: 38ch;
+  margin: clamp(8px, 1.8vh, 16px) auto 0;
+  color: rgba(239, 240, 243, .78);
+  font-size: clamp(.9rem, 3.5vw, 1.08rem);
+  line-height: 1.9;
+  text-wrap: pretty;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .7);
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 11px;
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area > .btn {
+  min-height: clamp(54px, 7.4vh, 66px);
+  border-radius: 999px;
+  clip-path: none;
+  font-size: clamp(1rem, 3.5vw, 1.12rem);
+  font-weight: 750;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area > #btnStart {
+  border: 1px solid rgba(255, 255, 255, .94);
+  background: #f2f1ef;
+  color: #111820;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area > #btnStart:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: #111820;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .34);
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area > .wlc-btn {
+  border: 1px solid rgba(226, 233, 241, .3);
+  background: rgba(16, 24, 35, .72);
+  color: rgba(248, 249, 251, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .cta-area > .wlc-btn:hover {
+  border-color: rgba(226, 233, 241, .58);
+  background: rgba(22, 31, 44, .86);
+  color: #fff;
+}
+
+body[data-aop-shell="entry"] .screen--welcome > .aop-trust-entry {
+  display: none;
+}
+
+@media (max-height: 680px) {
+  body[data-aop-shell="entry"] .screen--welcome.active {
+    gap: clamp(10px, 2vh, 18px);
+    padding-block-end: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+  body[data-aop-shell="entry"] .welcome-title {
+    font-size: clamp(1.55rem, 6.5vw, 2.5rem);
+  }
+  body[data-aop-shell="entry"] .welcome-subtitle {
+    margin-block-start: 6px;
+    font-size: clamp(.8rem, 2.8vw, .96rem);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  body[data-aop-shell="entry"] .screen--welcome.active {
+    padding: 12px max(22px, env(safe-area-inset-right, 0px)) 12px max(22px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+  body[data-aop-shell="entry"] .welcome-brand-lockup {
+    inset-block-start: 12px;
+  }
+  body[data-aop-shell="entry"] .welcome-brand-caption,
+  body[data-aop-shell="entry"] .welcome-kicker {
+    display: none;
+  }
+  body[data-aop-shell="entry"] .welcome-title {
+    font-size: clamp(1.35rem, 4vw, 1.9rem);
+  }
+  body[data-aop-shell="entry"] .welcome-subtitle {
+    max-width: 46ch;
+    margin-block-start: 4px;
+    font-size: .82rem;
+    line-height: 1.5;
+  }
+  body[data-aop-shell="entry"] .screen--welcome > .cta-area {
+    width: min(100%, 560px);
+    flex-direction: row;
+  }
+  body[data-aop-shell="entry"] .screen--welcome > .cta-area > .btn {
+    min-height: 48px;
+    font-size: .9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-aop-shell="entry"] .screen--welcome > .cta-area > .btn {
+    transition: none;
+  }
+}
+
+body[data-aop-shell="entry"] .screen--welcome .welcome-policies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 18px;
+  margin-block-start: clamp(9px, 1.8vh, 15px);
+}
+
+body[data-aop-shell="entry"] .screen--welcome .welcome-policies .wlc-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(239, 240, 243, .72);
+  font-size: clamp(.75rem, 2.6vw, .8rem);
+  font-weight: 600;
+}
+
+body[data-aop-shell="entry"] .screen--welcome .welcome-policies .wlc-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: rgba(239, 240, 243, .42);
+}
+
+body[data-aop-shell="entry"] .screen--welcome .welcome-policies .wlc-pill--req {
+  color: #e7bd8e;
+}
+
+body[data-aop-shell="entry"] .screen--welcome .welcome-policies .wlc-pill--req::before {
+  background: #e7bd8e;
+  box-shadow: 0 0 12px rgba(231, 189, 142, .6);
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  body[data-aop-shell="entry"] .screen--welcome .welcome-policies {
+    display: none;
+  }
+}
+
+/* ── Immersive gender choice ────────────────────────────────────────────────
+   The first required answer uses the same full-bleed visual language as the
+   welcome cover, while its selection and navigation controls stay native. */
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #masthead {
+  display: none;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(18px, 4vh, 38px))
+    clamp(16px, 5vw, 44px)
+    calc(env(safe-area-inset-bottom, 0px) + clamp(18px, 3.5vh, 32px));
+  gap: clamp(10px, 2vh, 20px);
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  background: #080d16;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 31%;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 16, .12) 0%, rgba(5, 9, 16, .02) 28%, rgba(5, 9, 16, .30) 49%, rgba(5, 9, 16, .80) 72%, rgba(5, 9, 16, .96) 100%),
+    linear-gradient(90deg, rgba(5, 9, 16, .18), transparent 50%, rgba(5, 9, 16, .16));
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-grid {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 4vw, 34px);
+  width: min(100%, 700px);
+  max-width: 700px;
+  min-height: 0;
+  margin: 0 auto;
+  direction: ltr;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+  --gender-accent: #9fc6d8;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+  height: clamp(184px, 38dvh, 332px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(221, 232, 244, .36);
+  border-radius: clamp(18px, 4vw, 28px);
+  clip-path: none;
+  background: rgba(9, 16, 27, .45);
+  color: #f4f2f0;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card[data-gender="female"] {
+  --gender-accent: #e7bd8e;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gender-accent) 72%, white);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:active {
+  transform: scale(.985);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:focus-visible {
+  outline: 3px solid var(--gender-accent);
+  outline-offset: 4px;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected {
+  border-color: var(--gender-accent);
+  box-shadow: 0 0 0 1px var(--gender-accent), 0 0 30px color-mix(in srgb, var(--gender-accent) 36%, transparent), 0 18px 44px rgba(0, 0, 0, .36);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #111a27;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 9, 16, .04) 28%, rgba(5, 9, 16, .18) 54%, rgba(5, 9, 16, .86) 100%);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  filter: brightness(.76) saturate(.78);
+  transition: filter .24s ease, transform .45s cubic-bezier(.2,.7,.3,1);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .g-img img {
+  filter: brightness(.92) saturate(.95);
+  transform: scale(1.035);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-label {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: clamp(15px, 3vh, 26px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  direction: rtl;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-name {
+  color: #f7f4f1;
+  font-size: clamp(1.15rem, 4.3vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.5;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .9);
+  transition: color .2s ease;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .g-name {
+  color: var(--gender-accent);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .check {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, .34);
+  border-radius: 50%;
+  background: rgba(5, 9, 16, .48);
+  color: #101821;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .18s ease, transform .18s ease, background .18s ease;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .check {
+  background: var(--gender-accent);
+  opacity: 1;
+  transform: scale(1);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .check svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+body[data-aop-shell="entry"] .gender-question {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 680px);
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .gender-question .q-title {
+  margin: 0;
+  color: #f6f3ef;
+  font-size: clamp(1.55rem, 6.5vw, 2.5rem);
+  font-weight: 850;
+  line-height: 1.4;
+  text-shadow: 0 3px 22px rgba(0, 0, 0, .72);
+}
+
+body[data-aop-shell="entry"] .gender-question .q-sub {
+  margin: 4px 0 0;
+  color: rgba(239, 240, 243, .74);
+  font-size: clamp(.9rem, 3.3vw, 1.08rem);
+  line-height: 1.7;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .8);
+}
+
+body[data-aop-shell="entry"] .gender-dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  direction: ltr;
+}
+
+body[data-aop-shell="entry"] .gender-dots i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(218, 226, 236, .23);
+}
+
+body[data-aop-shell="entry"] .gender-dots i.is-current {
+  width: 12px;
+  height: 12px;
+  background: #e7bd8e;
+  box-shadow: 0 0 14px rgba(231, 189, 142, .55);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+  min-height: clamp(52px, 7vh, 62px);
+  border-radius: 999px;
+  clip-path: none;
+  font-size: clamp(.96rem, 3.2vw, 1.08rem);
+  font-weight: 750;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > #nextGender {
+  border: 1px solid rgba(255, 255, 255, .94);
+  background: #f2f1ef;
+  color: #111820;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > #nextGender:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: #111820;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .gender-back {
+  border: 1px solid rgba(226, 233, 241, .3);
+  background: rgba(16, 24, 35, .72);
+  color: rgba(248, 249, 251, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .gender-back:hover {
+  border-color: rgba(226, 233, 241, .58);
+  background: rgba(22, 31, 44, .86);
+  color: #fff;
+}
+
+@media (max-height: 680px) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+    gap: 9px;
+    padding-block-end: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+    height: clamp(168px, 34dvh, 245px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-title {
+    font-size: clamp(1.4rem, 5.8vw, 2.1rem);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+    min-height: 50px;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+    padding: 10px max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+    gap: 7px;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+    height: min(45vh, 180px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-label {
+    bottom: 10px;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-title {
+    font-size: clamp(1.2rem, 3vw, 1.65rem);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-sub {
+    font-size: .8rem;
+    margin-block-start: 0;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-dots {
+    display: none;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions {
+    flex-direction: row;
+    width: min(100%, 560px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card,
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img img {
+    transition: none;
+  }
+}
+
+/* The supplied gender artwork is a tall full-figure portrait. On wide screens,
+   contain it so the crown and feet stay visible instead of cropping the subject. */
+@media (min-aspect-ratio: 1/1) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-scene {
+    object-fit: contain;
+    object-position: center center;
+  }
+}
+
+/* Neutralize the generic sticky footer reserved for long questionnaire steps;
+   the gender choice is a fixed-height cover with its own in-flow actions. */
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens > .screen[data-screen="gender"] > .gender-actions {
+  position: relative;
+  inset-block-end: auto;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin-block: 0;
+  margin-inline: auto;
+  padding: 0;
+  border-block-start: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens > .screen[data-screen="gender"] > .gender-actions > #nextGender:disabled {
+  opacity: .76;
+  background: #d8d6d3;
+  color: #27303a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}

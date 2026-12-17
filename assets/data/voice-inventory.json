@@ -1353,6 +1353,12 @@
       ]
     },
     {
+      "text": "انتخاب جنسیت",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "انتخاب روز برنامه",
       "sources": [
         "assets/js/app.js"
@@ -6350,6 +6356,12 @@
     },
     {
       "text": "شب‌ها فعال‌ترم",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "شرایط شروع",
       "sources": [
         "aop-entry.html"
       ]
