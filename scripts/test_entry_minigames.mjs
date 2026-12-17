@@ -113,6 +113,15 @@ try {
       await page.waitForFunction(() => !document.querySelector('#nextMemory').disabled, { timeout: 5000 });
       await page.locator('#nextMemory').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
+      const fruitArtwork = await page.evaluate(() => ({
+        whole: document.querySelector('#fruitWhole img')?.getAttribute('src'),
+        halves: [...document.querySelectorAll('#fruitHalves img')].map((image) => image.getAttribute('src')),
+        canvas: !!document.querySelector('#bladeCanvas'),
+      }));
+      assert.match(fruitArtwork.whole, /watermelon-whole\.webp$/);
+      assert.equal(fruitArtwork.halves.length, 2);
+      assert.ok(fruitArtwork.halves.every((src) => /watermelon-half\.webp$/.test(src)), 'slicing reveals two flesh-side fruit halves');
+      assert.equal(fruitArtwork.canvas, true, 'the blade trail and juice effects render on canvas');
       await capture(page, 'reaction');
       await page.locator('#reactionStart').click();
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,10 +130,30 @@ try {
           return target && !target.hidden && !target.disabled;
         }, null, { timeout: 5000 });
         if (attempt === 0) await capture(page, 'reaction-ready');
-        await page.locator('#reactionTarget').click();
+        let fruit = await page.locator('#reactionTarget').boundingBox();
+        assert.ok(fruit && fruit.width > 70, 'a whole fruit is launched into the play area');
+        if (attempt === 0) {
+          assert.equal(await page.locator('#fruitHalves').evaluate((node) => getComputedStyle(node).opacity), '0', 'the in-flight fruit is intact before a swipe');
+          await page.waitForTimeout(80);
+          const fruitInMotion = await page.locator('#reactionTarget').boundingBox();
+          assert.ok(Math.abs(fruitInMotion.y - fruit.y) > 5, 'the fruit follows a live throw arc rather than staying static');
+          await page.locator('#reactionTarget').click();
+          assert.equal(await page.locator('#reactionTarget').evaluate((node) => node.classList.contains('is-sliced')), false, 'a tap alone does not count as a fruit slice');
+          fruit = await page.locator('#reactionTarget').boundingBox();
+        }
+        const y = fruit.y + fruit.height * 0.54;
+        await page.mouse.move(fruit.x - 18, y);
+        await page.mouse.down();
+        await page.mouse.move(fruit.x + fruit.width + 18, y - 8, { steps: 2 });
+        await page.mouse.up();
+        await page.waitForFunction(() => document.querySelector('#reactionTarget')?.classList.contains('is-sliced'), null, { timeout: 2500 });
+        if (attempt === 0 && shotDir) await page.screenshot({ path: join(shotDir, 'reaction-sliced.png'), fullPage: true });
       }
-      await page.waitForFunction(() => !document.querySelector('#nextReaction').disabled, { timeout: 5000 });
+      await page.waitForFunction(() => !document.querySelector('#nextReaction').disabled, { timeout: 6000 });
       assert.match(await page.locator('#reactionBest').textContent(), /میلی‌ثانیه/);
+      const reactionResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.reaction);
+      assert.equal(reactionResult?.attempts, 3);
+      assert.equal(reactionResult?.hits, 3, 'a swipe through the moving fruit, not a tap, scores a slice');
       await page.locator('#nextReaction').click();
       await page.waitForSelector('.screen.active[data-screen="game-focus"]');
       await capture(page, 'focus');

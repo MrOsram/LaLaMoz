@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-WQbB5aUWxv0ww8mNrcIrG39N69k8Th5VZweP21K50MA=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-9LRcDjpMwovJNKSpAq5Gi6PKdBnLnNUrbFnY078NjgY=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-/YTY+09bNSuQk9lr8qCFTOgpNOM7gvSYerU8Zmmct68=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-qy4KJyiBy6/1TqlcN1WLQlQoBiwjgU3inuyEx4tn/7g=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -537,14 +537,21 @@
   .reaction-stats>div{display:grid;gap:3px;min-width:112px;padding:9px 12px;text-align:center;border:1px solid rgba(var(--mg-gold-rgb),.28);border-radius:11px;background:rgba(7,11,19,.74)}
   .reaction-stats span{color:rgba(235,238,244,.7);font-size:.75rem}.reaction-stats b{color:#fff1d9;font-family:var(--font-tech);font-size:1.05rem}
   .reaction-arena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 220px;min-height:210px;max-height:38dvh;width:100%;overflow:hidden;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:18px;
-    background:radial-gradient(ellipse at 50% 55%,rgba(232,176,87,.14),transparent 58%),rgba(5,10,17,.4)}
-  .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.035),0 0 50px rgba(221,166,85,.11);pointer-events:none}
-  .fruit-target{position:relative;z-index:2;display:grid;place-items:center;width:min(54vw,210px);height:min(54vw,210px);padding:0;border:0;background:transparent;cursor:pointer;animation:fruitRise .32s cubic-bezier(.16,.8,.32,1.3) both}
-  .fruit-target[hidden]{display:none}.fruit-target img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.4))}
-  .fruit-target.sliced{animation:fruitSlice .36s ease-in forwards}.reaction-prompt{position:absolute;inset-block-start:12px;left:50%;transform:translateX(-50%);z-index:1;width:max-content;max-width:82%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
-  .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:3}
-  @keyframes fruitRise{from{opacity:0;transform:translateY(28px) rotate(-14deg) scale(.6)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
-  @keyframes fruitSlice{to{opacity:0;transform:translateY(-28px) rotate(22deg) scale(.88)}}
+    background:radial-gradient(ellipse at 50% 55%,rgba(232,176,87,.14),transparent 58%),rgba(5,10,17,.4);touch-action:pan-y}
+  .reaction-arena.is-live{touch-action:none;cursor:crosshair}
+  .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.22);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.025),0 0 50px rgba(221,166,85,.08);pointer-events:none}
+  #bladeCanvas{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+  .fruit-target{position:absolute;z-index:3;display:block;width:clamp(92px,29vw,132px);height:clamp(104px,32vw,148px);padding:0;border:0;border-radius:50%;background:transparent;cursor:crosshair;touch-action:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.48));transform-origin:center}
+  .fruit-target[hidden]{display:none}.fruit-target:focus-visible{outline:3px solid #fff;outline-offset:5px}
+  .fruit-whole,.fruit-halves{position:absolute;inset:0;display:block;transition:opacity .12s ease}
+  .fruit-whole img,.fruit-half{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  .fruit-halves{opacity:0;pointer-events:none}.fruit-half{position:absolute;inset:0;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .35s}
+  .fruit-target.is-sliced .fruit-whole{opacity:0}.fruit-target.is-sliced .fruit-halves{opacity:1}
+  .fruit-half-a{transform:translate(-22px,-17px) rotate(-14deg) scale(.8)}
+  .fruit-half-b{transform:translate(24px,20px) rotate(15deg) scale(.8) scaleX(-1)}
+  .reaction-prompt{position:absolute;inset-block-start:10px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:88%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
+  .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:6}
+  @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}}
   .focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:center}
   .focus-chip{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:72px;padding:10px;border:1px solid rgba(237,195,127,.28);border-radius:13px;background:rgba(7,11,19,.76);color:#fff2df;text-align:start;white-space:normal}
   .focus-chip.selected{border-color:var(--mg-gold);background:rgba(167,118,52,.24);box-shadow:0 0 0 1px rgba(var(--mg-gold-rgb),.2)}
@@ -1279,19 +1286,24 @@ screensEl.innerHTML = `
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
     <span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span>
-    <h1 class="q-title" id="gameReactionTitle">آماده‌ای؟ میوه رو نصف کن!</h1>
-    <p class="q-sub">هر وقت هندونه ظاهر شد لمسش کن؛ سه بار فرصت داری.</p>
+    <h1 class="q-title" id="gameReactionTitle">آماده‌ای؟ هندونه رو با حرکت ببر!</h1>
+    <p class="q-sub">وقتی میوه پرتاب شد، انگشت یا ماوس رو روش بکش؛ سه فرصت داری.</p>
   </div>
   <div class="reaction-stats" aria-live="polite">
     <div><span>تلاش</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
     <div><span>بهترین زمان</span><b id="reactionBest">—</b></div>
   </div>
-  <div class="reaction-arena" id="reactionArena">
+  <div class="reaction-arena" id="reactionArena" aria-label="میدان بازی برش میوه">
     <div class="reaction-halo" aria-hidden="true"></div>
-    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانه را نصف کن" hidden disabled>
-      <img src="./assets/images/onboarding-minigame-watermelon.webp" alt="هندوانهٔ قاچ‌خورده" width="859" height="1022" decoding="async">
+    <canvas id="bladeCanvas" aria-hidden="true"></canvas>
+    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ پرتاب‌شده؛ با کشیدن انگشت یا ماوس از روی آن برشش بزن" hidden disabled>
+      <span class="fruit-whole" id="fruitWhole"><img src="./assets/images/onboarding-minigame-watermelon-whole.webp" alt="" width="512" height="512" decoding="async"></span>
+      <span class="fruit-halves" id="fruitHalves" aria-hidden="true">
+        <img class="fruit-half fruit-half-a" src="./assets/images/onboarding-minigame-watermelon-half.webp" alt="" width="512" height="512" decoding="async">
+        <img class="fruit-half fruit-half-b" src="./assets/images/onboarding-minigame-watermelon-half.webp" alt="" width="512" height="512" decoding="async">
+      </span>
     </button>
-    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع، دکمه رو بزن.</p>
+    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">دکمهٔ شروع رو بزن و بعد روی هندونه بکش.</p>
     <button class="mg-start" id="reactionStart" type="button">شروع آزمون</button>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextReaction" type="button" disabled>دیدن حوزه‌های مورد علاقه</button></div>
@@ -2510,91 +2522,287 @@ memoryPads.forEach((pad) => pad.addEventListener("click", () => {
 }));
 $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disabled) go("game-reaction"); });
 
-let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionStartedAt = 0;
-const reactionTarget = $("#reactionTarget");
+let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0;
+let reactionFrame = 0, reactionLastFrame = 0, fruitMotion = null, slicingPointer = null, previousBladePoint = null;
+let bladeTrail = [], juiceDrops = [];
+const reactionTarget = $("#reactionTarget"), reactionArena = $("#reactionArena"), bladeCanvas = $("#bladeCanvas");
+const bladeContext = bladeCanvas.getContext("2d");
+function resizeBladeCanvas() {
+  const rect = reactionArena.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  bladeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+  bladeCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+  if (bladeContext) bladeContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
 function updateReactionStats() {
   $("#reactionRound").textContent = `${fa(reactionAttempt)} / ${fa(3)}`;
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
   $("#reactionBest").textContent = best == null ? "—" : `${fa(best)} میلی‌ثانیه`;
 }
-function armReactionTrial() {
-  if (window.currentEntryStep !== "game-reaction") return;
-  reactionAttempt = Math.min(3, reactionTimes.length + 1);
+function positionFruit() {
+  if (!fruitMotion) return;
+  reactionTarget.style.left = `${fruitMotion.x}px`;
+  reactionTarget.style.top = `${fruitMotion.y}px`;
+  reactionTarget.style.transform = `translate(-50%,-50%) rotate(${fruitMotion.angle}rad)`;
+}
+function addJuiceBurst(x, y, direction) {
+  for (let i = 0; i < 16; i++) {
+    const angle = direction + (Math.random() - .5) * 2.8;
+    const speed = 75 + Math.random() * 250;
+    juiceDrops.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      radius: 2 + Math.random() * 5, born: performance.now(), life: 380 + Math.random() * 380,
+      color: ["#ff5268", "#ff8790", "#7cdb72", "#f6d48d"][Math.floor(Math.random() * 4)] });
+  }
+  bladeTrail.push({ x, y, born: performance.now(), life: 190, forcePoint: true });
+}
+function animateReaction(timestamp) {
+  if (window.currentEntryStep !== "game-reaction") { reactionFrame = 0; return; }
+  const now = timestamp || performance.now();
+  const dt = Math.min(.035, reactionLastFrame ? (now - reactionLastFrame) / 1000 : .016);
+  reactionLastFrame = now;
+  const bounds = reactionArena.getBoundingClientRect(), width = bounds.width, height = bounds.height;
+  bladeTrail = bladeTrail.filter((point) => now - point.born < point.life);
+  juiceDrops = juiceDrops.filter((drop) => now - drop.born < drop.life);
+  if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying") {
+    fruitMotion.vy += fruitMotion.gravity * dt;
+    fruitMotion.x += fruitMotion.vx * dt;
+    fruitMotion.y += fruitMotion.vy * dt;
+    fruitMotion.angle += fruitMotion.spin * dt;
+    positionFruit();
+    const size = reactionTarget.getBoundingClientRect();
+    if (fruitMotion.y > height + size.height || fruitMotion.x < -size.width || fruitMotion.x > width + size.width) missReactionFruit();
+  }
+  if (bladeContext) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    bladeContext.clearRect(0, 0, bladeCanvas.width / dpr, bladeCanvas.height / dpr);
+    if (bladeTrail.length > 1) {
+      bladeContext.save();
+      bladeContext.lineCap = "round";
+      bladeContext.lineJoin = "round";
+      bladeContext.lineWidth = 7;
+      bladeContext.shadowColor = "rgba(238,250,255,.9)";
+      bladeContext.shadowBlur = 18;
+      for (let i = 1; i < bladeTrail.length; i++) {
+        const from = bladeTrail[i - 1], to = bladeTrail[i];
+        const alpha = Math.max(0, 1 - (now - to.born) / to.life);
+        bladeContext.strokeStyle = `rgba(225,245,255,${alpha})`;
+        bladeContext.beginPath(); bladeContext.moveTo(from.x, from.y); bladeContext.lineTo(to.x, to.y); bladeContext.stroke();
+      }
+      bladeContext.restore();
+    }
+    juiceDrops.forEach((drop) => {
+      const age = (now - drop.born) / 1000, fade = Math.max(0, 1 - (now - drop.born) / drop.life);
+      drop.x += drop.vx * dt; drop.y += drop.vy * dt; drop.vy += 520 * dt;
+      bladeContext.globalAlpha = fade;
+      bladeContext.fillStyle = drop.color;
+      bladeContext.beginPath(); bladeContext.arc(drop.x, drop.y, Math.max(0.6, drop.radius * (1 - age * .35)), 0, Math.PI * 2); bladeContext.fill();
+    });
+    bladeContext.globalAlpha = 1;
+  }
+  const hasEffects = bladeTrail.length > 1 || juiceDrops.length > 0;
+  if (reactionPhase !== "done" || hasEffects || (fruitMotion && fruitMotion.sliced && now - fruitMotion.slicedAt < 520)) {
+    reactionFrame = requestAnimationFrame(animateReaction);
+  } else reactionFrame = 0;
+}
+function ensureReactionAnimation() {
+  if (!reactionFrame) { reactionLastFrame = 0; reactionFrame = requestAnimationFrame(animateReaction); }
+}
+function launchReactionFruit() {
+  if (window.currentEntryStep !== "game-reaction" || reactionPhase !== "waiting") return;
+  const width = reactionArena.clientWidth, height = reactionArena.clientHeight;
+  resizeBladeCanvas();
+  reactionAttempt += 1;
+  reactionStartedAt = performance.now();
+  reactionPhase = "flying";
+  const startX = width * (.34 + Math.random() * .32);
+  const startY = height - 52;
+  const initialVelocity = Math.max(360, height * 1.92);
+  const gravity = Math.max(760, height * 4.15);
+  fruitMotion = { x: startX, y: startY, vx: (Math.random() - .5) * 150,
+    vy: -initialVelocity, gravity, angle: (Math.random() - .5) * .25,
+    spin: (Math.random() - .5) * 2.1, sliced: false, slicedAt: 0 };
+  reactionTarget.hidden = false;
+  reactionTarget.disabled = false;
+  reactionTarget.classList.remove("is-sliced");
+  positionFruit();
   updateReactionStats();
+  setMiniStatus($("#reactionPrompt"), "هندونه رو ببُر! انگشت یا ماوس رو بکش.");
+  ensureReactionAnimation();
+}
+function armReactionTrial() {
+  if (window.currentEntryStep !== "game-reaction" || reactionPhase === "done") return;
   reactionPhase = "waiting";
+  fruitMotion = null;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
-  reactionTarget.classList.remove("sliced");
-  setMiniStatus($("#reactionPrompt"), "منتظر بمون… هنوز نه!");
-  const wait = 850 + Math.floor(Math.random() * 1050);
-  gameTimeout(() => {
-    if (window.currentEntryStep !== "game-reaction" || reactionPhase !== "waiting") return;
-    reactionPhase = "ready";
-    reactionStartedAt = performance.now();
-    reactionTarget.hidden = false;
-    reactionTarget.disabled = false;
-    setMiniStatus($("#reactionPrompt"), "الان! هندونه رو لمس کن.");
-  }, wait);
+  reactionTarget.classList.remove("is-sliced");
+  setMiniStatus($("#reactionPrompt"), "منتظر بمون… میوه داره میاد.");
+  const wait = 650 + Math.floor(Math.random() * 800);
+  gameTimeout(launchReactionFruit, wait);
 }
 function finishReactionGame() {
   reactionPhase = "done";
-  const best = Math.min(...reactionTimes);
-  const average = Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length);
-  setMiniGameResult("reaction", { attempts: reactionTimes.length, bestMs: best, averageMs: average });
-  $("#nextReaction").disabled = false;
   reactionTarget.hidden = true;
-  setMiniStatus($("#reactionPrompt"), `ثبت شد! بهترین زمانت ${fa(best)} میلی‌ثانیه بود.`, "good");
+  reactionTarget.disabled = true;
+  reactionArena.classList.remove("is-live");
+  const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
+  const average = reactionTimes.length ? Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length) : null;
+  setMiniGameResult("reaction", { attempts: reactionResults.length, hits: reactionTimes.length, misses: reactionResults.filter((result) => !result.hit).length, bestMs: best, averageMs: average });
+  $("#nextReaction").disabled = false;
+  setMiniStatus($("#reactionPrompt"), best == null
+    ? "سه میوه رو دیدی؛ دفعهٔ بعد سعی کن برششون بزنی."
+    : `آزمون تموم شد؛ ${fa(reactionTimes.length)} از ${fa(3)} میوه رو زدی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
+  ensureReactionAnimation();
+}
+function advanceReactionTrial() {
+  if (reactionAttempt >= 3) finishReactionGame();
+  else armReactionTrial();
+}
+function missReactionFruit() {
+  if (reactionPhase !== "flying" || !fruitMotion || fruitMotion.sliced) return;
+  fruitMotion = null;
+  reactionTarget.hidden = true;
+  reactionTarget.disabled = true;
+  reactionResults.push({ hit: false });
+  reactionPhase = "miss";
+  updateReactionStats();
+  setMiniStatus($("#reactionPrompt"), "از دست رفت! برای میوهٔ بعدی آماده شو.", "bad");
+  gameTimeout(advanceReactionTrial, 500);
+}
+function pointInArena(event) {
+  const rect = reactionArena.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+function segmentHitsFruit(from, to) {
+  if (!fruitMotion || fruitMotion.sliced || reactionPhase !== "flying") return false;
+  const rect = reactionTarget.getBoundingClientRect(), arenaRect = reactionArena.getBoundingClientRect();
+  const center = { x: rect.left - arenaRect.left + rect.width / 2, y: rect.top - arenaRect.top + rect.height / 2 };
+  const rx = Math.max(18, rect.width * .37), ry = Math.max(18, rect.height * .37);
+  const ax = (from.x - center.x) / rx, ay = (from.y - center.y) / ry;
+  const bx = (to.x - center.x) / rx, by = (to.y - center.y) / ry;
+  const dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+  const t = length ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length)) : 0;
+  const x = ax + dx * t, y = ay + dy * t;
+  return x * x + y * y <= 1.12;
+}
+function sliceReactionFruit(from, to) {
+  if (reactionPhase !== "flying" || !fruitMotion || fruitMotion.sliced) return;
+  const reactionMs = Math.max(1, Math.round(performance.now() - reactionStartedAt));
+  const direction = Math.atan2(to.y - from.y, to.x - from.x);
+  fruitMotion.sliced = true;
+  fruitMotion.slicedAt = performance.now();
+  reactionPhase = "sliced";
+  reactionTarget.disabled = true;
+  reactionTarget.classList.add("is-sliced");
+  reactionTimes.push(reactionMs);
+  reactionResults.push({ hit: true, ms: reactionMs });
+  addJuiceBurst(fruitMotion.x, fruitMotion.y, direction);
+  updateReactionStats();
+  setMiniStatus($("#reactionPrompt"), "برش خورد! میوهٔ بعدی در راهه.", "good");
+  ensureReactionAnimation();
+  gameTimeout(() => {
+    reactionTarget.hidden = true;
+    fruitMotion = null;
+    advanceReactionTrial();
+  }, 480);
+}
+function beginBlade(event) {
+  if (window.currentEntryStep !== "game-reaction" || event.target.closest(".mg-start")) return;
+  if (reactionPhase === "waiting") {
+    stopMiniGameTasks();
+    reactionPhase = "false-start";
+    setMiniStatus($("#reactionPrompt"), "زود زدی؛ صبر کن تا هندونه پرتاب بشه.", "bad");
+    gameTimeout(armReactionTrial, 650);
+    return;
+  }
+  if (reactionPhase !== "flying") return;
+  event.preventDefault();
+  slicingPointer = event.pointerId;
+  previousBladePoint = pointInArena(event);
+  bladeTrail.push({ ...previousBladePoint, born: performance.now(), life: 210 });
+  try { reactionArena.setPointerCapture(event.pointerId); } catch {}
+  ensureReactionAnimation();
+}
+function moveBlade(event) {
+  if (slicingPointer !== event.pointerId || !previousBladePoint) return;
+  event.preventDefault();
+  const point = pointInArena(event), previous = previousBladePoint;
+  bladeTrail.push({ ...point, born: performance.now(), life: 220 });
+  if (bladeTrail.length > 24) bladeTrail.splice(0, bladeTrail.length - 24);
+  if (segmentHitsFruit(previous, point)) sliceReactionFruit(previous, point);
+  previousBladePoint = point;
+  ensureReactionAnimation();
+}
+function endBlade(event) {
+  if (slicingPointer !== event.pointerId) return;
+  slicingPointer = null;
+  previousBladePoint = null;
 }
 function startReactionGame() {
   stopMiniGameTasks();
   reactionPhase = "idle";
   reactionAttempt = 0;
   reactionTimes = [];
+  reactionResults = [];
   reactionStartedAt = 0;
+  fruitMotion = null;
+  bladeTrail = [];
+  juiceDrops = [];
+  slicingPointer = null;
+  reactionTarget.hidden = true;
+  reactionTarget.disabled = true;
+  reactionArena.classList.add("is-live");
+  resizeBladeCanvas();
+  ensureReactionAnimation();
   updateReactionStats();
   $("#nextReaction").disabled = true;
   $("#reactionStart").hidden = true;
-  setMiniStatus($("#reactionPrompt"), "آماده باش…");
-  gameTimeout(armReactionTrial, 350);
+  setMiniStatus($("#reactionPrompt"), "آماده باش؛ هندونه داره پرتاب می‌شه.");
+  gameTimeout(armReactionTrial, 300);
 }
 window.enterHooks["game-reaction"] = () => {
   stopMiniGameTasks();
+  if (reactionFrame) cancelAnimationFrame(reactionFrame);
+  reactionFrame = 0;
   reactionPhase = "idle";
   reactionAttempt = 0;
   reactionTimes = [];
+  reactionResults = [];
+  fruitMotion = null;
+  bladeTrail = [];
+  juiceDrops = [];
+  slicingPointer = null;
+  previousBladePoint = null;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
-  reactionTarget.classList.remove("sliced");
+  reactionTarget.classList.remove("is-sliced");
+  reactionTarget.removeAttribute("style");
+  reactionArena.classList.remove("is-live");
   $("#reactionStart").hidden = false;
   $("#reactionStart").disabled = false;
   $("#nextReaction").disabled = true;
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "برای شروع، دکمه رو بزن.");
-  window.setEntryScreenCleanup(stopMiniGameTasks);
+  resizeBladeCanvas();
+  setMiniStatus($("#reactionPrompt"), "دکمهٔ شروع رو بزن و بعد روی هندونه بکش.");
+  window.setEntryScreenCleanup(() => {
+    stopMiniGameTasks();
+    if (reactionFrame) cancelAnimationFrame(reactionFrame);
+    reactionFrame = 0;
+    slicingPointer = null;
+  });
 };
 $("#reactionStart").addEventListener("click", startReactionGame);
-reactionTarget.addEventListener("click", () => {
-  if (reactionPhase === "waiting") {
-    stopMiniGameTasks();
-    reactionPhase = "false-start";
-    reactionTarget.hidden = true;
-    setMiniStatus($("#reactionPrompt"), "زود زدی! این بار منتظر علامت بمون.", "bad");
-    gameTimeout(armReactionTrial, 700);
-    return;
-  }
-  if (reactionPhase !== "ready") return;
-  reactionPhase = "sliced";
-  reactionTarget.disabled = true;
-  reactionTarget.classList.add("sliced");
-  reactionTimes.push(Math.max(1, Math.round(performance.now() - reactionStartedAt)));
-  updateReactionStats();
-  if (reactionTimes.length >= 3) {
-    gameTimeout(finishReactionGame, 360);
-  } else {
-    setMiniStatus($("#reactionPrompt"), "خوبه! یک بار دیگه…", "good");
-    gameTimeout(armReactionTrial, 620);
+reactionArena.addEventListener("pointerdown", beginBlade);
+reactionArena.addEventListener("pointermove", moveBlade);
+reactionArena.addEventListener("pointerup", endBlade);
+reactionArena.addEventListener("pointercancel", endBlade);
+reactionTarget.addEventListener("keydown", (event) => {
+  if ((event.key === "Enter" || event.key === " ") && reactionPhase === "flying" && fruitMotion) {
+    event.preventDefault();
+    const center = { x: fruitMotion.x, y: fruitMotion.y };
+    sliceReactionFruit({ x: center.x - 45, y: center.y + 42 }, { x: center.x + 45, y: center.y - 42 });
   }
 });
+$("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
 $$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click", () => {
