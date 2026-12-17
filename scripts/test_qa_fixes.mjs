@@ -147,14 +147,14 @@ test('۱۰ · توضیحات خوشامد یک دیالوگ قابل‌بستن 
   assert.doesNotMatch(entry, /wlc-more|is-open-hero/);
 });
 test('۱۰ · شخصی‌سازی اختیاری را می‌توان رد کرد و مسیر خنثی pace و target را ندارد', () => {
-  assert.match(entry, /btnSkip\.textContent = name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
+  assert.match(entry, /btnSkip\.textContent = MINI_GAME_STEPS\.includes\(name\) \? "عبور از بازی" : name === "diet" \? "رد شخصی‌سازی" : "رد این بخش"/);
   assert.match(entry, /btnSkip\.addEventListener\("click", \(\) => \{[\s\S]*?current === "diet"[\s\S]*?S\.optionalStarted = false;[\s\S]*?go\("done"\)/);
   /* آزمون‌های کوتاه پس از هدف مستقیماً و اجباری آغاز می‌شوند؛ دروازه فقط
      بعد از ثبت هر چهار نتیجه برای شخصی‌سازی تکمیلی نمایش داده می‌شود. */
   assert.match(entry, /\$\("#nextGoal"\)\.addEventListener\("click", \(\) => \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{ S\.pace = ""; S\.targetWeight = null; \}[\s\S]*?beginMiniGames\(\);/);
   assert.match(entry, /function beginMiniGames\(\) \{[\s\S]*?S\.gamesStarted = true;[\s\S]*?go\("game-math"\)/);
   assert.doesNotMatch(entry, /id="btnTryMiniGames"/);
-  assert.doesNotMatch(entry, /"game-(?:math|memory|reaction|focus)": 1/);
+  assert.match(entry, /"game-math": 1, "game-memory": 1, "game-reaction": 1, "game-focus": 1/);
   assert.match(entry, /function continueOptionalDetails\(\) \{[\s\S]*?if \(WEIGHT_NEUTRAL\(S\.goal\)\) go\("diet"\);[\s\S]*?\}/);
   assert.match(entry, /function beginOptionalSetup\(\) \{[\s\S]*?S\.optionalStarted = true;[\s\S]*?continueOptionalDetails\(\)/);
   assert.doesNotMatch(entry, /if \(WEIGHT_NEUTRAL\(S\.goal\)\) \{[^}]*beginOptionalSetup\(\); \}/,

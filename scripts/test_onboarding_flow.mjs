@@ -303,7 +303,7 @@ try {
     assert.equal(await page.locator('#btnResume').isVisible(), true, 'legacy state should offer a safe resume');
     await page.click('#btnResume');
     await waitScreen(page, 'game-math');
-    assert.equal(await page.locator('#btnSkip').isVisible(), false, 'legacy onboarding must complete required assessment games');
+    assert.equal(await page.locator('#btnSkip').isVisible(), true, 'legacy onboarding can skip an individual game');
     assert.equal(await page.locator('.screen[data-screen="result"],.screen[data-screen="calc"]').count(), 0);
     await context.close();
   }
@@ -336,7 +336,7 @@ try {
     const neutralProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(neutralProgress.max, '11', 'the neutral route includes six core answers, four mandatory assessments, and the account step');
+    assert.equal(neutralProgress.max, '11', 'the neutral route includes six core answers, four games, and the account step');
     const goalChart = await page.locator('#pathSvg').evaluate((svg) => ({
       title: svg.querySelector('title')?.textContent || '',
       description: svg.querySelector('desc')?.textContent || '',
@@ -348,7 +348,7 @@ try {
     assert.ok(goalChart.path && goalChart.hasFill, 'the selected goal draws an accessible line and trend area');
     await page.click('#nextGoal');
     await waitScreen(page, 'game-math');
-    assert.equal(await page.locator('#btnSkip').isVisible(), false, 'assessment screens cannot be skipped');
+    assert.equal(await page.locator('#btnSkip').isVisible(), true, 'each assessment game has a skip action');
     assert.equal(await page.locator('#nextMath').isEnabled(), false, 'the assessment must be answered before continuing');
     await page.evaluate(() => {
       S.miniGameResults = { math: { points: 1 }, memory: { rounds: 3 }, reaction: { attempts: 3 }, focus: { areas: [] } };
@@ -361,7 +361,7 @@ try {
     const optionalProgress = await page.locator('#progress').evaluate((el) => ({
       max: el.getAttribute('aria-valuemax'), now: el.getAttribute('aria-valuenow'),
     }));
-    assert.equal(optionalProgress.max, '17', 'optional personalization follows the four mandatory assessments');
+    assert.equal(optionalProgress.max, '17', 'optional personalization follows the four games');
     assert.equal(optionalProgress.now, '11');
     await page.click('#btnSkip');
     /* سیاست فعلی: رد کردن اختیاری‌ها نباید صفحهٔ حساب (الزامی) را دور بزند. */
@@ -405,14 +405,14 @@ try {
     await context.close();
   }
 
-  // After mandatory assessments, the user may skip extra personalization and create an account.
+  // After the four mini-games, the user may skip extra personalization and create an account.
   {
     const { context, page } = await newPage();
     await page.goto(url('/aop-entry.html#step=goal&demo=1'), { waitUntil: 'domcontentloaded' });
     await waitScreen(page, 'goal');
     await page.click('#nextGoal');
     await waitScreen(page, 'game-math');
-    assert.equal(await page.locator('#btnSkip').isVisible(), false);
+    assert.equal(await page.locator('#btnSkip').isVisible(), true);
     await page.evaluate(() => {
       S.miniGameResults = { math: { points: 1 }, memory: { rounds: 3 }, reaction: { attempts: 3 }, focus: { areas: [] } };
       save();

@@ -1117,6 +1117,18 @@
       ]
     },
     {
+      "text": "اشتباه بود؛ می‌ریم سراغ دور بعدی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "اشتباه بود؛ می‌ریم سراغ پرسش بعدی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "اصلی",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1626,6 +1638,12 @@
       ]
     },
     {
+      "text": "این بازی تموم شد؛ می‌تونی ادامه بدی.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "این بخش بارگذاری نشد.",
       "sources": [
         "assets/js/app.js"
@@ -1785,12 +1803,6 @@
       "text": "این گزینه در فهرست فعال پیدا نشد.",
       "sources": [
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "این گزینه درست نیست؛ پاسخ دیگری انتخاب کن.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -6929,30 +6941,6 @@
       ]
     },
     {
-      "text": "صدا خاموش",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "صدا خاموش — فعال‌کردن صدای بازی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "صدا روشن",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "صدا روشن — خاموش‌کردن صدای بازی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "صدای راهنما فعال باشد",
       "sources": [
         "assets/js/aop-workout.js"
@@ -7209,6 +7197,12 @@
       "text": "عالی‌ام! تو بگو چطوری؟",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "عبور از بازی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -9050,12 +9044,6 @@
       ]
     },
     {
-      "text": "نزدیک بود؛ دوباره ترتیب رو ببین.",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "نسخهٔ قوانین (قفل‌شده)",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -9720,12 +9708,6 @@
       "text": "هنوز صورتحسابی صادر نشده است.",
       "sources": [
         "assets/js/commitment-daily.js"
-      ]
-    },
-    {
-      "text": "هنوز فرصت داری؛ با آرامش انتخاب کن.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
