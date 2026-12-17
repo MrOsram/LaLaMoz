@@ -1142,3 +1142,387 @@ body[data-aop-shell="entry"] .screen--welcome .welcome-policies .wlc-pill--req::
     display: none;
   }
 }
+
+/* ── Immersive gender choice ────────────────────────────────────────────────
+   The first required answer uses the same full-bleed visual language as the
+   welcome cover, while its selection and navigation controls stay native. */
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #masthead {
+  display: none;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(18px, 4vh, 38px))
+    clamp(16px, 5vw, 44px)
+    calc(env(safe-area-inset-bottom, 0px) + clamp(18px, 3.5vh, 32px));
+  gap: clamp(10px, 2vh, 20px);
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  background: #080d16;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 31%;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 16, .12) 0%, rgba(5, 9, 16, .02) 28%, rgba(5, 9, 16, .30) 49%, rgba(5, 9, 16, .80) 72%, rgba(5, 9, 16, .96) 100%),
+    linear-gradient(90deg, rgba(5, 9, 16, .18), transparent 50%, rgba(5, 9, 16, .16));
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-grid {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 4vw, 34px);
+  width: min(100%, 700px);
+  max-width: 700px;
+  min-height: 0;
+  margin: 0 auto;
+  direction: rtl;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+  --gender-accent: #9fc6d8;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+  height: clamp(184px, 38dvh, 332px);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(221, 232, 244, .36);
+  border-radius: clamp(18px, 4vw, 28px);
+  clip-path: none;
+  background: rgba(9, 16, 27, .45);
+  color: #f4f2f0;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card[data-gender="female"] {
+  --gender-accent: #e7bd8e;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gender-accent) 72%, white);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:active {
+  transform: scale(.985);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card:focus-visible {
+  outline: 3px solid var(--gender-accent);
+  outline-offset: 4px;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected {
+  border-color: var(--gender-accent);
+  box-shadow: 0 0 0 1px var(--gender-accent), 0 0 30px color-mix(in srgb, var(--gender-accent) 36%, transparent), 0 18px 44px rgba(0, 0, 0, .36);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #111a27;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 9, 16, .04) 28%, rgba(5, 9, 16, .18) 54%, rgba(5, 9, 16, .86) 100%);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  filter: brightness(.76) saturate(.78);
+  transition: filter .24s ease, transform .45s cubic-bezier(.2,.7,.3,1);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .g-img img {
+  filter: brightness(.92) saturate(.95);
+  transform: scale(1.035);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-label {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: clamp(15px, 3vh, 26px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  direction: rtl;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-name {
+  color: #f7f4f1;
+  font-size: clamp(1.15rem, 4.3vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.5;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .9);
+  transition: color .2s ease;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .g-name {
+  color: var(--gender-accent);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .check {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, .34);
+  border-radius: 50%;
+  background: rgba(5, 9, 16, .48);
+  color: #101821;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .18s ease, transform .18s ease, background .18s ease;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card.selected .check {
+  background: var(--gender-accent);
+  opacity: 1;
+  transform: scale(1);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .check svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+body[data-aop-shell="entry"] .gender-question {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 680px);
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+body[data-aop-shell="entry"] .gender-question .q-title {
+  margin: 0;
+  color: #f6f3ef;
+  font-size: clamp(1.55rem, 6.5vw, 2.5rem);
+  font-weight: 850;
+  line-height: 1.4;
+  text-shadow: 0 3px 22px rgba(0, 0, 0, .72);
+}
+
+body[data-aop-shell="entry"] .gender-question .q-sub {
+  margin: 4px 0 0;
+  color: rgba(239, 240, 243, .74);
+  font-size: clamp(.9rem, 3.3vw, 1.08rem);
+  line-height: 1.7;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .8);
+}
+
+body[data-aop-shell="entry"] .gender-dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  direction: ltr;
+}
+
+body[data-aop-shell="entry"] .gender-dots i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(218, 226, 236, .23);
+}
+
+body[data-aop-shell="entry"] .gender-dots i.is-current {
+  width: 12px;
+  height: 12px;
+  background: #e7bd8e;
+  box-shadow: 0 0 14px rgba(231, 189, 142, .55);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+  min-height: clamp(52px, 7vh, 62px);
+  border-radius: 999px;
+  clip-path: none;
+  font-size: clamp(.96rem, 3.2vw, 1.08rem);
+  font-weight: 750;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > #nextGender {
+  border: 1px solid rgba(255, 255, 255, .94);
+  background: #f2f1ef;
+  color: #111820;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > #nextGender:hover:not(:disabled) {
+  border-color: #fff;
+  background: #fff;
+  color: #111820;
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .gender-back {
+  border: 1px solid rgba(226, 233, 241, .3);
+  background: rgba(16, 24, 35, .72);
+  color: rgba(248, 249, 251, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .gender-back:hover {
+  border-color: rgba(226, 233, 241, .58);
+  background: rgba(22, 31, 44, .86);
+  color: #fff;
+}
+
+@media (max-height: 680px) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+    gap: 9px;
+    padding-block-end: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+    height: clamp(168px, 34dvh, 245px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-title {
+    font-size: clamp(1.4rem, 5.8vw, 2.1rem);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+    min-height: 50px;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"].active {
+    padding: 10px max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+    gap: 7px;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
+    height: min(45vh, 180px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-label {
+    bottom: 10px;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-title {
+    font-size: clamp(1.2rem, 3vw, 1.65rem);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-question .q-sub {
+    font-size: .8rem;
+    margin-block-start: 0;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-dots {
+    display: none;
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions {
+    flex-direction: row;
+    width: min(100%, 560px);
+  }
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .btn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card,
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card .g-img img {
+    transition: none;
+  }
+}
+
+/* The supplied gender artwork is a tall full-figure portrait. On wide screens,
+   contain it so the crown and feet stay visible instead of cropping the subject. */
+@media (min-aspect-ratio: 1/1) {
+  body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-scene {
+    object-fit: contain;
+    object-position: center center;
+  }
+}
