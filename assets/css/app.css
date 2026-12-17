@@ -4241,3 +4241,12 @@ html {
   .aop-custom-row input.aop-custom-hex,
   .aop-custom-chip { min-height: 44px; }
 }
+
+/* Secondary information remains available without occupying another full card. */
+#root .aop-compact-details{border:1px solid var(--t-line);background:var(--t-s1);padding:0 12px}
+#root .aop-compact-details>summary{min-height:48px;display:flex;align-items:center;gap:8px;color:var(--t-ink);font-size:13px;font-weight:800;cursor:pointer;list-style:none}
+#root .aop-compact-details>summary::-webkit-details-marker{display:none}
+#root .aop-compact-details>summary::before{content:'▸';color:var(--accent);transition:transform .15s}
+#root .aop-compact-details[open]>summary::before{transform:rotate(90deg)}
+#root .aop-compact-details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#root .aop-compact-details[open]{padding-bottom:12px}
