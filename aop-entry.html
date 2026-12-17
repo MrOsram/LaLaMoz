@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-/YTY+09bNSuQk9lr8qCFTOgpNOM7gvSYerU8Zmmct68=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-qy4KJyiBy6/1TqlcN1WLQlQoBiwjgU3inuyEx4tn/7g=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-wh7IVlxSFX1u1CFJ8nM0pvzrO+l6sRnDq0RHVPMsvUw=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-fzHSk45/b+k0ukwrDVe1fZA6NHy0ZQcMLNK4bNV98Gk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -541,14 +541,8 @@
   .reaction-arena.is-live{touch-action:none;cursor:crosshair}
   .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.22);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.025),0 0 50px rgba(221,166,85,.08);pointer-events:none}
   #bladeCanvas{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
-  .fruit-target{position:absolute;z-index:3;display:block;width:clamp(92px,29vw,132px);height:clamp(104px,32vw,148px);padding:0;border:0;border-radius:50%;background:transparent;cursor:crosshair;touch-action:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.48));transform-origin:center}
-  .fruit-target[hidden]{display:none}.fruit-target:focus-visible{outline:3px solid #fff;outline-offset:5px}
-  .fruit-whole,.fruit-halves{position:absolute;inset:0;display:block;transition:opacity .12s ease}
-  .fruit-whole img,.fruit-half{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-  .fruit-halves{opacity:0;pointer-events:none}.fruit-half{position:absolute;inset:0;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .35s}
-  .fruit-target.is-sliced .fruit-whole{opacity:0}.fruit-target.is-sliced .fruit-halves{opacity:1}
-  .fruit-half-a{transform:translate(-22px,-17px) rotate(-14deg) scale(.8)}
-  .fruit-half-b{transform:translate(24px,20px) rotate(15deg) scale(.8) scaleX(-1)}
+  .fruit-target{position:absolute;z-index:3;display:block;width:clamp(92px,29vw,132px);height:clamp(104px,32vw,148px);padding:0;border:0;border-radius:50%;background:transparent;opacity:0;pointer-events:none;cursor:crosshair;touch-action:none;transform-origin:center}
+  .fruit-target[hidden]{display:none}.fruit-target:focus-visible{opacity:1;border:2px dashed var(--mg-gold);outline:3px solid #fff;outline-offset:5px}
   .reaction-prompt{position:absolute;inset-block-start:10px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:88%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
   .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:6}
   @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}}
@@ -1296,13 +1290,7 @@ screensEl.innerHTML = `
   <div class="reaction-arena" id="reactionArena" aria-label="میدان بازی برش میوه">
     <div class="reaction-halo" aria-hidden="true"></div>
     <canvas id="bladeCanvas" aria-hidden="true"></canvas>
-    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ پرتاب‌شده؛ با کشیدن انگشت یا ماوس از روی آن برشش بزن" hidden disabled>
-      <span class="fruit-whole" id="fruitWhole"><img src="./assets/images/onboarding-minigame-watermelon-whole.webp" alt="" width="512" height="512" decoding="async"></span>
-      <span class="fruit-halves" id="fruitHalves" aria-hidden="true">
-        <img class="fruit-half fruit-half-a" src="./assets/images/onboarding-minigame-watermelon-half.webp" alt="" width="512" height="512" decoding="async">
-        <img class="fruit-half fruit-half-b" src="./assets/images/onboarding-minigame-watermelon-half.webp" alt="" width="512" height="512" decoding="async">
-      </span>
-    </button>
+    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ سه‌بعدی پرتاب‌شده؛ در لحظهٔ مناسب با کشیدن تیغه از روی آن برش بزن" hidden disabled></button>
     <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">دکمهٔ شروع رو بزن و بعد روی هندونه بکش.</p>
     <button class="mg-start" id="reactionStart" type="button">شروع آزمون</button>
   </div>
@@ -2524,9 +2512,18 @@ $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disable
 
 let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0;
 let reactionFrame = 0, reactionLastFrame = 0, fruitMotion = null, slicingPointer = null, previousBladePoint = null;
-let bladeTrail = [], juiceDrops = [];
+let bladeTrail = [], juiceDrops = [], melonPieces = [];
 const reactionTarget = $("#reactionTarget"), reactionArena = $("#reactionArena"), bladeCanvas = $("#bladeCanvas");
 const bladeContext = bladeCanvas.getContext("2d");
+let fruitNinjaMeshes = null;
+fetch("assets/games/fruit-ninja-replica/web-meshes.json")
+  .then((response) => { if (!response.ok) throw new Error(`Mesh data unavailable (${response.status})`); return response.json(); })
+  .then((meshes) => {
+    if (!meshes.whole?.triangles?.length || meshes.sliced?.length !== 2) throw new Error("Invalid fruit mesh data");
+    fruitNinjaMeshes = meshes;
+    window.__fruitNinjaMeshLoaded = true;
+  })
+  .catch((error) => { console.error("Could not load the copied Fruit Ninja Blender meshes", error); });
 function resizeBladeCanvas() {
   const rect = reactionArena.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   bladeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
@@ -2543,6 +2540,60 @@ function positionFruit() {
   reactionTarget.style.left = `${fruitMotion.x}px`;
   reactionTarget.style.top = `${fruitMotion.y}px`;
   reactionTarget.style.transform = `translate(-50%,-50%) rotate(${fruitMotion.angle}rad)`;
+}
+function rotateFruitVertex(vertex, rotation) {
+  let [x, y, z] = vertex;
+  const [rx, ry, rz] = rotation;
+  let c = Math.cos(rx), sn = Math.sin(rx), nextY = y * c - z * sn;
+  z = y * sn + z * c; y = nextY;
+  c = Math.cos(ry); sn = Math.sin(ry);
+  const nextX = x * c + z * sn; z = -x * sn + z * c; x = nextX;
+  c = Math.cos(rz); sn = Math.sin(rz);
+  return [x * c - y * sn, x * sn + y * c, z];
+}
+function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
+  if (!mesh || !mesh.positions?.length || !mesh.triangles?.length) return;
+  const positions = mesh.positions, projected = new Array(positions.length / 3);
+  const focal = 4.2, scaleX = width * .48, scaleY = height * .48;
+  for (let index = 0; index < positions.length; index += 3) {
+    const [vx, vy, vz] = rotateFruitVertex([positions[index], positions[index + 1], positions[index + 2]], rotation);
+    const perspective = focal / (focal - vz * .42);
+    projected[index / 3] = { x: x + vx * scaleX * perspective, y: y - vy * scaleY * perspective, z: vz };
+  }
+  const faces = [];
+  for (let i = 0; i < mesh.triangles.length; i += 3) {
+    const a = projected[mesh.triangles[i]], b = projected[mesh.triangles[i + 1]], c = projected[mesh.triangles[i + 2]];
+    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
+    const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const normalLength = Math.hypot(nx, ny, nz) || 1;
+    const light = Math.max(0, (nx * -.32 + ny * -.48 + nz * .82) / normalLength);
+    const material = mesh.materials?.[i / 3] === 1 ? [221, 40, 52] : [42, 127, 43];
+    const shade = .42 + light * .58;
+    faces.push({ a, b, c, depth: (a.z + b.z + c.z) / 3,
+      color: `rgb(${Math.round(material[0] * shade)},${Math.round(material[1] * shade)},${Math.round(material[2] * shade)})` });
+  }
+  faces.sort((first, second) => first.depth - second.depth);
+  ctx.save(); ctx.globalAlpha = alpha;
+  faces.forEach(({ a, b, c, color }) => {
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+  });
+  ctx.restore();
+}
+function drawGameFruit(ctx, now) {
+  if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
+    const size = reactionTarget.getBoundingClientRect(), age = (now - reactionStartedAt) / 1000;
+    drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height,
+      [Math.sin(age * 2.2) * .28, age * .85, fruitMotion.angle]);
+  }
+  melonPieces.forEach((piece) => {
+    const model = fruitNinjaMeshes?.sliced?.[piece.meshIndex];
+    if (!model) return;
+    const rotation = model.rotation || [0, 0, 0];
+    drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
+      [rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], Math.max(0, 1 - (now - piece.born) / piece.life));
+  });
 }
 function addJuiceBurst(x, y, direction) {
   for (let i = 0; i < 16; i++) {
@@ -2571,9 +2622,14 @@ function animateReaction(timestamp) {
     const size = reactionTarget.getBoundingClientRect();
     if (fruitMotion.y > height + size.height || fruitMotion.x < -size.width || fruitMotion.x > width + size.width) missReactionFruit();
   }
+  melonPieces = melonPieces.filter((piece) => now - piece.born < piece.life);
+  melonPieces.forEach((piece) => {
+    piece.vy += piece.gravity * dt; piece.x += piece.vx * dt; piece.y += piece.vy * dt; piece.angle += piece.spin * dt;
+  });
   if (bladeContext) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     bladeContext.clearRect(0, 0, bladeCanvas.width / dpr, bladeCanvas.height / dpr);
+    drawGameFruit(bladeContext, now);
     if (bladeTrail.length > 1) {
       bladeContext.save();
       bladeContext.lineCap = "round";
@@ -2598,7 +2654,7 @@ function animateReaction(timestamp) {
     });
     bladeContext.globalAlpha = 1;
   }
-  const hasEffects = bladeTrail.length > 1 || juiceDrops.length > 0;
+  const hasEffects = bladeTrail.length > 1 || juiceDrops.length > 0 || melonPieces.length > 0;
   if (reactionPhase !== "done" || hasEffects || (fruitMotion && fruitMotion.sliced && now - fruitMotion.slicedAt < 520)) {
     reactionFrame = requestAnimationFrame(animateReaction);
   } else reactionFrame = 0;
@@ -2695,6 +2751,18 @@ function sliceReactionFruit(from, to) {
   reactionTarget.classList.add("is-sliced");
   reactionTimes.push(reactionMs);
   reactionResults.push({ hit: true, ms: reactionMs });
+  const cutLength = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y));
+  const normalX = -(to.y - from.y) / cutLength, normalY = (to.x - from.x) / cutLength;
+  const targetSize = reactionTarget.getBoundingClientRect();
+  [-1, 1].forEach((side) => melonPieces.push({
+    meshIndex: side < 0 ? 0 : 1,
+    x: fruitMotion.x + normalX * side * 5, y: fruitMotion.y + normalY * side * 5,
+    pitch: 0, yaw: 0,
+    vx: fruitMotion.vx + normalX * side * 140, vy: fruitMotion.vy + normalY * side * 130 - 45,
+    gravity: 860, angle: fruitMotion.angle, spin: fruitMotion.spin + side * 4.8,
+    side, width: targetSize.width * .78, height: targetSize.height * .78,
+    born: performance.now(), life: 730,
+  }));
   addJuiceBurst(fruitMotion.x, fruitMotion.y, direction);
   updateReactionStats();
   setMiniStatus($("#reactionPrompt"), "برش خورد! میوهٔ بعدی در راهه.", "good");
@@ -2747,6 +2815,7 @@ function startReactionGame() {
   fruitMotion = null;
   bladeTrail = [];
   juiceDrops = [];
+  melonPieces = [];
   slicingPointer = null;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
@@ -2770,6 +2839,7 @@ window.enterHooks["game-reaction"] = () => {
   fruitMotion = null;
   bladeTrail = [];
   juiceDrops = [];
+  melonPieces = [];
   slicingPointer = null;
   previousBladePoint = null;
   reactionTarget.hidden = true;
