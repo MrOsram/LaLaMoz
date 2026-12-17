@@ -310,10 +310,24 @@
       out.max_tokens = Math.max(256, Math.min(wanted, 2000));
       return out;
     }
-    /* tool: همان ابزارها، فقط ورودی سبک‌تر */
+    /* tool: بارگذاری تدریجی یک مهارتِ داخلی و محدودکردن ابزارها به allowlist آن */
+    var activeSkill = null;
+    if (kind === 'tool' && root.AOPSkills && typeof root.AOPSkills.activate === 'function') {
+      var offered = Array.isArray(out.tools) ? out.tools : [];
+      activeSkill = root.AOPSkills.activate(lastUserText(payload), offered);
+      if (activeSkill) {
+        var allowed = new Set(activeSkill.tools);
+        out.tools = offered.filter(function (tool) {
+          var name = tool && tool.function && tool.function.name;
+          return typeof name === 'string' && allowed.has(name);
+        });
+      }
+    }
+    /* tool: ابزارهای انتخاب‌شده، فقط ورودی سبک‌تر */
     if (messages.length && messages[0] && messages[0].role === 'system') {
       var sys = shrinkSnapshot(messages[0].content);
       if (typeof sys === 'string' && sys.indexOf(TOOL_CLARIFY.trim()) < 0) sys += TOOL_CLARIFY;
+      if (activeSkill && typeof root.AOPSkills.activationBlock === 'function') sys += root.AOPSkills.activationBlock(activeSkill);
       var rest = truncateMessages(messages.slice(1), 8, 2000);
       out.messages = [Object.assign({}, messages[0], { content: sys })].concat(rest);
     }

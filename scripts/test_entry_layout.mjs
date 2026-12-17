@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { withDeadline } from './lib/async-deadline.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const DEFAULT_VIEWPORTS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1280, 800], [844, 390]];
@@ -89,6 +90,37 @@ const ruleChecks = [];
 const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
+// FontFaceSet.ready also waits for a document-wide layout opportunity and can
+// remain pending in headless Chromium despite the relevant faces having loaded.
+// Load the actual self-hosted families/weights used by this page instead. A
+// missing or failed face remains a test failure, not a fallback-font pass.
+async function waitForFonts(page) {
+  try {
+    const loaded = await withDeadline(() => page.evaluate(async () => {
+      if (!document.fonts) throw new Error('FontFaceSet unavailable');
+      const samples = [
+        ...[400, 700, 800].map(weight => ({font: `${weight} 16px Vazirmatn`, text: 'فارسی ۱۲۳ ABC'})),
+        ...[400, 500, 600, 700].map(weight => ({font: `${weight} 16px "Chakra Petch"`, text: 'ABC 123'})),
+      ];
+      return Promise.all(samples.map(async ({font, text}) => {
+        const faces = await document.fonts.load(font, text);
+        return {font, count: faces.length, loaded: faces.every(face => face.status === 'loaded')};
+      }));
+    }), 10000, 'entry layout: font loading');
+    const failed = loaded.filter(item => !item.count || !item.loaded);
+    if (failed.length) throw new Error(`font faces missing or not loaded: ${JSON.stringify(failed)}`);
+  } catch (error) {
+    let detail = 'unavailable';
+    try {
+      detail = await withDeadline(() => page.evaluate(() => {
+        if (!document.fonts) return 'FontFaceSet unavailable';
+        return JSON.stringify({status: document.fonts.status, faces: [...document.fonts].filter(f => f.status === 'loading' || f.status === 'error').map(f => ({family: f.family, status: f.status})).slice(0, 12)});
+      }), 2000, 'entry layout: font diagnostics');
+    } catch { /* preserve the original timeout */ }
+    throw new Error(`${error.message}; fonts=${detail}`);
+  }
+}
+
 const CONTROL_SELECTOR = 'button,a,input:not([type="hidden"]),textarea,select,[role="button"],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]:not([tabindex="-1"])';
 
 try {
@@ -104,6 +136,7 @@ try {
       // همین ران جدا سنجیده می‌شود، پس چیزی از دسترسِ تست بیرون نرفته است.
       const page = await context.newPage();
       const label = `${width}x${height} ${screen}`;
+      console.log(`entry layout: checking ${label}`);
       page.on('pageerror', (error) => pageErrors.push(`${label}: ${error.message}`));
       page.on('console', (message) => {
         if (message.type() === 'error' && !message.text().includes('Failed to load resource')) {
@@ -113,8 +146,8 @@ try {
       try {
         await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
-        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+        await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
+        await waitForFonts(page);
         // fitScreen retries (80ms debounce + 120ms font re-check) can leave a transient
         // data-fit tier for ~200ms; sample until it is stable so snapshots are deterministic.
         {
@@ -156,7 +189,7 @@ try {
           });
           throw new Error(`${String(error).split(/\r?\n/)[0]}; layout=${JSON.stringify(state)}`);
         }
-        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
         const result = await page.evaluate(({ viewportWidth, viewportHeight, noCta, controlSelector }) => {
           const box = (element) => {
             if (!element) return null;
@@ -378,8 +411,8 @@ try {
     try {
       await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'goal', null, { timeout: 10000 });
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
+      await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
+      await waitForFonts(page);
       {
         const readFit = () => page.evaluate(() => document.getElementById('app')?.dataset.fit ?? null);
         let prevFit = await readFit();
@@ -447,8 +480,8 @@ try {
     try {
       await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'welcome', null, { timeout: 10000 });
-      await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve());
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await waitForFonts(page);
+      await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
       const snapshot = () => page.evaluate(() => {
         const rect = (element) => {
           if (!element) return null;
@@ -483,7 +516,7 @@ try {
       const before = await snapshot();
       await page.tap('#btnMore');
       await page.waitForFunction(() => document.querySelector('#welcomeMore')?.open === true, null, { timeout: 5000 });
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
       const opened = await snapshot();
       if (opened.expanded !== 'true' || !opened.dialogOpen || opened.rows !== 3) {
         welcomeDialogFailures.push(`${label}: dialog did not open with 3 explanation rows (${JSON.stringify(opened)})`);

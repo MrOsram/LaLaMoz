@@ -3,11 +3,12 @@ name: dev-agents
 # ایجنت‌های محلی LaLaMoz با «مغز» واقعی:
 #   - trust فقط با تطابق کامل `main` یا پیشوند `arena/` (با اسلش)؛ شاخه‌هایی
 #     مثل `main-attacker` trusted نیستند (یافتهٔ P1 دورِ دوم نقش security).
-#   - کلید فقط روی refهای مورداعتماد از repository secret به env راه می‌یابد؛
-#     نام‌ها: AI_UPSTREAM_KEY ← AI_UPSTREAM_KEYS ← COARENA_API_KEY ←
-#     AGENT_API_KEY (pool با کاما → فقط اولین ورودی). مقدار هرگز چاپ نمی‌شود.
+#   - ایجنت‌ها از همان تنظیمات اصلی پروژه استفاده می‌کنند:
+#     AI_BASE_URL=https://ahura.site/v1 و AI_MODEL=puta.
+#   - کلیدِ اصلی فقط از GitHub Secret با نام AI_API_KEY و فقط روی refهای
+#     مورداعتماد به AGENT_API_KEY در env همین step منتقل می‌شود؛ هرگز چاپ نمی‌شود.
 #   - روی ref نامورداعتماد: بدون کلید، بدون publish (issue)، فقط اجرا.
-#   - سندباکس Agent Mode به coarena.ai دسترسی ندارد؛ runnerهای Actions دارند.
+#   - runnerهای Actions مقصد Ahura را فراخوانی می‌کنند؛ secret به کد/فایل نمی‌رود.
 #   - خروجی مدل پیش از tee از فرمان‌های workflow خنثی می‌شود؛ پاسخ موفق هم
 #     در run.py با کلید ماسک می‌شود؛ مقصد کامنت، issue #65 پین‌شده است.
 #
@@ -68,6 +69,8 @@ permissions:
 
 env:
   ISSUE_NO: "65"  # issue آرشیو خروجی‌ها — پین‌شده
+  AI_BASE_URL: https://ahura.site/v1
+  AI_MODEL: puta
 
 jobs:
   agent:
@@ -86,13 +89,9 @@ jobs:
 
       - name: Run agent
         env:
-          # عبارت trust باید روی خودِ secretها هم اعمال شود تا روی ref نامورداعتماد
-          # اصلاً چیزی به env تزریق نشود (یافتهٔ P1 دور اول). با TRUSTED سطح job
-          # هم‌ارز است — هر دو باید با هم به‌روز شوند.
-          S_KEY: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEY || '' }}
-          S_KEYS: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_UPSTREAM_KEYS || '' }}
-          S_COARENA: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.COARENA_API_KEY || '' }}
-          S_AGENT: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AGENT_API_KEY || '' }}
+          # عبارت trust روی خودِ secret اعمال می‌شود تا روی ref نامورداعتماد
+          # هیچ مقداری به env تزریق نشود. با TRUSTED سطح job هم‌ارز است.
+          S_KEY: ${{ ((inputs.ref || github.ref) == 'refs/heads/main' || inputs.ref == 'main' || startsWith(inputs.ref || github.ref, 'refs/heads/arena/') || startsWith(inputs.ref || github.ref, 'arena/')) && secrets.AI_API_KEY || '' }}
           AGENT_NO_ENV_FILES: "1"
           ROLE: ${{ inputs.role }}
           TASK: ${{ inputs.task }}
@@ -102,9 +101,7 @@ jobs:
           set -euo pipefail
           raw=""
           if [ "$TRUSTED" = "true" ]; then
-            for candidate in "$S_KEY" "$S_KEYS" "$S_COARENA" "$S_AGENT"; do
-              if [ -n "$candidate" ]; then raw="$candidate"; break; fi
-            done
+            raw="$S_KEY"
           else
             echo "::warning::untrusted ref — running without key"
           fi
@@ -112,11 +109,10 @@ jobs:
           raw="$(printf '%s' "$raw" | tr -d '\r\n')"
           raw="${raw#"${raw%%[![:space:]]*}"}"
           raw="${raw%"${raw##*[![:space:]]}"}"
-          raw="${raw%%,*}"
           if [ -n "$raw" ]; then
             export AGENT_API_KEY="$raw"
           elif [ "$TRUSTED" = "true" ]; then
-            echo "::warning::no candidate secret holds a value (probed AI_UPSTREAM_KEY, AI_UPSTREAM_KEYS, COARENA_API_KEY, AGENT_API_KEY)"
+            echo "::warning::AI_API_KEY secret is empty; agent will run without upstream credentials"
           fi
           args=(run --role "$ROLE" --task "$TASK" --max-tokens 8192)
           if [ -n "$INCLUDE" ]; then
