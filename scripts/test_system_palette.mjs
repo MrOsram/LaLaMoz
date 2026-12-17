@@ -77,6 +77,15 @@ for (const id of THEMES) {
   }
 }
 
+/* Theme-aware modules must not retain fixed legacy cyan/gold/danger accents.
+   They read semantic RGB tokens so a palette switch recolours states together. */
+for (const file of ['assets/css/app.css', 'assets/css/workout.css', 'assets/css/start-choice.css',
+  'assets/css/quick-access.css', 'assets/css/commitment.css']) {
+  const source = await readFile(file, 'utf8');
+  assert.doesNotMatch(source, /rgba\(\s*(?:54\s*,\s*205\s*,\s*230|242\s*,\s*179\s*,\s*61|255\s*,\s*209\s*,\s*102|255\s*,\s*77\s*,\s*109|42\s*,\s*59\s*,\s*95)\s*,/i,
+    `${file} has a fixed accent/status color instead of theme tokens`);
+}
+
 /* 3) every preset is still shipped and the file is wired into the page */
 for (const id of ['sage', 'navy', 'dawn', 'samurai', 'ninja', 'achaemenid']) {
   assert.ok(appearance.includes(`html[data-theme="${id}"]`), `theme ${id} missing`);

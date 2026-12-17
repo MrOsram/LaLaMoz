@@ -328,8 +328,8 @@
     min-width: 170px;
     padding: 12px 16px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 209, 102, 0.45);
-    background: linear-gradient(135deg, rgba(255, 209, 102, 0.12), rgba(var(--t-s2-rgb), 0.85));
+    border: 1px solid rgba(var(--gold-rgb, 201, 169, 106), 0.45);
+    background: linear-gradient(135deg, rgba(var(--gold-rgb, 201, 169, 106), 0.12), rgba(var(--t-s2-rgb), 0.85));
     box-shadow: 0 4px 18px color-mix(in srgb, var(--t-shadow-c, #000) 35%, transparent);
     text-align: center;
   }
@@ -350,7 +350,7 @@
     font-size: 24px;
     font-weight: 800;
     color: var(--gold);
-    text-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+    text-shadow: 0 0 12px rgba(var(--gold-rgb, 201, 169, 106), 0.4);
   }
   .aop-meal-total-val span {
     font-size:12px;
@@ -367,7 +367,7 @@
   .aop-meal-progress-fill {
     height: 100%;
     background: linear-gradient(90deg, var(--gold), var(--warning));
-    box-shadow: 0 0 8px rgba(255, 209, 102, 0.6);
+    box-shadow: 0 0 8px rgba(var(--gold-rgb, 201, 169, 106), 0.6);
     border-radius: 2px;
     transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -479,7 +479,7 @@
     transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s;
   }
   .aop-meal-clear-input:hover {
-    background: rgba(255, 77, 109, 0.25);
+    background: rgba(var(--danger-rgb, 226, 144, 154), 0.25);
     color: var(--danger);
   }
   .aop-meal-hint {
@@ -552,8 +552,8 @@
     margin-top: 10px;
     padding: 10px 12px;
     border-radius: 5px;
-    border: 1px solid rgba(255, 77, 109, 0.45);
-    background: rgba(255, 77, 109, 0.1);
+    border: 1px solid rgba(var(--danger-rgb, 226, 144, 154), 0.45);
+    background: rgba(var(--danger-rgb, 226, 144, 154), 0.1);
     color: var(--danger);
     font-size: 12px;
     line-height: 1.8;
@@ -705,7 +705,7 @@
     display: block;
     color: var(--gold);
     font: 800 15px var(--font-tech);
-    text-shadow: 0 0 10px rgba(255, 209, 102, 0.3);
+    text-shadow: 0 0 10px rgba(var(--gold-rgb, 201, 169, 106), 0.3);
   }
   .aop-meal-kcal span {
     font-size:12px;
@@ -728,8 +728,8 @@
   }
   .aop-meal-remove:hover {
     color: var(--danger);
-    border-color: rgba(255, 77, 109, 0.4);
-    background: rgba(255, 77, 109, 0.12);
+    border-color: rgba(var(--danger-rgb, 226, 144, 154), 0.4);
+    background: rgba(var(--danger-rgb, 226, 144, 154), 0.12);
   }
 
   /* Micros Accordion */
@@ -1104,12 +1104,12 @@
     color:var(--gold);
     line-height:1.6;
   }
-  .aop-meal-total-card.is-over{border-color:rgba(255,107,107,.55)}
+  .aop-meal-total-card.is-over{border-color:rgba(var(--gold-rgb, 201, 169, 106), .55)}
   .aop-meal-total-card.is-over .aop-meal-remain{color:var(--danger)}
-  .aop-meal-total-card.is-over .aop-meal-total-val b{color:var(--warning);text-shadow:0 0 12px rgba(255,107,107,.45)}
+  .aop-meal-total-card.is-over .aop-meal-total-val b{color:var(--warning);text-shadow:0 0 12px rgba(var(--gold-rgb, 201, 169, 106), .45)}
   .aop-meal-progress-fill.is-over{
     background:linear-gradient(90deg,var(--warning),var(--danger));
-    box-shadow:0 0 8px rgba(255,92,92,.6);
+    box-shadow:0 0 8px rgba(var(--danger-rgb, 226, 144, 154), .6);
   }
   .aop-meal-macro-card{gap:5px}
   .aop-meal-macro-bar{
@@ -1229,8 +1229,8 @@
     margin-top:12px;
     padding:10px 14px;
     border-radius:8px;
-    border:1px solid rgba(255,209,102,.5);
-    background:linear-gradient(135deg,rgba(255,209,102,.12),rgba(var(--t-s2-rgb), .92));
+    border:1px solid rgba(var(--gold-rgb, 201, 169, 106), .5);
+    background:linear-gradient(135deg,rgba(var(--gold-rgb, 201, 169, 106), .12),rgba(var(--t-s2-rgb), .92));
     box-shadow:0 4px 18px color-mix(in srgb, var(--t-shadow-c, #000) 35%, transparent);
     font-size:12px;
     font-weight:700;
@@ -1247,12 +1247,12 @@
     font:inherit;
     font-weight:800;
     font-size:12px;
-    border:1px solid rgba(255,209,102,.7);
-    background:rgba(255,209,102,.14);
+    border:1px solid rgba(var(--gold-rgb, 201, 169, 106), .7);
+    background:rgba(var(--gold-rgb, 201, 169, 106), .14);
     color:var(--gold);
     transition:background .18s ease,transform .15s ease;
   }
-  .aop-meal-undo button:hover{background:rgba(255,209,102,.28);transform:translateY(-1px)}
+  .aop-meal-undo button:hover{background:rgba(var(--gold-rgb, 201, 169, 106), .28);transform:translateY(-1px)}
   .aop-meal-undo-dismiss{padding:6px 10px !important;color:var(--t-mute) !important}
   .aop-meal-steps{
     display:flex;
@@ -1327,7 +1327,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
       display: inline-flex; align-items: center; gap: 6px;
       margin-bottom: 7px; font-size:12px; letter-spacing: .16em; color: var(--t-mute);
     }
-    .aop-who::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px rgba(242,179,61,.8) }
+    .aop-who::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px rgba(var(--gold-rgb, 201, 169, 106), .8) }
     .aop-msg-ai .aop-who::before { background: var(--accent); box-shadow: 0 0 7px var(--accent) }
     .aop-text { font-size: 15px; line-height: 2.08 }
     .aop-text > div { margin: 3px 0 }
@@ -1798,8 +1798,8 @@ div.aop-floor .btn{min-height:38px;white-space:nowrap}
     header.sticky .aop-stat .tech{font-size:12px;line-height:1;letter-spacing:.16em;margin-inline-end:-.16em;color:var(--color-mute)}
     header.sticky .aop-stat .num{font-size:15px;line-height:1;font-weight:700}
     header.sticky .aop-lv-chip .num{text-shadow:0 0 10px rgba(var(--accent-rgb),.4)}
-    header.sticky .aop-rank-chip{border-color:rgba(242,179,61,.4);background:rgba(242,179,61,.08)}
-    header.sticky .aop-rank-chip .tech{color:rgba(242,179,61,.8)}
+    header.sticky .aop-rank-chip{border-color:rgba(var(--gold-rgb, 201, 169, 106), .4);background:rgba(var(--gold-rgb, 201, 169, 106), .08)}
+    header.sticky .aop-rank-chip .tech{color:rgba(var(--gold-rgb, 201, 169, 106), .8)}
 
     /* action buttons: fullscreen / menu.
        دکمه‌های «فرمان صوتی»، «کمک» و «گفت‌وگو» برچسب متنی دارند و نباید به مربعِ آیکن قفل شوند. */
@@ -1892,7 +1892,7 @@ section.aop-quest-filters .aop-chip{display:inline-flex;align-items:center;justi
   transition:color .16s ease,border-color .16s ease,background .16s ease}
 section.aop-quest-filters .aop-chip-label{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;word-break:normal}
 section.aop-quest-filters .aop-chip-count{flex:0 0 auto;font-size:12px;color:var(--t-mute);
-  padding:0 5px;border-radius:99px;background:rgba(42,59,95,.55);line-height:1.7}
+  padding:0 5px;border-radius:99px;background:rgba(var(--t-line-rgb, 47, 58, 68), .55);line-height:1.7}
 section.aop-quest-filters .aop-chip:hover{border-color:var(--t-line);color:var(--t-ink)}
 section.aop-quest-filters .aop-chip.is-active{color: var(--t-on-accent);background:var(--accent);border-color:var(--accent)}
 section.aop-quest-filters .aop-chip.is-active .aop-chip-count{color: var(--t-on-accent);background:rgba(var(--t-s0-rgb), .18)}
@@ -2019,7 +2019,7 @@ section.aop-quest-filters .aop-chip:focus-visible{outline:2px solid var(--accent
   color:var(--t-mute);background:var(--t-s1);border:1px solid var(--t-line);border-radius:6px;cursor:pointer;
   transition:color .16s ease,border-color .16s ease,background .16s ease}
 .aop-plan-daychip:hover{color:var(--t-ink);border-color:var(--t-line)}
-.aop-plan-daychip.is-today{box-shadow:inset 0 -2px rgba(242,179,61,.9)}
+.aop-plan-daychip.is-today{box-shadow:inset 0 -2px rgba(var(--gold-rgb, 201, 169, 106), .9)}
 .aop-plan-daychip.is-active{color: var(--t-on-accent);background:var(--accent);border-color:var(--accent)}
 .aop-plan-daychip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 ul.aop-plan-day{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -2756,7 +2756,7 @@ header.sticky .aop-topbar.aop-topbar-v2{max-width:100%;min-width:0}
   border:1px solid transparent;background:transparent;color:var(--t-faint);cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1
 }
-.aop-meal-repeat:hover,.aop-meal-remove:hover{color:var(--danger);border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.1)}
+.aop-meal-repeat:hover,.aop-meal-remove:hover{color:var(--danger);border-color:rgba(var(--danger-rgb, 226, 144, 154), .4);background:rgba(var(--danger-rgb, 226, 144, 154), .1)}
 .aop-meal-list-head{gap:8px}
 .aop-meal-list-title{font-size:12px!important;line-height:1.7}
 .aop-meal-micros table{min-width:0!important;width:100%}
@@ -3138,7 +3138,7 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
   background:rgba(var(--t-s2-rgb), .72);
 }
 .aop-magic-card.is-formula{border-color:rgba(var(--accent-rgb),.5)}
-.aop-magic-card.is-live{border-color:rgba(242,179,61,.5)}
+.aop-magic-card.is-live{border-color:rgba(var(--gold-rgb, 201, 169, 106), .5)}
 .aop-magic-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .aop-magic-slot{
   display:inline-flex;align-items:center;justify-content:center;
@@ -3202,7 +3202,7 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
 .aop-magic-chip-go:hover,.aop-magic-chip-go:focus-visible{color:var(--accent)}
 .aop-magic-chip-x{color:var(--t-mute)}
 .aop-magic-chip-x:hover,.aop-magic-chip-x:focus-visible{color:var(--danger)}
-.aop-magic-error{margin:0;padding:10px 12px;border:1px solid rgba(255,77,109,.5);border-radius:8px;background:rgba(255,77,109,.08);color:var(--danger);font-size:12.5px;line-height:1.9}
+.aop-magic-error{margin:0;padding:10px 12px;border:1px solid rgba(var(--danger-rgb, 226, 144, 154), .5);border-radius:8px;background:rgba(var(--danger-rgb, 226, 144, 154), .08);color:var(--danger);font-size:12.5px;line-height:1.9}
 .aop-magic-loading{padding:24px 0;text-align:center;font-size:13px;color:var(--t-mute)}
 
 /* آموزش */
@@ -3302,8 +3302,8 @@ header.sticky .aop-topbar .aop-menu-trigger svg{width:16px;height:16px}
 .aop-week-target{font-size:12px;color:var(--t-mute);white-space:nowrap}
 .aop-week-target b{color:var(--t-ink);font-weight:800;margin-inline-start:2px}
 .aop-week-plot{position:relative;height:118px}
-.aop-week-gridlines i{position:absolute;inset-inline:0;height:1px;background:rgba(42,59,95,.55)}
-.aop-week-targetline{position:absolute;inset-inline:0;height:0;border-top:1px dashed rgba(242,179,61,.55)}
+.aop-week-gridlines i{position:absolute;inset-inline:0;height:1px;background:rgba(var(--t-line-rgb, 47, 58, 68), .55)}
+.aop-week-targetline{position:absolute;inset-inline:0;height:0;border-top:1px dashed rgba(var(--gold-rgb, 201, 169, 106), .55)}
 .aop-week-bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:6px}
 .aop-week-bar-col{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .aop-week-val{font-size:12px;line-height:1.2;color:var(--t-mute);font-variant-numeric:tabular-nums;min-height:13px}
@@ -3389,7 +3389,7 @@ header.sticky .aop-topbar .aop-menu-trigger svg{width:16px;height:16px}
 .aop-checkin-action{min-width:0;min-height:88px;display:flex;align-items:center;gap:9px;text-align:start;padding:10px;border:1px solid var(--t-line);background:var(--t-s2);color:var(--accent);cursor:pointer;transition:border-color .2s,background .2s}
 .aop-checkin-action:hover{border-color:var(--accent);background:var(--t-s3)}
 .aop-checkin-action:focus-visible,.aop-activity-submit:focus-visible,.aop-activity-list button:focus-visible{outline:2px solid var(--t-line);outline-offset:2px}
-.aop-checkin-icon{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;background:rgba(54,205,230,.1);border:1px solid rgba(54,205,230,.26);color:var(--accent)}
+.aop-checkin-icon{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb, 159, 198, 216), .1);border:1px solid rgba(var(--accent-rgb, 159, 198, 216), .26);color:var(--accent)}
 .aop-checkin-copy{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;word-break:normal;overflow-wrap:normal}
 .aop-checkin-copy strong{font-size:13px;line-height:1.5}
 .aop-checkin-copy>span{font-size:12px;line-height:1.5;color:var(--t-mute)}

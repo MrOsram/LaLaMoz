@@ -176,7 +176,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 }
 .aop-qa-card:hover, .aop-qa-card:focus-visible { border-color: var(--accent); }
 .aop-qa-card--locked {
-  border-color: rgba(242, 179, 61, .58);
+  border-color: rgba(var(--gold-rgb, 201, 169, 106), .58);
   background: linear-gradient(150deg, rgba(100, 71, 16, .24), rgba(var(--t-s0-rgb), .94));
 }
 .aop-qa-card--locked:hover, .aop-qa-card--locked:focus-visible { border-color: var(--gold); }
@@ -184,7 +184,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   position: absolute; top: 7px; inset-inline-end: 8px; z-index: 1;
   display: grid; place-items: center; width: 28px; height: 28px;
   color: var(--gold);
-  border: 1px solid rgba(242, 179, 61, .38);
+  border: 1px solid rgba(var(--gold-rgb, 201, 169, 106), .38);
   background: rgba(var(--t-s0-rgb), .58);
 }
 .aop-qa-card-lock svg { display: block; }

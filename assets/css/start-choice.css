@@ -17,8 +17,8 @@ html.aop-start-choice-answered .aop-start-choice{display:none}
 .aop-start-button:active{transform:scale(.985)}
 .aop-start-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .aop-start-continue{background:linear-gradient(180deg,rgba(var(--accent-rgb), .28),rgba(var(--accent-rgb), .1));border-color:rgba(var(--accent-rgb), .65);color:var(--t-on-accent)}
-.aop-start-reset{border-color:rgba(255,77,109,.32);background:rgba(255,77,109,.07);color:var(--danger);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
-.aop-start-reset:hover{border-color:rgba(255,77,109,.68);background:rgba(255,77,109,.12)}
+.aop-start-reset{border-color:rgba(var(--danger-rgb, 226, 144, 154), .32);background:rgba(var(--danger-rgb, 226, 144, 154), .07);color:var(--danger);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+.aop-start-reset:hover{border-color:rgba(var(--danger-rgb, 226, 144, 154), .68);background:rgba(var(--danger-rgb, 226, 144, 154), .12)}
 .aop-start-note{margin:15px 0 0;color:var(--t-faint);font-size:12px;line-height:1.7}
 .aop-start-error{margin:12px 0 0;color:var(--danger);font-size:12px;line-height:1.7}
 /* Keep the return dialog aligned with the app's Persian type and touch-target scale. */
@@ -36,7 +36,7 @@ html.aop-start-choice-answered .aop-start-choice{display:none}
 /* AOP repairs 2026-11-30 — returning-user dialog: destructive choice is a quiet text option until armed */
 .aop-start-reset{border-color:transparent;background:transparent;color:var(--t-mute);min-height:44px;padding:6px 12px;font-size:13px;clip-path:none;text-decoration:underline;text-underline-offset:4px;justify-self:center;margin-top:6px}
 .aop-start-reset:hover{border-color:transparent;background:transparent;color:var(--danger)}
-.aop-start-reset[data-armed="true"]{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));text-decoration:none;color:var(--danger);border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.14);min-height:48px;padding:10px 14px;font-size:15px}
+.aop-start-reset[data-armed="true"]{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));text-decoration:none;color:var(--danger);border-color:rgba(var(--danger-rgb, 226, 144, 154), .55);background:rgba(var(--danger-rgb, 226, 144, 154), .14);min-height:48px;padding:10px 14px;font-size:15px}
 @media(max-width:360px){.aop-start-reset{min-height:38px;font-size:12px}}
 
 /* ============================================================

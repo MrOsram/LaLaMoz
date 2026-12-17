@@ -312,8 +312,8 @@ body.aop-workout-open {
 
 .aw-badge-gold {
   color: var(--color-gold);
-  border-color: rgba(242, 179, 61, 0.35);
-  background: rgba(242, 179, 61, 0.08);
+  border-color: rgba(var(--gold-rgb, 201, 169, 106), 0.35);
+  background: rgba(var(--gold-rgb, 201, 169, 106), 0.08);
 }
 
 .aw-badge-blue {
@@ -324,8 +324,8 @@ body.aop-workout-open {
 
 .aw-badge-danger {
   color: var(--color-danger);
-  border-color: rgba(255, 77, 109, 0.35);
-  background: rgba(255, 77, 109, 0.08);
+  border-color: rgba(var(--danger-rgb, 226, 144, 154), 0.35);
+  background: rgba(var(--danger-rgb, 226, 144, 154), 0.08);
 }
 
 .aw-badge-mute {
@@ -359,7 +359,7 @@ body.aop-workout-open {
 
 .aw-bar-gold > span {
   background: linear-gradient(90deg, var(--gold), var(--color-gold));
-  box-shadow: 0 0 10px rgba(242, 179, 61, 0.6);
+  box-shadow: 0 0 10px rgba(var(--gold-rgb, 201, 169, 106), 0.6);
 }
 
 .aw-stat {
@@ -613,7 +613,7 @@ body.aop-workout-open {
 }
 
 .aw-msg-ai .aw-bubble {
-  border-color: rgba(242, 179, 61, 0.3);
+  border-color: rgba(var(--gold-rgb, 201, 169, 106), 0.3);
 }
 
 .aw-typing {
@@ -909,7 +909,7 @@ body.aop-workout-open .aop-workout-mount{position:fixed;inset:0;z-index:55}
 .aw-transport-btn svg{flex:0 0 auto;display:block}
 .aw-transport-btn:hover,
 .aw-transport-btn:focus-visible{color:var(--accent);border-color:rgba(var(--accent-rgb),.5)}
-.aw-transport-btn.is-on{color:var(--color-gold,var(--gold));border-color:rgba(242,179,61,.5)}
+.aw-transport-btn.is-on{color:var(--color-gold,var(--gold));border-color:rgba(var(--gold-rgb, 201, 169, 106), .5)}
 
 /* Session/video frames keep an exact pixel ratio so GIFs never jump. */
 .aw-anim{aspect-ratio:480/420;contain:layout paint}
@@ -977,7 +977,7 @@ body:not(.aop-workout-open) .aop-workout-mount{display:none !important}
 
    AOP owns everything visible here: square corners (the sheet zeroes its own
    radius because the platform's `border-radius:0 !important` pass comes first
-   in this file), the cyan primary, the ink/mute palette, Vazirmatn + Chakra
+   in this file), the active theme accent, the ink/mute palette, Vazirmatn + Chakra
    Petch, and the 44px minimum target.
    ========================================================================== */
 
@@ -1082,7 +1082,7 @@ html.aw-session-live body {
   color: var(--color-cyan, var(--accent));
 }
 .aw-session .aw-round-pause.is-paused {
-  border-color: rgba(242, 179, 61, 0.6);
+  border-color: rgba(var(--gold-rgb, 201, 169, 106), 0.6);
   color: var(--color-gold, var(--gold));
 }
 /* the row is: 44px control · centred text · 44px control */
@@ -1494,7 +1494,7 @@ html.aw-session-live body {
   opacity: 0.35;
   cursor: not-allowed;
 }
-/* the one primary action: AOP cyan fill, dark ink, square corners */
+/* the primary action follows the active theme accent and foreground */
 .aw-tbtn-primary {
   gap: 0;
   padding-inline: 16px;
@@ -1780,7 +1780,7 @@ html.aw-session-live body {
 .aw-session .aw-rest-head .aw-timer {
   font-size: clamp(54px, 17vw, 78px) !important;
   color: var(--color-gold, var(--gold));
-  text-shadow: 0 0 26px rgba(242, 179, 61, 0.18);
+  text-shadow: 0 0 26px rgba(var(--gold-rgb, 201, 169, 106), 0.18);
 }
 .aw-session .aw-rest-next {
   display: grid;
