@@ -1,5 +1,5 @@
 import {equivalentLabels} from './voice-vocabulary.js?v=3';
-import {normalizeVoice, cleanVoiceRequest} from './voice-commands.js?v=11';
+import {normalizeVoice, cleanVoiceRequest} from './voice-commands.js?v=13';
 const selector='button, a[href], [role="button"], [role="tab"], [role="link"], summary, input[type="button"], input[type="submit"], input:not([type]), input[type="text"], input[type="email"], input[type="number"], input[type="search"], input[type="date"], textarea, select, label';
 export function spokenLabel(text){
   return normalizeVoice(text).replace(/[\p{S}\p{P}]/gu,' ').replace(/\s+/g,' ').trim();

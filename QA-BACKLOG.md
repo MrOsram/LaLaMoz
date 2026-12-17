@@ -1,5 +1,42 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۱۷ — تغییر نام «آینده‌نگری» به «مینی اکسل» (این PR)
+
+**گزارش مالک:** «اسم " آینده نگری " رو بکن " مینی اکسل "». تغییر نامِ نمایشیِ
+همان خانهٔ باز جعبهٔ جادویی (صفحهٔ شبکهٔ ستون×سطر) در کل رابط، صوت، تور و مستندات.
+
+**دامنه:** UI/voice فقط — برچسب‌ها و `aria-label`های `magicbox-view.js` (۱۴ مورد،
+از جمله راهنما و دکمهٔ «بازگشت به …»)، بازخوردهای `voice-control.js` (۳)، دو
+قدم `site-tour.js`، کلیدهای `subroutes` در `voice-commands.js` (دو کلید قدیمیِ
+«اینده نگری»/«آینده نگری» در یک کلید «مینی اکسل» ادغام شد — `normalizeVoice`
+ZWNJ و ي/ك را یکسان می‌کند؛ «جعبه جادویی و آینده نگری» ← «جعبه جادویی و مینی اکسل»؛
+«فیوچرسایت» به‌عنوان مترادف ماند)، یک برچسب داخل باندل `app.js`، کامنت‌های
+`app.css`/`magicbox-engine.js`، کمک‌متن Whisper در `backend/arman_speech/service.py`
+(لنگر املایی نام برنامه)، و `docs/voice-vocabulary.md`. `game-src`، `aop-entry.html`،
+`index-25-1.html`، کلیدهای `aop.state.v1` و منطق بیزینسی بدون تغییر (diff صفر).
+
+**`?v=` (همه با هم):** `app.css` ۱۰۱→۱۰۲ (index + aop-appearance)، `app.js`
+۹۷→۹۸ (هر دو ارجاع)، `voice-control.js` ۳۶→۳۷، `voice-commands.js` ۱۲/۱۱→۱۳
+(پریلود + سه ایمپورتر + هوک‌های دو تست)، `voice-targets.js` ۱۰/۱۱→۱۲،
+`voice-alternatives.js` ۸→۹، `site-tour.js` ۱۶→۱۷، `magicbox-engine.js` ۱۲→۱۳،
+`magicbox-view.js` ۱۹→۲۰.
+
+**اجراشده و پاس (محلی):** `ux.py check` (exit 0) ·
+`update_voice_inventory.py --check` (۱۹۱۵ اصطلاح / ۳۴ alias بخش / ۶۸ alias فرمان؛
+دلتا دقیقاً همان rename است — ۱۶ اصطلاح قدیمی حذف، ۱۴ جدید اضافه) ·
+`audit_security.py` (no failures — فقط هش اسکریپت‌های inline را می‌خواند) ·
+`node --check` روی هر ۸ فایل JS تغییریافته · کل باتری ESM
+(`node scripts/test_*.mjs` با `package.json` موقت `type:module`) و CommonJS:
+۰ شکست، و skipها دقیقاً برابر baseline (همان `fullscreen_gate` و `magicbox_ui`
+بی‌مرورگر/jsdom) · تست‌های حیاتی CI با اجرای مستقل: `test_voice_commands` ·
+`test_voice_alternatives` · `test_voice_targets` · `test_magicbox_route` ·
+`test_qa_fixes` · `test_site_tour`.
+
+**اینجا اجرا نشد (نیازمند مرورگر — در CI پوشش داده می‌شود):**
+`test_voice_browser` (گفت‌وگوی صوتیِ با نام جدید)، `test_foresight_ai`،
+بقیهٔ تست‌های puppeteer، و اسکرین‌شات‌های ۳۹۰×۸۴۴ / ۱۲۸۰×۸۰۰ (DoD #5) —
+در این sandbox مرورگری نیست؛ در صورت نیاز مالک می‌تواند قبل/بعد را محلی بگیرد.
+
 ## ۲۰۲۶-۱۲-۰۹ — نوار پایین روی چت هوش مصنوعی می‌افتاد (این PR)
 
 **گزارش مالک:** «اون منو پایین گاهی میفته روی اجزای دیگه و اختلال ایجاد میکنه

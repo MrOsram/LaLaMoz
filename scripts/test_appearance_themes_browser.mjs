@@ -56,6 +56,7 @@ function playwrightAdapter(pw) {
           const page = await ctx.newPage();
           return {
             setViewport: v => page.setViewportSize({ width: v.width, height: v.height }),
+            mouse: { click: (x, y) => page.mouse.click(x, y) },
             emulateMediaFeatures: (f) => (f && f.some((x) => x.name === 'prefers-reduced-motion' && x.value === 'reduce') ? page.emulateMedia({ reducedMotion: 'reduce' }) : Promise.resolve()),
             addInitScript: (fn, arg) => (page.addInitScript ? page.addInitScript(fn, arg) : page.evaluateOnNewDocument(fn, arg)),
             goto: (url, o) => page.goto(url, { waitUntil: (o && o.waitUntil) || 'load' }),
@@ -422,6 +423,45 @@ try {
   assert.deepEqual(builder.smallTargets, [], `controls below 24px: ${builder.smallTargets.join(', ')}`);
   assert.equal(builder.pageOverflow, false, 'Settings overflows horizontally with the builder');
   assert.ok(builder.stageHasPalette, 'the live preview has no palette');
+
+  /* Chromium regression: controls must stay hit-testable even while the route
+     skeleton pulse is active, on narrow phone widths as well as desktop. */
+  for (const width of [320, 390, 1280]) {
+    await page.setViewport({ width, height: 900 });
+    const hit = await page.evaluate(() => {
+      const button = document.querySelector('#aopCustomTheme .aop-custom-start');
+      button.scrollIntoView({ block: 'center' });
+      const r = button.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2,
+        target: !!(top && top.closest('.aop-custom-start')),
+        pointer: getComputedStyle(button).pointerEvents,
+        overflow: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    assert.equal(hit.target, true, `starter is obscured/non-clickable at ${width}px (pointer=${hit.pointer})`);
+    assert.equal(hit.pointer, 'auto', `starter pointer events disabled at ${width}px`);
+    assert.equal(hit.overflow, false, `Settings overflows horizontally at ${width}px`);
+    await page.mouse.click(hit.x, hit.y);
+    assert.ok(await page.evaluate(() => document.querySelector('.aop-custom-hex').value.toUpperCase() === '#FAFAF7'),
+      `real Chromium click did not select the starter at ${width}px`);
+  }
+  await page.setViewport({ width: 320, height: 900 });
+  for (const [selector, expected] of [['.aop-custom-apply', 'custom'], ['.aop-custom-reset', 'system']]) {
+    const hit = await page.evaluate((sel) => {
+      const button = document.querySelector(`#aopCustomTheme ${sel}`);
+      button.scrollIntoView({ block: 'center' });
+      const r = button.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2,
+        target: !!(top && top.closest(sel)), pointer: getComputedStyle(button).pointerEvents };
+    }, selector);
+    assert.equal(hit.target, true, `${selector} cannot be hit-tested at 320px`);
+    assert.equal(hit.pointer, 'auto', `${selector} has pointer-events disabled at 320px`);
+    await page.mouse.click(hit.x, hit.y);
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), expected,
+      `Chromium click did not activate ${selector}`);
+  }
+  await page.setViewport({ width: 1280, height: 1000 });
 
   /* a custom palette must paint the whole page, persist, and report contrast */
   const custom = await page.evaluate(async () => {
