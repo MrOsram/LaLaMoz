@@ -81,6 +81,14 @@ python3 scripts/ux.py route "…" # prints the built-in rule summary instead of 
 
 Design without the skills, using these standing rules:
 
+- **Loading = skeleton, not a blank page** (2026-12-09). Every screen starts as a
+  skeleton *of itself* (header buttons + main cards at the measured geometry):
+  `assets/css/skeleton.css` + `assets/js/skeleton.js`, the pre-paint shell inside
+  `#root` in `index.html`, and `AOP.Skeleton.mark/release/template` for regions
+  whose data arrives later (auth check, lazy chunks, workout data). Tokens only
+  (theme-safe), `aria-hidden` geometry, one live sentence, `prefers-reduced-motion`
+  honoured. Contract + limits: `docs/skeleton-loading.md`; test:
+  `node scripts/test_skeleton.mjs`.
 - Persian (fa-IR) RTL; Latin only for small `tech`/`latin` labels. No text under 12px,
   no touch target under 44px, no horizontal scroll down to 320px.
 - One gap token per group; same relationship → same gap; padding ≥ the inner gaps;
