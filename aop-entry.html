@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-wh7IVlxSFX1u1CFJ8nM0pvzrO+l6sRnDq0RHVPMsvUw=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-rUdzseeiu9V+xl7hMpiHEA0uHFXTVF0DNjLUHjBCPzk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-a4MUUE+38be9wSBl1IvDihsFdrtJSAD3pN4NASjSdwU=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-rUdzseeiu9V+xl7hMpiHEA0uHFXTVF0DNjLUHjBCPzk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -1060,9 +1060,7 @@ screensEl.innerHTML = `
   </div>
 
   <div class="welcome-copy">
-    <p class="welcome-kicker">یک شروع تازه</p>
-    <h1 class="welcome-title">مسیر تو،<br><span>از اینجا شروع می‌شود</span></h1>
-    <p class="welcome-subtitle">فضای شخصی تو برای هدف‌ها، عادت‌های بهتر و رشد روزانه؛ همه‌چیز با انتخاب خودت شکل می‌گیرد.</p>
+    <h1 class="welcome-title">مسیرت<br><span>از اینجا شروع می‌شه</span></h1>
     <div class="wlc-pills welcome-policies" aria-label="شرایط شروع">
       <span class="wlc-pill wlc-pill--req">۶ سوال اول · الزامی</span>
       <span class="wlc-pill">بقیه · اختیاری</span>
