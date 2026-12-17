@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-otQkPp1IZEXDgph2TlpGUD7quG3ykDF0gr5zLRMkMWg=' 'sha256-7rxrmbZgWaKozkwB33C1Hui5rouFAHyvNiIPg0fHuDI=' 'sha256-nx+t0xxRmIKE4/OXXLeMQq42IbpWMnh2VgUuusOhFK8=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-9TzpIPv5aOH7SnfW0+GtWiLuYJV0s5CRpjdzTNdkDE4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-wh7IVlxSFX1u1CFJ8nM0pvzrO+l6sRnDq0RHVPMsvUw=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-rUdzseeiu9V+xl7hMpiHEA0uHFXTVF0DNjLUHjBCPzk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -460,7 +460,7 @@
   .fade-fig{border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
   .h-hero{display:flex;align-items:flex-end;justify-content:center;height:clamp(168px,min(50vw,28dvh),236px);margin:2px 0 14px;position:relative;isolation:isolate}
   .body-scene{position:absolute;inset:8px 7% 4px;z-index:-1;overflow:hidden;opacity:.28;
-    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-gender-bg.webp?v=3") center 44%/cover;
+    background:linear-gradient(180deg,rgba(8,13,24,.08),rgba(8,13,24,.68)),url("./assets/images/onboarding-body-bg.webp") center 44%/cover;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 78%,transparent)}
   /* خط زمین: یک هیرلاین نازک با هاله، مشترک بین قد و وزن */
   .h-hero::after,.w-hero::after{content:"";position:absolute;inset-inline:12%;bottom:6px;height:1px;
@@ -1046,7 +1046,7 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="welcome-vignette" aria-hidden="true"></div>
 
   <div class="welcome-brand-lockup">
@@ -1111,18 +1111,18 @@ screensEl.innerHTML = `
 
 <!-- ۱. جنسیت -->
 <section class="screen gender-screen" data-screen="gender">
-  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=3" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="gender-shade" aria-hidden="true"></div>
 
   <div class="card-grid grid-2 gender-grid" role="group" aria-label="انتخاب جنسیت">
     <button class="choice-card gender-card" data-gender="male" type="button" aria-label="مرد" aria-pressed="false">
       <span class="check" aria-hidden="true">${I.check}</span>
-      <span class="g-img"><img src="./assets/images/onboarding-gender-male.webp?v=2" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-male.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
       <span class="g-label"><span class="g-name">مرد</span></span>
     </button>
     <button class="choice-card gender-card" data-gender="female" type="button" aria-label="زن" aria-pressed="false">
       <span class="check" aria-hidden="true">${I.check}</span>
-      <span class="g-img"><img src="./assets/images/onboarding-gender-female.webp?v=2" alt="" width="900" height="1200" decoding="async"></span>
+      <span class="g-img"><img src="./assets/images/onboarding-gender-female.webp?v=1" alt="" width="900" height="1200" decoding="async"></span>
       <span class="g-label"><span class="g-name">زن</span></span>
     </button>
   </div>
