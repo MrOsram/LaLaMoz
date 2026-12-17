@@ -1218,7 +1218,7 @@ body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-grid {
   max-width: 700px;
   min-height: 0;
   margin: 0 auto;
-  direction: rtl;
+  direction: ltr;
 }
 
 body[data-aop-shell="entry"] .screen[data-screen="gender"] .gender-card {
@@ -1525,4 +1525,29 @@ body[data-aop-shell="entry"] .screen[data-screen="gender"] > .gender-actions > .
     object-fit: contain;
     object-position: center center;
   }
+}
+
+/* Neutralize the generic sticky footer reserved for long questionnaire steps;
+   the gender choice is a fixed-height cover with its own in-flow actions. */
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens > .screen[data-screen="gender"] > .gender-actions {
+  position: relative;
+  inset-block-end: auto;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: min(100%, 520px);
+  max-width: 520px;
+  margin-block: 0;
+  margin-inline: auto;
+  padding: 0;
+  border-block-start: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body[data-aop-shell="entry"] #app:has(.screen[data-screen="gender"].active) #screens > .screen[data-screen="gender"] > .gender-actions > #nextGender:disabled {
+  opacity: .76;
+  background: #d8d6d3;
+  color: #27303a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
