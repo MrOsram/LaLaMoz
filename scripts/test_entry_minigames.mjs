@@ -128,16 +128,24 @@ try {
       }));
       assert.equal(fruitRenderer.images, 0, 'the fruit is drawn procedurally, without any watermelon image');
       assert.equal(fruitRenderer.canvas, true, 'fruit, halves, blade trail, and juice are rendered on canvas');
-      await capture(page, 'reaction');
       await page.waitForFunction(() => window.__fruitNinjaMeshLoaded === true, { timeout: 8000 });
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('#bladeCanvas');
+        if (!canvas) return false;
+        const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        let green = 0;
+        for (let i = 0; i < data.length; i += 16) if (data[i + 1] > data[i] * 1.2 && data[i + 3] > 100) green++;
+        return green > 20;
+      }, null, { timeout: 5000 });
+      await capture(page, 'reaction');
       await page.locator('#reactionStart').click();
-      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('منتظر بمون'));
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('میوه در راه است'));
       const arena = await page.locator('#reactionArena').boundingBox();
       await page.mouse.click(arena.x + arena.width / 2, arena.y + arena.height / 2);
-      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('زود زدی'));
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('زودتر از موعد'));
       assert.match(await page.locator('#reactionRound').textContent(), /^۰\s*\//, 'false start does not consume one of three attempts');
       await page.waitForFunction(() => document.querySelector('#reactionTarget') && !document.querySelector('#reactionTarget').hidden, null, { timeout: 5000 });
-      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('از دست رفت'), null, { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('میوه از دست رفت'), null, { timeout: 5000 });
       assert.match(await page.locator('#reactionRound').textContent(), /^۱\s*\//, 'an untouched fruit is recorded as a miss and advances the round');
       for (let attempt = 0; attempt < 2; attempt++) {
         await page.waitForFunction(() => {
