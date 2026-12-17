@@ -16,8 +16,8 @@ await import('node:vm').then(async ({ default: vm }) => {
   vm.compileFunction(js, [], { filename: 'appearance.js' });
 });
 
-/* 2) the five presets the owner asked for, with their exact palettes
-      (sage/navy/dawn + samurai/ninja, added 2026-12-09).
+/* 2) the shipped presets, with their exact palette swatches
+      (sage/navy/dawn + samurai/ninja + Achaemenid palette).
       ninja («شب زغالی») is the DEFAULT theme since 2026-12-09, so it must be
       the first card and it must also be the palette behind [data-theme=system]. */
 const PRESETS = [
@@ -26,6 +26,7 @@ const PRESETS = [
   { id: 'navy', swatches: ['#24344D', '#FCF3B2'] },
   { id: 'dawn' },
   { id: 'samurai', swatches: ['#A3312A', '#FBF7EE'] },
+  { id: 'achaemenid', swatches: ['#F3EBDD', '#235B8F', '#1B7775', '#76500A'] },
 ];
 for (const p of PRESETS) {
   assert.ok(js.includes(`id: "${p.id}"`), `preset ${p.id} is missing from the engine`);
@@ -39,9 +40,9 @@ assert.equal((js.match(/id: "ninja"/g) || []).length, 1, 'ninja must be declared
 const firstPreset = js.slice(js.indexOf('var THEMES = ['), js.indexOf('id: "sage"'));
 assert.ok(/id: "ninja"/.test(firstPreset), 'ninja must be the first preset card (the default)');
 
-/* 3) exactly five presets — the owner's set; a sixth must be a deliberate change */
-const ids = [...js.matchAll(/id: "(sage|navy|dawn|samurai|ninja)",\s*\n\s*name:/g)].map(m => m[1]);
-assert.equal(ids.length, 5, `expected 5 presets, found ${ids.length}: ${ids.join(', ')}`);
+/* 3) exactly six presets — additions should be deliberate and tested */
+const ids = [...js.matchAll(/id: "(sage|navy|dawn|samurai|ninja|achaemenid)",\s*\n\s*name:/g)].map(m => m[1]);
+assert.equal(ids.length, 6, `expected 6 presets, found ${ids.length}: ${ids.join(', ')}`);
 
 /* 3b) the DEFAULT (no saved theme) must be the ninja palette, not the old
       blue shell: every token the shell paints with comes from that block. */
