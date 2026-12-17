@@ -1,8 +1,8 @@
 import {vocabulary, visibleVocabulary} from './voice-vocabulary.js?v=3';
-import {parseVoiceCommand, normalizeVoice} from './voice-commands.js?v=11';
-import {candidates, currentScope, isAvailable, needsConfirmation, isTextControl, spokenLabel, discoverTargets} from './voice-targets.js?v=11';
+import {parseVoiceCommand, normalizeVoice} from './voice-commands.js?v=13';
+import {candidates, currentScope, isAvailable, needsConfirmation, isTextControl, spokenLabel, discoverTargets} from './voice-targets.js?v=12';
 import {canDictate, insertDictation} from './voice-dictation.js?v=2';
-import {safeSpeechAlternative} from './voice-alternatives.js?v=8';
+import {safeSpeechAlternative} from './voice-alternatives.js?v=9';
 import {isDuplicateVoiceResult} from './voice-timing.js?v=3';
 import './reply-lang.js?v=1';
 import {createLocalVoiceRecognizer} from './voice-stt.js?v=3';
@@ -328,12 +328,12 @@ function execute(command){
     const deadline=performance.now()+5000;
     function attempt(){
       if(document.hidden||(!active&&!manualMode)||token!==generation||navigation!==pendingNavigation||location.hash!=='#/'+command.route||visibleModal())return;
-      if(document.querySelector('.aop-fs-page')){feedback('آینده‌نگری باز است.');return;}
+      if(document.querySelector('.aop-fs-page')){feedback('مینی اکسل باز است.');return;}
       const entry=document.querySelector('.aop-route-magicbox .aop-magic-cell.is-open');
-      if(entry&&!entry.disabled){entry.click();feedback('آینده‌نگری باز شد.');return;}
+      if(entry&&!entry.disabled){entry.click();feedback('مینی اکسل باز شد.');return;}
       if(performance.now()<deadline)requestAnimationFrame(attempt);else feedback('این زیربخش در دسترس نبود؛ دوباره تلاش کنید.');
     }
-    requestAnimationFrame(attempt);return 'در حال باز کردن آینده‌نگری…';
+    requestAnimationFrame(attempt);return 'در حال باز کردن مینی اکسل…';
   }
   if(command.type==='navigate-target'){
     const token=generation, navigation=pendingNavigation, route=command.route;

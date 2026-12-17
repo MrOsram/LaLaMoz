@@ -2894,7 +2894,7 @@ header.sticky .aop-topbar .aop-ai-header-trigger .aop-ai-header-label{
 header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
 
 /* ============================================================
-   11) جعبهٔ جادویی — ورودی انبار، شبکهٔ ۲×۱۰ و زنجیرهٔ آینده‌نگری
+   11) جعبهٔ جادویی — ورودی انبار، شبکهٔ ۲×۱۰ و زنجیرهٔ مینی اکسل
    ============================================================ */
 .aop-magic-entry{display:block}
 .aop-magic-entry-btn{
@@ -2972,10 +2972,10 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
 }
 .aop-magic-close:hover,.aop-magic-close:focus-visible{border-color:var(--accent);color:var(--accent)}
 .aop-magic-panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 20px}
-/* آینده‌نگری خودش یک صفحهٔ کامل است: هدر پنل جعبه باید کنار برود و ناحیهٔ بدنه
+/* مینی اکسل خودش یک صفحهٔ کامل است: هدر پنل جعبه باید کنار برود و ناحیهٔ بدنه
    دیگر نباید اسکرول یا padding خودش را داشته باشد، وگرنه دو نوار اسکرول و
    ارتفاع ۱۰۰٪ اشتباه می‌شود و نوار پایین صفحه بیرون می‌زند. */
-/* حالت خودکار: وقتی آینده‌نگری باز است، خودِ پنل جعبه هم تمام‌صفحه می‌شود.
+/* حالت خودکار: وقتی مینی اکسل باز است، خودِ پنل جعبه هم تمام‌صفحه می‌شود.
    .is-fullpage برای سازگاری عقب‌رو نگه داشته می‌شود. */
 .aop-magic-panel:has(.aop-fs-page),
 .aop-magic-panel.is-fullpage{padding-top:0}
@@ -2985,7 +2985,7 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
 .aop-magic-panel.is-fullpage>.aop-magic-panel-body{padding:0;overflow:hidden;flex:1 1 auto;min-height:0;display:flex}
 .aop-magic-panel:has(.aop-fs-page)>.aop-magic-panel-body>*,
 .aop-magic-panel.is-fullpage>.aop-magic-panel-body>*{flex:1 1 auto;min-height:0;min-width:0}
-/* آینده‌نگری ارتفاع والد را پر می‌کند. dvh فقط وقتی به‌کار می‌رود که صفحه
+/* مینی اکسل ارتفاع والد را پر می‌کند. dvh فقط وقتی به‌کار می‌رود که صفحه
    مستقیماً در لایه نشسته باشد (بدون والدِ flex با ارتفاع مشخص). */
 .aop-magic-layer>.aop-fs-page{height:100dvh;max-height:100dvh}
 
@@ -3029,7 +3029,7 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
   .aop-magic-cell{min-height:76px}
 }
 
-/* ---------- صفحهٔ تمام‌صفحهٔ آینده‌نگری: شبکهٔ ستون × سطر ---------- */
+/* ---------- صفحهٔ تمام‌صفحهٔ مینی اکسل: شبکهٔ ستون × سطر ---------- */
 .aop-fs-page{
   display:flex;flex-direction:column;
   height:100%;min-height:0;
@@ -3128,7 +3128,7 @@ header.sticky .aop-topbar .aop-ai-chip-icon{display:block;flex:0 0 auto}
   .aop-fs-canvas{--aop-lane-w:calc((100vw - 56px) * .9)}
 }
 
-/* زنجیرهٔ آینده‌نگری: یک ستون با فلش به پایین */
+/* زنجیرهٔ مینی اکسل: یک ستون با فلش به پایین */
 .aop-magic-chain{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
 .aop-magic-step{display:flex;flex-direction:column;align-items:stretch}
 .aop-magic-card{
@@ -3651,10 +3651,10 @@ section.aop-quest-filters .aop-chip-count{border-radius:0;font-size:12px}
 }
 
 /* ============================================================
-   مسیر تمام‌صفحهٔ جعبهٔ جادویی / آینده‌نگری
+   مسیر تمام‌صفحهٔ جعبهٔ جادویی / مینی اکسل
    قبلاً یک مودال fixed با دو لایهٔ اسکرول بود و اسکرولش می‌شکست.
    حالا داخل main مثل بقیهٔ بخش‌ها (خانه/سلامت/بازیکن) می‌نشیند. صفحهٔ
-   آینده‌نگری کل ارتفاع ویوپورتِ زیر هدر را می‌گیرد و شبکه در کادر خودش
+   مینی اکسل کل ارتفاع ویوپورتِ زیر هدر را می‌گیرد و شبکه در کادر خودش
    افقی و عمودی اسکرول می‌شود، تا ستون‌های زیاد کنار هم دیده شوند.
    ============================================================ */
 /* Remove the app shell's spare bottom padding only while the grid is open. */

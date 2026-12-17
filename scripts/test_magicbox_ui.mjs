@@ -118,7 +118,7 @@ test("رندر واقعی: هدر، پوستهٔ فهرست و جعبهٔ جاد
   dom.window.close();
 });
 
-test("رندر واقعی: انبار → جعبهٔ جادویی → آینده‌نگری", {skip: hasJsdom ? false : "jsdom در این محیط نیست"}, async () => {
+test("رندر واقعی: انبار → جعبهٔ جادویی → مینی اکسل", {skip: hasJsdom ? false : "jsdom در این محیط نیست"}, async () => {
   const {JSDOM} = await import(JSDOM_PATH);
   const BASE = new URL("..", import.meta.url).pathname;
   const dom = new JSDOM(readFileSync(INDEX, "utf8"), {
@@ -164,9 +164,9 @@ test("رندر واقعی: انبار → جعبهٔ جادویی → آینده
   assert.equal(n(".aop-magic-cell"), 20, "۲ ستون × ۱۰ سطر");
   assert.equal(n(".aop-magic-cell.is-locked"), 19, "نوزده خانه قفل");
   assert.equal(n(".aop-magic-cell.is-open"), 1, "یک خانه باز");
-  assert.equal(d.querySelector(".aop-magic-cell.is-open .aop-magic-cell-title")?.textContent, "آینده‌نگری");
+  assert.equal(d.querySelector(".aop-magic-cell.is-open .aop-magic-cell-title")?.textContent, "مینی اکسل");
 
-  // ورود به آینده‌نگری
+  // ورود به مینی اکسل
   d.querySelector(".aop-magic-cell.is-open").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 400));
   assert.ok(d.querySelector(".aop-fs-page"));

@@ -108,15 +108,11 @@
     "بستن پنل صوتی": "close-panel"
   },
   "subroutes": {
-    "اینده نگری": {
+    "مینی اکسل": {
       "route": "magicbox",
       "view": "region"
     },
-    "آینده نگری": {
-      "route": "magicbox",
-      "view": "region"
-    },
-    "جعبه جادویی و آینده نگری": {
+    "جعبه جادویی و مینی اکسل": {
       "route": "magicbox",
       "view": "region"
     },
@@ -701,42 +697,6 @@
       ]
     },
     {
-      "text": "آینده نگری",
-      "sources": [
-        "assets/js/voice-commands.js"
-      ]
-    },
-    {
-      "text": "آینده‌نگری",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "آینده‌نگری باز است.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "آینده‌نگری باز شد.",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "آینده‌نگری و پرامپت جدول",
-      "sources": [
-        "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "آینده‌نگری — برنامه‌ریزی کلی",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
       "text": "ا",
       "sources": [
         "assets/js/voice-commands.js"
@@ -1294,6 +1254,12 @@
       ]
     },
     {
+      "text": "الهام از آجرهای لعاب‌دار شوش؛ لاجوردی، فیروزه‌ای و طلایی روی زمینهٔ عاجی.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "امروز",
       "sources": [
         "assets/js/app.js",
@@ -1628,7 +1594,7 @@
       ]
     },
     {
-      "text": "این خانهٔ باز، ورودی آینده‌نگری است. خانه‌هایی که قفل دارند هنوز در دسترس نیستند.",
+      "text": "این خانهٔ باز، ورودی مینی اکسل است. خانه‌هایی که قفل دارند هنوز در دسترس نیستند.",
       "sources": [
         "assets/js/site-tour.js"
       ]
@@ -1757,12 +1723,6 @@
       "text": "اینجا بگو جدول چه بسازد؛ مثلاً «A2 تا A5 نام درس‌ها، B خالی». فرمول‌ها زنده محاسبه می‌شوند.",
       "sources": [
         "assets/js/site-tour.js"
-      ]
-    },
-    {
-      "text": "اینده نگری",
-      "sources": [
-        "assets/js/voice-commands.js"
       ]
     },
     {
@@ -1914,12 +1874,6 @@
       ]
     },
     {
-      "text": "بازگشت به آینده‌نگری",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
       "text": "بازگشت به اپ",
       "sources": [
         "assets/js/aop-workout-integration.js"
@@ -1960,6 +1914,12 @@
       "text": "بازگشت به مرحلهٔ قبل",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "بازگشت به مینی اکسل",
+      "sources": [
+        "assets/js/magicbox-view.js"
       ]
     },
     {
@@ -3874,7 +3834,7 @@
       ]
     },
     {
-      "text": "جعبه جادویی و آینده نگری",
+      "text": "جعبه جادویی و مینی اکسل",
       "sources": [
         "assets/js/voice-commands.js"
       ]
@@ -4289,7 +4249,7 @@
       ]
     },
     {
-      "text": "خانه‌های برنامه‌ریزی در یک شبکهٔ ۲×۱۰. فعلاً فقط «آینده‌نگری» باز است؛ بقیه با آمدنشان باز می‌شوند.",
+      "text": "خانه‌های برنامه‌ریزی در یک شبکهٔ ۲×۱۰. فعلاً فقط «مینی اکسل» باز است؛ بقیه با آمدنشان باز می‌شوند.",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
@@ -4678,12 +4638,6 @@
       ]
     },
     {
-      "text": "در حال باز کردن آینده‌نگری…",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "در حال باز کردن بخش و اعمال انتخاب…",
       "sources": [
         "assets/js/voice-control.js"
@@ -4691,6 +4645,12 @@
     },
     {
       "text": "در حال باز کردن بخش و پیدا کردن دکمه؛ عملیات حساس نیازمند تأیید جداگانه است.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "در حال باز کردن مینی اکسل…",
       "sources": [
         "assets/js/voice-control.js"
       ]
@@ -4997,7 +4957,7 @@
       ]
     },
     {
-      "text": "دستیار آینده‌نگری",
+      "text": "دستیار مینی اکسل",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
@@ -6325,19 +6285,19 @@
       ]
     },
     {
-      "text": "شبکهٔ آینده‌نگری",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "شبکهٔ آینده‌نگری؛ پیمایش افقی و عمودی",
-      "sources": [
-        "assets/js/magicbox-view.js"
-      ]
-    },
-    {
       "text": "شبکهٔ ارتباطی",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "شبکهٔ مینی اکسل",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "شبکهٔ مینی اکسل؛ پیمایش افقی و عمودی",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
@@ -8396,6 +8356,37 @@
       ]
     },
     {
+      "text": "مینی اکسل",
+      "sources": [
+        "assets/js/magicbox-view.js",
+        "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "مینی اکسل باز است.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "مینی اکسل باز شد.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "مینی اکسل و پرامپت جدول",
+      "sources": [
+        "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "مینی اکسل — برنامه‌ریزی کلی",
+      "sources": [
+        "assets/js/magicbox-view.js"
+      ]
+    },
+    {
       "text": "میوه از دست رفت؛ برای فرصت بعد آماده شو.",
       "sources": [
         "aop-entry.html"
@@ -8954,6 +8945,12 @@
       "text": "هجدهم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هخامنشی",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -11621,7 +11618,7 @@
       ]
     },
     {
-      "text": "۲) آینده‌نگری: ستون و سطر",
+      "text": "۲) مینی اکسل: ستون و سطر",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
