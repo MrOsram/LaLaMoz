@@ -116,7 +116,7 @@ try {
         await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
         await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
-        await withDeadline(() => page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve()), 10000, "entry layout: fonts ready");
+        await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
         // fitScreen retries (80ms debounce + 120ms font re-check) can leave a transient
         // data-fit tier for ~200ms; sample until it is stable so snapshots are deterministic.
         {
@@ -381,7 +381,7 @@ try {
       await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'goal', null, { timeout: 10000 });
       await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
-      await withDeadline(() => page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve()), 10000, "entry layout: fonts ready");
+      await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
       {
         const readFit = () => page.evaluate(() => document.getElementById('app')?.dataset.fit ?? null);
         let prevFit = await readFit();
@@ -449,7 +449,7 @@ try {
     try {
       await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'welcome', null, { timeout: 10000 });
-      await withDeadline(() => page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve()), 10000, "entry layout: fonts ready");
+      await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
       await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
       const snapshot = () => page.evaluate(() => {
         const rect = (element) => {
