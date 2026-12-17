@@ -307,6 +307,14 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_layout.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_layout.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      - name: Browser test — mini-game layouts (portrait + landscape)
+        run: |
+          mkdir -p /tmp/browser-logs
+          LAYOUT_VIEWPORTS=320x568,390x844,667x375,844x390,1280x800 LAYOUT_SCREENS=game-math,game-memory,game-reaction,game-focus node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigame_layout.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_minigame_layout.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::mini-game layout checks failed"; fi
+          exit $rc
+
       - name: Browser test — entry ruler (weight slider)
         run: |
           mkdir -p /tmp/browser-logs

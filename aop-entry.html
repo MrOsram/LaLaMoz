@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-a4MUUE+38be9wSBl1IvDihsFdrtJSAD3pN4NASjSdwU=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-rUdzseeiu9V+xl7hMpiHEA0uHFXTVF0DNjLUHjBCPzk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-O5YDUU/Bjx5q/uu4Qq6ZrHlS/664x+mEHCAp42bFAlA=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-+qn3/CEAxRJ0/WdKo2aHjp69p1gf/sg97vdLh8gF2ZE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -521,7 +521,7 @@
   .mini-game .cta-area .btn{border-color:rgba(var(--mg-gold-rgb),.45);background:linear-gradient(135deg,#9d713d,#dfb979 60%,#a47841);color:#10131a}
   .mini-game .cta-area .btn:disabled{opacity:.5;filter:saturate(.45)}
   .memory-panel{display:grid;justify-items:center;gap:12px;width:min(100%,420px);margin:auto auto 4px;padding:clamp(14px,3vw,22px);border:1px solid rgba(var(--mg-gold-rgb),.37);border-radius:16px;
-    background:rgba(7,11,19,.79);box-shadow:0 18px 45px rgba(0,0,0,.24)}
+    background:rgba(7,11,19,.79);box-shadow:0 18px 45px rgba(0,0,0,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .memory-meta{display:flex;align-items:center;justify-content:space-between;width:100%;color:rgba(235,238,244,.74);font-size:.82rem}.memory-meta b{color:var(--mg-gold);font-family:var(--font-tech);font-size:1rem}
   .memory-board{display:grid;grid-template-columns:repeat(2,clamp(94px,28vw,136px));gap:12px;direction:ltr}
   .memory-pad{width:clamp(94px,28vw,136px);height:clamp(94px,28vw,136px);min-height:0;border:2px solid rgba(255,255,255,.32);border-radius:50%;opacity:.76;cursor:pointer;transition:filter .13s,transform .13s,opacity .13s,box-shadow .13s}
@@ -539,13 +539,14 @@
   .reaction-arena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 220px;min-height:210px;max-height:38dvh;width:100%;overflow:hidden;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:18px;
     background:radial-gradient(ellipse at 50% 55%,rgba(232,176,87,.14),transparent 58%),rgba(5,10,17,.4);touch-action:pan-y}
   .reaction-arena.is-live{touch-action:none;cursor:crosshair}
-  .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.22);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.025),0 0 50px rgba(221,166,85,.08);pointer-events:none}
+  .reaction-halo{position:absolute;width:min(68vw,260px);aspect-ratio:1;border:1px solid rgba(var(--mg-gold-rgb),.22);border-radius:50%;box-shadow:0 0 0 16px rgba(var(--mg-gold-rgb),.025),0 0 50px rgba(221,166,85,.08);pointer-events:none;animation:reaction-halo-pulse 4.8s ease-in-out infinite}
+  @keyframes reaction-halo-pulse{0%,100%{transform:scale(.94);opacity:.58}50%{transform:scale(1.045);opacity:1}}
   #bladeCanvas{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
   .fruit-target{position:absolute;z-index:3;display:block;width:clamp(92px,29vw,132px);height:clamp(104px,32vw,148px);padding:0;border:0;border-radius:50%;background:transparent;opacity:0;pointer-events:none;cursor:crosshair;touch-action:none;transform-origin:center}
   .fruit-target[hidden]{display:none}.fruit-target:focus-visible{opacity:1;border:2px dashed var(--mg-gold);outline:3px solid #fff;outline-offset:5px}
   .reaction-prompt{position:absolute;inset-block-start:10px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:88%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
   .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:6}
-  @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}}
+  @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}.reaction-halo{animation:none}}
   .focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:center}
   .focus-chip{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:72px;padding:10px;border:1px solid rgba(237,195,127,.28);border-radius:13px;background:rgba(7,11,19,.76);color:#fff2df;text-align:start;white-space:normal}
   .focus-chip.selected{border-color:var(--mg-gold);background:rgba(167,118,52,.24);box-shadow:0 0 0 1px rgba(var(--mg-gold-rgb),.2)}
@@ -553,7 +554,39 @@
   .focus-chip>span:last-child{display:grid;gap:3px;min-width:0}.focus-chip b{font-size:.78rem;line-height:1.4}.focus-chip small{color:rgba(235,238,244,.64);font-size:.75rem;line-height:1.45}
   .focus-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
   @media(max-width:360px){.mini-game{gap:8px}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
-  @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mg-head .q-sub{display:none}.memory-board{grid-template-columns:repeat(2,clamp(72px,20vh,100px));gap:8px}.memory-pad{width:clamp(72px,20vh,100px);height:clamp(72px,20vh,100px)}.reaction-arena{min-height:150px}.math-question{padding:8px}.focus-chip{min-height:58px}}
+  @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mg-head .q-sub{display:none}.memory-board{grid-template-columns:repeat(2,clamp(64px,14vh,88px));gap:6px}.memory-pad{width:clamp(64px,14vh,88px);height:clamp(64px,14vh,88px)}.reaction-arena{min-height:150px}.math-question{padding:8px}.focus-chip{min-height:58px}}
+  @media(max-height:640px) and (orientation:landscape){
+    .mini-game{gap:4px;padding:2px 0 0}
+    .mini-game .mg-head{gap:1px}
+    .mini-game .q-title{font-size:1.05rem;line-height:1.2}
+    .mg-kicker{margin-bottom:0;padding:2px 9px;font-size:.68rem}
+    .mg-instruction,.mg-footnote{display:none}
+    .math-clock{min-height:28px;padding:3px 8px;gap:6px;font-size:.7rem}
+    .math-clock-track{height:5px}
+    .math-question{min-height:44px;padding:4px;font-size:1.45rem}
+    .math-answers{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .math-answer{min-height:44px;font-size:1.05rem}
+    .mg-status{min-height:18px;font-size:.72rem}
+    .memory-panel{gap:0;margin:auto auto 0;padding:2px 10px}
+    .memory-meta{font-size:.66rem;line-height:1}
+    .memory-meta b{font-size:.7rem;line-height:1}
+    .memory-board{grid-template-columns:repeat(2,44px);gap:2px}
+    .memory-pad{width:44px;height:44px}
+    .memory-panel .mg-status{min-height:14px;font-size:.66rem;line-height:1.3}
+    .memory-panel .mg-start{min-height:32px;padding:4px 12px}
+    .reaction-stats{gap:8px}
+    .reaction-stats>div{min-width:96px;padding:4px 8px}
+    .reaction-arena{min-height:96px;max-height:25dvh;flex-basis:96px}
+    .reaction-halo{width:min(42vw,150px)}
+    .reaction-prompt{inset-block-start:4px;font-size:.72rem}
+    .reaction-arena .mg-start{inset-block-end:6px}
+    .fruit-target{width:clamp(72px,20vh,92px);height:clamp(80px,22vh,100px)}
+    .focus-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .focus-chip{min-height:52px;padding:6px;gap:6px}
+    .focus-icon{flex-basis:28px;height:28px}
+    .focus-chip b{font-size:.68rem}
+    .focus-chip small{font-size:.62rem}
+  }
 
   /* ---------- Age wheel ---------- */
   .wheel-wrap{position:relative;max-width:300px;margin:8px auto 0;width:100%}
@@ -1233,8 +1266,8 @@ screensEl.innerHTML = `
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
     <span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span>
-    <h1 class="q-title" id="gameMathTitle">یک سؤال کوتاه حل کن</h1>
-    <p class="q-sub">بدون عجله؛ فقط برای گرم‌شدن ذهن.</p>
+    <h1 class="q-title" id="gameMathTitle">یک محاسبهٔ سریع</h1>
+    <p class="q-sub">پاسخ درست را انتخاب کن؛ پاسخ سریع‌تر امتیاز بیشتری دارد.</p>
   </div>
   <div class="mg-instruction"><span aria-hidden="true">✦</span><span>جواب درست رو از بین گزینه‌ها پیدا کن.</span></div>
   <div class="math-clock" aria-label="زمان باقی‌مانده">
@@ -1257,8 +1290,8 @@ screensEl.innerHTML = `
 <section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
   <div class="mg-head">
     <span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span>
-    <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها یادت می‌مونه؟</h1>
-    <p class="q-sub">به ترتیب، روی همین رنگ‌ها کلیک کن.</p>
+    <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها را به خاطر می‌سپاری؟</h1>
+    <p class="q-sub">رنگ‌ها را دقیقاً به همان ترتیب انتخاب کن.</p>
   </div>
   <div class="memory-panel">
     <div class="memory-meta"><span>مرحله</span><b id="memoryRound" dir="ltr">۰ / ۳</b></div>
@@ -1278,8 +1311,8 @@ screensEl.innerHTML = `
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
     <span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span>
-    <h1 class="q-title" id="gameReactionTitle">آماده‌ای؟ هندونه رو با حرکت ببر!</h1>
-    <p class="q-sub">وقتی میوه پرتاب شد، انگشت یا ماوس رو روش بکش؛ سه فرصت داری.</p>
+    <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
+    <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
   </div>
   <div class="reaction-stats" aria-live="polite">
     <div><span>تلاش</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
@@ -1289,7 +1322,7 @@ screensEl.innerHTML = `
     <div class="reaction-halo" aria-hidden="true"></div>
     <canvas id="bladeCanvas" aria-hidden="true"></canvas>
     <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ سه‌بعدی پرتاب‌شده؛ در لحظهٔ مناسب با کشیدن تیغه از روی آن برش بزن" hidden disabled></button>
-    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">دکمهٔ شروع رو بزن و بعد روی هندونه بکش.</p>
+    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع، دکمه را بزن؛ سپس روی میوه بکش.</p>
     <button class="mg-start" id="reactionStart" type="button">شروع آزمون</button>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextReaction" type="button" disabled>دیدن حوزه‌های مورد علاقه</button></div>
@@ -2510,6 +2543,7 @@ $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disable
 
 let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0;
 let reactionFrame = 0, reactionLastFrame = 0, fruitMotion = null, slicingPointer = null, previousBladePoint = null;
+const reactionReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let bladeTrail = [], juiceDrops = [], melonPieces = [];
 const reactionTarget = $("#reactionTarget"), reactionArena = $("#reactionArena"), bladeCanvas = $("#bladeCanvas");
 const bladeContext = bladeCanvas.getContext("2d");
@@ -2520,6 +2554,7 @@ fetch("assets/games/fruit-ninja-replica/web-meshes.json")
     if (!meshes.whole?.triangles?.length || meshes.sliced?.length !== 2) throw new Error("Invalid fruit mesh data");
     fruitNinjaMeshes = meshes;
     window.__fruitNinjaMeshLoaded = true;
+    if (window.currentEntryStep === "game-reaction") ensureReactionAnimation();
   })
   .catch((error) => { console.error("Could not load the copied Fruit Ninja Blender meshes", error); });
 function resizeBladeCanvas() {
@@ -2655,7 +2690,13 @@ function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
   ctx.restore();
 }
 function drawGameFruit(ctx, now) {
-  if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
+  if (fruitNinjaMeshes && !fruitMotion && ["idle", "waiting", "false-start"].includes(reactionPhase)) {
+    const arenaWidth = reactionArena.clientWidth, arenaHeight = reactionArena.clientHeight;
+    const size = Math.min(112, arenaWidth * .32, arenaHeight * .48);
+    const age = reactionReducedMotion ? 0 : now / 1000;
+    drawFruitMesh(ctx, fruitNinjaMeshes.whole, arenaWidth / 2, arenaHeight * .55 + Math.sin(age * 1.5) * 3,
+      size * .9, size, [Math.PI / 2 + Math.sin(age * 1.1) * .06, age * .18, Math.sin(age * .8) * .08], .94);
+  } else if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
     const size = reactionTarget.getBoundingClientRect(), age = (now - reactionStartedAt) / 1000;
     drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height,
       [Math.PI / 2 + Math.sin(age * 2.2) * .12, age * .85, fruitMotion.angle]);
@@ -2754,7 +2795,7 @@ function launchReactionFruit() {
   reactionTarget.classList.remove("is-sliced");
   positionFruit();
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "هندونه رو ببُر! انگشت یا ماوس رو بکش.");
+  setMiniStatus($("#reactionPrompt"), "میوه را برش بزن؛ انگشت یا نشانگر را حرکت بده.");
   ensureReactionAnimation();
 }
 function armReactionTrial() {
@@ -2764,7 +2805,7 @@ function armReactionTrial() {
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionTarget.classList.remove("is-sliced");
-  setMiniStatus($("#reactionPrompt"), "منتظر بمون… میوه داره میاد.");
+  setMiniStatus($("#reactionPrompt"), "آماده باش؛ میوه در راه است.");
   const wait = 650 + Math.floor(Math.random() * 800);
   gameTimeout(launchReactionFruit, wait);
 }
@@ -2778,8 +2819,8 @@ function finishReactionGame() {
   setMiniGameResult("reaction", { attempts: reactionResults.length, hits: reactionTimes.length, misses: reactionResults.filter((result) => !result.hit).length, bestMs: best, averageMs: average });
   $("#nextReaction").disabled = false;
   setMiniStatus($("#reactionPrompt"), best == null
-    ? "سه میوه رو دیدی؛ دفعهٔ بعد سعی کن برششون بزنی."
-    : `آزمون تموم شد؛ ${fa(reactionTimes.length)} از ${fa(3)} میوه رو زدی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
+    ? "آزمون به پایان رسید؛ دفعهٔ بعد میوه‌ها را برش بزن."
+    : `پایان آزمون؛ ${fa(reactionTimes.length)} از ${fa(3)} میوه را زدی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
   ensureReactionAnimation();
 }
 function advanceReactionTrial() {
@@ -2794,7 +2835,7 @@ function missReactionFruit() {
   reactionResults.push({ hit: false });
   reactionPhase = "miss";
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "از دست رفت! برای میوهٔ بعدی آماده شو.", "bad");
+  setMiniStatus($("#reactionPrompt"), "میوه از دست رفت؛ برای فرصت بعد آماده شو.", "bad");
   gameTimeout(advanceReactionTrial, 500);
 }
 function pointInArena(event) {
@@ -2838,7 +2879,7 @@ function sliceReactionFruit(from, to) {
   }));
   addJuiceBurst(fruitMotion.x, fruitMotion.y, direction);
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "برش خورد! میوهٔ بعدی در راهه.", "good");
+  setMiniStatus($("#reactionPrompt"), "برش موفق! میوهٔ بعدی در راه است.", "good");
   ensureReactionAnimation();
   gameTimeout(() => {
     reactionTarget.hidden = true;
@@ -2851,7 +2892,7 @@ function beginBlade(event) {
   if (reactionPhase === "waiting") {
     stopMiniGameTasks();
     reactionPhase = "false-start";
-    setMiniStatus($("#reactionPrompt"), "زود زدی؛ صبر کن تا هندونه پرتاب بشه.", "bad");
+    setMiniStatus($("#reactionPrompt"), "زودتر از موعد! صبر کن تا میوه پرتاب شود.", "bad");
     gameTimeout(armReactionTrial, 650);
     return;
   }
@@ -2898,7 +2939,7 @@ function startReactionGame() {
   updateReactionStats();
   $("#nextReaction").disabled = true;
   $("#reactionStart").hidden = true;
-  setMiniStatus($("#reactionPrompt"), "آماده باش؛ هندونه داره پرتاب می‌شه.");
+  setMiniStatus($("#reactionPrompt"), "آماده‌سازی آزمون…");
   gameTimeout(armReactionTrial, 300);
 }
 window.enterHooks["game-reaction"] = () => {
@@ -2925,7 +2966,8 @@ window.enterHooks["game-reaction"] = () => {
   $("#nextReaction").disabled = true;
   updateReactionStats();
   resizeBladeCanvas();
-  setMiniStatus($("#reactionPrompt"), "دکمهٔ شروع رو بزن و بعد روی هندونه بکش.");
+  ensureReactionAnimation();
+  setMiniStatus($("#reactionPrompt"), "برای شروع، دکمه را بزن؛ سپس روی میوه بکش.");
   window.setEntryScreenCleanup(() => {
     stopMiniGameTasks();
     if (reactionFrame) cancelAnimationFrame(reactionFrame);
@@ -2945,7 +2987,6 @@ reactionTarget.addEventListener("keydown", (event) => {
     sliceReactionFruit({ x: center.x - 45, y: center.y + 42 }, { x: center.x + 45, y: center.y - 42 });
   }
 });
-$("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
 $$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click", () => {
