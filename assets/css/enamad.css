@@ -360,35 +360,3 @@ body[data-aop-shell="entry"] .aop-entry-install:focus-visible {
     transition: none;
   }
 }
-
-/* Welcome cover keeps the trust seal markup available to crawlers, but removes
-   the old floating badge from the immersive first-screen composition. */
-body[data-aop-shell="entry"] #screens > section.active > .aop-trust-entry {
-  display: none;
-}
-
-/* Compact manual install affordance, clear of the centered brand lockup. */
-body[data-aop-shell="entry"] .screen--welcome > .aop-entry-install {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
-  inset-inline-end: clamp(12px, 4vw, 24px);
-  min-height: 40px;
-  margin: 0;
-  padding: 7px 11px;
-  border-color: rgba(226, 233, 241, .24);
-  background: rgba(12, 18, 28, .56);
-  color: rgba(242, 245, 248, .8);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-@media (max-width: 380px) {
-  body[data-aop-shell="entry"] #screens > section.active > .aop-entry-install span {
-    display: none;
-  }
-  body[data-aop-shell="entry"] #screens > section.active > .aop-entry-install {
-    width: 44px;
-    padding: 0;
-  }
-}

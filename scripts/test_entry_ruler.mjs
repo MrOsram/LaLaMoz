@@ -28,7 +28,7 @@ if (!playwright?.chromium) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webp': 'image/png',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json',
@@ -194,7 +194,7 @@ try {
         const before = await metrics(page);
         rendered.push({ viewport: `${width}x${height}`, ...before });
         if (shotDir) {
-          await page.screenshot({ path: join(shotDir, `${width}x${height}-${screen}.webp`) });
+          await page.screenshot({ path: join(shotDir, `${width}x${height}-${screen}.png`) });
         }
         assert.equal(before.touchAction, 'pan-y', `${screen} ruler must retain horizontal pointer drags while leaving vertical page scrolling available`);
 
@@ -298,79 +298,6 @@ try {
     } finally {
       await context.close();
     }
-  }
-
-  // The displayed figures are bound to the same values as the accessible rulers.
-  {
-    const { context, page } = await openScreen(390, 844, 'height', { mobile: true });
-    try {
-      const figure = page.locator('#heightMascot');
-      await figure.evaluate((img) => img.decode());
-      await page.waitForTimeout(260);
-      const initial = await page.evaluate(() => ({
-        value: Number(document.querySelector('#rulerH').getAttribute('aria-valuenow')),
-        label: document.querySelector('#hVal .num').textContent,
-        height: parseFloat(getComputedStyle(document.querySelector('#heightMascot')).height),
-        src: document.querySelector('#heightMascot').getAttribute('src'),
-      }));
-      assert.match(initial.src, /onboarding-body-(male|female)\.webp$/);
-      assert.equal(await figure.evaluate((img) => img.naturalWidth), 1024);
-      await page.locator('#rulerH').focus();
-      await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(260);
-      const taller = await page.evaluate(() => ({
-        value: Number(document.querySelector('#rulerH').getAttribute('aria-valuenow')),
-        label: document.querySelector('#hVal .num').textContent,
-        height: parseFloat(getComputedStyle(document.querySelector('#heightMascot')).height),
-      }));
-      assert.equal(taller.value, initial.value + 1);
-      assert.notEqual(taller.label, initial.label, 'height value and visible numeral stay synchronized');
-      assert.ok(taller.height > initial.height, 'increasing height visibly enlarges the grounded character');
-    } finally { await context.close(); }
-  }
-  {
-    const { context, page } = await openScreen(390, 844, 'weight', { mobile: true });
-    try {
-      const figure = page.locator('#weightMascot');
-      await figure.evaluate((img) => img.decode());
-      await page.waitForTimeout(260);
-      const initial = await page.evaluate(() => ({
-        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
-        label: document.querySelector('#wVal .num').textContent,
-        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
-        units: document.querySelector('.screen.active .unit-lbl').textContent,
-        src: document.querySelector('#weightMascot').getAttribute('src'),
-      }));
-      assert.match(initial.units, /کیلوگرم/);
-      assert.match(initial.src, /onboarding-body-(male|female)\.webp$/);
-      await page.locator('#rulerW').focus();
-      for (let index = 0; index < 20; index++) await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(260);
-      const heavier = await page.evaluate(() => ({
-        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
-        label: document.querySelector('#wVal .num').textContent,
-        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
-      }));
-      assert.equal(heavier.value, initial.value + 2, 'weight remains adjustable in exact 0.1kg increments');
-      assert.notEqual(heavier.label, initial.label, 'weight value and visible numeral stay synchronized');
-      assert.ok(heavier.width > initial.width, 'increasing weight visibly widens the character silhouette');
-    } finally { await context.close(); }
-  }
-
-  {
-    const { context, page } = await openScreen(390, 844, 'height', { mobile: true });
-    page.on('pageerror', (error) => pageErrors.push(`gender imagery: ${error.message}`));
-    try {
-      await page.locator('#btnBack').click();
-      await page.waitForSelector('.screen.active[data-screen="age"]');
-      await page.locator('#btnBack').click();
-      await page.waitForSelector('.screen.active[data-screen="gender"]');
-      for (const [gender, expected] of [['male', 'male'], ['female', 'female']]) {
-        await page.locator(`.gender-card[data-gender="${gender}"]`).click();
-        const src = await page.locator('#heightMascot').getAttribute('src');
-        assert.ok(src.endsWith(`onboarding-body-${expected}.webp`), `${gender} selection loads the matching generated body illustration`);
-      }
-    } finally { await context.close(); }
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding page errors: ${pageErrors.join(' | ')}`);

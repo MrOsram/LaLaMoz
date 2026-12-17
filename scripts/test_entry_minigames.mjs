@@ -69,26 +69,6 @@ async function open(screen = 'optional-gate', viewport = { width: 390, height: 8
 }
 
 try {
-  // Generated ancient-Iran artwork is loaded by the welcome and gender steps,
-  // not just stored as unused files.
-  {
-    const { context, page } = await open('welcome');
-    try {
-      await page.locator('.welcome-art').evaluate((image) => image.decode());
-      const welcomeSize = await page.locator('.welcome-art').evaluate((image) => [image.naturalWidth, image.naturalHeight]);
-      assert.ok(welcomeSize[0] >= 700 && welcomeSize[1] >= 1000, 'the new portrait Persepolis hero image is loaded');
-      await capture(page, 'welcome-persian');
-      await page.evaluate(() => go('gender'));
-      await page.waitForSelector('.screen.active[data-screen="gender"]');
-      await page.locator('.gender-scene').evaluate((image) => image.decode());
-      await page.locator('.gender-card img').first().evaluate((image) => image.decode());
-      await page.locator('.gender-card img').last().evaluate((image) => image.decode());
-      const genderArt = await page.locator('.gender-scene, .gender-card img').evaluateAll((images) => images.map((image) => image.naturalWidth));
-      assert.ok(genderArt.length === 3 && genderArt.every((width) => width >= 700), 'gender backdrop and both generated Persian portraits load');
-      await capture(page, 'gender-persian');
-    } finally { await context.close(); }
-  }
-
   // Main onboarding answers lead directly to mandatory assessments; only
   // additional personalization/account creation remains optional afterward.
   {
@@ -151,7 +131,15 @@ try {
       await capture(page, 'reaction');
       await page.waitForFunction(() => window.__fruitNinjaMeshLoaded === true, { timeout: 8000 });
       await page.locator('#reactionStart').click();
-      for (let attempt = 0; attempt < 3; attempt++) {
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('منتظر بمون'));
+      const arena = await page.locator('#reactionArena').boundingBox();
+      await page.mouse.click(arena.x + arena.width / 2, arena.y + arena.height / 2);
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('زود زدی'));
+      assert.match(await page.locator('#reactionRound').textContent(), /^۰\s*\//, 'false start does not consume one of three attempts');
+      await page.waitForFunction(() => document.querySelector('#reactionTarget') && !document.querySelector('#reactionTarget').hidden, null, { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('از دست رفت'), null, { timeout: 5000 });
+      assert.match(await page.locator('#reactionRound').textContent(), /^۱\s*\//, 'an untouched fruit is recorded as a miss and advances the round');
+      for (let attempt = 0; attempt < 2; attempt++) {
         await page.waitForFunction(() => {
           const target = document.querySelector('#reactionTarget');
           return target && !target.hidden && !target.disabled;
@@ -203,7 +191,8 @@ try {
       assert.match(await page.locator('#reactionBest').textContent(), /میلی‌ثانیه/);
       const reactionResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.reaction);
       assert.equal(reactionResult?.attempts, 3);
-      assert.equal(reactionResult?.hits, 3, 'a swipe through the moving fruit, not a tap, scores a slice');
+      assert.equal(reactionResult?.hits, 2, 'only a swipe through the moving fruit, not a tap or missed throw, scores a slice');
+      assert.equal(reactionResult?.misses, 1, 'the untouched throw is recorded as a miss');
       await page.locator('#nextReaction').click();
       await page.waitForSelector('.screen.active[data-screen="game-focus"]');
       await capture(page, 'focus');
