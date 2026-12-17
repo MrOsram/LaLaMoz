@@ -290,6 +290,11 @@ try {
       }
       settleMs = Date.now() - t0;
       const read = (sel, prop) => { const el = document.querySelector(sel); return el ? cs(el)[prop] : null; };
+      const primaryInkProbe = document.createElement('span');
+      primaryInkProbe.style.color = 'var(--primary-ink)';
+      document.body.appendChild(primaryInkProbe);
+      const expectedPrimaryInk = cs(primaryInkProbe).color;
+      primaryInkProbe.remove();
       return {
         theme: document.documentElement.getAttribute('data-theme'),
         scheme: cs(document.documentElement).colorScheme,
@@ -297,6 +302,8 @@ try {
         input: read('.inp', 'backgroundColor'),
         inputInk: read('.inp', 'color'),
         primary: read('.btn-primary', 'backgroundColor'),
+        primaryInk: read('.btn-primary', 'color'),
+        expectedPrimaryInk,
         canvasToken: cs(document.documentElement).getPropertyValue('--t-s0').trim(),
         accentToken: cs(document.documentElement).getPropertyValue('--accent').trim(),
         settleMs,
@@ -310,6 +317,7 @@ try {
     assert.ok(probe.input && probe.input !== 'rgb(13, 21, 34)', `${t.id}: .inp kept the dark shell background (${probe.input})`);
     assert.ok(probe.inputInk && probe.inputInk !== 'rgb(230, 237, 247)', `${t.id}: .inp kept the dark shell text colour`);
     assert.ok(probe.primary && t.accent.test(probe.primary), `${t.id}: .btn-primary is not the theme accent (${probe.primary})`);
+    assert.equal(probe.primaryInk, probe.expectedPrimaryInk, `${t.id}: primary button text ignores --primary-ink`);
   }
 
   /* 3 — the choice survives a reload */
