@@ -1294,6 +1294,12 @@
       ]
     },
     {
+      "text": "الهام از کاغذ واشی، مرکب تیره و مهر شنگرف؛ روشن و آرام.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "امروز",
       "sources": [
         "assets/js/app.js",
@@ -2674,6 +2680,12 @@
       "text": "بستن فهرست فعالیت‌ها",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "بستن ویرایشگر",
+      "sources": [
+        "aop-appearance.html"
       ]
     },
     {
@@ -5275,6 +5287,12 @@
       ]
     },
     {
+      "text": "ذغالی عمیق با تأکید فولادی؛ مناسب تمرکز در نور کم. تم پیش‌فرض.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "ذهن و یادگیری",
       "sources": [
         "aop-entry.html"
@@ -5473,6 +5491,12 @@
       ]
     },
     {
+      "text": "رنگ‌های لعاب شوش؛ لاجوردی و فیروزه‌ای روی عاجی گرم.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "روابط",
       "sources": [
         "aop-entry.html"
@@ -5605,12 +5629,6 @@
       ]
     },
     {
-      "text": "زغال شب و فولاد کاتانا؛ تیره و کم‌سر‌و‌صدا برای تمرکز شبانه. تم پیش‌فرض سایت.",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "زمان باقی‌مانده",
       "sources": [
         "aop-entry.html"
@@ -5728,6 +5746,12 @@
       "text": "سؤال کاربر:",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "ساخت تم دلخواه",
+      "sources": [
+        "aop-appearance.html"
       ]
     },
     {
@@ -5858,7 +5882,13 @@
       ]
     },
     {
-      "text": "سبز ملایم روی کاغذ گرم؛ برای کار روزانه با نور طبیعی.",
+      "text": "سبز مریم‌گلی",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "سبز ملایم روی زمینهٔ روشن؛ برای استفادهٔ روزانه.",
       "sources": [
         "assets/js/appearance.js"
       ]
@@ -5967,7 +5997,13 @@
       ]
     },
     {
-      "text": "سرمه‌ای تیره و تأکید شنی؛ کنتراست بالا برای شب.",
+      "text": "سرمه‌ای عمیق با جزئیات شنی؛ خوانا و آرام برای شب.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "سرمه‌ای و شن",
       "sources": [
         "assets/js/appearance.js"
       ]
@@ -6195,7 +6231,7 @@
       ]
     },
     {
-      "text": "سپیدهٔ گرم",
+      "text": "سپیده‌دم",
       "sources": [
         "assets/js/appearance.js"
       ]
@@ -6314,12 +6350,6 @@
     },
     {
       "text": "شب زغالی",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
-      "text": "شبِ ناو و ماسه",
       "sources": [
         "assets/js/appearance.js"
       ]
@@ -8709,12 +8739,6 @@
       ]
     },
     {
-      "text": "نعناعی آرام",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "نقشه",
       "sources": [
         "assets/js/voice-commands.js"
@@ -8954,6 +8978,12 @@
       "text": "هجدهم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هخامنشی",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -10642,12 +10672,6 @@
       ]
     },
     {
-      "text": "کاغذ واسهی، مرکب سومِ و مهر شنگرفی؛ روشن و آرام برای روز.",
-      "sources": [
-        "assets/js/appearance.js"
-      ]
-    },
-    {
       "text": "کالری",
       "sources": [
         "assets/js/app.js"
@@ -10770,7 +10794,7 @@
       ]
     },
     {
-      "text": "کرم گرم با نشانهٔ فیروزه‌ای؛ آرام برای چشم در مطالعهٔ طولانی.",
+      "text": "کرم گرم با تأکید فیروزه‌ای؛ مناسب مطالعهٔ طولانی.",
       "sources": [
         "assets/js/appearance.js"
       ]
