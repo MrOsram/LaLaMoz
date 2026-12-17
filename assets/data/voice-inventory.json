@@ -368,6 +368,7 @@
       "sources": [
         "aop-entry.html",
         "assets/js/ai-fast-chat.js",
+        "assets/js/ai-skills.js",
         "assets/js/aop-workout.js",
         "assets/js/appearance-custom.js"
       ]
@@ -394,6 +395,12 @@
       "text": "آب (لیوان)",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "آب امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -1458,7 +1465,8 @@
     {
       "text": "اهدافم",
       "sources": [
-        "assets/js/ai-fast-chat.js"
+        "assets/js/ai-fast-chat.js",
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -1540,15 +1548,45 @@
       ]
     },
     {
+      "text": "ایده هام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "ایده‌ها",
       "sources": [
         "assets/js/magicbox-view.js"
       ]
     },
     {
+      "text": "ایده‌هام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "ایده‌های نقشهٔ ذهنی را به گره و هدف مرتبط تبدیل می‌کند.",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "ایده‌پردازی",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "این آخرین حرکت جلسه است.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "این ابزار خارج از محدودهٔ مهارت فعال است؛ چیزی اجرا نشد.",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -1621,6 +1659,12 @@
       "text": "این درخواست سلول‌های بیرون از ابعاد جدید را حذف می‌کند. ادامه می‌دهید؟",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "این راهنمای داخلی فقط برای همین درخواست فعال شده است. ابزارهای مجاز این مهارت:",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -1843,6 +1887,18 @@
       "text": "باز کن",
       "sources": [
         "assets/js/browser-guidance.js"
+      ]
+    },
+    {
+      "text": "بازبینی",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "بازبینی هفتگی",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -2351,6 +2407,12 @@
       ]
     },
     {
+      "text": "برنامه امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "برنامه امروز من",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -2366,6 +2428,12 @@
       "text": "برنامه ذخیره نشد. اتصال رو بررسی کن و دوباره بزن؛ جواب‌هات موندن.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "برنامهٔ امروز را با ماموریت‌ها و ظرفیت واقعی کاربر هماهنگ می‌کند.",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -2402,6 +2470,18 @@
       "text": "برنامه‌ای برای این پروفایل پیدا نشد.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "برنامه‌ریز ماموریت‌های امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "برنامه‌ریزی",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -3049,9 +3129,27 @@
       ]
     },
     {
+      "text": "تبدیل ایده",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "تبدیل صدا به متن…",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "تبدیل هدف",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "تبدیل هدف به مسیر اجرایی",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -3950,6 +4048,12 @@
       ]
     },
     {
+      "text": "جمع بندی هفته",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "جمع|مجموع",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -4364,6 +4468,12 @@
       ]
     },
     {
+      "text": "خسته‌ام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "خطای ابزار",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -4415,6 +4525,18 @@
       "text": "خواب و وزن",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "خواب، آب و فعالیت ثبت‌شده را با احتیاط بررسی می‌کند.",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "خوابم",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -4518,6 +4640,12 @@
       "text": "خیلی نرم",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "داده های سلامت",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -5311,9 +5439,21 @@
       ]
     },
     {
+      "text": "راهنمای تخصصی با ابزارهای امن LaLaMoz",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "راهنمای تعاملی",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "راهنمای سلامت و ریکاوری",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -5575,6 +5715,12 @@
       ]
     },
     {
+      "text": "ریکاوری",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "زبان خارجی",
       "sources": [
         "aop-entry.html"
@@ -5801,6 +5947,12 @@
       "text": "ساختن و رشد دادن کار خودم",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "سازمان‌دهندهٔ ایده‌ها",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -6089,10 +6241,17 @@
     {
       "text": "سلامت",
       "sources": [
+        "assets/js/ai-skills.js",
         "assets/js/aop-chat-refs-patch.js",
         "assets/js/aop-workout-integration.js",
         "assets/js/quick-access.js",
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "سلامت امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -6117,6 +6276,12 @@
       "text": "سلامت و خوراک",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "سلامت‌م رو",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -6162,6 +6327,12 @@
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "سه ماموریت",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -6968,6 +7139,12 @@
       ]
     },
     {
+      "text": "عملکرد هفته ام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "عملیات در انتظار تایید تو است.",
       "sources": [
         "assets/js/app.js"
@@ -7642,6 +7819,12 @@
       ]
     },
     {
+      "text": "ماموریت بساز",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "ماموریت جدید",
       "sources": [
         "assets/js/voice-commands.js"
@@ -7676,6 +7859,12 @@
       "text": "ماموریت های افسانه ای",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "ماموریت های امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -7733,6 +7922,18 @@
         "assets/js/app.js",
         "assets/js/quick-access.js",
         "assets/js/voice-vocabulary.js"
+      ]
+    },
+    {
+      "text": "ماموریت‌هام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "ماموریت‌های امروز و برنامه‌ام رو بررسی کن؛ برای امروز سه ماموریت واقع‌بینانه و مشخص بساز.",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -7943,6 +8144,12 @@
       ]
     },
     {
+      "text": "محدودیت اجرا: فقط همین ابزارهای مجاز؛ هیچ ابزار یا اتصال بیرونی را ادعا یا فراخوانی نکن.",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "محدودیت یا آسیبی داری؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -8057,6 +8264,24 @@
       ]
     },
     {
+      "text": "مرور مبتنی بر دادهٔ واقعی و پیشنهاد گام بعدی؛ بدون ساختن آمار.",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "مرور هفته",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "مرور هفتگی",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "مرورگر از کپی پشتیبانی نمی‌کند.",
       "sources": [
         "assets/js/app.js"
@@ -8069,6 +8294,12 @@
       ]
     },
     {
+      "text": "مرورگر هفتگی",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "مرورگرت از ضبط صدا پشتیبانی نمی‌کنه؛ پیام رو بنویس.",
       "sources": [
         "assets/js/arman.js"
@@ -8078,6 +8309,12 @@
       "text": "مرورگرت پنجرهٔ نصب خودکار برای این صفحه نمی‌دهد؛ نصب دستی هم کار سختی نیست.",
       "sources": [
         "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "مسیر رسیدن",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -8297,6 +8534,18 @@
         "assets/js/aop-chat-refs-patch.js",
         "assets/js/app.js",
         "assets/js/quick-access.js"
+      ]
+    },
+    {
+      "text": "مهارت‌های آماده",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "مهارت‌های آمادهٔ دستیار",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -8742,6 +8991,7 @@
     {
       "text": "نقشه ذهنی",
       "sources": [
+        "assets/js/ai-skills.js",
         "assets/js/voice-commands.js"
       ]
     },
@@ -8762,6 +9012,12 @@
       "text": "نقشهٔ ذهنی و هدف‌ها",
       "sources": [
         "assets/js/site-tour.js"
+      ]
+    },
+    {
+      "text": "نقشهٔ ذهنی‌ام رو بررسی کن و ایده‌ها رو به چند خوشهٔ روشن و قابل‌اقدام مرتب کن.",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -9040,7 +9296,8 @@
     {
       "text": "هدف های من",
       "sources": [
-        "assets/js/ai-fast-chat.js"
+        "assets/js/ai-fast-chat.js",
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -9071,6 +9328,24 @@
       "text": "هدف‌ها",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "هدف‌هام",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "هدف‌هام رو بررسی کن و برای مهم‌ترین هدفم یک پروژهٔ اجرایی با مرحله‌های قابل‌پیگیری بساز.",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
+      "text": "هدف‌های موجود را به پروژه و گام‌های قابل‌پیگیری وصل می‌کند.",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -10046,6 +10321,12 @@
       ]
     },
     {
+      "text": "پروژه برای هدف",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "پروژهٔ شخصی",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -10576,6 +10857,7 @@
       "text": "ک",
       "sources": [
         "assets/js/ai-fast-chat.js",
+        "assets/js/ai-skills.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-commands.js"
@@ -10634,6 +10916,12 @@
       "text": "کارهای اجرایی را ثبت و پس از انجام تکمیل کن.",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "کارهای امروز",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -11024,6 +11312,12 @@
       ]
     },
     {
+      "text": "گره ذهنی",
+      "sources": [
+        "assets/js/ai-skills.js"
+      ]
+    },
+    {
       "text": "گره نقشهٔ ذهنی",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -11092,7 +11386,14 @@
     {
       "text": "گزارش هفتگی",
       "sources": [
+        "assets/js/ai-skills.js",
         "assets/js/aop-chat-refs-patch.js"
+      ]
+    },
+    {
+      "text": "گزارش کوتاه ذخیره کن",
+      "sources": [
+        "assets/js/ai-skills.js"
       ]
     },
     {
@@ -11245,6 +11546,7 @@
       "text": "ی",
       "sources": [
         "assets/js/ai-fast-chat.js",
+        "assets/js/ai-skills.js",
         "assets/js/app.js",
         "assets/js/magicbox-engine.js",
         "assets/js/voice-commands.js"
