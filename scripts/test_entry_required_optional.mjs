@@ -58,4 +58,11 @@ assert.ok(/ai: '<rect width="16"[\s\S]{0,200}rx="2"/.test(quick), 'آیکون sv
 const v = index.match(/quick\.access\.js\?v=(\d+)/) || index.match(/quick-access\.js\?v=(\d+)/);
 assert.ok(v && Number(v[1]) >= 12, 'cache-buster quick-access.js باید ≥ 12 باشد (تغییر محتوا)');
 
-console.log('entry required/optional contract: PASS — سوالات ۱ تا۶ اجباری، بقیه اختیاری، چیپ و اعلام شفاف سر جایشان است و آیکون ≡ برگشته.');
+/* ── 6. قرارداد v18: آزمون‌ها و حساب غیرقابل ردشدن + cache-buster ── */
+for (const nonSkip of ['game-math', 'game-memory', 'game-reaction', 'game-focus', 'name']) {
+  assert.ok(!skippableKeys.includes(nonSkip), `مرحلهٔ «${nonSkip}» نباید قابل رد شدن باشد`);
+}
+const ov = html.match(/onboarding\.css\?v=(\d+)/);
+assert.ok(ov && Number(ov[1]) >= 18, 'cache-buster onboarding.css باید ≥ 18 باشد');
+
+console.log('entry required/optional contract: PASS — سوالات ۱ تا۶ و آزمون‌ها و حساب اجباری، بقیه اختیاری، چیپ و اعلام شفاف سر جایشان است و آیکون ≡ برگشته.');
