@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-0FSW5KB4K/TA6IPvR8lnkiwQsZtDae0YLDf5b7qYcFg=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Lv0U+ekRtWFPnB+HyVDyKtH6OIS/u9e/nw3H8Zoiv6Y=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-wh7IVlxSFX1u1CFJ8nM0pvzrO+l6sRnDq0RHVPMsvUw=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-fzHSk45/b+k0ukwrDVe1fZA6NHy0ZQcMLNK4bNV98Gk=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -491,7 +491,7 @@
   .mini-game{--mg-gold:#edc37f;--mg-gold-rgb:237,195,127;position:relative;isolation:isolate;justify-content:flex-start;gap:clamp(10px,2dvh,18px);
     overflow-x:hidden;overflow-y:auto;padding:clamp(12px,2.5dvh,22px) 0 0;}
   .mini-game::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-ancient-gate.svg?v=1") center 48%/cover no-repeat;}
+    background:linear-gradient(180deg,rgba(6,10,17,.76),rgba(6,10,17,.58) 45%,rgba(6,10,17,.86)),url("./assets/images/onboarding-minigame-ruins.webp") center 48%/cover no-repeat;}
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
@@ -1046,7 +1046,7 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <img class="welcome-art" src="./assets/images/onboarding-ancient-persepolis.svg?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="welcome-vignette" aria-hidden="true"></div>
 
   <div class="welcome-brand-lockup">
@@ -1111,7 +1111,7 @@ screensEl.innerHTML = `
 
 <!-- ۱. جنسیت -->
 <section class="screen gender-screen" data-screen="gender">
-  <img class="gender-scene" src="./assets/images/onboarding-ancient-sunrise.svg?v=1" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <img class="gender-scene" src="./assets/images/onboarding-gender-bg.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
   <div class="gender-shade" aria-hidden="true"></div>
 
   <div class="card-grid grid-2 gender-grid" role="group" aria-label="انتخاب جنسیت">
@@ -2516,27 +2516,20 @@ let bladeTrail = [], juiceDrops = [], melonPieces = [];
 const reactionTarget = $("#reactionTarget"), reactionArena = $("#reactionArena"), bladeCanvas = $("#bladeCanvas");
 const bladeContext = bladeCanvas.getContext("2d");
 let fruitNinjaMeshes = null;
-window.__fruitNinjaMeshLoaded = false;
-window.__fruitNinjaMeshFallback = false;
-fetch("./assets/games/fruit-ninja-replica/web-meshes.json")
+fetch("assets/games/fruit-ninja-replica/web-meshes.json")
   .then((response) => { if (!response.ok) throw new Error(`Mesh data unavailable (${response.status})`); return response.json(); })
   .then((meshes) => {
     if (!meshes.whole?.triangles?.length || meshes.sliced?.length !== 2) throw new Error("Invalid fruit mesh data");
     fruitNinjaMeshes = meshes;
     window.__fruitNinjaMeshLoaded = true;
-    window.__fruitNinjaMeshFallback = false;
   })
-  .catch((error) => {
-    window.__fruitNinjaMeshFallback = true;
-    console.warn("Fruit Ninja mesh unavailable; using the built-in watermelon renderer.", error);
-  });
+  .catch((error) => { console.error("Could not load the copied Fruit Ninja Blender meshes", error); });
 function resizeBladeCanvas() {
   const rect = reactionArena.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   bladeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
   bladeCanvas.height = Math.max(1, Math.round(rect.height * dpr));
   if (bladeContext) bladeContext.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener("resize", resizeBladeCanvas, { passive: true });
 function updateReactionStats() {
   $("#reactionRound").textContent = `${fa(reactionAttempt)} / ${fa(3)}`;
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
@@ -2588,114 +2581,18 @@ function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
   });
   ctx.restore();
 }
-function drawFallbackWatermelon(ctx, x, y, width, height, rotation = 0, alpha = 1, halfSide = 0) {
-  if (!ctx || width < 2 || height < 2) return;
-  const rx = width * .46, ry = height * .44;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(x, y);
-  ctx.rotate(rotation || 0);
-  if (halfSide) {
-    ctx.beginPath();
-    ctx.rect(halfSide < 0 ? -rx - 2 : 0, -ry - 2, rx + 2, ry * 2 + 4);
-    ctx.clip();
-  }
-  ctx.shadowColor = "rgba(0,0,0,.28)";
-  ctx.shadowBlur = 9;
-  ctx.shadowOffsetY = 5;
-  const rind = ctx.createLinearGradient(-rx, -ry, rx, ry);
-  rind.addColorStop(0, "#83c96d");
-  rind.addColorStop(.25, "#2f8747");
-  rind.addColorStop(.68, "#176238");
-  rind.addColorStop(1, "#0b3f2a");
-  ctx.beginPath();
-  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = rind;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(0, 0, rx * .83, ry * .8, 0, 0, Math.PI * 2);
-  ctx.clip();
-  if (halfSide) {
-    ctx.fillStyle = "#f4d8a2";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx * .82, ry * .79, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const flesh = ctx.createRadialGradient(-rx * .2, -ry * .24, 2, 0, 0, rx);
-    flesh.addColorStop(0, "#ff6d73");
-    flesh.addColorStop(.65, "#e82f50");
-    flesh.addColorStop(1, "#b9163c");
-    ctx.fillStyle = flesh;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx * .74, ry * .71, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const seeds = [[-.48,-.26],[-.2,-.48],[.12,-.4],[.42,-.22],[-.35,.1],[.02,.08],[.34,.16],[-.12,.43]];
-    seeds.forEach(([sx, sy], index) => {
-      if ((halfSide < 0 && sx > .02) || (halfSide > 0 && sx < -.02)) return;
-      ctx.save();
-      ctx.translate(sx * rx, sy * ry);
-      ctx.rotate((index % 2 ? 1 : -1) * .35);
-      ctx.fillStyle = "#371c2a";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, Math.max(1.7, rx * .035), Math.max(3, ry * .075), 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-  } else {
-    ctx.strokeStyle = "rgba(8,61,37,.7)";
-    ctx.lineWidth = Math.max(2.5, rx * .095);
-    for (let stripe = -3; stripe <= 3; stripe++) {
-      const sx = stripe * rx * .29;
-      ctx.beginPath();
-      ctx.moveTo(sx, -ry * 1.15);
-      ctx.bezierCurveTo(sx - rx * .2, -ry * .38, sx + rx * .2, ry * .38, sx, ry * 1.15);
-      ctx.stroke();
-    }
-    const shine = ctx.createLinearGradient(-rx, -ry, rx * .25, ry);
-    shine.addColorStop(0, "rgba(255,255,255,.28)");
-    shine.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = shine;
-    ctx.beginPath();
-    ctx.ellipse(-rx * .2, -ry * .24, rx * .58, ry * .2, -.22, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-  if (!halfSide) {
-    ctx.fillStyle = "#6cae46";
-    ctx.beginPath();
-    ctx.ellipse(rx * .22, -ry * .82, rx * .18, ry * .065, -.45, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = "rgba(8,45,28,.62)";
-  ctx.lineWidth = Math.max(1.2, rx * .025);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
 function drawGameFruit(ctx, now) {
-  if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying") {
+  if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
     const size = reactionTarget.getBoundingClientRect(), age = (now - reactionStartedAt) / 1000;
-    const rotation = [Math.sin(age * 2.2) * .28, age * .85, fruitMotion.angle];
-    if (fruitNinjaMeshes?.whole?.triangles?.length) {
-      drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height, rotation);
-    } else {
-      drawFallbackWatermelon(ctx, fruitMotion.x, fruitMotion.y, size.width, size.height, fruitMotion.angle);
-    }
+    drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height,
+      [Math.sin(age * 2.2) * .28, age * .85, fruitMotion.angle]);
   }
   melonPieces.forEach((piece) => {
     const model = fruitNinjaMeshes?.sliced?.[piece.meshIndex];
-    const alpha = Math.max(0, 1 - (now - piece.born) / piece.life);
-    if (model) {
-      const rotation = model.rotation || [0, 0, 0];
-      drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
-        [rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], alpha);
-    } else {
-      drawFallbackWatermelon(ctx, piece.x, piece.y, piece.width, piece.height, piece.angle, alpha, piece.side);
-    }
+    if (!model) return;
+    const rotation = model.rotation || [0, 0, 0];
+    drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
+      [rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], Math.max(0, 1 - (now - piece.born) / piece.life));
   });
 }
 function addJuiceBurst(x, y, direction) {
@@ -2975,6 +2872,7 @@ reactionTarget.addEventListener("keydown", (event) => {
     sliceReactionFruit({ x: center.x - 45, y: center.y + 42 }, { x: center.x + 45, y: center.y - 42 });
   }
 });
+$("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
 $$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click", () => {

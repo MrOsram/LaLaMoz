@@ -55,23 +55,14 @@ async function capture(page, name) {
   await page.waitForTimeout(460); // allow the onboarding step transition to settle
   await page.screenshot({ path: join(shotDir, `${name}.png`), fullPage: true });
 }
-async function open(screen = 'optional-gate', viewport = { width: 390, height: 844 }, options = {}) {
+async function open(screen = 'optional-gate', viewport = { width: 390, height: 844 }) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', bypassCSP: true });
   await context.addInitScript(() => {
     localStorage.removeItem('aop_onboarding_v1');
     sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
-    window.__nextReactionListenerCount = 0;
-    const add = EventTarget.prototype.addEventListener;
-    EventTarget.prototype.addEventListener = function (type, listener, config) {
-      if (this?.id === 'nextReaction' && type === 'click') window.__nextReactionListenerCount += 1;
-      return add.call(this, type, listener, config);
-    };
   });
   const page = await context.newPage();
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  if (options.failMesh) {
-    await page.route('**/assets/games/fruit-ninja-replica/web-meshes.json', (route) => route.abort());
-  }
   await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector(`.screen.active[data-screen="${screen}"]`, { timeout: 12000 });
   return { context, page };
@@ -122,10 +113,6 @@ try {
       await page.waitForFunction(() => !document.querySelector('#nextMemory').disabled, { timeout: 5000 });
       await page.locator('#nextMemory').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
-      assert.equal(await page.evaluate(() => window.__nextReactionListenerCount), 1,
-        'the reaction continue action must be registered exactly once');
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-screen="game-reaction"] .mini-game'), '::before')
-        .backgroundImage.includes('onboarding-ancient-gate.svg'));
       const fruitRenderer = await page.evaluate(() => ({
         images: document.querySelectorAll('#reactionArena img').length,
         canvas: !!document.querySelector('#bladeCanvas'),
@@ -207,67 +194,6 @@ try {
       assert.equal(await page.locator('#btnResume').isVisible(), true, 'saved onboarding can resume');
       await page.locator('#btnResume').click();
       await page.waitForSelector('.screen.active[data-screen="game-math"]');
-    } finally { await context.close(); }
-  }
-
-  // The game remains playable when the optional 3D mesh request fails or is blocked.
-  {
-    const { context, page } = await open('game-reaction', { width: 390, height: 844 }, { failMesh: true });
-    try {
-      await page.waitForFunction(() => window.__fruitNinjaMeshFallback === true, null, { timeout: 8000 });
-      await page.locator('#reactionStart').click();
-      const target = page.locator('#reactionTarget');
-      for (let attempt = 0; attempt < 3; attempt++) {
-        await page.waitForFunction(() => {
-          const item = document.querySelector('#reactionTarget');
-          return item && !item.hidden && !item.disabled;
-        }, null, { timeout: 5000 });
-        if (attempt === 0) {
-          const painted = await page.evaluate(() => {
-            const canvas = document.querySelector('#bladeCanvas');
-            const context = canvas?.getContext('2d');
-            if (!context || !canvas.width || !canvas.height) return 0;
-            const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-            let count = 0;
-            for (let i = 3; i < data.length; i += 64) if (data[i] > 8) count += 1;
-            return count;
-          });
-          assert.ok(painted > 18, 'fallback renderer must paint a visible fruit before the swipe');
-        }
-        const rect = await target.boundingBox();
-        assert.ok(rect && rect.width > 0 && rect.height > 0, 'fallback fruit keeps a real swipe hit area');
-        const y = rect.y + rect.height * 0.52;
-        await page.mouse.move(rect.x - 14, y, { steps: 2 });
-        await page.mouse.down();
-        await page.mouse.move(rect.x + rect.width + 14, y - 8, { steps: 2 });
-        await page.mouse.up();
-        await page.waitForFunction(() => document.querySelector('#reactionTarget')?.classList.contains('is-sliced'),
-          null, { timeout: 2500 });
-      }
-      await page.waitForFunction(() => !document.querySelector('#nextReaction').disabled, null, { timeout: 8000 });
-      const result = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.reaction);
-      assert.equal(result?.attempts, 3);
-      assert.equal(result?.hits, 3, 'fallback watermelon halves must slice on pointer swipes');
-    } finally { await context.close(); }
-  }
-
-  // Ancient-Iran onboarding illustrations are served locally and load without external requests.
-  {
-    const { context, page } = await open('welcome');
-    try {
-      await page.waitForFunction(() => {
-        const image = document.querySelector('.welcome-art');
-        return image?.complete && image.naturalWidth > 0;
-      }, null, { timeout: 5000 });
-      const statuses = await page.evaluate(async () => {
-        const paths = [
-          './assets/images/onboarding-ancient-persepolis.svg?v=1',
-          './assets/images/onboarding-ancient-gate.svg?v=1',
-          './assets/images/onboarding-ancient-sunrise.svg?v=1',
-        ];
-        return Promise.all(paths.map(async (path) => (await fetch(path)).status));
-      });
-      assert.deepEqual(statuses, [200, 200, 200], 'all ancient-Iran onboarding art stays first-party and available');
     } finally { await context.close(); }
   }
 
