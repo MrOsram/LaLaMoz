@@ -813,7 +813,9 @@
   [data-screen="pace"] .goal-list{margin-block:auto 0!important}
   [data-screen="target"] .target-info{margin-bottom:0}
   [data-screen="target"] .warn-chip.show{margin-bottom:0}
-  [data-screen="name"] .identity-name-field{margin-block:auto 0}
+  /* Keep the account fields as one compact form group; multiple auto margins
+     on each field created three isolated, oversized gaps on tall phone screens. */
+  [data-screen="name"] .identity-name-field{margin-block:0 14px}
   [data-screen="diet"] .sec-lbl:first-of-type{margin-top:0}
   [data-screen="work"] .sec-lbl:first-of-type,[data-screen="mind"] .sec-lbl:first-of-type,[data-screen="rest"] .sec-lbl:first-of-type,[data-screen="habits"] .sec-lbl:first-of-type,[data-screen="social"] .sec-lbl:first-of-type{margin-top:0}
   [hidden]{display:none!important}
@@ -836,7 +838,13 @@
     .grid-2g{grid-template-columns:1fr}
     .gender-card .g-name{font-size:1.1rem}
   }
-  @media(max-width:360px){.grid-2:not(.gender-grid),.grid-3{grid-template-columns:1fr}.wheel{height:200px}}
+  @media(max-width:360px){
+    .grid-2:not(.gender-grid),.grid-3{grid-template-columns:1fr}
+    /* Six diet choices in three narrow columns force Persian labels to break
+       awkwardly; two columns preserve readable labels on compact phones. */
+    .opt-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wheel{height:200px}
+  }
   /* ── نوارهای ثابت روی صفحهٔ کوتاه کوچک می‌شوند تا محتوا جا شود ── */
   @media (max-height:640px){
     #masthead{--rail-h:44px;height:44px}
