@@ -35,6 +35,13 @@ for (const p of PRESETS) {
     assert.ok(js.toUpperCase().includes(swatch), `preset ${p.id} is missing swatch ${swatch}`);
   }
 }
+/* Keep theme-only component styling exhaustive: newly added light palettes
+   must not inherit the dark hero image or heavy default card shadow. */
+for (const id of ['sage', 'dawn', 'samurai', 'achaemenid']) {
+  assert.ok(css.includes(`html[data-theme="${id}"] .aop-hero-bg`), `${id} hero image needs the light-theme treatment`);
+  assert.ok(css.includes(`html[data-theme="${id}"] .frame`), `${id} frame needs the light-theme shadow treatment`);
+}
+
 /* the first preset IS the default: one palette, two declarations */
 assert.equal((js.match(/id: "ninja"/g) || []).length, 1, 'ninja must be declared exactly once');
 const firstPreset = js.slice(js.indexOf('var THEMES = ['), js.indexOf('id: "sage"'));

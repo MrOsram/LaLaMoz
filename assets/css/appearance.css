@@ -684,8 +684,11 @@ html[data-theme="ninja"] .btn-primary {
 /* Light themes keep the angular frames but need their own surfaces so that
    the bundled Tailwind utility classes (bg-panel, bg-abyss, …) resolve. */
 html[data-theme="sage"],
+html[data-theme="navy"],
 html[data-theme="dawn"],
-html[data-theme="navy"] {
+html[data-theme="samurai"],
+html[data-theme="ninja"],
+html[data-theme="achaemenid"] {
   --color-void: var(--t-s0);
   --color-abyss: var(--t-s1);
   --color-panel: var(--t-s2);
@@ -706,7 +709,9 @@ html, body { background-color: var(--t-s0); color: var(--t-ink); }
    under a light palette. Fade it on the light themes (and desaturate it a
    little on navy so the sand accent stays the loudest thing on the card). */
 html[data-theme="sage"] .aop-hero-bg,
-html[data-theme="dawn"] .aop-hero-bg {
+html[data-theme="dawn"] .aop-hero-bg,
+html[data-theme="samurai"] .aop-hero-bg,
+html[data-theme="achaemenid"] .aop-hero-bg {
   opacity: .07 !important;
   filter: saturate(.55) contrast(.9) brightness(1.15);
 }
@@ -716,7 +721,9 @@ html[data-theme="system"] .aop-hero-bg { opacity: .5; }
 /* Cards drop a heavy black drop-shadow on the light palettes; a tinted, much
    softer shadow keeps the same depth without the grey halo. */
 html[data-theme="sage"] .frame,
-html[data-theme="dawn"] .frame {
+html[data-theme="dawn"] .frame,
+html[data-theme="samurai"] .frame,
+html[data-theme="achaemenid"] .frame {
   box-shadow: 0 6px 18px rgba(44, 53, 42, .07), 0 1px 2px rgba(44, 53, 42, .06) !important;
 }
 html[data-theme="dawn"] .frame {
