@@ -141,5 +141,33 @@ try{
    if([390,1280].includes(width)){await mkdir('.tmp-shots',{recursive:true});await page.screenshot({path:'.tmp-shots/compact-'+route+'-'+width+'.png'});}
   }
  }
- console.log('PASS home/player removals, compact empty quests, bounded filters, 7-day calendar, nutrition disclosure and training controls at 320/390/1280');
+ // Regression coverage for the concise dashboard and intentionally retained shortcuts.
+ await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
+ await page.evaluate(()=>{
+   const now=new Date(), day=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+   window.AOP.store.update(state=>{
+     state.health[day]={date:day,water:3,sleep:7,sleepRecorded:true,weight:70,meals:[{id:'m1',name:'تست',kcal:250,protein:0}],workouts:[]};
+     state.goals=[1,2,3,4].map((p)=>({id:'goal'+p,title:'هدف '+p,priority:5-p,status:'active',horizon:'short',why:''}));
+   });
+   location.hash='#/home';
+ });
+ await page.evaluate(()=>document.querySelectorAll('video').forEach(v=>v.dispatchEvent(new Event('ended'))));
+ await new Promise(r=>setTimeout(r,700));
+ const home=await page.evaluate(()=>({text:document.querySelector('.aop-daily-checkin')?.textContent||'', vital:[...document.querySelectorAll('main *')].some(e=>e.textContent==='VITALS'),buttons:document.querySelectorAll('.aop-checkin-action').length,today:!!document.querySelector('.aop-today-quests')}));
+ if(!home.text.includes('۳')||!home.text.includes('۷')||!home.text.includes('۲۵۰')||home.vital||home.buttons!==4||!home.today)throw new Error('merged dashboard: '+JSON.stringify(home));
+ await page.evaluate(()=>document.querySelector('.aop-checkin-action').click());
+ await page.waitForSelector('.aop-water-card',{timeout:5000});
+ const week=await page.$('.aop-week-container');
+ if(!week)throw new Error('health charts missing');
+ if(await page.$eval('.aop-week-container',e=>e.open))throw new Error('charts should start collapsed');
+ await page.evaluate(()=>document.querySelector('.aop-week-container>summary').click());
+ if(!await page.$eval('.aop-week-container',e=>e.open&&!!e.querySelector('.aop-week-chart')))throw new Error('health charts did not open');
+ await page.evaluate(()=>{location.hash='#/goals'});await new Promise(r=>setTimeout(r,400));
+ const goals=await page.evaluate(()=>({cards:[...document.querySelectorAll('.aop-goals-grid .frame')].map(e=>e.textContent),text:document.querySelector('main')?.textContent||''}));
+ if(goals.cards.length!==4||!goals.cards[0].includes('هدف 4')||goals.text.includes('اولویت‌های برتر'))throw new Error('goal priority grid: '+JSON.stringify(goals));
+ await page.evaluate(()=>{location.hash='#/ai'});await new Promise(r=>setTimeout(r,400));
+ await page.evaluate(()=>document.querySelector('button[aria-label="اطلاعات هسته"]').click());
+ const drawer=await page.$eval('.aop-drawer',e=>e.textContent);
+ if(drawer.includes('قواعد امنیتی')||!drawer.includes('وضعیت اتصال')||!drawer.includes('حافظهٔ اختصاصی تو')||!drawer.includes('در انتظار تایید تو'))throw new Error('AI drawer: '+drawer);
+ console.log('PASS compact cards, daily summaries, priority order, AI drawer and health charts');
 }finally{await browser.close();server.close();}
