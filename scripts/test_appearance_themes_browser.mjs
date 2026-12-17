@@ -292,9 +292,13 @@ try {
       const read = (sel, prop) => { const el = document.querySelector(sel); return el ? cs(el)[prop] : null; };
       const primaryInkProbe = document.createElement('span');
       primaryInkProbe.style.color = 'var(--primary-ink)';
-      document.body.appendChild(primaryInkProbe);
+      const checkinProbe = document.createElement('span');
+      checkinProbe.className = 'aop-checkin-icon';
+      document.body.append(primaryInkProbe, checkinProbe);
       const expectedPrimaryInk = cs(primaryInkProbe).color;
+      const checkinIconBg = cs(checkinProbe).backgroundColor;
       primaryInkProbe.remove();
+      checkinProbe.remove();
       return {
         theme: document.documentElement.getAttribute('data-theme'),
         scheme: cs(document.documentElement).colorScheme,
@@ -304,6 +308,7 @@ try {
         primary: read('.btn-primary', 'backgroundColor'),
         primaryInk: read('.btn-primary', 'color'),
         expectedPrimaryInk,
+        checkinIconBg,
         canvasToken: cs(document.documentElement).getPropertyValue('--t-s0').trim(),
         accentToken: cs(document.documentElement).getPropertyValue('--accent').trim(),
         settleMs,
@@ -318,6 +323,7 @@ try {
     assert.ok(probe.inputInk && probe.inputInk !== 'rgb(230, 237, 247)', `${t.id}: .inp kept the dark shell text colour`);
     assert.ok(probe.primary && t.accent.test(probe.primary), `${t.id}: .btn-primary is not the theme accent (${probe.primary})`);
     assert.equal(probe.primaryInk, probe.expectedPrimaryInk, `${t.id}: primary button text ignores --primary-ink`);
+    assert.ok(t.accent.test(probe.checkinIconBg), `${t.id}: check-in icon still uses a fixed accent (${probe.checkinIconBg})`);
   }
 
   /* 3 — the choice survives a reload */

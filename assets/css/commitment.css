@@ -79,7 +79,7 @@
   white-space: pre-line;
 }
 
-.aop-commit-panel--locked { border-color: rgba(242, 179, 61, .48); }
+.aop-commit-panel--locked { border-color: rgba(var(--gold-rgb, 201, 169, 106), .48); }
 .aop-commit-panel--locked .aop-commit-body { margin-bottom: 0; }
 .aop-commit-lock-state {
   display: inline-flex;
@@ -87,8 +87,8 @@
   gap: 8px;
   margin-top: 12px;
   padding: 7px 10px;
-  border: 1px solid rgba(242, 179, 61, .38);
-  background: rgba(242, 179, 61, .08);
+  border: 1px solid rgba(var(--gold-rgb, 201, 169, 106), .38);
+  background: rgba(var(--gold-rgb, 201, 169, 106), .08);
   color: var(--gold);
   font-size: 12.5px;
   font-weight: 700;
@@ -178,7 +178,7 @@
   font-size: 12px;
 }
 
-.aop-commit-row--missed { border-color: rgba(255, 77, 109, .5); }
+.aop-commit-row--missed { border-color: rgba(var(--danger-rgb, 226, 144, 154), .5); }
 .aop-commit-row--safe { border-color: rgba(var(--accent-rgb), .35); }
 
 .aop-commit-amount {
@@ -217,8 +217,8 @@
 }
 
 .aop-commit-btn--danger {
-  background: rgba(255, 77, 109, .12);
-  border-color: rgba(255, 77, 109, .55);
+  background: rgba(var(--danger-rgb, 226, 144, 154), .12);
+  border-color: rgba(var(--danger-rgb, 226, 144, 154), .55);
   color: var(--danger);
 }
 
@@ -249,8 +249,8 @@
 
 .aop-commit-status[data-state="error"] {
   display: block;
-  border: 1px solid rgba(255, 77, 109, .6);
-  background: rgba(255, 77, 109, .1);
+  border: 1px solid rgba(var(--danger-rgb, 226, 144, 154), .6);
+  background: rgba(var(--danger-rgb, 226, 144, 154), .1);
   color: var(--danger);
 }
 
@@ -385,8 +385,8 @@
 }
 
 .aop-commit-chip--ok { border-color: rgba(var(--accent-rgb), .5); color: var(--accent); }
-.aop-commit-chip--warn { border-color: rgba(242, 179, 61, .55); color: var(--gold); }
-.aop-commit-chip--bad { border-color: rgba(255, 77, 109, .55); color: var(--danger); }
+.aop-commit-chip--warn { border-color: rgba(var(--gold-rgb, 201, 169, 106), .55); color: var(--gold); }
+.aop-commit-chip--bad { border-color: rgba(var(--danger-rgb, 226, 144, 154), .55); color: var(--danger); }
 
 .aop-commit-meta {
   display: flex;
@@ -419,7 +419,7 @@
   white-space: nowrap;
 }
 
-.aop-commit-mini:hover { border-color: rgba(255, 77, 109, .55); color: var(--danger); }
+.aop-commit-mini:hover { border-color: rgba(var(--danger-rgb, 226, 144, 154), .55); color: var(--danger); }
 .aop-commit-mini--go:hover { border-color: rgba(var(--accent-rgb, 59, 232, 255), .6); color: var(--ink, var(--t-ink)); }
 .aop-commit-mini:disabled { opacity: .55; cursor: not-allowed; }
 
