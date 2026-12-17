@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-0u/8EL9C5lbZMtb+/HS/A3X+c9egOMWhqsQfs0NzRNE=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-v07pE984DOF8eMALxgS/8wYL3KK+c9QLK9z+Z7YvvR4=' 'sha256-cPjegu4cChcFj1qsyq4bypUymvnXSdpP6ZMWaymALKY=' 'sha256-pG9xZiwrK/t8V6XVxnp1ci1LAO7vuC0q2ZJxny8QlUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-XDVqJQfYunEgvtBRkmDXkwbLGiy5dtUv8eu8hbpGWko=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-v07pE984DOF8eMALxgS/8wYL3KK+c9QLK9z+Z7YvvR4=' 'sha256-cPjegu4cChcFj1qsyq4bypUymvnXSdpP6ZMWaymALKY=' 'sha256-pG9xZiwrK/t8V6XVxnp1ci1LAO7vuC0q2ZJxny8QlUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -1296,7 +1296,7 @@ screensEl.innerHTML = `
   <div class="w-hero">
     <div class="body-scene" aria-hidden="true"></div>
     <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
-    <div class="scale-device" aria-hidden="true"><svg class="scale-emblem" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M8 19h8M5 8h14"/><path d="M5 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L5 8Z"/><path d="M19 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L19 8Z"/></svg><span class="scale-lbl" dir="ltr">LaLaMoz</span></div>
+    <div class="scale-device" aria-hidden="true"><svg class="scale-emblem" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M8 19h8M5 8h14"/><path d="M5 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L5 8Z"/><path d="M19 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L19 8Z"/></svg><span class="scale-lbl"><bdi dir="ltr">LALAMOZ</bdi> · ترازو</span></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="wMinus" aria-label="کم کردن">−</button>
