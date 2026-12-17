@@ -495,14 +495,6 @@
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
-  .mg-topline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;height:36px;min-height:36px;direction:rtl}
-  .mg-topline .mg-kicker{justify-self:center;min-width:0;max-width:100%;margin:0;text-align:center}
-  .mg-audio-toggle{position:static;transform:translateY(-2px);z-index:2;grid-column:2;display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:999px;background:rgba(7,11,19,.68);color:#f1d8aa;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
-  .mg-audio-toggle:hover,.mg-audio-toggle:focus-visible{outline:2px solid var(--mg-gold);outline-offset:2px;border-color:var(--mg-gold)}
-  .mg-audio-toggle[aria-pressed="true"]{border-color:rgba(142,226,178,.55);background:rgba(30,104,70,.3);color:#baf4d0}
-  .mg-audio-toggle>span:first-child{font-size:1rem}
-  .mg-kicker{width:max-content;max-width:100%;margin:0 auto 3px;padding:4px 11px;border:1px solid rgba(var(--mg-gold-rgb),.36);border-radius:999px;
-    color:var(--mg-gold);background:rgba(12,17,25,.62);font-size:.75rem;font-weight:800;letter-spacing:.02em}
   .mg-instruction{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:12px;
     background:rgba(8,13,22,.76);color:#f5ead8;font-size:.86rem;text-align:center}
   .mg-instruction span:first-child{color:var(--mg-gold);font-size:1.1rem}
@@ -578,21 +570,17 @@
   .focus-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid rgba(var(--mg-gold-rgb),.31);border-radius:11px;background:rgba(255,255,255,.04);font-size:1.15rem}
   .focus-chip>span:last-child{display:grid;gap:3px;min-width:0}.focus-chip b{font-size:.78rem;line-height:1.4}.focus-chip small{color:rgba(235,238,244,.64);font-size:.75rem;line-height:1.45}
   .focus-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  @media(max-width:360px){.mini-game{gap:8px}.mg-audio-label{display:none}.mg-audio-toggle{padding:0}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
+  @media(max-width:360px){.mini-game{gap:8px}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
   @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mini-game .mg-head{gap:2px}.mg-head .q-sub{display:none}.mg-instruction{padding:6px 9px}.mg-footnote{display:none}.memory-board{grid-template-columns:repeat(2,clamp(64px,14vh,88px));gap:6px}.memory-pad{width:clamp(64px,14vh,88px);height:clamp(64px,14vh,88px)}.reaction-arena{min-height:150px}.math-hud{gap:5px;padding:6px 9px}.math-question{min-height:70px;padding:6px;font-size:1.8rem}.focus-chip{min-height:58px}}
   @media(max-height:640px) and (orientation:landscape){
     .mini-game{gap:2px;padding:2px 0 0}
     .mini-game .mg-head{gap:2px}
     .mini-game .q-title{font-size:.95rem;line-height:1.1}
-    .mg-topline{min-height:32px}
     .math-hud{gap:3px;padding:3px 8px}
     .math-hud-stats{display:none}
     .math-clock{min-height:24px;font-size:.75rem}
     .math-answers{gap:4px}
     .mg-status{min-height:15px;line-height:1.2}
-    .mg-kicker{margin-bottom:0;padding:2px 9px;font-size:.75rem}
-    .mg-audio-label{display:none}
-    .mg-audio-toggle{padding:0}
     .mg-instruction,.mg-footnote{display:none}
     .math-clock{min-height:28px;padding:3px 8px;gap:6px;font-size:.75rem}
     .math-clock-track{height:5px}
@@ -1357,7 +1345,6 @@ screensEl.innerHTML = `
 <!-- آزمون‌های اجباری آنبوردینگ؛ پس از تکمیل پرسش‌های اصلی -->
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMathTitle">یک محاسبهٔ سریع</h1>
     <p class="q-sub">پاسخ درست را انتخاب کن؛ پاسخ سریع‌تر امتیاز بیشتری دارد.</p>
   </div>
@@ -1385,7 +1372,6 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها را به خاطر می‌سپاری؟</h1>
     <p class="q-sub">رنگ‌ها را دقیقاً به همان ترتیب انتخاب کن.</p>
   </div>
@@ -1407,7 +1393,6 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
     <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
   </div>
@@ -1428,7 +1413,6 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-focus" aria-labelledby="gameFocusTitle">
   <div class="mg-head">
-    <span class="mg-kicker">یک قدم آخر · پیشنهادهای شخصی</span>
     <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
     <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
   </div>
@@ -1805,9 +1789,12 @@ function paintProgress(name) {
   }
 }
 const NOBAR = ["welcome", "gender", "done", "optional-gate"];
-/* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
-   حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
-const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
+/* سوال‌های اصلی و ساخت حساب از دکمهٔ رد عبور نمی‌کنند؛ بازی‌ها جداگانه قابل رد هستند
+   و کاربر می‌تواند هر بازی را بدون توقف مسیر رد کند. */
+const SKIPPABLE = {
+  pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1,
+  "game-math": 1, "game-memory": 1, "game-reaction": 1, "game-focus": 1,
+};
 let current = null, trail = [];
 const enterHooks = {};
 window.enterHooks = enterHooks;
@@ -1832,7 +1819,7 @@ function go(name, opts = {}) {
   window.scrollTo(0, 0);
   topbar.classList.toggle("hidden", NOBAR.includes(name));
   btnSkip.classList.toggle("hidden", !SKIPPABLE[name]);
-  btnSkip.textContent = name === "diet" ? "رد شخصی‌سازی" : "رد این بخش";
+  btnSkip.textContent = MINI_GAME_STEPS.includes(name) ? "عبور از بازی" : name === "diet" ? "رد شخصی‌سازی" : "رد این بخش";
   /* دکمهٔ نامرئی نباید در ترتیب تب هم بماند؛ display:none از دیده‌شدن و
      کلیک جلوگیری می‌کند ولی فوکوس‌پذیری را خودکار برنمی‌دارد. */
   btnSkip.setAttribute("aria-hidden", String(!SKIPPABLE[name]));
@@ -2626,41 +2613,9 @@ function setMiniStatus(element, message, kind = "") {
   element.classList.toggle("is-bad", kind === "bad");
 }
 
-const miniGameAudioButtons = $$(".mg-audio-toggle");
-let miniGameSoundEnabled = false, miniGameAudioContext = null;
-function setMiniGameSound(enabled) {
-  miniGameSoundEnabled = Boolean(enabled);
-  try { sessionStorage.setItem("aop.minigame.sound", miniGameSoundEnabled ? "on" : "off"); } catch {}
-  miniGameAudioButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(miniGameSoundEnabled));
-    button.setAttribute("aria-label", miniGameSoundEnabled ? "صدا روشن — خاموش‌کردن صدای بازی" : "صدا خاموش — فعال‌کردن صدای بازی");
-    const label = button.querySelector(".mg-audio-label");
-    if (label) label.textContent = miniGameSoundEnabled ? "صدا روشن" : "صدا خاموش";
-  });
-}
-function playMiniGameTone(frequency, duration = .12, waveform = "sine") {
-  if (!miniGameSoundEnabled) return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  try {
-    miniGameAudioContext ||= new AudioContextClass();
-    if (miniGameAudioContext.state === "suspended") miniGameAudioContext.resume();
-    const oscillator = miniGameAudioContext.createOscillator();
-    const volume = miniGameAudioContext.createGain();
-    const now = miniGameAudioContext.currentTime;
-    oscillator.type = waveform;
-    oscillator.frequency.setValueAtTime(frequency, now);
-    volume.gain.setValueAtTime(.0001, now);
-    volume.gain.exponentialRampToValueAtTime(.055, now + .012);
-    volume.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    oscillator.connect(volume);
-    volume.connect(miniGameAudioContext.destination);
-    oscillator.start(now);
-    oscillator.stop(now + duration + .015);
-  } catch {}
-}
-miniGameAudioButtons.forEach((button) => button.addEventListener("click", () => setMiniGameSound(!miniGameSoundEnabled)));
-try { setMiniGameSound(sessionStorage.getItem("aop.minigame.sound") === "on"); } catch { setMiniGameSound(false); }
+/* Audio controls were removed from the mini-games; old sound-enabled session state
+   must not start producing sound with no visible way to turn it off. */
+function playMiniGameTone() {}
 
 let mathFinished = false, mathRemaining = 28, mathStartedAt = 0;
 let mathQuestions = [], mathIndex = 0, mathPoints = 0, mathStreak = 0, mathMaxStreak = 0, mathCorrectCount = 0, mathMistakes = 0;
@@ -2716,8 +2671,9 @@ function finishMathQuestion(message, kind = "") {
   if (mathFinished) return;
   mathFinished = true;
   stopMiniGameTasks();
-  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
-  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  const completedQuestions = Math.min(mathQuestions.length, mathIndex + 1);
+  $("#mathProgress").style.width = `${Math.round((completedQuestions / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completedQuestions));
   setMiniGameResult("math", {
     rounds: mathQuestions.length, correct: mathCorrectCount, mistakes: mathMistakes,
     maxStreak: mathMaxStreak, points: mathPoints,
@@ -2726,6 +2682,15 @@ function finishMathQuestion(message, kind = "") {
   mathAnswers.forEach((button) => { button.disabled = true; });
   $("#nextMath").disabled = false;
   setMiniStatus($("#mathStatus"), message, kind);
+}
+function advanceMathQuestion() {
+  if (mathIndex + 1 >= mathQuestions.length) {
+    finishMathQuestion(`آزمون تمام شد؛ ${fa(mathCorrectCount)} پاسخ درست ثبت شد.`, mathCorrectCount ? "good" : "bad");
+    return;
+  }
+  mathIndex += 1;
+  renderMathQuestion();
+  setMiniStatus($("#mathStatus"), "پرسش بعدی؛ تمرکزت را حفظ کن.");
 }
 window.enterHooks["game-math"] = () => {
   stopMiniGameTasks();
@@ -2762,18 +2727,16 @@ mathAnswers.forEach((button) => button.addEventListener("click", () => {
   button.setAttribute("aria-pressed", "true");
   button.classList.add(correct ? "is-correct" : "is-wrong");
   if (!correct) {
-    playMiniGameTone(196, .16, "triangle");
     mathMistakes += 1;
     mathStreak = 0;
     $("#mathStreak").textContent = fa(0);
-    button.disabled = true;
-    setMiniStatus($("#mathStatus"), "این گزینه درست نیست؛ پاسخ دیگری انتخاب کن.", "bad");
-    gameTimeout(() => {
-      button.classList.remove("is-wrong");
-      button.setAttribute("aria-pressed", "false");
-      button.disabled = false;
-      setMiniStatus($("#mathStatus"), "هنوز فرصت داری؛ با آرامش انتخاب کن.");
-    }, 600);
+    mathAnswers.forEach((option) => { option.disabled = true; });
+    const completed = mathIndex + 1;
+    $("#mathProgressText").textContent = `${fa(completed)} از ${fa(mathQuestions.length)}`;
+    $("#mathProgress").style.width = `${Math.round((completed / mathQuestions.length) * 100)}%`;
+    $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completed));
+    setMiniStatus($("#mathStatus"), "اشتباه بود؛ می‌ریم سراغ پرسش بعدی.", "bad");
+    gameTimeout(advanceMathQuestion, 420);
     return;
   }
   playMiniGameTone(659.25, .14, "sine");
@@ -2784,19 +2747,16 @@ mathAnswers.forEach((button) => button.addEventListener("click", () => {
   $("#mathScore").textContent = fa(mathPoints);
   $("#mathStreak").textContent = fa(mathStreak);
   mathAnswers.forEach((option) => { option.disabled = true; });
-  $("#mathProgressText").textContent = `${fa(mathCorrectCount)} از ${fa(mathQuestions.length)}`;
-  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
-  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  const completed = mathIndex + 1;
+  $("#mathProgressText").textContent = `${fa(completed)} از ${fa(mathQuestions.length)}`;
+  $("#mathProgress").style.width = `${Math.round((completed / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completed));
   if (mathIndex + 1 >= mathQuestions.length) {
     finishMathQuestion(`عالی بود؛ ${fa(mathCorrectCount)} پرسش را با ${fa(mathPoints)} امتیاز تمام کردی.`, "good");
     return;
   }
   setMiniStatus($("#mathStatus"), mathStreak > 1 ? `درست است؛ زنجیرهٔ ${fa(mathStreak)}تایی!` : "درست است؛ پرسش بعدی آماده می‌شود.", "good");
-  gameTimeout(() => {
-    mathIndex += 1;
-    renderMathQuestion();
-    setMiniStatus($("#mathStatus"), "پرسش بعدی؛ تمرکزت را حفظ کن.");
-  }, 480);
+  gameTimeout(advanceMathQuestion, 480);
 }));
 $("#nextMath").addEventListener("click", () => { if (!$("#nextMath").disabled) go("game-memory"); });
 
@@ -2827,6 +2787,31 @@ function playMemorySequence() {
     }, 430);
   };
   gameTimeout(flashNext, 420);
+}
+function finishMemoryGame(message, kind = "good") {
+  memoryDone = true;
+  setMemoryPadsEnabled(false);
+  $("#nextMemory").disabled = false;
+  $("#memoryProgress").style.width = "100%";
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "3");
+  setMiniGameResult("memory", {
+    rounds: 3, sequenceLength: Math.max(3, memorySequence.length), mistakes: memoryMistakes,
+    seconds: Math.max(0, Math.round((performance.now() - memoryStartedAt) / 1000)),
+  });
+  setMiniStatus($("#memoryStatus"), message, kind);
+}
+function advanceMemoryRound() {
+  if (memoryRound >= 3) {
+    finishMemoryGame("این بازی تموم شد؛ می‌تونی ادامه بدی.", memoryMistakes ? "bad" : "good");
+    return;
+  }
+  memoryRound += 1;
+  memorySequence.push(Math.floor(Math.random() * 4));
+  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  $("#memoryLength").textContent = fa(memorySequence.length);
+  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
+  gameTimeout(playMemorySequence, 420);
 }
 function startMemoryGame() {
   stopMiniGameTasks();
@@ -2875,8 +2860,8 @@ memoryPads.forEach((pad) => pad.addEventListener("click", () => {
     memoryMistakes += 1;
     memoryInput = 0;
     setMemoryPadsEnabled(false);
-    setMiniStatus($("#memoryStatus"), "نزدیک بود؛ دوباره ترتیب رو ببین.", "bad");
-    gameTimeout(playMemorySequence, 650);
+    setMiniStatus($("#memoryStatus"), "اشتباه بود؛ می‌ریم سراغ دور بعدی.", "bad");
+    gameTimeout(advanceMemoryRound, 420);
     return;
   }
   pad.classList.add("is-lit");
@@ -2885,22 +2870,10 @@ memoryPads.forEach((pad) => pad.addEventListener("click", () => {
   if (memoryInput !== memorySequence.length) return;
   setMemoryPadsEnabled(false);
   if (memoryRound >= 3) {
-    memoryDone = true;
-    setMemoryPadsEnabled(false);
-    $("#nextMemory").disabled = false;
-    $("#memoryProgress").style.width = "100%";
-    $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "3");
-    setMiniGameResult("memory", { rounds: 3, sequenceLength: memorySequence.length, mistakes: memoryMistakes, seconds: Math.max(0, Math.round((performance.now() - memoryStartedAt) / 1000)) });
-    setMiniStatus($("#memoryStatus"), `درخشان بود؛ دنبالهٔ ${fa(memorySequence.length)}رنگی را کامل کردی.`, "good");
+    finishMemoryGame(`درخشان بود؛ دنبالهٔ ${fa(memorySequence.length)}رنگی را کامل کردی.`, "good");
     return;
   }
-  memoryRound += 1;
-  memorySequence.push(Math.floor(Math.random() * 4));
-  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
-  $("#memoryLength").textContent = fa(memorySequence.length);
-  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
-  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
-  gameTimeout(playMemorySequence, 520);
+  advanceMemoryRound();
 }));
 $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disabled) go("game-reaction"); });
 
@@ -3378,6 +3351,19 @@ $("#nextFocus").addEventListener("click", () => {
   setMiniGameResult("focus", { areas: [...S.focusAreas] });
   openOptionalGate();
 });
+window.markMiniGameSkipped = (screen) => {
+  if (screen === "game-math") {
+    setMiniGameResult("math", { rounds: mathQuestions.length ? Math.min(mathIndex + 1, mathQuestions.length) : 0, correct: mathCorrectCount, mistakes: mathMistakes, maxStreak: mathMaxStreak, points: mathPoints, skipped: true });
+  } else if (screen === "game-memory") {
+    setMiniGameResult("memory", { rounds: memoryRound, sequenceLength: memorySequence.length, mistakes: memoryMistakes, skipped: true });
+  } else if (screen === "game-reaction") {
+    const hits = reactionTimes.length;
+    setMiniGameResult("reaction", { attempts: reactionResults.length, hits, misses: reactionResults.filter((result) => !result.hit).length, points: reactionScore, skipped: true });
+  } else if (screen === "game-focus") {
+    syncFocusSelections();
+    setMiniGameResult("focus", { areas: [...S.focusAreas], skipped: true });
+  }
+};
 
 /* --- pace --- */
 function buildPace() {
@@ -3460,6 +3446,12 @@ $("#nextTarget").addEventListener("click", () => {
 });
 
 /* --- skip --- */
+const MINI_GAME_NEXT = {
+  "game-math": "game-memory",
+  "game-memory": "game-reaction",
+  "game-reaction": "game-focus",
+  "game-focus": "optional-gate",
+};
 btnSkip.addEventListener("click", () => {
   if (current === "diet") {
     /* «رد کردن» مراحل اختیاری نباید صفحهٔ حساب (الزامی) را دور بزند. */
@@ -3475,6 +3467,9 @@ btnSkip.addEventListener("click", () => {
   } else if (current === "target") {
     if (S.optionalStarted) go("diet");
     else openOptionalGate();
+  } else if (MINI_GAME_NEXT[current]) {
+    window.markMiniGameSkipped?.(current);
+    go(MINI_GAME_NEXT[current]);
   } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 

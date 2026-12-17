@@ -1,4 +1,4 @@
-/* Browser regression for mandatory onboarding assessment mini-games.
+/* Browser regression for onboarding mini-games and their skip/advance behavior.
  * Run with: scripts/with-local-chromium.sh node scripts/test_entry_minigames.mjs
  */
 import assert from 'node:assert/strict';
@@ -69,20 +69,17 @@ async function open(screen = 'optional-gate', viewport = { width: 390, height: 8
 }
 
 try {
-  // Main onboarding answers lead directly to mandatory assessments; only
-  // additional personalization/account creation remains optional afterward.
+  // Main onboarding answers lead directly to four skippable mini-games.
   {
     const { context, page } = await open('goal');
     try {
       await page.locator('#nextGoal').click();
       await page.waitForSelector('.screen.active[data-screen="game-math"]');
-      assert.equal(await page.locator('#btnSkip').isVisible(), false, 'required assessment cannot be skipped');
+      assert.equal(await page.locator('#btnSkip').isVisible(), true, 'each game can be skipped from its screen');
       await capture(page, 'math');
       await page.locator('.math-answer[data-answer="36"]').click();
-      assert.match(await page.locator('#mathStatus').textContent(), /درست نیست/);
-      await page.locator('.math-answer[data-answer="42"]').click();
-      assert.equal(await page.locator('.math-answer[data-answer="42"]').getAttribute('aria-pressed'), 'true');
-      assert.ok(Number((await page.locator('#mathScore').textContent()).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) > 0);
+      assert.match(await page.locator('#mathStatus').textContent(), /اشتباه بود/);
+      await page.waitForFunction(() => document.querySelector('#mathProgressText')?.textContent.trim() === '۲ از ۵');
       const solveGeneratedQuestion = async () => {
         const answer = await page.locator('#mathQuestion').evaluate((node) => {
           const digit = (text) => Number(text.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
@@ -98,9 +95,11 @@ try {
         await solveGeneratedQuestion();
       }
       await page.waitForFunction(() => !document.querySelector('#nextMath')?.disabled, { timeout: 3000 });
+      assert.ok(Number((await page.locator('#mathScore').textContent()).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) > 0);
       const mathResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.math);
       assert.equal(mathResult?.rounds, 5, 'the arithmetic challenge contains five questions');
-      assert.equal(mathResult?.correct, 5, 'all five generated questions are scored');
+      assert.equal(mathResult?.correct, 4, 'the wrong first answer is recorded and later questions are scored');
+      assert.equal(mathResult?.mistakes, 1);
 
       await page.locator('#nextMath').click();
       await page.waitForSelector('.screen.active[data-screen="game-memory"]');
@@ -116,12 +115,6 @@ try {
         });
         observer.observe(board, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
       });
-      const memoryAudioToggle = page.locator('.screen.active .mg-audio-toggle');
-      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'false');
-      await memoryAudioToggle.click();
-      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'true', 'audio is opt-in and has an announced pressed state');
-      await memoryAudioToggle.click();
-      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'false');
       await page.locator('#memoryStart').click();
       for (let round = 1; round <= 3; round++) {
         await page.waitForFunction((expected) => {
@@ -145,15 +138,19 @@ try {
             return match ? Number(match[1]) : 1;
           });
           assert.ok(activeBrightness >= 2.1, `Simon flash brightness should be at least 2.1, got ${activeBrightness}`);
-        }
-        if (round === 1) {
+
           const flashCount = await page.evaluate(() => window.__memoryFlashes.length);
           await page.locator(`#memoryBoard .memory-pad[data-pad="${(sequence[0] + 1) % 4}"]`).click();
-          await page.waitForFunction(() => document.querySelector('#memoryStatus')?.textContent.includes('نزدیک بود'));
-          assert.equal(await page.locator('#nextMemory').isEnabled(), false, 'an incorrect memory tap cannot pass the round');
-          await page.waitForFunction(() => [...document.querySelectorAll('#memoryBoard .memory-pad')].every((pad) => !pad.disabled), { timeout: 5000 });
-          const replay = await page.evaluate(({ start, length }) => window.__memoryFlashes.slice(start, start + length), { start: flashCount, length: sequenceLength });
-          assert.deepEqual(replay, sequence, 'an incorrect tap replays the exact current sequence without erasing progress');
+          await page.waitForFunction(() => document.querySelector('#memoryStatus')?.textContent.includes('اشتباه بود'));
+          await page.waitForFunction(() => {
+            const pads = [...document.querySelectorAll('#memoryBoard .memory-pad')];
+            const roundNumber = Number((document.querySelector('#memoryRound')?.textContent || '').split('/')[0].replace(/[^0-9۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+            return roundNumber === 2 && pads.every((pad) => !pad.disabled);
+          }, null, { timeout: 5000 });
+          const nextSequence = await page.evaluate((start) => window.__memoryFlashes.slice(start), flashCount);
+          assert.equal(nextSequence.length, 4, 'a wrong tap advances to the next four-color round');
+          assert.deepEqual(nextSequence.slice(0, 3), sequence, 'the next round preserves the sequence and adds a color');
+          continue;
         }
         for (const color of sequence) await page.locator(`#memoryBoard .memory-pad[data-pad="${color}"]`).click();
       }
@@ -161,7 +158,7 @@ try {
       const memoryResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.memory);
       assert.equal(memoryResult?.rounds, 3);
       assert.equal(memoryResult?.sequenceLength, 5, 'Simon difficulty escalates to a five-color sequence');
-      assert.equal(memoryResult?.mistakes, 1, 'the replayed sequence records the deliberate incorrect tap');
+      assert.equal(memoryResult?.mistakes, 1, 'the deliberate incorrect tap is recorded while advancing to the next round');
       await page.locator('#nextMemory').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
       const fruitRenderer = await page.evaluate(() => ({
@@ -292,14 +289,25 @@ try {
     } finally { await context.close(); }
   }
 
-  // No assessment can be skipped through the global skip control or keyboard tab order.
+  // Every game has a direct skip action; removed title-count and audio pills stay absent.
   {
-    for (const screen of ['game-math', 'game-memory', 'game-reaction', 'game-focus']) {
+    const nextScreens = {
+      'game-math': 'game-memory', 'game-memory': 'game-reaction',
+      'game-reaction': 'game-focus', 'game-focus': 'optional-gate',
+    };
+    for (const screen of Object.keys(nextScreens)) {
       const { context, page } = await open(screen);
       try {
-        assert.equal(await page.locator('#btnSkip').isVisible(), false, `${screen} has no skip action`);
-        assert.equal(await page.locator('#btnSkip').getAttribute('aria-hidden'), 'true');
-        assert.equal(await page.locator('#btnSkip').evaluate((button) => button.tabIndex), -1);
+        assert.equal(await page.locator('#btnSkip').isVisible(), true, `${screen} can be skipped`);
+        assert.equal(await page.locator('#btnSkip').textContent(), 'عبور از بازی');
+        assert.equal(await page.locator('.screen.active .mg-kicker').count(), 0, 'the test-number/title badge is removed');
+        assert.equal(await page.locator('.screen.active .mg-audio-toggle').count(), 0, 'the sound toggle is removed');
+        assert.equal(await page.locator('.screen.active').getByText('صدا خاموش').count(), 0);
+        await page.locator('#btnSkip').click();
+        await page.waitForSelector(`.screen.active[data-screen="${nextScreens[screen]}"]`);
+        const resultKey = screen.replace('game-', '');
+        const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.[key], resultKey);
+        assert.equal(saved?.skipped, true, `${screen} skip is recorded`);
       } finally { await context.close(); }
     }
   }
@@ -327,7 +335,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding mini-game page errors: ${pageErrors.join(' | ')}`);
-  console.log('entry assessments: PASS — mandatory route, math scoring, five-question math challenge, three escalating Simon rounds, three reaction trials with copied Blender mesh rendering, saved results, optional-detail skip, mobile controls, and no page errors');
+  console.log('entry assessments: PASS — per-game skips, wrong-answer advancement, math scoring, escalating Simon rounds, reaction trials, saved results, optional-detail skip, mobile controls, and no page errors');
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
