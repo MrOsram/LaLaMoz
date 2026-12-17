@@ -13,7 +13,7 @@
 <link rel="icon" href="./assets/images/icon-192.png?v=17" />
 <link rel="stylesheet" href="./assets/css/app.css?v=101" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=3" />
-<link rel="stylesheet" href="./assets/css/appearance.css?v=11" />
+<link rel="stylesheet" href="./assets/css/appearance.css?v=12" />
 <link rel="stylesheet" href="./assets/css/fonts.css?v=17" />
 <style>
 /* ── this page is its own shell: the app chrome does not exist yet ───────── */
@@ -73,8 +73,12 @@ body{
 .apg-title{margin:0 0 4px;font-size:clamp(17px,2.6vw,21px);font-weight:800;line-height:1.5}
 .apg-sub{margin:0 0 14px;font-size:12.5px;line-height:2;color:var(--t-mute);max-width:58ch}
 
-/* the shell replicates the Settings APPEARANCE card so the builder looks and
-   behaves exactly like the one in Settings (same markup, same classes) */
+/* Match the Settings picker while keeping the quick preset choices first;
+   the more detailed custom editor follows below. */
+.apg-shell .aop-appearance > div{display:flex;flex-direction:column;gap:12px}
+.apg-shell .aop-appearance-titles{order:0}
+.apg-shell .aop-appearance-grid{order:1}
+.apg-shell #aopCustomTheme{order:2}
 .apg-shell .aop-appearance{padding:0}
 .apg-shell .aop-appearance-head{padding:0 0 10px}
 .apg-shell .aop-appearance-title{font-size:13.5px}
@@ -159,7 +163,7 @@ body.is-leaving .apg-card{animation-delay:.05s}
 
 <!-- painted immediately, before the builder mounts, so there is no flash of
      the wrong palette while appearance.js/custom mount in <head> -->
-<script src="./assets/js/appearance.js?v=9"></script>
+<script src="./assets/js/appearance.js?v=10"></script>
 <script src="./assets/js/appearance-custom.js?v=4" defer></script>
 
 <main class="apg" id="apgMain">
@@ -168,16 +172,11 @@ body.is-leaving .apg-card{animation-delay:.05s}
       <img src="./assets/images/icon-192.png?v=17" alt="" width="30" height="30" />
       <span><b>LaLaMoz</b><small>ظاهر سیستم</small></span>
     </div>
-    <div class="apg-step">STEP 2 / 2<em>رنگ برنامه‌ات را انتخاب کن</em></div>
   </header>
 
   <section class="apg-card" aria-labelledby="apgTitle">
     <h1 class="apg-title" id="apgTitle">ظاهر سیستم را انتخاب کن</h1>
-    <p class="apg-sub">
-      برنامه‌ات آماده است. یک تم آماده انتخاب کن یا با «تم من» رنگ دلخواهت را بساز؛
-      بعد با دکمهٔ ادامه وارد صفحهٔ اصلی شو. هر زمان خواستی، همین بخش در
-      <b>تنظیمات › ظاهر سیستم</b> در دسترس است.
-    </p>
+    <p class="apg-sub">یه تم انتخاب کن یا از «تم من» رنگ دلخواهت رو بساز.</p>
     <div class="apg-shell" id="apgShell"></div>
     <div class="apg-foot">
       <button class="apg-go" id="apgGo" type="button">

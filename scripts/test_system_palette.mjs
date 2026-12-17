@@ -60,7 +60,7 @@ function themeTokens(id) {
 
 /* every shipped preset must pass the same contrast gate — adding a preset
    without adding it here is how a 2.9:1 theme would ship unnoticed. */
-const THEMES = ['system', 'sage', 'navy', 'dawn', 'samurai', 'ninja'];
+const THEMES = ['system', 'sage', 'navy', 'dawn', 'samurai', 'ninja', 'achaemenid'];
 const seen = [];
 for (const id of THEMES) {
   const t = themeTokens(id);
@@ -78,7 +78,7 @@ for (const id of THEMES) {
 }
 
 /* 3) every preset is still shipped and the file is wired into the page */
-for (const id of ['sage', 'navy', 'dawn', 'samurai', 'ninja']) {
+for (const id of ['sage', 'navy', 'dawn', 'samurai', 'ninja', 'achaemenid']) {
   assert.ok(appearance.includes(`html[data-theme="${id}"]`), `theme ${id} missing`);
 }
 /* The ?v= number must be free to move: pinning it here once let a real

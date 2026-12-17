@@ -514,6 +514,64 @@ html[data-theme="samurai"] {
   --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
 }
 
+/* ACHAEMENID — inspired by documented polychrome at Susa and Persepolis:
+   lapis-like blue, turquoise, ochre/gold and warm ivory. This is a modern
+   accessible interpretation, not a claim that one fixed palette was used. */
+html[data-theme="achaemenid"] {
+  color-scheme: light;
+  --t-s0: #f3ebdd;
+  --t-s0-rgb: 243, 235, 221;
+  --t-s1: #eae1d0;
+  --t-s1-rgb: 234, 225, 208;
+  --t-s2: #fffcf5;
+  --t-s2-rgb: 255, 252, 245;
+  --t-s3: #e6dcc8;
+  --t-s4: #ded2bc;
+  --t-veil: rgba(40, 35, 29, .48);
+  --t-line: #d5c9b2;
+  --t-line-rgb: 213, 201, 178;
+  --t-line2: #b9a987;
+  --t-line-strong: #978461;
+  --t-ink: #28231d;
+  --t-mute: #554b3d;
+  --t-faint: #665a49;
+  --t-on-accent: #ffffff;
+  --shadow-violet: #5f4b7c;
+  --t-glow: rgba(35, 91, 143, .18);
+  --t-grid: rgba(151, 132, 97, .22);
+  --t-grad-from: #fffcf5;
+  --t-grad-to: #f3ebdd;
+  --accent: #235b8f;
+  --primary-fill: var(--accent);
+  --primary-ink: var(--t-on-accent);
+  --primary-line: var(--accent);
+  --accent-rgb: 35, 91, 143;
+  --color-cyan: #235b8f;
+  --void: var(--t-s0);
+  --abyss: var(--t-s1);
+  --panel: var(--t-s2);
+  --panel2: var(--t-s3);
+  --line: var(--t-line);
+  --line2: var(--t-line2);
+  --ink: var(--t-ink);
+  --mute: var(--t-mute);
+  --faint: var(--t-faint);
+  --blue: #235b8f;
+  --blue-rgb: 35, 91, 143;
+  --cyan: #1b7775;
+  --system-blue: #235b8f;
+  --gold: #76500a;
+  --gold-rgb: 118, 80, 10;
+  --success: #326341;
+  --success-rgb: 50, 99, 65;
+  --warning: #76500a;
+  --danger: #8d2925;
+  --danger-rgb: 141, 41, 37;
+  --line-deep-rgb: 185, 169, 135;
+  --cyan-glow: 0 0 12px -4px rgba(35, 91, 143, .28);
+  --gold-glow: 0 0 12px -4px rgba(118, 80, 10, .28);
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
    5) NINJA — شب زغالی، فولاد کاتانا   (dark)
    Charcoal night #0B0D10 · katana steel #9FC6D8 on #08110F ink.

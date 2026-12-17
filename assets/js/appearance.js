@@ -85,6 +85,18 @@
         canvas: "#F3EDE1", bar: "#EAE2D3", card: "#FBF7EE", line: "#C4B49A",
         ink: "#1E1A16", accent: "#A3312A"
       }
+    },
+    {
+      id: "achaemenid",
+      name: "هخامنشی",
+      latin: "ACHAEMENID",
+      desc: "الهام از آجرهای لعاب‌دار شوش؛ لاجوردی، فیروزه‌ای و طلایی روی زمینهٔ عاجی.",
+      scheme: "light",
+      swatches: ["#F3EBDD", "#235B8F", "#1B7775", "#76500A"],
+      preview: {
+        canvas: "#F3EBDD", bar: "#EAE1D0", card: "#FFFCF5", line: "#B9A987",
+        ink: "#28231D", accent: "#235B8F"
+      }
     }
   ];
 
