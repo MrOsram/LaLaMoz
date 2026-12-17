@@ -1254,6 +1254,12 @@
       ]
     },
     {
+      "text": "الهام از آجرهای لعاب‌دار شوش؛ لاجوردی، فیروزه‌ای و طلایی روی زمینهٔ عاجی.",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "امروز",
       "sources": [
         "assets/js/app.js",
@@ -8939,6 +8945,12 @@
       "text": "هجدهم",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "هخامنشی",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
