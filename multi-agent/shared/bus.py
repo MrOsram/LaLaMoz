@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     deps         TEXT NOT NULL DEFAULT '[]',
     files        TEXT NOT NULL DEFAULT '[]',
     acceptance   TEXT NOT NULL DEFAULT '',
+    tools        TEXT NOT NULL DEFAULT '[]',
     apply        INTEGER NOT NULL DEFAULT 0,
     attempts     INTEGER NOT NULL DEFAULT 0,
     test_result  TEXT NOT NULL DEFAULT '',
@@ -78,6 +79,10 @@ class Bus:
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with self._conn() as conn:
             conn.executescript(SCHEMA)
+            # Forward-compatible, additive migration for existing local Task Boards.
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(tasks)")}
+            if "tools" not in columns:
+                conn.execute("ALTER TABLE tasks ADD COLUMN tools TEXT NOT NULL DEFAULT '[]'")
 
     @contextmanager
     def _conn(self):
@@ -97,14 +102,16 @@ class Bus:
             conn.execute(
                 """INSERT OR REPLACE INTO tasks
                    (task_id,title,description,phase,agent,reviewer,priority,status,deps,files,
-                    acceptance,apply,attempts,created_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?)""",
+                    acceptance,tools,apply,attempts,created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)""",
                 (task["task_id"], task.get("title", task["task_id"]), task.get("description", ""),
                  task.get("phase", ""), task["agent"], task.get("reviewer", ""),
                  task.get("priority", "medium"), task.get("status", "pending"),
                  json.dumps(task.get("deps", []), ensure_ascii=False),
                  json.dumps(task.get("files", []), ensure_ascii=False),
-                 task.get("acceptance", ""), 1 if task.get("apply") else 0, now),
+                 task.get("acceptance", ""),
+                 json.dumps(task.get("tools", []), ensure_ascii=False),
+                 1 if task.get("apply") else 0, now),
             )
         return task["task_id"]
 

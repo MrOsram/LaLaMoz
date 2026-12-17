@@ -21,7 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ai_gateway.gateway import AIGateway, GatewayError  # noqa: E402
-from agents.agent import agent_spec, load_config, rel  # noqa: E402
+from ai_gateway.tools import complete_with_tools  # noqa: E402
+from agents.agent import agent_spec, load_config, rel, safe_repo_file  # noqa: E402
 from agents.workspace import Workspace  # noqa: E402
 from shared.bus import Bus  # noqa: E402
 
@@ -146,11 +147,22 @@ def main(argv: list[str] | None = None) -> int:
                     "(deploy/, .github/workflows/, index-25-1.html) دست‌نخورده، تست واقعی لازم.\n"
                     "خروجی: ## یافته‌ها با [P0|P1|P2] / ## پرسش‌ها / و در پایان دقیقاً یک خط VERDICT: APPROVE یا VERDICT: REJECT"
                 )[:5800]
-                result = gateway.complete(args.agent, review_prompt,
-                                          temperature=0.1, max_tokens=2048,
-                                          verifier_task=verifier_task,
-                                          include_files=[f for f in (notes.get("files") or [])[:3]
-                                                         if (ROOT / f).is_file()])
+                try:
+                    selected_tools = json.loads(task.get("tools") or "[]")
+                except (TypeError, json.JSONDecodeError):
+                    selected_tools = []
+                if gateway.providers:
+                    result = complete_with_tools(
+                        gateway, args.agent, review_prompt, tool_ids=selected_tools, root=ROOT,
+                        temperature=0.1, max_tokens=2048, timeout_s=120, max_retries=1,
+                        include_files=[f for f in (notes.get("files") or [])[:3] if safe_repo_file(f)],
+                    )
+                else:
+                    result = gateway.complete(args.agent, review_prompt,
+                                              temperature=0.1, max_tokens=2048,
+                                              verifier_task=verifier_task,
+                                              include_files=[f for f in (notes.get("files") or [])[:3]
+                                                             if safe_repo_file(f)])
             except GatewayError as exc:
                 bus.send(args.agent, "architecture", "blocked", f"بازبینی شکست خورد: {exc}",
                          task_id=args.task, priority="high")

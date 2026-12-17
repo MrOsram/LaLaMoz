@@ -54,6 +54,23 @@ assets/fonts            فونت‌های self-hosted: vazirmatn، chakra-petch�
 assets/data/workout-core.js  دادهٔ برنامهٔ تمرین (تنها نسخهٔ ارسالی؛ دوقلوهای .json حذف شدند)
 ```
 
+## تیم ایجنت محلی / Local agent team
+
+برای route خودکار promptها به specialistها، اجرای skillها و ابزارهای allowlist‌شده،
+و صف پایدار محلی:
+
+```bash
+python3 multi-agent/scripts/cli.py doctor
+python3 multi-agent/scripts/cli.py assist --task "بررسی و بهبود ..." --plan-only
+python3 multi-agent/scripts/cli.py assist --task "بررسی و بهبود ..."             # advisory پیش‌فرض
+python3 multi-agent/scripts/cli.py service install                             # Linux systemd --user
+python3 multi-agent/scripts/cli.py submit --task "یک prompt برای تیم محلی"
+```
+
+پیکربندی و API محلی، اتصال Ahura، skill/tool catalog و محدودیت‌های امن در
+**[multi-agent/README.md](multi-agent/README.md)** توضیح داده شده‌اند. اعمال patch باید
+با `--apply` صریحاً خواسته شود؛ GitHub PR/merge خودکار نیست.
+
 ## اجرای محلی / Local check
 
 ```bash

@@ -4,13 +4,20 @@
 //   → http://0.0.0.0:4173  (در پیش‌نمایش Arena هم قابل باز است)
 // فقط‌خواندنی نسبت به ریپوها؛ خروجی هر اجرا با SSE جریان می‌شود.
 import { createServer } from "node:http";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { spawn } from "node:child_process";
+import { existsSync, statSync } from "node:fs";
 import { discover } from "./skills.mjs";
 import { join, resolve } from "node:path";
 
 const argv = process.argv.slice(2);
 const get = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : d; };
 const PORT = Number(get("--port", process.env.SKILLBOX_PORT || 4173));
+const HOST = get("--host", process.env.SKILLBOX_HOST || "127.0.0.1");
+if (!["127.0.0.1", "localhost", "::1"].includes(HOST)) {
+  throw new Error("امنیت: skillbox فقط روی loopback اجرا می‌شود؛ bind عمومی ممنوع است.");
+}
+const SESSION_TOKEN = randomBytes(32).toString("hex");
 const ROOT = resolve(new URL(".", import.meta.url).pathname, "..", "..");
 const defaultRepo = get("--repo", process.cwd());
 
@@ -39,6 +46,28 @@ function startRun(skill, repo) {
     rec.subs.clear();
   });
   return rec;
+}
+
+function loopbackHost(value) {
+  try { return ["localhost", "127.0.0.1", "::1"].includes(new URL(`http://${value}`).hostname.replace(/^\[|\]$/g, "")); }
+  catch { return false; }
+}
+function authorized(req) {
+  const host = String(req.headers.host || "");
+  if (!loopbackHost(host)) return false;
+  const origin = req.headers.origin;
+  if (origin) {
+    try { if (new URL(origin).host !== host) return false; }
+    catch { return false; }
+  }
+  const token = String(req.headers.cookie || "").split(";").map((x) => x.trim()).find((x) => x.startsWith("skillbox="))?.slice(9) || "";
+  const a = Buffer.from(token); const b = Buffer.from(SESSION_TOKEN);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function sendJson(res, status, value) {
+  const body = JSON.stringify(value);
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  res.end(body);
 }
 
 const PAGE = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
@@ -111,25 +140,40 @@ loadSkills();
 
 const server = createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
-  if (u.pathname === "/" ) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(PAGE); return; }
+  if (u.pathname === "/" ) {
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store",
+      "set-cookie": `skillbox=${SESSION_TOKEN}; Path=/; HttpOnly; SameSite=Strict`,
+      "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" });
+    res.end(PAGE); return;
+  }
+  if (u.pathname.startsWith("/api/") && !authorized(req)) {
+    sendJson(res, 403, { error: "local session required" }); return;
+  }
   if (u.pathname === "/api/skills") {
-    const repo = u.searchParams.get("repo") || defaultRepo;
+    const repo = resolve(u.searchParams.get("repo") || defaultRepo);
+    if (!existsSync(repo) || !statSync(repo).isDirectory()) { sendJson(res, 400, { error: "repo must be an existing directory" }); return; }
     const list = discover({ repo }).map((s) => ({ name: s.name, title: s.title, description: s.description }));
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(list)); return;
   }
   if (u.pathname === "/api/run" && req.method === "POST") {
+    if (req.headers["content-type"]?.split(";")[0] !== "application/json") {
+      sendJson(res, 415, { error: "application/json required" }); return;
+    }
     let body = "";
-    for await (const c of req) body += c;
+    for await (const c of req) {
+      body += c;
+      if (body.length > 16_384) { sendJson(res, 413, { error: "request too large" }); return; }
+    }
     try {
       const { skill, repo } = JSON.parse(body || "{}");
-      if (!skill || !repo) throw new Error("skill و repo لازم است");
-      const rec = startRun(skill, resolve(repo));
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ id: rec.id }));
+      if (!skill || !repo || typeof repo !== "string" || repo.length > 2000) throw new Error("skill و repo لازم است");
+      const resolvedRepo = resolve(repo);
+      if (!existsSync(resolvedRepo) || !statSync(resolvedRepo).isDirectory()) throw new Error("repo باید پوشهٔ موجود باشد");
+      const rec = startRun(skill, resolvedRepo);
+      sendJson(res, 202, { id: rec.id, status: "running" });
     } catch (e) {
-      res.writeHead(400, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: e.message }));
+      sendJson(res, 400, { error: String(e?.message || "invalid request").slice(0, 300) });
     }
     return;
   }
@@ -147,6 +191,6 @@ const server = createServer(async (req, res) => {
   res.writeHead(404); res.end("not found");
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`skillbox UI: http://0.0.0.0:${PORT} (repo: ${defaultRepo})`);
+server.listen(PORT, HOST, () => {
+  console.log(`skillbox UI: http://${HOST}:${server.address().port} (loopback only; repo: ${defaultRepo})`);
 });

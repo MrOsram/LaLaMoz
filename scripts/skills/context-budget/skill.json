@@ -12,5 +12,18 @@
     "--lines A-B",
     "--json"
   ],
-  "needs": []
+  "needs": [],
+  "category": "productivity",
+  "triggers": [
+    "context",
+    "logs",
+    "compress",
+    "output",
+    "متن",
+    "خروجی",
+    "خلاصه"
+  ],
+  "risk": "low",
+  "context_cost": 160,
+  "enabled": true
 }
