@@ -84,6 +84,7 @@ const unhittableControls = [];
 const horizontalOverflow = [];
 const goalStabilityFailures = [];
 const welcomeDialogFailures = [];
+const welcomeInstallFailures = [];
 const ruleChecks = [];
 const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
@@ -180,6 +181,15 @@ try {
           };
           const active = document.querySelector('.screen.active');
           const screens = document.querySelector('#screens');
+          const installButton = active?.dataset.screen === 'welcome' ? active.querySelector('.aop-entry-install') : null;
+          const installBox = box(installButton);
+          const brandBox = installButton ? box(active.querySelector('.welcome-brand-lockup')) : null;
+          const welcomeTitle = active?.dataset.screen === 'welcome'
+            ? active.querySelector('.welcome-title')?.innerText.replace(/\s+/g, ' ').trim() || null
+            : null;
+          const welcomeCopyHasRemovedText = active?.dataset.screen === 'welcome'
+            ? !!active.querySelector('.welcome-kicker,.welcome-subtitle')
+            : false;
           const cta = active?.querySelector('.cta-area') || null;
           const ctaBox = box(cta);
           const ctaCss = cta ? getComputedStyle(cta) : null;
@@ -273,6 +283,13 @@ try {
           return {
             activeName: active?.dataset.screen || null,
             fitTier: document.querySelector('#app')?.dataset.fit || '0',
+            installButton: installBox && brandBox ? {
+              ...installBox,
+              centerX: (installBox.left + installBox.right) / 2,
+              brandBottom: brandBox.bottom,
+              title: welcomeTitle,
+              hasRemovedText: welcomeCopyHasRemovedText,
+            } : null,
             activityLayout,
             ctaBox,
             ctaStyle: ctaCss ? { position: ctaCss.position, zIndex: ctaCss.zIndex, pointerEvents: ctaCss.pointerEvents, visibility: ctaCss.visibility } : null,
@@ -295,6 +312,17 @@ try {
         if (result.activeName !== screen) failures.push(`${label}: active screen was ${result.activeName}`);
         if (screen === 'activity' && !result.activityLayout?.balanced) {
           failures.push(`${label}: activity choices are not vertically centered between the question and footer (${JSON.stringify(result.activityLayout)})`);
+        }
+        if (screen === 'welcome') {
+          const install = result.installButton;
+          if (!install || install.left < -1 || install.top < -1 || install.right > width + 1 || install.bottom > height + 1) {
+            welcomeInstallFailures.push(`${label}: install button is outside the viewport (${JSON.stringify(install)})`);
+          } else if (Math.abs(install.centerX - width / 2) > 1 || install.top < install.brandBottom - 1) {
+            welcomeInstallFailures.push(`${label}: install button is not centered below the brand lockup (${JSON.stringify(install)})`);
+          }
+          if (install?.title !== 'مسیرت از اینجا شروع می\u200cشه' || install.hasRemovedText) {
+            welcomeInstallFailures.push(`${label}: welcome copy does not match the requested text (${JSON.stringify(install)})`);
+          }
         }
         if (!result.ctaVisible) failures.push(`${label}: CTA is missing or outside the viewport (${JSON.stringify(result.ctaBox)})`);
         if (result.small.length || result.topbarSmall.length) smallTargets.push({ label, screen: result.small, topbar: result.topbarSmall });
@@ -554,16 +582,17 @@ if (horizontalOverflow.length) failures.push(`${horizontalOverflow.length} case(
 
 // The core layout assertions are summarized in stdout; detailed failures are
 // emitted as JSON so a failing viewport can be reproduced with LAYOUT_* filters.
-console.log(`entry layout: ${cases} screen/viewport cases; goal tap stability failures=${goalStabilityFailures.length}; welcome dialog failures=${welcomeDialogFailures.length}; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
+console.log(`entry layout: ${cases} screen/viewport cases; goal tap stability failures=${goalStabilityFailures.length}; welcome dialog failures=${welcomeDialogFailures.length}; welcome install failures=${welcomeInstallFailures.length}; small targets=${smallTargets.length}; hit-test failures=${unhittableControls.length}; CTA-obscured controls=${ctaOverlaps.length}; horizontal overflow=${horizontalOverflow.length}; page errors=${pageErrors.length}`);
 console.log(`computed CTA positions: ${JSON.stringify(ctaPositions)}`);
 for (const [what, ok, extra] of cspStrictChecks) if (!ok) failures.push(`CSP (no bypass): ${what}${extra ? ` (${extra})` : ''}`);
 console.log(`CSP (no bypass): ${cspStrictChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
 for (const [what, ok, extra] of ruleChecks) if (!ok) failures.push(`done-screen rule: ${what}${extra ? ` (${extra})` : ''}`);
 console.log(`done-screen rule: ${ruleChecks.map(([what, ok, extra]) => `${ok ? '✓' : '✗'} ${what}${extra ? ` [${extra}]` : ''}`).join(' · ')}`);
-if (failures.length || goalStabilityFailures.length || welcomeDialogFailures.length || pageErrors.length) {
+if (failures.length || goalStabilityFailures.length || welcomeDialogFailures.length || welcomeInstallFailures.length || pageErrors.length) {
   for (const failure of failures) console.error(`FAIL ${failure}`);
   for (const failure of goalStabilityFailures) console.error(`FAIL ${failure}`);
   for (const failure of welcomeDialogFailures) console.error(`FAIL ${failure}`);
+  for (const failure of welcomeInstallFailures) console.error(`FAIL ${failure}`);
   for (const detail of [...smallTargets, ...unhittableControls, ...ctaOverlaps]) console.error(JSON.stringify(detail));
   for (const error of pageErrors) console.error(`BROWSER ${error}`);
   process.exitCode = 1;
