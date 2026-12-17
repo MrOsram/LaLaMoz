@@ -44,7 +44,9 @@ function makeNode(tag) {
     },
     setAttribute(name, value) { this.attributes.set(name, String(value)); },
     getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; },
-    addEventListener() {},
+    listeners: {},
+    addEventListener(type, handler) { this.listeners[type] = handler; },
+    click() { this.listeners.click?.({ preventDefault() {} }); },
   };
   let text = '';
   Object.defineProperty(node, 'textContent', {
@@ -150,8 +152,18 @@ const deliveries = drainMutationObservers();
 assert.ok(sandbox.AOPFastChat, 'fast-chat controller should initialize');
 assert.ok(deliveries <= 2, `composer insertion should settle quickly, got ${deliveries} observer deliveries`);
 assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar should be inserted above the composer');
-assert.equal(composer.previousSibling.children[0].textContent, 'حالت: خودکار');
-assert.equal(textarea.getAttribute('placeholder'), 'درخواستت رو بنویس…');
+const modeBar = composer.previousSibling;
+const modeButtons = modeBar.children[0].children;
+assert.deepEqual(modeButtons.map((button) => button.textContent), ['خودکار', 'گفت‌وگو', 'ایجنت']);
+assert.equal(modeBar.children[1].textContent, 'تشخیص هوشمند بین گفت‌وگو و انجام کار');
+assert.equal(modeButtons[0].getAttribute('aria-pressed'), 'true');
+assert.equal(textarea.getAttribute('placeholder'), 'سؤال بپرس یا کاری برای انجام‌دادن بسپار…');
+modeButtons[2].click();
+assert.equal(sandbox.AOPFastChat.getMode(), 'tool', 'agent button must activate the existing tool mode');
+assert.equal(modeButtons[2].getAttribute('aria-pressed'), 'true');
+assert.equal(modeButtons[0].getAttribute('aria-pressed'), 'false');
+assert.equal(modeBar.children[1].textContent, 'اقدام با ابزارهای داخلی و تأییدهای امن');
+assert.equal(textarea.getAttribute('placeholder'), 'کاری که می‌خوای انجام بدم رو بنویس…');
 assert.match(index, /ai-fast-chat\.js\?v=(\d+)/, 'ai-fast-chat must be cache-busted');
 // نسخه نباید به عدد ثابت قفل شود؛ اصل مهم «بالاتر از نسخهٔ باگ‌دار ۱» است
 {

@@ -233,7 +233,7 @@ function P1({go}){let t=Lt(),[a,r]=(0,bf.useState)("items"),[dq,dsq]=(0,bf.useSt
 const AopP={back:["M19 12H5","m12 19-7-7 7-7"],info:["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z","M12 16v-4","M12 8h.01"],send:["m22 2-7 20-4-9-9-4 20-7"],trash:["M3 6h18","M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6","M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"],close:["M18 6 6 18","m6 6 12 12"]};
 
 function $1({go:t}){
-  const a=Lt(),[r,e]=xe.useState(""),[i,n]=xe.useState(!1),[o,l]=xe.useState(null),[c,s]=xe.useState(null),[dw,sdw]=xe.useState(!1);
+  const a=Lt(),[r,e]=xe.useState(""),[i,n]=xe.useState(!1),[o,l]=xe.useState(null),[c,s]=xe.useState(null),[dw,sdw]=xe.useState(!1),[runEvents,setRunEvents]=xe.useState([]);
   const sc=xe.useRef(null),ta=xe.useRef(null),stick=xe.useRef(!0),k=a.chat[a.chat.length-1],init=xe.useRef(k?k.id:null);
   const rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pend=a.pending.filter(L=>L.status==="pending");
@@ -271,10 +271,10 @@ function $1({go:t}){
 
   async function g(L){
     const M=L.trim();if(!M||i)return;
-    n(!0);l(null);e("");stick.current=!0;
+    n(!0);l(null);e("");stick.current=!0;setRunEvents([]);
     try{
     _.update(f=>{f.chat.push({id:Ct("m"),role:"user",content:M,at:Date.now()});f.chat=f.chat.slice(-60)});
-    const h=_.get().chat.slice(0,-1).slice(-12).map(f=>({role:f.role,content:f.content})),u=await Ga(M,h);
+    const h=_.get().chat.slice(0,-1).slice(-12).map(f=>({role:f.role,content:f.content})),u=await Ga(M,h,event=>setRunEvents(current=>[...current,event]));
     if(u.error){l(u.error);z(u.error,"err");return}
     _.update(f=>{f.chat.push({id:Ct("m"),role:"assistant",content:u.reply,at:Date.now(),tools:u.events.map(x=>({name:x.name,label:x.label,ok:x.type==="run"?x.ok:!0,detail:x.type==="run"?x.detail:void 0}))});f.chat=f.chat.slice(-60)});window.dispatchEvent(new CustomEvent("aop:ai-reply",{detail:{text:u.reply,lang:requestedReplyVoiceLanguage(M)}}))
     }catch(err){const msg=S1(err)?.message||"به هسته وصل نشدم؛ دوباره امتحان کن.";l(msg);z(msg,"err")}finally{n(!1)}
@@ -283,11 +283,13 @@ function $1({go:t}){
   const row=(lab,val)=>AopH("div",null,AopH("dt",{className:"text-[12px] text-mute"},lab),AopH("dd",{className:"text-ink"},val));
   const chips=(arr,tone)=>arr.length?arr.map((L,M)=>AopH(Z,{key:M,tone},L)):AopH("span",{className:"text-ink"},"—");
 
+  const agentStep=(event,index)=>AopH("li",{key:index,className:"aop-agent-step "+(event.type==="pending"?"is-pending":event.ok===!1?"is-error":"is-done")},AopH("span",{className:"aop-agent-step-mark","aria-hidden":"true"},event.type==="pending"?"…":event.ok===!1?"!":"✓"),AopH("span",{className:"aop-agent-step-label"},event.label||"اقدام ابزار"),event.detail&&AopH("span",{className:"aop-agent-step-detail"},event.detail));
+  const agentProgress=runEvents.length>0&&AopH("ol",{className:"aop-agent-steps","aria-label":"گزارش زندهٔ اجرای ایجنت"},runEvents.slice(-4).map(agentStep));
   const msgs=a.chat.length===0
     ?AopH("div",{className:"aop-empty"},
         AopH("div",{className:"aop-empty-ic"},AopH(xa,{size:22})),
-        AopH("h2",{className:"aop-empty-t"},"مرکز کنترل"),
-        AopH("p",{className:"aop-empty-h"},"مثلاً: «برای امروز سه ماموریت بساز» یا «گزارش روزانه‌ام رو ذخیره کن». ابزارها اجرا می‌شن."),
+        AopH("h2",{className:"aop-empty-t"},"از کجا شروع کنیم؟"),
+        AopH("p",{className:"aop-empty-h"},"سؤال بپرس، برای برنامه‌ریزی کمک بگیر یا حالت «ایجنت» رو انتخاب کن تا با ابزارهای مجاز LaLaMoz کارت رو انجام بدم."),
         AopH("div",{className:"aop-sugs"},Qi.slice(0,4).map(L=>AopH("button",{key:L,type:"button",className:"aop-sug",onClick:()=>g(L)},L))))
     :AopH("div",{className:"aop-msgs"},
         a.chat.map(L=>{const user=L.role==="user",typing=c&&c.id===L.id&&c.n<L.content.length;
@@ -297,7 +299,13 @@ function $1({go:t}){
               AopH("div",{className:"aop-text"},user?L.content:AopMd(typing?L.content.slice(0,c.n):L.content,{live:!!typing}),typing&&AopH("span",{className:"anim-blink text-cyan"},"▊")),
               !user&&AopH("div",{className:"aop-bubble-foot"},L.tools&&L.tools.length>0&&AopH("div",{className:"aop-tools"},L.tools.map((M,h)=>AopH(Z,{key:h,tone:M.ok?"cyan":"danger",title:M.detail},M.ok?AopH(cr,{size:10}):AopH(dr,{size:10})," ",M.label))),AopH("button",{type:"button",className:"aop-copy",onClick:()=>{try{const txt=String(L.content||"").trim();navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(()=>z("پاسخ کپی شد.","ok"),()=>z("کپی نشد؛ متن رو دستی انتخاب کن.","err")):z("مرورگر از کپی پشتیبانی نمی‌کند.","err")}catch(_){z("کپی ناموفق بود.","err")}},"aria-label":"کپی متن پاسخ"},AopH("svg",{width:12,height:12,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},AopH("rect",{x:9,y:9,width:11,height:11,rx:1.5}),AopH("path",{d:"M6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"})),"کپی پاسخ")),
               ))}),
-        i&&AopH("div",{className:"aop-msg aop-msg-ai"},AopH("div",{className:"aop-bubble"},AopH("div",{className:"tech aop-who"},"LaLaMoz CORE"),AopH("span",{className:"aop-text text-cyan anim-blink"},"در حال انجام…"))));
+        i&&AopH("div",{className:"aop-msg aop-msg-ai"},
+          AopH("div",{className:"aop-bubble aop-thinking-bubble",role:"status","aria-live":"polite"},
+            AopH("div",{className:"aop-who aop-thinking-who"},"LaLaMoz CORE"),
+            AopH("div",{className:"aop-thinking-row"},
+              AopH("span",{className:"aop-thinking-dots","aria-hidden":"true"},AopH("i",null),AopH("i",null),AopH("i",null)),
+              AopH("span",{className:"aop-thinking-copy"},runEvents.length?"در حال اجرای مرحله‌های درخواستت…":"دارم درخواستت رو بررسی می‌کنم…")),
+            agentProgress)));
 
   const drawer=dw&&AopH("div",null,
     AopH("div",{className:"aop-drawer-back",onClick:()=>sdw(!1)}),
@@ -334,8 +342,8 @@ function $1({go:t}){
     AopH("header",{className:"aop-chat-top"},
       AopH("button",{type:"button",className:"aop-ibtn",onClick:()=>t("home"),"aria-label":"بازگشت به خانه",title:"بازگشت"},AopIco(AopP.back)),
       AopH("div",{className:"aop-chat-title"},
-        AopH("h1",null,"هستهٔ هوش مصنوعی LaLaMoz"),
-        AopH("div",{className:"aop-chat-sub"},AopH("span",{className:"aop-status"+(ma()?" on":"")}),ma()?AopH("span",null,"متصل"):AopH("span",null,"کلید API ثبت نشده"))),
+        AopH("h1",null,"دستیار هوشمند LaLaMoz"),
+        AopH("div",{className:"aop-chat-sub"},AopH("span",{className:"aop-status"+(ma()?" on":"")}),ma()?AopH("span",null,"متصل · گفت‌وگو و اجرای امن ابزار"):AopH("span",null,"کلید API ثبت نشده"))),
       AopH("button",{type:"button",className:"aop-ibtn",disabled:!a.chat.length,onClick:()=>{_.update(L=>{L.chat=[]});z("گفتگو پاک شد.","info")},"aria-label":"پاک‌سازی گفتگو",title:"پاک‌سازی گفتگو"},AopIco(AopP.trash)),
       AopH("button",{type:"button",className:"aop-ibtn",onClick:()=>sdw(!0),"aria-label":"اطلاعات هسته",title:"اتصال، حافظه و تاییدها"},AopIco(AopP.info),pend.length>0&&AopH("span",{className:"aop-badge"},pend.length))),
     AopH("div",{className:"aop-chat-scroll",ref:sc,onScroll:()=>{const el=sc.current;if(el)stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<90}},AopH("div",{className:"aop-chat-col"},msgs)),
