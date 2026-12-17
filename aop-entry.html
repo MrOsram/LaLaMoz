@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-M1C+ntrAVSHV6UTQ639viJCOw6KBAIRpQ7dtKfwiDzk=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Auoxj97PkeYOaT2baSYpPg5/xQThHqkQ064nKACYOSE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-XDVqJQfYunEgvtBRkmDXkwbLGiy5dtUv8eu8hbpGWko=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-v07pE984DOF8eMALxgS/8wYL3KK+c9QLK9z+Z7YvvR4=' 'sha256-cPjegu4cChcFj1qsyq4bypUymvnXSdpP6ZMWaymALKY=' 'sha256-pG9xZiwrK/t8V6XVxnp1ci1LAO7vuC0q2ZJxny8QlUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -933,21 +933,46 @@
 <script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=15" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=16" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=7" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
+<div id="entryStage" class="entry-stage" aria-hidden="true">
+  <div class="entry-stage-art"></div>
+  <div class="entry-stage-veil"></div>
+  <div class="entry-stage-glow"></div>
+</div>
 <div id="app">
   <header id="masthead">
-    <svg class="rails" viewBox="0 0 852 250" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fc6d8" stop-opacity=".16"/><stop offset=".6" stop-color="#9fc6d8" stop-opacity=".05"/><stop offset="1" stop-color="#9fc6d8" stop-opacity="0"/></linearGradient></defs>
-      <polygon points="0,66 292,66 322,92 852,92 852,203 322,203 282,243 0,243" fill="url(#mhg)"/>
-      <path class="l" d="M0 66H292L322 92H852"/>
-      <path class="l" d="M0 243H282L322 203H852"/>
-      <path class="f" d="M330 97L440 201M0 190L70 243M100 0L160 62M0 8L52 66M690 0L760 70"/>
+    <svg class="rails" viewBox="0 0 852 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e4bd82" stop-opacity="0"/>
+          <stop offset=".22" stop-color="#e4bd82" stop-opacity=".28"/>
+          <stop offset=".5" stop-color="#f3d8a8" stop-opacity=".55"/>
+          <stop offset=".78" stop-color="#e4bd82" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#e4bd82" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mhgf" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e4bd82" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#e4bd82" stop-opacity=".2"/>
+          <stop offset="1" stop-color="#e4bd82" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="l" d="M24 62H392 M460 62H828" stroke="url(#mhg)" stroke-width="1.2" fill="none"/>
+      <path class="f" d="M96 72H380 M472 72H756" stroke="url(#mhgf)" stroke-width="1" fill="none"/>
+      <g class="pe-frieze-star" transform="translate(426 62)" fill="none" stroke="#e4bd82" stroke-opacity=".58" stroke-width="1.15">
+        <polygon points="0,-13 4,-4 13,0 4,4 0,13 -4,4 -13,0 -4,-4"/>
+        <polygon points="0,-13 4,-4 13,0 4,4 0,13 -4,4 -13,0 -4,-4" transform="rotate(45)" stroke-opacity=".35"/>
+        <circle cx="0" cy="0" r="2.2" fill="#f3d8a8" fill-opacity=".7" stroke="none"/>
+      </g>
+      <g fill="#e4bd82" fill-opacity=".36">
+        <polygon points="376,62 380,59 384,62 380,65"/>
+        <polygon points="468,62 472,59 476,62 472,65"/>
+      </g>
     </svg>
   </header>
   <div class="sr-only" id="stepLive" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1219,7 +1244,22 @@ screensEl.innerHTML = `
     <p class="q-sub">سن، نیاز بدنت به انرژی رو تغییر می‌ده.</p>
   </div>
   <div class="wheel-wrap">
-    <div class="wheel-band"></div>
+    <svg class="pe-astrolabe" viewBox="0 0 240 240" aria-hidden="true">
+      <g class="astro-ring-outer" fill="none" stroke="currentColor">
+        <circle cx="120" cy="120" r="108" stroke-width="1" stroke-opacity=".34"/>
+        <circle cx="120" cy="120" r="102" stroke-width="1" stroke-dasharray="2 11.35" stroke-opacity=".42"/>
+        <path d="M120 8v10M120 222v10M8 120h10M222 120h10" stroke-width="1.3" stroke-opacity=".55"/>
+        <polygon points="120,6 123,12 117,12" fill="currentColor" fill-opacity=".55" stroke="none"/>
+      </g>
+      <g class="astro-ring-inner" fill="none" stroke="currentColor">
+        <circle cx="120" cy="120" r="82" stroke-width="1" stroke-opacity=".28"/>
+        <circle cx="120" cy="120" r="76" stroke-width=".9" stroke-dasharray="6 9.9" stroke-opacity=".34"/>
+        <circle cx="120" cy="38" r="2.2" fill="currentColor" fill-opacity=".55" stroke="none"/>
+        <circle cx="191" cy="161" r="1.8" fill="currentColor" fill-opacity=".4" stroke="none"/>
+        <circle cx="49" cy="161" r="1.8" fill="currentColor" fill-opacity=".4" stroke="none"/>
+      </g>
+    </svg>
+    <div class="wheel-band" aria-hidden="true"></div>
     <div class="wheel" id="ageWheel" aria-label="انتخاب سن" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="13" aria-valuemax="90" aria-valuenow="20"></div>
     <div class="wheel-fog t"></div><div class="wheel-fog b"></div>
   </div>
@@ -1256,7 +1296,7 @@ screensEl.innerHTML = `
   <div class="w-hero">
     <div class="body-scene" aria-hidden="true"></div>
     <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
-    <div class="scale-device" aria-hidden="true"><span class="scale-led"></span><span class="scale-lbl">- · SCALE</span></div>
+    <div class="scale-device" aria-hidden="true"><svg class="scale-emblem" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M8 19h8M5 8h14"/><path d="M5 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L5 8Z"/><path d="M19 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L19 8Z"/></svg><span class="scale-lbl"><bdi dir="ltr">LALAMOZ</bdi> · ترازو</span></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="wMinus" aria-label="کم کردن">−</button>
@@ -1276,10 +1316,14 @@ screensEl.innerHTML = `
 </section>
 
 <!-- ۵. تحرک -->
-<section class="screen" data-screen="activity">
+<section class="screen" data-screen="activity" data-level="0">
   <div class="q-head">
     <h1 class="q-title">چقدر فعالی<span class="accent">؟</span></h1>
     <p class="q-sub">تحرک روزانه روی کالری موردنیازت اثر داره.</p>
+    <div class="pe-flame-bar" aria-hidden="true">
+      <svg class="pe-flame-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="fl-outer" d="M12 3c.5 3.6 5 5.4 5 10a5 5 0 0 1-10 0c0-2.6 1.5-4.8 3-6.5.2 1.4 1 2.3 2 2.7-.2-2-.3-4.2 0-6.2Z"/><path class="fl-core" d="M12 11.5c1.2 1.1 1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2.6-2.3 1.8-3.4Z"/></svg>
+      <span class="pe-flame-pips"><i></i><i></i><i></i><i></i></span>
+    </div>
   </div>
   <div class="opt-grid opt-grid-2" id="activityGrid"></div>
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1288,10 +1332,15 @@ screensEl.innerHTML = `
 <!-- گذار پس از آزمون‌های اجباری به شخصی‌سازی تکمیلی یا ساخت حساب -->
 <section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
   <div class="choice-panel frame">
-    <span class="choice-mark" aria-hidden="true">${I.spark}</span>
+    <span class="choice-mark" aria-hidden="true"><svg class="pe-lotus" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><g transform="translate(32 32)"><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(30)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(60)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(90)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(120)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(150)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(180)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(210)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(240)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(270)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(300)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(330)"/><circle r="4.5" fill="currentColor" fill-opacity=".28"/><circle r="1.8" fill="currentColor" stroke="none"/></g></svg></span>
     <p class="choice-eyebrow">آزمون‌های آنبوردینگ کامل شد</p>
     <h1 class="q-title" id="optionalGateTitle">آفرین، آزمون‌ها رو تموم کردی</h1>
     <p class="q-sub">نتیجهٔ بازی‌ها برای شناخت بهتر سبک و علایقت ثبت شد. حالا می‌تونی چند سؤال تکمیلی جواب بدی یا حسابت رو بسازی.</p>
+    <div class="pe-seals" aria-hidden="true">
+      <span class="pe-seal" style="--seal-i:0" title="محاسبه"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-opacity=".85"/></svg><span>محاسبه</span></span>
+      <span class="pe-seal" style="--seal-i:1" title="حافظه"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><polygon points="12,3 16,8 21,12 16,16 12,21 8,16 3,12 8,8"/><circle cx="12" cy="12" r="2.2"/></svg><span>حافظه</span></span>
+      <span class="pe-seal" style="--seal-i:2" title="واکنش"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13H12l-1 8L18.5 11H12l1-8Z"/></svg><span>واکنش</span></span>
+    </div>
     <div class="choice-summary" role="group" aria-label="مرحله‌های بعد">
       <div><b>آزمون‌های انجام‌شده</b><span>محاسبه، حافظهٔ دیداری و سرعت واکنش</span></div>
       <div><b>شخصی‌سازی تکمیلی</b><span>چند سؤال بیشتر برای پیشنهادهای دقیق‌تر</span></div>
@@ -1385,12 +1434,12 @@ screensEl.innerHTML = `
   </div>
   <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های شما</span><b id="focusSelectedCount">۰ انتخاب</b></div>
   <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
-    <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true">🧠</span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true">💪</span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true">💼</span><span><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true">🤝</span><span><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true">📅</span><span><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true">🌙</span><span><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10.5 20h3M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/><path d="M12 7v3M10.5 8.5h3"/></svg></span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.4-8.8C2.6 8 4.8 5 8 5c1.8 0 3.2.9 4 2.2C12.8 5.9 14.2 5 16 5c3.2 0 5.4 3 4.4 6.2C19 15.6 12 20 12 20Z"/><path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.4"/></svg></span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg></span><span><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="12" r="4.8"/><circle cx="14.8" cy="12" r="4.8"/></svg></span><span><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16M9 14.5l2 2 4-4"/></svg></span><span><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span></button>
+    <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/><path d="M16.5 5v3M15 6.5h3"/></svg></span><span><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span></button>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextFocus" type="button">ادامهٔ تنظیمات</button></div>
 </section>
@@ -1443,7 +1492,7 @@ screensEl.innerHTML = `
     <div class="chips" id="learnChips"></div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">وقت روزانه</p>
+    <p class="sec-lbl"><span>وقت روزانه</span><svg class="pe-mind-ring" id="mindRing" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle class="mr-track" cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".22"/><circle class="mr-fill" id="mindRingFill" cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 14 14)"/></svg></p>
     <div class="opt-grid opt-grid-2" id="learnTimeGrid"></div>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextMind">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1457,7 +1506,8 @@ screensEl.innerHTML = `
   </div>
   <div class="opt-section">
     <p class="sec-lbl">خواب شبانه</p>
-    <div class="meter-row">
+    <div class="meter-row pe-sleep-row">
+      <svg class="pe-moon-svg" id="restMoon" viewBox="0 0 28 28" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 16.2A7.8 7.8 0 0 1 11.8 7.5a8 8 0 1 0 8.7 8.7Z"/></svg>
       <button class="meter-btn" id="sMinus" aria-label="کم کردن ساعت خواب">−</button>
       <div class="meter-val"><b id="sNum"></b><span>ساعت</span></div>
       <button class="meter-btn" id="sPlus" aria-label="زیاد کردن ساعت خواب">+</button>
@@ -1465,7 +1515,8 @@ screensEl.innerHTML = `
   </div>
   <div class="opt-section">
     <p class="sec-lbl">آب در روز</p>
-    <div class="meter-row">
+    <div class="meter-row pe-water-row">
+      <span class="pe-water-fill" id="restWaterFill" aria-hidden="true"></span>
       <button class="meter-btn" id="wtMinus" aria-label="کم کردن لیوان آب">−</button>
       <div class="meter-val"><b id="wtNum"></b><span>لیوان</span></div>
       <button class="meter-btn" id="wtPlus" aria-label="زیاد کردن لیوان آب">+</button>
@@ -1484,6 +1535,7 @@ screensEl.innerHTML = `
     <h1 class="q-title">چه عادت‌هایی<span class="accent">؟</span></h1>
     <p class="q-sub">عادت‌های روزانه، ماموریت‌هات رو می‌سازن.</p>
   </div>
+  <div class="pe-mandala-wrap" aria-hidden="true"><svg class="pe-mandala" id="habitMandala" viewBox="0 0 120 120"></svg></div>
   <div class="opt-section">
     <p class="sec-lbl">عادت‌های دلخواهت</p>
     <p class="sec-hint">چند انتخاب</p>
@@ -1548,6 +1600,16 @@ screensEl.innerHTML = `
     <h1 class="q-title">وزن هدفت چقدره<span class="accent">؟</span></h1>
     <p class="q-sub" id="targetSub"></p>
   </div>
+  <div class="pe-mirror" aria-hidden="true">
+    <div class="pe-mirror-frame">
+      <img id="targetMascot" class="pe-mirror-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="pe-dist-bar">
+      <span class="pe-dist-node pe-dist-now"></span>
+      <span class="pe-dist-track"><i class="pe-dist-fill" id="targetDistFill"></i></span>
+      <span class="pe-dist-node pe-dist-goal"></span>
+    </div>
+  </div>
   <div class="stepper-row" style="margin-top:18px">
     <button class="step-btn" id="tMinus" aria-label="کم کردن">−</button>
     <div class="big-val" id="tVal"><span class="num" role="button"></span></div>
@@ -1574,6 +1636,14 @@ screensEl.innerHTML = `
     <label for="fPhone">شمارهٔ موبایل <span>(الزامی)</span></label>
     <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" maxlength="16" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="phoneHint" required>
     <p class="field-hint" id="phoneHint">فقط برای شناسایی حساب؛ هیچ پیامک یا کدی فرستاده نمی‌شود.</p>
+  </div>
+  <div class="pe-seal-card" id="identitySeal" aria-hidden="true">
+    <svg class="pe-seal-mark" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><polygon points="14,3 17,10.5 25,14 17,17.5 14,25 11,17.5 3,14 11,10.5"/><circle cx="14" cy="14" r="2.2" fill="currentColor" fill-opacity=".65" stroke="none"/></svg>
+    <div class="pe-seal-txt">
+      <span class="pe-seal-lbl">نشان همراه</span>
+      <b class="pe-seal-name"><bdi id="sealName" dir="auto">مسافر تازه</bdi></b>
+    </div>
+    <span class="pe-seal-dot" id="sealDot"></span>
   </div>
   <p class="entry-save-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
   <div class="cta-area">
@@ -1749,6 +1819,8 @@ function go(name, opts = {}) {
     const prev = scr(current); prev.classList.remove("active", "is-settled");
   }
   current = name; window.currentEntryStep = name; S.step = name; save();
+  document.body.dataset.step = name;
+  if (typeof warmNextScene === "function") warmNextScene(name);
   const el = scr(name);
   el.classList.remove("is-settled");
   el.classList.add("active");
@@ -1806,7 +1878,7 @@ btnBack.addEventListener("click", () => { const p = trail.pop(); if (p) go(p, { 
 function mascotSrc() { return S.gender === "female" ? MASCOTS.girl : S.gender === "male" ? MASCOTS.boy : MASCOTS.main; }
 function applyGenderImgs() {
   const bodySrc = S.gender === "female" ? "./assets/images/onboarding-body-female.webp" : "./assets/images/onboarding-body-male.webp";
-  ["heightMascot", "weightMascot"].forEach((id) => { const el = document.getElementById(id); if (el) el.src = bodySrc; });
+  ["heightMascot", "weightMascot", "targetMascot"].forEach((id) => { const el = document.getElementById(id); if (el) el.src = bodySrc; });
 }
 
 let toastT;
@@ -1982,7 +2054,12 @@ function paintWheel() {
   wheelEl.setAttribute("aria-valuenow", String(S.age));
   wheelEl.setAttribute("aria-valuetext", fa(S.age) + " سال");
   const msgs = [[17, "الان وقت خوبیه برای ساخت عادت سالم"], [29, "بهترین زمان برای ساختن عادت‌های خوب"], [45, "با برنامه، سوخت‌وسازت رو فعال نگه می‌داریم"], [200, "تغذیهٔ خوب، انرژی و سلامتی بیشتری می‌ده"]];
-  ageBadge.innerHTML = `<b>${fa(S.age)} سال</b> — ` + msgs.find((m) => S.age <= m[0])[1];
+  ageBadge.innerHTML = `<span class="pe-age-dot" aria-hidden="true"></span><b>${fa(S.age)} سال</b> — ` + msgs.find((m) => S.age <= m[0])[1];
+  const ageScr = wheelEl.closest(".wheel-wrap");
+  if (ageScr) {
+    ageScr.style.setProperty("--astro-a", `${(idx * 4.6).toFixed(1)}deg`);
+    ageScr.style.setProperty("--astro-b", `${(-idx * 7.2).toFixed(1)}deg`);
+  }
 }
 let wheelRaf = 0;
 wheelEl.addEventListener("scroll", () => { cancelAnimationFrame(wheelRaf); wheelRaf = requestAnimationFrame(() => { paintWheel(); save(); }); });
@@ -2192,11 +2269,18 @@ $("#nextWeight").addEventListener("click", () => {
 });
 
 /* --- activity --- */
+function syncActivityLevel() {
+  const sc = scr("activity");
+  if (!sc) return;
+  const idx = ACTIVITIES.findIndex((a) => a.id === S.activity);
+  sc.dataset.level = String(idx >= 0 ? idx + 1 : 0);
+}
 $("#activityGrid").innerHTML = ACTIVITIES.map((o) => optTpl(o)).join("");
 $$("#activityGrid .opt").forEach((c) => {
   const pick = () => {
-    $$("#activityGrid .opt").forEach((x) => x.classList.remove("selected"));
-    c.classList.add("selected"); S.activity = c.dataset.v; S.activityAuto = false; save();
+    $$("#activityGrid .opt").forEach((x) => { x.classList.remove("selected"); x.setAttribute("aria-pressed", "false"); });
+    c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); S.activity = c.dataset.v; S.activityAuto = false; save();
+    syncActivityLevel();
     $("#nextActivity").disabled = false;
   };
   c.addEventListener("click", pick);
@@ -2270,27 +2354,91 @@ const SOC_FOCUS = [
 const lifeLab = (list, id) => (list.find((x) => x.id === id) || {}).t || "";
 
 function lifeCards(host, list, key) { return optCards(host, list, key, optTpl); }
-function lifeChips(host, list, key) {
+function lifeChips(host, list, key, onChange) {
   host.innerHTML = list.map((o) => `<button class="chip" data-v="${o.id}" aria-pressed="false">${I[o.ico]}${o.t}</button>`).join("");
   $$(".chip", host).forEach((ch) => ch.addEventListener("click", () => {
     ch.classList.toggle("selected");
-    ch.setAttribute("aria-pressed", ch.classList.contains("selected") ? "true" : "false");
+    const on = ch.classList.contains("selected");
+    ch.setAttribute("aria-pressed", on ? "true" : "false");
     S[key] = $$(".chip.selected", host).map((x) => x.dataset.v); save();
+    if (onChange) onChange(ch, on);
   }));
 }
-optCards($("#workGrid"), WORKS, "work", optTpl);
-lifeChips($("#moneyChips"), MONEY, "moneyFocus");
+function triggerWorkSheen(el) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("is-sheen");
+  void el.offsetWidth;
+  el.classList.add("is-sheen");
+  const clear = () => el.classList.remove("is-sheen");
+  el.addEventListener("animationend", clear, { once: true });
+  setTimeout(clear, 600);
+}
+optCards($("#workGrid"), WORKS, "work", optTpl, (v) => {
+  if (v) triggerWorkSheen($(`#workGrid .opt[data-v="${v}"]`));
+});
+lifeChips($("#moneyChips"), MONEY, "moneyFocus", (ch, on) => { if (on) triggerWorkSheen(ch); });
 lifeChips($("#learnChips"), LEARN, "learnAreas");
-optCards($("#learnTimeGrid"), LEARN_TIMES, "learnTime", optTpl);
-optCards($("#chronoGrid"), CHRONO, "chrono", optTpl);
-lifeChips($("#habitChips"), HABITS, "habits");
+function syncMindRing() {
+  const ring = $("#mindRingFill");
+  const idx = LEARN_TIMES.findIndex((x) => x.id === S.learnTime);
+  const ratio = idx >= 0 && LEARN_TIMES.length ? (idx + 1) / LEARN_TIMES.length : 0;
+  if (ring) ring.style.strokeDashoffset = (1 - ratio).toFixed(3);
+}
+optCards($("#learnTimeGrid"), LEARN_TIMES, "learnTime", optTpl, syncMindRing);
+$$("#learnTimeGrid .opt").forEach((card, i) => {
+  const r = LEARN_TIMES.length ? (i + 1) / LEARN_TIMES.length : 0;
+  card.style.setProperty("--lt-ratio", r.toFixed(3));
+});
+function syncChronoLight() {
+  const val = CHRONO.some((c) => c.id === S.chrono) ? S.chrono : "";
+  document.body.dataset.chrono = val;
+}
+optCards($("#chronoGrid"), CHRONO, "chrono", optTpl, syncChronoLight);
+const mandalaEl = $("#habitMandala");
+if (mandalaEl) {
+  const n = HABITS.length || 6;
+  const petals = HABITS.map((h, i) => {
+    const deg = ((360 / n) * i).toFixed(1);
+    return `<path class="pe-petal" data-habit="${h.id}" d="M0-48 C11-34 11-14 0 0 C-11-14 -11-34 0-48Z" transform="rotate(${deg})"/>`;
+  }).join("");
+  mandalaEl.innerHTML = `<g transform="translate(60 60)"><circle r="52" class="pe-mandala-ring"/>${petals}<circle r="7" class="pe-mandala-core"/></g>`;
+}
+function syncHabitMandala() {
+  if (!mandalaEl) return;
+  const picked = new Set(Array.isArray(S.habits) ? S.habits : []);
+  $$(".pe-petal", mandalaEl).forEach((p) => p.classList.toggle("is-lit", picked.has(p.dataset.habit)));
+  mandalaEl.classList.toggle("has-lit", picked.size > 0);
+}
+lifeChips($("#habitChips"), HABITS, "habits", syncHabitMandala);
+const SOC_MARKS = {
+  intro: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>',
+  balanced: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="9.2" cy="12" r="5"/><circle cx="14.8" cy="12" r="5"/></svg>',
+  extro: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8"/><circle cx="7.8" cy="15.2" r="3.8"/><circle cx="16.2" cy="15.2" r="3.8"/></svg>',
+};
 optCards($("#socialStyleGrid"), SOC_STYLES, "socialStyle", optTpl);
+$$("#socialStyleGrid .opt").forEach((card) => {
+  const ico = card.querySelector(".opt-ico");
+  if (ico && SOC_MARKS[card.dataset.v]) ico.innerHTML = SOC_MARKS[card.dataset.v];
+});
 lifeChips($("#socialChips"), SOC_FOCUS, "socialFocus");
 
 const lifeClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function paintRest() {
-  $("#sNum").textContent = fa(String(+S.sleep).replace(/\.0$/, ""));
-  $("#wtNum").textContent = fa(S.water);
+  const sl = +S.sleep || 7.5;
+  const wt = +S.water || 8;
+  $("#sNum").textContent = fa(String(sl).replace(/\.0$/, ""));
+  $("#wtNum").textContent = fa(wt);
+  const wf = $("#restWaterFill");
+  if (wf) {
+    const pct = 0.1 + Math.max(0, Math.min(1, (wt - 4) / (14 - 4))) * 0.78;
+    wf.style.setProperty("--water-pct", pct.toFixed(3));
+  }
+  const moon = $("#restMoon");
+  if (moon) {
+    const op = 0.35 + Math.max(0, Math.min(1, (sl - 4) / (10 - 4))) * 0.58;
+    moon.style.setProperty("--moon-op", op.toFixed(2));
+  }
+  syncChronoLight();
 }
 $("#sMinus").addEventListener("click", () => { S.sleep = lifeClamp(Math.round(((+S.sleep || 7.5) - 0.5) * 2) / 2, 4, 10); S.restSet = true; save(); paintRest(); });
 $("#sPlus").addEventListener("click", () => { S.sleep = lifeClamp(Math.round(((+S.sleep || 7.5) + 0.5) * 2) / 2, 4, 10); S.restSet = true; save(); paintRest(); });
@@ -2308,6 +2456,8 @@ function paintLife() {
   mark($("#chronoGrid"), [S.chrono]); mark($("#habitChips"), S.habits || []);
   mark($("#socialStyleGrid"), [S.socialStyle]); mark($("#socialChips"), S.socialFocus || []);
   paintRest();
+  syncMindRing();
+  syncHabitMandala();
 }
 const LIFE_NEXT = { work: "mind", mind: "rest", rest: "habits", habits: "social", social: "name" };
 $("#nextWork").addEventListener("click", () => go("mind"));
@@ -2341,10 +2491,12 @@ function paintPath() {
     <defs><linearGradient id="pathFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${PATH_GRID}
     <path class="path-area" d="${p.d} L312 92 L8 92 Z" fill="url(#pathFill)"/>
-    <path class="path-line" d="${p.d}"/>
+    <path class="path-line is-drawing" d="${p.d}" pathLength="1"/>
     <circle cx="8" cy="${p.startY}" r="4.5" fill="var(--blue)"/>
-    <circle cx="312" cy="${p.endY}" r="5" fill="var(--accent)"/>
-    <circle cx="312" cy="${p.endY}" r="9" fill="var(--accent)" opacity=".18"/>`;
+    <g transform="translate(312 ${p.endY})" class="path-star">
+      <circle r="7.5" fill="var(--accent)" opacity=".18"/>
+      <polygon points="0,-7.5 1.3,-2.2 4.4,0 1.3,2.2 0,7.5 -1.3,2.2 -4.4,0 -1.3,-2.2" fill="var(--accent)"/>
+    </g>`;
 }
 $("#goalList").innerHTML = GOALS.map((g) => `
   <div class="choice-card goal-card" data-goal="${g.id}" role="button" tabindex="0">
@@ -3216,7 +3368,7 @@ function buildPace() {
   $("#paceSub").textContent = S.goal === "lose" ? "سرعت کاهش وزن رو انتخاب کن؛ قابل تغییره" : "سرعت افزایش وزن رو انتخاب کن؛ قابل تغییره";
   $("#paceList").innerHTML = PACES.map((p) => `
     <div class="choice-card pace-card" data-pace="${p.id}" role="button" tabindex="0" >
-      ${p.reco ? '<span class="reco-row"><span class="reco">پیشنهاد متخصص</span></span>' : ""}
+      ${p.reco ? '<span class="reco-row"><span class="reco">گزینهٔ پیشنهادی</span></span>' : ""}
       <span class="check">${I.check}</span>
       <span class="g-txt"><span class="c-title">${p.t}</span><br><span class="c-sub">${p.s}</span></span>
       <span class="pace-kg" style="direction:rtl">${fa(p.kg)} کیلوگرم در هفته</span>
@@ -3255,12 +3407,23 @@ function paintTarget(v) {
   const realRate = plan.realRate || 0;
   const weeks = realRate > 0.02 ? Math.max(1, Math.ceil(Math.abs(S.weight - S.targetWeight) / realRate)) : null;
   const months = weeks ? weeks / 4.345 : null;
+  const isMinor = (S.age || 20) < 18;
+  const distFill = $("#targetDistFill");
+  if (distFill) {
+    const b = targetBounds();
+    const span = Math.max(0.1, b.max - b.min);
+    const norm = S.goal === "lose" ? (b.max - S.targetWeight) / span : (S.targetWeight - b.min) / span;
+    distFill.style.setProperty("--dist-p", Math.max(0.06, Math.min(1, norm)).toFixed(3));
+  }
   $("#targetInfo").innerHTML = `
     <span class="t-chip">تغییر وزن: <b>${faW(Math.abs(S.weight - S.targetWeight), true)} کیلوگرم</b></span>
     <span class="t-chip">مدت تقریبی: <b>${weeks ? `${fa(weeks)} هفته` : "نامشخص"}</b></span>
-    <span class="t-chip">BMI هدف: <b>${fa(bmi.toFixed(1))}</b></span>`;
+    ${isMinor
+      ? '<span class="t-chip">بازهٔ سنی: <b>ملایم و تدریجی</b></span>'
+      : `<span class="t-chip">BMI هدف: <b>${fa(bmi.toFixed(1))}</b></span>`}`;
   const warn = $("#targetWarn");
-  if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۱۸٫۵) کمتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
+  if (isMinor) { warn.textContent = "در سنین رشد، محدودهٔ BMI بزرگسالان معیار نیست؛ هدف رو ملایم انتخاب کن."; warn.classList.add("show"); }
+  else if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۱۸٫۵) کمتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
   else if (S.goal === "gain" && bmi > 30) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۳۰) بیشتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
   else warn.classList.remove("show");
 }
@@ -3406,11 +3569,47 @@ function accountErrorText(err) {
   const nameErr = data.display_name && data.display_name[0];
   return nameErr || (typeof data.detail === "string" && data.detail) || "ساخت حساب انجام نشد؛ اتصال رو بررسی کن و دوباره بزن.";
 }
+const SCENE_NEXT_MAP = {
+  gender: "./assets/images/onboarding-scene-age.webp?v=1",
+  height: "./assets/images/onboarding-scene-activity.webp?v=1",
+  weight: "./assets/images/onboarding-scene-activity.webp?v=1",
+  activity: "./assets/images/onboarding-scene-road.webp?v=1",
+  "game-focus": "./assets/images/onboarding-scene-gate.webp?v=1",
+  "optional-gate": "./assets/images/onboarding-scene-diet.webp?v=1",
+  target: "./assets/images/onboarding-scene-diet.webp?v=1",
+  diet: "./assets/images/onboarding-scene-work.webp?v=1",
+  work: "./assets/images/onboarding-scene-mind.webp?v=1",
+  mind: "./assets/images/onboarding-scene-rest.webp?v=1",
+  rest: "./assets/images/onboarding-scene-habits.webp?v=1",
+  habits: "./assets/images/onboarding-scene-social.webp?v=1",
+  social: "./assets/images/onboarding-scene-gate.webp?v=1",
+};
+const warmedScenes = new Set();
+function warmNextScene(step) {
+  const url = SCENE_NEXT_MAP[step];
+  if (!url || warmedScenes.has(url)) return;
+  warmedScenes.add(url);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+}
+function paintIdentitySeal() {
+  const nm = $("#sealName");
+  const card = $("#identitySeal");
+  if (!nm || !card) return;
+  const val = String(fNameIn?.value || S.firstName || "").trim();
+  nm.textContent = val || "مسافر تازه";
+  const ready = !!(val && normalizePhone(fPhoneIn?.value || S.phone));
+  card.classList.toggle("is-named", !!val);
+  card.classList.toggle("is-ready", ready);
+}
+enterHooks.name = paintIdentitySeal;
 if (fNameIn) {
   fNameIn.addEventListener("input", () => {
     S.firstName = String(fNameIn.value || "").slice(0, 40);
     save();
     identityStatus("");
+    paintIdentitySeal();
   });
 }
 if (fPhoneIn) {
@@ -3418,6 +3617,7 @@ if (fPhoneIn) {
     S.phone = String(fPhoneIn.value || "").slice(0, 24);
     save();
     identityStatus("");
+    paintIdentitySeal();
   });
 }
 $("#btnFinishOnboarding").addEventListener("click", () => { finishOnboarding(); });
@@ -3678,14 +3878,16 @@ async function finishOnboarding() {
 function restoreUI() {
   paintLife();
   if (S.gender) { const c = $(`.gender-card[data-gender="${S.gender}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#nextGender").disabled = false; } applyGenderImgs(); }
-  if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); $("#nextActivity").disabled = false; } }
-  if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
+  if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#nextActivity").disabled = false; } }
+  syncActivityLevel();
+  if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); } }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
   if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; } }
   (Array.isArray(S.focusAreas) ? S.focusAreas : []).forEach((id) => { const c = $(`#gameFocusGrid .focus-chip[data-focus="${id}"]`); if (c) c.classList.add("selected"); });
   paintPath();
   if (S.firstName) fNameIn.value = S.firstName;
   if (fPhoneIn && S.phone) fPhoneIn.value = S.phone;
+  paintIdentitySeal();
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }

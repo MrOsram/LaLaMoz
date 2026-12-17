@@ -4090,6 +4090,12 @@
       ]
     },
     {
+      "text": "حافظه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "حافظهٔ اختصاصی تو",
       "sources": [
         "assets/js/app.js"
@@ -4888,6 +4894,12 @@
       "text": "در دسترس نیست",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "در سنین رشد، محدودهٔ BMI بزرگسالان معیار نیست؛ هدف رو ملایم انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -8138,6 +8150,12 @@
       ]
     },
     {
+      "text": "محاسبه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "محدودهٔ ناشناخته.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -8309,6 +8327,12 @@
       "text": "مرورگرت پنجرهٔ نصب خودکار برای این صفحه نمی‌دهد؛ نصب دستی هم کار سختی نیست.",
       "sources": [
         "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "مسافر تازه",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -9654,6 +9678,12 @@
       "text": "واحد",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "واکنش",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
