@@ -19,7 +19,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 .aop-qa.is-open { display: flex; animation: qa-in .18s var(--ease, cubic-bezier(.2,.7,.3,1)) both; }
 @keyframes qa-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* ── قاب: تمام‌صفحه، کشسان، بدون اسکرول ── */
+/* ── قاب کشسان با اسکرول داخلی برای نمایشگرهای کوتاه ── */
 .aop-qa-sheet {
   position: relative; width: 100%; max-width: 460px;
   height: 100%; min-height: 0;
@@ -34,7 +34,9 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   border: 1px solid var(--line, var(--t-line2));
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   box-shadow: 0 30px 80px color-mix(in srgb, var(--t-shadow-c, #000) 55%, transparent);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 /* خط نوری بالای قاب — همان زبان .frame پلتفرم */
 .aop-qa-sheet::before {
@@ -106,7 +108,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 }
 .aop-qa-fs {
   display: flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 40px; width: 100%; padding: 0 12px; cursor: not-allowed;
+  min-height: 44px; width: 100%; padding: 0 12px; cursor: not-allowed;
   font: inherit; font-size: .8rem; font-weight: 700;
   color: var(--mute, var(--t-mute)); background: rgba(var(--t-s2-rgb), .7);
   border: 1px dashed rgba(80,100,138,.85);
@@ -123,7 +125,7 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
 
 /* ── ۴. کادر اصلی: ۸ کاشی، ۲×۴ ── */
 .aop-qa-board {
-  flex: 1 1 auto; min-height: 0; max-height: clamp(150px, 27dvh, 240px);
+  flex: 1 0 150px; min-height: 150px; max-height: clamp(150px, 27dvh, 240px);
   border: 1px solid var(--line, var(--t-line2));
   background: linear-gradient(180deg, rgba(var(--t-s2-rgb), .75), rgba(var(--t-s2-rgb), .9));
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
@@ -216,17 +218,6 @@ html.aop-qa-open, html.aop-qa-open body { overflow: hidden !important; }
   transition: border-color .16s, color .16s, background .16s;
 }
 .aop-qa-mini:hover, .aop-qa-mini:focus-visible { color: var(--ink, var(--t-ink)); border-color: var(--accent); background: rgba(var(--accent-rgb), .1); }
-
-/* ── ۷. نوار وضعیت ── */
-.aop-qa-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.aop-qa-chip {
-  display: inline-flex; align-items: center; gap: 5px; min-width: 0;
-  font-size: .75rem; color: var(--mute, var(--t-mute)); white-space: nowrap;
-  padding: 4px 8px; border: 1px solid rgba(80,100,138,.55); background: rgba(var(--t-s0-rgb), .7);
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
-}
-.aop-qa-chip svg { flex: 0 0 auto; opacity: .8; }
-
 
 /* ── گوشی‌های کوتاه: فقط تایپوگرافی/فاصله فشرده می‌شود، چیدمان عوض نمی‌شود ── */
 @media (max-width: 480px) {
