@@ -388,7 +388,7 @@ body[data-aop-shell="entry"] .screen--welcome > .aop-entry-install {
     display: none;
   }
   body[data-aop-shell="entry"] #screens > section.active > .aop-entry-install {
-    width: 44px;
+    width: 40px;
     padding: 0;
   }
 }
