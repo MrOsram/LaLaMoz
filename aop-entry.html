@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-XDVqJQfYunEgvtBRkmDXkwbLGiy5dtUv8eu8hbpGWko=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-v07pE984DOF8eMALxgS/8wYL3KK+c9QLK9z+Z7YvvR4=' 'sha256-cPjegu4cChcFj1qsyq4bypUymvnXSdpP6ZMWaymALKY=' 'sha256-pG9xZiwrK/t8V6XVxnp1ci1LAO7vuC0q2ZJxny8QlUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-kPzkZ5n2SEX5JucTKsstPMPGu98jm6j5dhCyQN5bxcM=' 'sha256-jT1waN6NPeAdW8F4KKLxYInDWKf/vOMmOl4pqaGs2eY=' 'sha256-snwLa9jz/dr+vOVE/79fSaZDizTvv4PdY2g/rjPCBqA=' 'sha256-cPjegu4cChcFj1qsyq4bypUymvnXSdpP6ZMWaymALKY=' 'sha256-YXkQPsmlaKUAb+8uENzANiiubWFxE6Gbu0FqQcClRGI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -933,7 +933,7 @@
 <script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=16" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=17" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=7" />
@@ -1275,7 +1275,7 @@ screensEl.innerHTML = `
   </div>
   <div class="h-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async"></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="hMinus" aria-label="کم کردن">−</button>
@@ -1295,7 +1295,7 @@ screensEl.innerHTML = `
   </div>
   <div class="w-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
+    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async">
     <div class="scale-device" aria-hidden="true"><svg class="scale-emblem" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M8 19h8M5 8h14"/><path d="M5 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L5 8Z"/><path d="M19 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L19 8Z"/></svg><span class="scale-lbl"><bdi dir="ltr">LALAMOZ</bdi> · ترازو</span></div>
   </div>
   <div class="stepper-row">
@@ -1357,7 +1357,7 @@ screensEl.innerHTML = `
 <!-- آزمون‌های اجباری آنبوردینگ؛ پس از تکمیل پرسش‌های اصلی -->
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMathTitle">یک محاسبهٔ سریع</h1>
     <p class="q-sub">پاسخ درست را انتخاب کن؛ پاسخ سریع‌تر امتیاز بیشتری دارد.</p>
   </div>
@@ -1385,7 +1385,7 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها را به خاطر می‌سپاری؟</h1>
     <p class="q-sub">رنگ‌ها را دقیقاً به همان ترتیب انتخاب کن.</p>
   </div>
@@ -1407,7 +1407,7 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span><button class="mg-audio-toggle" type="button" aria-label="صدا خاموش — فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
     <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
   </div>
@@ -1432,7 +1432,7 @@ screensEl.innerHTML = `
     <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
     <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
   </div>
-  <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های شما</span><b id="focusSelectedCount">۰ انتخاب</b></div>
+  <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های تو</span><b id="focusSelectedCount">۰ انتخاب</b></div>
   <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
     <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10.5 20h3M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/><path d="M12 7v3M10.5 8.5h3"/></svg></span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
     <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.4-8.8C2.6 8 4.8 5 8 5c1.8 0 3.2.9 4 2.2C12.8 5.9 14.2 5 16 5c3.2 0 5.4 3 4.4 6.2C19 15.6 12 20 12 20Z"/><path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.4"/></svg></span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
@@ -1574,10 +1574,14 @@ screensEl.innerHTML = `
       <h4>${I.chartline}<span>روند وزن</span></h4>
       <span class="path-axis-title">وزن ↕ · زمان →</span>
     </div>
-    <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
-      <title id="pathTitle">پیش‌نمایش روند وزن</title>
-      <desc id="pathDesc">هدفت رو انتخاب کن تا روند احتمالی رو ببینی.</desc>
-    </svg>
+    <div class="path-stage" id="pathStage">
+      <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
+        <title id="pathTitle">پیش‌نمایش روند وزن</title>
+        <desc id="pathDesc">هدفت رو انتخاب کن تا روند احتمالی رو ببینی.</desc>
+      </svg>
+      <span class="path-dot" id="pathDot" aria-hidden="true" hidden></span>
+      <span class="path-star" id="pathStar" aria-hidden="true" hidden><svg viewBox="-9 -9 18 18" width="16" height="16"><circle r="7.5" fill="var(--accent)" opacity=".2"/><polygon points="0,-7.5 1.8,-2 7.2,0 1.8,2 0,7.5 -1.8,2 -7.2,0 -1.8,-2" fill="var(--accent)"/></svg></span>
+    </div>
     <div class="path-time" aria-hidden="true"><span>اکنون</span><span>آینده</span></div>
     <p class="path-caption" id="pathLbl">برای دیدن مسیر، یک هدف انتخاب کن.</p>
   </div>
@@ -1602,7 +1606,7 @@ screensEl.innerHTML = `
   </div>
   <div class="pe-mirror" aria-hidden="true">
     <div class="pe-mirror-frame">
-      <img id="targetMascot" class="pe-mirror-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
+      <img id="targetMascot" class="pe-mirror-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async">
     </div>
     <div class="pe-dist-bar">
       <span class="pe-dist-node pe-dist-now"></span>
@@ -2473,15 +2477,19 @@ const PATHS = {
   gain: { d: "M8,82 C72,79 111,63 158,49 S247,23 312,18", startY: 82, endY: 18, label: "افزایش تدریجی" },
   fitness: { d: "M8,50 C48,43 73,57 112,50 S174,44 210,51 S274,55 312,46", startY: 50, endY: 46, label: "تناسب اندام · پایدار" },
 };
-const PATH_GRID = '<path class="path-grid" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
+const PATH_GRID = '<path class="path-grid" vector-effect="non-scaling-stroke" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
 function paintPath() {
   const svg = $("#pathSvg");
+  const dot = $("#pathDot");
+  const star = $("#pathStar");
   const title = '<title id="pathTitle">پیش‌نمایش روند وزن</title>';
   const p = PATHS[S.goal];
   if (!p) {
     const description = "محور افقی زمان و محور عمودی روند وزن رو نشون می‌ده. برای دیدنش هدفت رو انتخاب کن.";
     $("#pathLbl").textContent = "برای دیدن مسیر، یک هدف انتخاب کن.";
-    svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" d="M8 50H312"/>`;
+    svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" vector-effect="non-scaling-stroke" d="M8 50H312"/>`;
+    if (dot) dot.hidden = true;
+    if (star) star.hidden = true;
     return;
   }
   const description = `${p.label}. نمودار، روند احتمالی رو نشون می‌ده؛ نه مقدار یا زمان دقیق رو.`;
@@ -2491,12 +2499,15 @@ function paintPath() {
     <defs><linearGradient id="pathFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${PATH_GRID}
     <path class="path-area" d="${p.d} L312 92 L8 92 Z" fill="url(#pathFill)"/>
-    <path class="path-line is-drawing" d="${p.d}" pathLength="1"/>
-    <circle cx="8" cy="${p.startY}" r="4.5" fill="var(--blue)"/>
-    <g transform="translate(312 ${p.endY})" class="path-star">
-      <circle r="7.5" fill="var(--accent)" opacity=".18"/>
-      <polygon points="0,-7.5 1.3,-2.2 4.4,0 1.3,2.2 0,7.5 -1.3,2.2 -4.4,0 -1.3,-2.2" fill="var(--accent)"/>
-    </g>`;
+    <path class="path-line is-drawing" vector-effect="non-scaling-stroke" d="${p.d}" pathLength="1"/>`;
+  if (dot) { dot.style.top = `${p.startY}%`; dot.hidden = false; }
+  if (star) {
+    star.style.top = `${p.endY}%`;
+    star.hidden = false;
+    star.classList.remove("is-popping");
+    void star.offsetWidth;
+    star.classList.add("is-popping");
+  }
 }
 $("#goalList").innerHTML = GOALS.map((g) => `
   <div class="choice-card goal-card" data-goal="${g.id}" role="button" tabindex="0">
@@ -2523,14 +2534,16 @@ function applyGoalGate() {
       card.classList.add("is-goal-blocked");
       card.setAttribute("aria-disabled", "true");
       card.removeAttribute("tabindex");
-      card.style.cssText += ";opacity:.45;cursor:not-allowed";
+      card.style.opacity = ".45";
+      card.style.cursor = "not-allowed";
       if (sub) sub.textContent = reason;
       if (S.goal === id) { S.goal = ""; card.classList.remove("selected"); const ng = $("#nextGoal"); if (ng) ng.disabled = true; }
     } else {
       card.classList.remove("is-goal-blocked");
       card.removeAttribute("aria-disabled");
       card.setAttribute("tabindex", "0");
-      card.style.cssText = card.style.cssText.replace(/;?opacity:\.45;?cursor:not-allowed;?/g, "");
+      card.style.removeProperty("opacity");
+      card.style.removeProperty("cursor");
       if (sub) sub.textContent = GOAL_SUBS[id] || sub.textContent;
     }
   });
@@ -2617,7 +2630,7 @@ function setMiniGameSound(enabled) {
   try { sessionStorage.setItem("aop.minigame.sound", miniGameSoundEnabled ? "on" : "off"); } catch {}
   miniGameAudioButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(miniGameSoundEnabled));
-    button.setAttribute("aria-label", miniGameSoundEnabled ? "خاموش‌کردن صدای بازی" : "فعال‌کردن صدای بازی");
+    button.setAttribute("aria-label", miniGameSoundEnabled ? "صدا روشن — خاموش‌کردن صدای بازی" : "صدا خاموش — فعال‌کردن صدای بازی");
     const label = button.querySelector(".mg-audio-label");
     if (label) label.textContent = miniGameSoundEnabled ? "صدا روشن" : "صدا خاموش";
   });
@@ -3506,11 +3519,26 @@ function captureOptionalName() {
 function accountReady() {
   return !!(String(S.firstName || "").trim() && normalizePhone(S.phone));
 }
-function identityStatus(message) {
+function setIdentityInvalid(field) {
+  if (fNameIn) {
+    const bad = field === "name";
+    fNameIn.toggleAttribute("aria-invalid", bad);
+    if (bad) fNameIn.setAttribute("aria-invalid", "true");
+    fNameIn.setAttribute("aria-describedby", bad ? "nameHint nameSaveError" : "nameHint");
+  }
+  if (fPhoneIn) {
+    const bad = field === "phone";
+    fPhoneIn.toggleAttribute("aria-invalid", bad);
+    if (bad) fPhoneIn.setAttribute("aria-invalid", "true");
+    fPhoneIn.setAttribute("aria-describedby", bad ? "phoneHint nameSaveError" : "phoneHint");
+  }
+}
+function identityStatus(message, invalidField = "") {
   const box = $("#nameSaveError");
   if (!box) return;
   box.textContent = message || "";
   box.hidden = !message;
+  setIdentityInvalid(message ? invalidField : "");
 }
 /* ارقام فارسی/عربی → لاتین و یکدست‌سازی پیشوندها؛ همان قاعدهٔ سرور. */
 function toLatinDigits(value) {
@@ -3529,8 +3557,8 @@ async function ensureAccount() {
   const name = String(fNameIn?.value || "").trim().slice(0, 40) || String(S.firstName || "").trim();
   const phoneRaw = String(fPhoneIn?.value || "").trim() || String(S.phone || "").trim();
   const phone = normalizePhone(phoneRaw);
-  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه."); try { fNameIn.focus(); } catch (e) {} return false; }
-  if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹)."); try { fPhoneIn.focus(); } catch (e) {} return false; }
+  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه.", "name"); try { fNameIn.focus(); } catch (e) {} return false; }
+  if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).", "phone"); try { fPhoneIn.focus(); } catch (e) {} return false; }
   S.firstName = name; S.phone = phone; save();
   const api = window.AOPApi;
   /* بدون بک‌اند (میزبان استاتیک/آفلاین): روی همین مرورگر ادامه می‌دهیم و داده محلی
@@ -3571,17 +3599,17 @@ function accountErrorText(err) {
 }
 const SCENE_NEXT_MAP = {
   gender: "./assets/images/onboarding-scene-age.webp?v=1",
-  height: "./assets/images/onboarding-scene-activity.webp?v=1",
-  weight: "./assets/images/onboarding-scene-activity.webp?v=1",
+  height: "./assets/images/onboarding-scene-activity.webp?v=2",
+  weight: "./assets/images/onboarding-scene-activity.webp?v=2",
   activity: "./assets/images/onboarding-scene-road.webp?v=1",
   "game-focus": "./assets/images/onboarding-scene-gate.webp?v=1",
   "optional-gate": "./assets/images/onboarding-scene-diet.webp?v=1",
   target: "./assets/images/onboarding-scene-diet.webp?v=1",
   diet: "./assets/images/onboarding-scene-work.webp?v=1",
   work: "./assets/images/onboarding-scene-mind.webp?v=1",
-  mind: "./assets/images/onboarding-scene-rest.webp?v=1",
+  mind: "./assets/images/onboarding-scene-rest.webp?v=2",
   rest: "./assets/images/onboarding-scene-habits.webp?v=1",
-  habits: "./assets/images/onboarding-scene-social.webp?v=1",
+  habits: "./assets/images/onboarding-scene-social.webp?v=2",
   social: "./assets/images/onboarding-scene-gate.webp?v=1",
 };
 const warmedScenes = new Set();

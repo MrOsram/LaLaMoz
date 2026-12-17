@@ -4344,12 +4344,6 @@
       ]
     },
     {
-      "text": "خاموش‌کردن صدای بازی",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "خانه",
       "sources": [
         "assets/js/aop-workout.js",
@@ -6832,7 +6826,19 @@
       ]
     },
     {
+      "text": "صدا خاموش — فعال‌کردن صدای بازی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "صدا روشن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "صدا روشن — خاموش‌کردن صدای بازی",
       "sources": [
         "aop-entry.html"
       ]
@@ -7368,12 +7374,6 @@
       "text": "فعال‌سازی میکروفون بیش از حد طول کشید؛ مجوز دستگاه را بررسی کن.",
       "sources": [
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "فعال‌کردن صدای بازی",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
