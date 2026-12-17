@@ -90,6 +90,23 @@ const ruleChecks = [];
 const cspStrictChecks = [];
 const cases = VIEWPORTS.length * SCREENS.length;
 const ctaPositions = {};
+// Keep the actual FontFaceSet inside Chromium; serialize only primitives.
+// If it never settles, preserve the loading-face details for CI annotations.
+async function waitForFonts(page) {
+  try {
+    await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, 'entry layout: fonts ready');
+  } catch (error) {
+    let detail = 'unavailable';
+    try {
+      detail = await withDeadline(() => page.evaluate(() => {
+        if (!document.fonts) return 'FontFaceSet unavailable';
+        return JSON.stringify({status: document.fonts.status, faces: [...document.fonts].filter(f => f.status !== 'loaded').map(f => ({family: f.family, status: f.status})).slice(0, 12)});
+      }), 2000, 'entry layout: font diagnostics');
+    } catch { /* preserve the original timeout */ }
+    throw new Error(`${error.message}; fonts=${detail}`);
+  }
+}
+
 const CONTROL_SELECTOR = 'button,a,input:not([type="hidden"]),textarea,select,[role="button"],[role="radio"],[role="checkbox"],[role="slider"],[tabindex]:not([tabindex="-1"])';
 
 try {
@@ -116,7 +133,7 @@ try {
         await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1&qaHold=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction((expected) => document.querySelector('.screen.active')?.dataset.screen === expected, screen, { timeout: 10000 });
         await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
-        await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
+        await waitForFonts(page);
         // fitScreen retries (80ms debounce + 120ms font re-check) can leave a transient
         // data-fit tier for ~200ms; sample until it is stable so snapshots are deterministic.
         {
@@ -381,7 +398,7 @@ try {
       await page.goto(`${base}/aop-entry.html#step=goal&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'goal', null, { timeout: 10000 });
       await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
-      await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
+      await waitForFonts(page);
       {
         const readFit = () => page.evaluate(() => document.getElementById('app')?.dataset.fit ?? null);
         let prevFit = await readFit();
@@ -449,7 +466,7 @@ try {
     try {
       await page.goto(`${base}/aop-entry.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.screen.active')?.dataset.screen === 'welcome', null, { timeout: 10000 });
-      await withDeadline(() => page.evaluate(async () => { if (document.fonts) await document.fonts.ready; return true; }), 10000, "entry layout: fonts ready");
+      await waitForFonts(page);
       await withDeadline(() => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))), 10000, "entry layout: animation frames");
       const snapshot = () => page.evaluate(() => {
         const rect = (element) => {
