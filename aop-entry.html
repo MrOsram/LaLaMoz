@@ -850,10 +850,10 @@
 <script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=11" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=10" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
-<link rel="stylesheet" href="./assets/css/enamad.css?v=5" />
+<link rel="stylesheet" href="./assets/css/enamad.css?v=4" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
@@ -1039,52 +1039,55 @@ const screensEl = document.getElementById("screens");
 screensEl.innerHTML = `
 <!-- ۰. خوشامد -->
 <section class="screen screen--welcome" data-screen="welcome">
-  <img class="welcome-art" src="./assets/images/onboarding-legend.webp?v=2" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-  <div class="welcome-vignette" aria-hidden="true"></div>
+  <div class="wlc frame">
+    <img class="wlc-bg" src="./assets/images/dashboard-background.webp?v=8" alt="" aria-hidden="true">
 
-  <div class="welcome-brand-lockup">
-    <span class="welcome-rule" aria-hidden="true"></span>
     <div class="wlc-brand">
       <span class="mk"><img src="./assets/images/icon-192.png?v=17" alt="" width="20" height="20"></span>
       <span class="nm">LaLaMoz</span>
     </div>
-    <span class="welcome-rule" aria-hidden="true"></span>
-    <span class="welcome-brand-caption" aria-hidden="true">PERSONAL SYSTEM</span>
-  </div>
 
-  <div class="welcome-copy">
-    <p class="welcome-kicker">یک شروع تازه</p>
-    <h1 class="welcome-title">مسیر تو،<br><span>از اینجا شروع می‌شود</span></h1>
-    <p class="welcome-subtitle">فضای شخصی تو برای هدف‌ها، عادت‌های بهتر و رشد روزانه؛ همه‌چیز با انتخاب خودت شکل می‌گیرد.</p>
-    <div class="wlc-pills welcome-policies" aria-label="شرایط شروع">
-      <span class="wlc-pill wlc-pill--req">۶ سوال اول · الزامی</span>
-      <span class="wlc-pill">بقیه · اختیاری</span>
+    <div class="wlc-stack">
+      <div class="wlc-hero" aria-hidden="true">
+        <figure><img src="${IMG_M}" alt=""></figure>
+        <figure><img src="${IMG_F}" alt=""></figure>
+      </div>
+
+    <div class="wlc-copy">
+      <h1 class="wlc-title">دستیار خونگیِ <span class="hl">هوشمندِت</span></h1>
+      <p class="wlc-sub">چند سؤال کوتاه جواب بده؛ ۶ سوال اول الزامیه و بقیهٔ بخش‌ها اختیاری — برنامه‌ات آماده می‌شه و بعد ویدئوی پایانی رو می‌بینی.</p>
+      <div class="wlc-pills">
+        <span class="wlc-pill wlc-pill--req">۶ سوال اول · الزامی</span>
+        <span class="wlc-pill">بقیه · اختیاری</span>
+      </div>
     </div>
+    </div>
+    <div class="wlc-spacer" aria-hidden="true"></div>
+
+    <dialog class="wlc-dialog" id="welcomeMore" aria-labelledby="welcomeMoreTitle">
+      <div class="wlc-dialog-head">
+        <h2 class="wlc-dialog-title" id="welcomeMoreTitle">اطلاعات بیشتر</h2>
+        <button class="wlc-dialog-close" id="btnCloseWelcomeMore" type="button" aria-label="بستن راهنما">×</button>
+      </div>
+      <div class="wlc-dialog-content">
+        <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل شخصی</b><small>بدن، سلامت و سبک زندگی‌ات؛ پایه‌های برنامهٔ شخصی تو.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>فقط ۲ دقیقه</b><small>چند سؤال کوتاه جواب بده تا برنامه‌ات آماده بشه.</small></div></div>
+        <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌پای تو</b><small>هدف، سبک غذایی و حساسیت‌هات توی پیشنهادها لحاظ می‌شن.</small></div></div>
+      </div>
+      <div class="wlc-dialog-actions">
+        <button class="btn btn-primary" id="btnCloseWelcomeMoreAction" type="button">فهمیدم</button>
+      </div>
+    </dialog>
   </div>
 
   <div class="cta-area">
-    <button class="btn btn-primary" id="btnStart">شروع مسیر <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-primary" id="btnStart">بزن بریم <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
     <button class="btn btn-ghost wlc-btn" id="btnMore" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="welcomeMore">
       <span>بیشتر بدانید</span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
     <button class="btn btn-ghost" id="btnResume" hidden>ادامه از قبل</button>
   </div>
-
-  <dialog class="wlc-dialog" id="welcomeMore" aria-labelledby="welcomeMoreTitle">
-    <div class="wlc-dialog-head">
-      <h2 class="wlc-dialog-title" id="welcomeMoreTitle">اطلاعات بیشتر</h2>
-      <button class="wlc-dialog-close" id="btnCloseWelcomeMore" type="button" aria-label="بستن راهنما">×</button>
-    </div>
-    <div class="wlc-dialog-content">
-      <div class="wlc-row"><span class="ic">${I.shield}</span><div><b>پروفایل شخصی</b><small>هدف‌ها و ترجیحاتت؛ پایه‌های تجربه‌ای که برای تو ساخته می‌شود.</small></div></div>
-      <div class="wlc-row"><span class="ic">${I.bolt}</span><div><b>شروعی ساده</b><small>چند انتخاب کوتاه، تا مسیرت را از همین‌جا بسازی.</small></div></div>
-      <div class="wlc-row"><span class="ic">${I.spark}</span><div><b>هم‌پای تو</b><small>هر زمان خواستی، می‌توانی مسیرت را تغییر بدهی.</small></div></div>
-    </div>
-    <div class="wlc-dialog-actions">
-      <button class="btn btn-primary" id="btnCloseWelcomeMoreAction" type="button">فهمیدم</button>
-    </div>
-  </dialog>
 
   <footer class="aop-trust-entry" aria-label="نماد اعتماد الکترونیکی">
     <div class="aop-enamad-box">
@@ -1096,6 +1099,7 @@ screensEl.innerHTML = `
       <p class="aop-enamad-sub">استعلام از سامانه رسمی</p>
     </div>
   </footer>
+  <!-- ورودی دستی نصب: همان مودال نصب را باز می‌کند (install-prompt.js) -->
   <button class="aop-entry-install" type="button" data-aop-install>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
     <span>نصب برنامه</span>
