@@ -15,7 +15,7 @@ Providerها یا OpenAI-compatible هستند (Authorization: Bearer) یا Anth
     <PREFIX>_MODEL        مدل پیش‌فرض
     <PREFIX>_AUTH         "bearer" (پیش‌فرض) یا "anthropic"
 
-پیشوندهای شناخته‌شده: COARENA, OPENAI, ANTHROPIC, GEMINI, DEEPSEEK, OPENROUTER.
+پیشوندهای شناخته‌شده: AI/AHURA, COARENA, OPENAI, ANTHROPIC, GEMINI, DEEPSEEK, OPENROUTER.
 """
 from __future__ import annotations
 
@@ -103,6 +103,7 @@ class Provider:
 
 #: (env prefix, base url default, model default, kind)
 PROVIDER_SPECS = [
+    ("AHURA", "https://ahura.site/v1", "puta", "openai"),
     ("COARENA", "https://coarena.ai/api/v1", "gemini-3-8-flash", "openai"),
     ("OPENROUTER", "https://openrouter.ai/api/v1", "", "openai"),
     ("DEEPSEEK", "https://api.deepseek.com/v1", "deepseek-chat", "openai"),
@@ -113,7 +114,9 @@ PROVIDER_SPECS = [
 
 #: نام‌های جایگزین کلیدی که پروژه از قبل استفاده می‌کند (بدون حدس‌زدن نام تازه)
 KEY_ALIASES = {
-    "COARENA": ["COARENA_API_KEY", "AGENT_API_KEY", "AI_UPSTREAM_KEY", "AI_UPSTREAM_KEYS"],
+    # Same primary credential/config as the production backend and dev-agents workflow.
+    "AHURA": ["AI_API_KEY", "AGENT_API_KEY"],
+    "COARENA": ["COARENA_API_KEY", "AI_UPSTREAM_KEY", "AI_UPSTREAM_KEYS"],
 }
 
 
@@ -134,14 +137,19 @@ def discover_providers() -> list[Provider]:
     for prefix, base_default, model_default, kind in PROVIDER_SPECS:
         names = KEY_ALIASES.get(prefix, []) + [f"{prefix}_API_KEY"]
         key, _src = _first_env(names)
-        base = (os.environ.get(f"{prefix}_BASE_URL") or base_default).strip()
-        model = (os.environ.get(f"{prefix}_MODEL") or model_default).strip()
+        base_override = os.environ.get(f"{prefix}_BASE_URL")
+        model_override = os.environ.get(f"{prefix}_MODEL")
+        if prefix == "AHURA":
+            base_override = base_override or os.environ.get("AI_BASE_URL")
+            model_override = model_override or os.environ.get("AI_MODEL")
+        base = (base_override or base_default).strip()
+        model = (model_override or model_default).strip()
         auth = (os.environ.get(f"{prefix}_AUTH") or ("anthropic" if kind == "anthropic" else "bearer")).strip()
         provider = Provider(name=prefix, base_url=base, model=model, api_key=key, auth=auth, kind=kind)
         if provider.ready:
             register_secret(key)
             providers.append(provider)
-    # ترتیب: اولویت با COARENA (پلتفرم خود پروژه) سپس بقیه به همان ترتیب
+    # اولویت: Ahura اصلی پروژه، سپس providerهای جایگزین به ترتیب تعریف‌شده.
     return providers
 
 

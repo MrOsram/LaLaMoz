@@ -4,6 +4,25 @@
   "description": "تشخیص خودکار نوع پروژه و اجرای تست‌ها؛ --only برای فیلتر، --json برای خروجی ماشین‌خوان.",
   "version": 1,
   "entry": "run.mjs",
-  "accepts": ["--only <substring>", "--json", "--list"],
-  "needs": ["node"]
+  "accepts": [
+    "--only <substring>",
+    "--json",
+    "--list"
+  ],
+  "needs": [
+    "node"
+  ],
+  "category": "quality",
+  "triggers": [
+    "test",
+    "qa",
+    "verify",
+    "regression",
+    "تست",
+    "آزمایش",
+    "بررسی"
+  ],
+  "risk": "low",
+  "context_cost": 160,
+  "enabled": true
 }

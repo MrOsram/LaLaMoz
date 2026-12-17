@@ -27,6 +27,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ai_gateway.gateway import AIGateway, GatewayError, redact  # noqa: E402
+from ai_gateway.tools import complete_with_tools  # noqa: E402
 from agents.workspace import Workspace  # noqa: E402
 from shared.bus import Bus  # noqa: E402
 
@@ -56,14 +57,86 @@ AREA_HINTS = {
 
 
 def load_config() -> dict[str, Any]:
-    return json.loads((MA_ROOT / "config" / "agents.json").read_text(encoding="utf-8"))
+    """Load the stable team plus the 21 reusable dev-agent personas."""
+    config = json.loads((MA_ROOT / "config" / "agents.json").read_text(encoding="utf-8"))
+    role_file = ROOT / "scripts" / "agents" / "roles.py"
+    if role_file.is_file():
+        import importlib.util
+
+        loader = importlib.util.spec_from_file_location("lalamoz_dev_agent_roles", role_file)
+        module = importlib.util.module_from_spec(loader)
+        loader.loader.exec_module(module)
+        parents = {
+            "planner": "architecture", "builder": "frontend", "reviewer": "security",
+            "qa": "qa", "tester": "qa", "docs": "architecture", "security": "security",
+            "architect": "architecture", "researcher": "architecture",
+            "visual-auditor": "ui_ux", "a11y": "ui_ux", "sync-auditor": "backend",
+            "api-contract": "backend", "projection-integrity": "backend",
+            "release-readiness": "qa", "perf-auditor": "performance",
+            "i18n-auditor": "ui_ux", "data-auditor": "database",
+            "cost-auditor": "ai_chat", "observability": "backend",
+            "dependency-auditor": "architecture",
+        }
+        existing = {item["key"] for item in config["agents"]}
+        for role_key, role in module.ROLES.items():
+            if role_key in existing:
+                continue
+            parent_key = parents.get(role_key, "architecture")
+            parent = next(item for item in config["agents"] if item["key"] == parent_key)
+            config["agents"].append({
+                "key": role_key, "role": role_key, "label": role["label"],
+                "writes": parent["writes"], "reviews": parent["reviews"],
+                "task_types": [role_key], "temperature": parent.get("temperature", 0.2),
+                "system": role["system"],
+            })
+    return config
 
 
 def agent_spec(config: dict[str, Any], key: str) -> dict[str, Any]:
     for spec in config["agents"]:
         if spec["key"] == key:
             return spec
+    # Auto-generated personas are persisted per run, but can only inherit a
+    # known role's permissions. No generated data can widen write scopes.
+    run_dir = Path(os.environ.get("MA_RUN_DIR") or (MA_ROOT / ".run"))
+    profiles = run_dir / "generated-agents.json"
+    if profiles.is_file():
+        try:
+            rows = json.loads(profiles.read_text(encoding="utf-8"))
+            row = rows.get(key) if isinstance(rows, dict) else None
+            if isinstance(row, dict) and row.get("parent_key") in {s["key"] for s in config["agents"]}:
+                parent = next(s for s in config["agents"] if s["key"] == row["parent_key"])
+                specialty = str(row.get("specialty") or "task specialist")[:120]
+                return {
+                    **parent, "key": key,
+                    "label": str(row.get("label") or "ایجنت تخصصی")[:80],
+                    "system": parent["system"] + "\n\nتخصص خودکار این اجرا: " + specialty,
+                    "area_key": parent["key"],
+                    "auto_generated": True,
+                }
+        except (OSError, json.JSONDecodeError, AttributeError):
+            pass
     raise SystemExit(f"ایجنت ناشناخته: {key}")
+
+
+def safe_repo_file(rel_path: str) -> Path | None:
+    """Resolve only non-secret files inside the checkout before context/API upload."""
+    raw = str(rel_path or "").replace("\\", "/")
+    if not raw or len(raw) > 500:
+        return None
+    candidate = (ROOT / raw).resolve()
+    try:
+        relative = candidate.relative_to(ROOT.resolve())
+    except ValueError:
+        return None
+    name = relative.as_posix().lower()
+    if ".git" in relative.parts or name == ".env" or name.startswith(".env."):
+        return None
+    if relative.name.lower().endswith((".pem", ".key", ".p12", ".pfx", ".ppk", ".keystore")):
+        return None
+    if relative.name.lower().startswith(("id_rsa", "id_ed25519", "id_ecdsa")):
+        return None
+    return candidate if candidate.is_file() else None
 
 
 def read_bounded(path: Path, limit: int = 40000) -> str:
@@ -80,13 +153,13 @@ def read_bounded(path: Path, limit: int = 40000) -> str:
 
 def build_context(task: dict[str, Any], spec: dict[str, Any], budget: int) -> str:
     """Context متمرکز: وظیفه + قیدها + سرصفحهٔ فایل‌های مرتبط + پیام‌های دریافتی."""
-    files = json.loads(task["files"] or "[]") or AREA_HINTS.get(spec["key"], [])
+    files = json.loads(task["files"] or "[]") or AREA_HINTS.get(spec.get("area_key", spec["key"]), [])
     chunks: list[str] = []
     used = 0
     for rel in files:
-        path = ROOT / rel
-        if not path.is_file():
-            chunks.append(f"### {rel}\n(فایل یافت نشد)")
+        path = safe_repo_file(rel)
+        if not path:
+            chunks.append(f"### {rel}\n(فایل خارج از محدوده یا حساس است؛ در Context قرار نگرفت)")
             continue
         body = read_bounded(path, limit=18000)
         block = f"### {rel}\n```\n{body}\n```"
@@ -187,8 +260,14 @@ class Agent:
                 return {"task": self.task_id, "agent": self.key, "status": "BLOCKED",
                         "reason": "هیچ provider واقعی فعال نیست"}
             try:
-                completion = gateway.complete(
-                    self.key, messages,
+                try:
+                    selected_tools = json.loads(task.get("tools") or "[]")
+                except (TypeError, json.JSONDecodeError):
+                    selected_tools = []
+                if not isinstance(selected_tools, list):
+                    selected_tools = []
+                completion = complete_with_tools(
+                    gateway, self.key, messages, tool_ids=selected_tools, root=worktree,
                     temperature=float(self.spec.get("temperature", self.config["defaults"]["temperature"])),
                     max_tokens=int(task.get("max_tokens") or self.config["defaults"]["max_tokens"]),
                     timeout_s=float(self.spec.get("timeout_s", self.config["defaults"]["timeout_s"])),
@@ -204,7 +283,7 @@ class Agent:
                 return {"task": self.task_id, "agent": self.key, "status": "BLOCKED", "reason": str(exc)}
             result = completion.as_dict()
 
-        text = result["text"]
+        text = redact(str(result["text"]))
         artifact = self.artifacts_dir / f"{self.task_id}.{self.key}.md"
         artifact.write_text(
             f"# {self.task_id} — {self.spec['label']}\n\n"
@@ -304,11 +383,11 @@ class Agent:
         فایل‌های بزرگ (>40KB) پیوست نمی‌شوند تا ورودی workflow بی‌دلیل پر نشود؛
         Context محلی همان فایل را دارد، ولی مسیر Actions محدود است.
         """
-        wanted = json.loads(task["files"] or "[]") or AREA_HINTS.get(self.spec["key"], [])
+        wanted = json.loads(task["files"] or "[]") or AREA_HINTS.get(self.spec.get("area_key", self.spec["key"]), [])
         picked: list[str] = []
         for rel_path in wanted:
-            path = ROOT / rel_path
-            if not path.is_file():
+            path = safe_repo_file(rel_path)
+            if not path:
                 continue
             try:
                 if path.stat().st_size > 40_000:

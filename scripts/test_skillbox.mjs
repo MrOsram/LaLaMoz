@@ -4,7 +4,8 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer as createNetServer } from "node:net";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -130,4 +131,44 @@ test("bootstrap --check گزارش می‌دهد (در صورت نبود chromiu
   const rep = JSON.parse(r.stdout);
   assert.ok(rep.node);
   assert.ok(Array.isArray(rep.problems));
+});
+
+test("local skillbox UI is loopback-bound and its API requires a same-site session cookie", async () => {
+  const probe = createNetServer();
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  const repo = mkdtempSync(join(tmpdir(), "skillbox-http-"));
+  const child = spawn(process.execPath, ["scripts/skillbox/serve.mjs", "--host", "127.0.0.1", "--port", String(port), "--repo", repo],
+    { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"] });
+  let logs = "";
+  child.stdout.on("data", (chunk) => { logs += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { logs += chunk.toString(); });
+  try {
+    const deadline = Date.now() + 5000;
+    let root;
+    while (Date.now() < deadline) {
+      try { root = await fetch(`http://127.0.0.1:${port}/`); break; }
+      catch { await new Promise((resolve) => setTimeout(resolve, 40)); }
+    }
+    assert.ok(root, "server did not start: " + logs);
+    assert.equal(root.status, 200);
+    const cookie = root.headers.get("set-cookie");
+    assert.match(cookie || "", /HttpOnly/);
+    assert.match(cookie || "", /SameSite=Strict/);
+    const cookieValue = cookie.split(";")[0];
+    const unauthorized = await fetch(`http://127.0.0.1:${port}/api/skills?repo=${encodeURIComponent(repo)}`);
+    assert.equal(unauthorized.status, 403);
+    const authorized = await fetch(`http://127.0.0.1:${port}/api/skills?repo=${encodeURIComponent(repo)}`, { headers: { Cookie: cookieValue } });
+    assert.equal(authorized.status, 200);
+    const crossSite = await fetch(`http://127.0.0.1:${port}/api/run`, {
+      method: "POST", headers: { Cookie: cookieValue, Origin: "https://attacker.invalid", "Content-Type": "application/json" },
+      body: JSON.stringify({ skill: "repo-health", repo }),
+    });
+    assert.equal(crossSite.status, 403);
+  } finally {
+    child.kill("SIGTERM");
+    await new Promise((resolve) => child.once("exit", resolve));
+    rmSync(repo, { recursive: true, force: true });
+  }
 });

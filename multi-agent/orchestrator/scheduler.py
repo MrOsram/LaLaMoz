@@ -217,11 +217,11 @@ class Orchestrator:
         self.running[proc.pid] = Running(task["task_id"], reviewer, "reviewer", proc, time.time(), log_path)
         self.log(f"◎ review {task['task_id']} :: {reviewer} (pid {proc.pid})")
 
-    @staticmethod
-    def _env() -> dict[str, str]:
+    def _env(self) -> dict[str, str]:
         env = dict(os.environ)
         env["PYTHONPATH"] = str(MA_ROOT)
         env["PYTHONUNBUFFERED"] = "1"
+        env["MA_RUN_DIR"] = str(self.run_dir.resolve())
         return env
 
     # -------------------------------------------------------------- reap
@@ -245,7 +245,12 @@ class Orchestrator:
             if not task:
                 continue
             if running.kind == "reviewer" and task["status"] == "review":
-                if code == 0:
+                if code == 0 and not int(task["apply"]):
+                    # Advisory plans are reviewable deliverables, not merge candidates.
+                    self.bus.set_status(running.task_id, "completed",
+                                        test_result=task["test_result"] or "—",
+                                        notes=(task["notes"] or "") + " | advisory reviewed; no files applied")
+                elif code == 0:
                     merged = self._merge(task)
                     if merged.get("ok"):
                         self.bus.set_status(running.task_id, "completed",
