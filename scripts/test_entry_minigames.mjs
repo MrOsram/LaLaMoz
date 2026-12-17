@@ -133,6 +133,20 @@ try {
         const sequence = await page.evaluate((length) => window.__memoryFlashes.slice(-length), sequenceLength);
         assert.equal(sequence.length, sequenceLength, `Simon level ${round} should contain ${sequenceLength} colors`);
         if (round === 1) {
+          const bluePad = page.locator('#memoryBoard .pad-blue');
+          const blueBox = await bluePad.boundingBox();
+          await page.mouse.move(blueBox.x + blueBox.width / 2, blueBox.y + blueBox.height / 2);
+          const activeBrightness = await bluePad.evaluate((pad) => {
+            pad.style.transition = 'none';
+            pad.classList.add('active');
+            const match = getComputedStyle(pad).filter.match(/brightness\(([\d.]+)\)/);
+            pad.classList.remove('active');
+            pad.style.removeProperty('transition');
+            return match ? Number(match[1]) : 1;
+          });
+          assert.ok(activeBrightness >= 2.1, `Simon flash brightness should be at least 2.1, got ${activeBrightness}`);
+        }
+        if (round === 1) {
           const flashCount = await page.evaluate(() => window.__memoryFlashes.length);
           await page.locator(`#memoryBoard .memory-pad[data-pad="${(sequence[0] + 1) % 4}"]`).click();
           await page.waitForFunction(() => document.querySelector('#memoryStatus')?.textContent.includes('نزدیک بود'));
