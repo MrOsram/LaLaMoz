@@ -28,7 +28,7 @@ if (!playwright?.chromium) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webp': 'image/png',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json',
@@ -194,7 +194,7 @@ try {
         const before = await metrics(page);
         rendered.push({ viewport: `${width}x${height}`, ...before });
         if (shotDir) {
-          await page.screenshot({ path: join(shotDir, `${width}x${height}-${screen}.webp`) });
+          await page.screenshot({ path: join(shotDir, `${width}x${height}-${screen}.png`) });
         }
         assert.equal(before.touchAction, 'pan-y', `${screen} ruler must retain horizontal pointer drags while leaving vertical page scrolling available`);
 
@@ -313,7 +313,7 @@ try {
         height: parseFloat(getComputedStyle(document.querySelector('#heightMascot')).height),
         src: document.querySelector('#heightMascot').getAttribute('src'),
       }));
-      assert.match(initial.src, /onboarding-body-(male|female)\.webp$/);
+      assert.match(initial.src, /onboarding-body-(male|female)\.png$/);
       assert.equal(await figure.evaluate((img) => img.naturalWidth), 1024);
       await page.locator('#rulerH').focus();
       await page.keyboard.press('ArrowLeft');
@@ -342,7 +342,7 @@ try {
         src: document.querySelector('#weightMascot').getAttribute('src'),
       }));
       assert.match(initial.units, /کیلوگرم/);
-      assert.match(initial.src, /onboarding-body-(male|female)\.webp$/);
+      assert.match(initial.src, /onboarding-body-(male|female)\.png$/);
       await page.locator('#rulerW').focus();
       for (let index = 0; index < 20; index++) await page.keyboard.press('ArrowLeft');
       await page.waitForTimeout(260);
@@ -368,7 +368,7 @@ try {
       for (const [gender, expected] of [['male', 'male'], ['female', 'female']]) {
         await page.locator(`.gender-card[data-gender="${gender}"]`).click();
         const src = await page.locator('#heightMascot').getAttribute('src');
-        assert.ok(src.endsWith(`onboarding-body-${expected}.webp`), `${gender} selection loads the matching generated body illustration`);
+        assert.ok(src.endsWith(`onboarding-body-${expected}.png`), `${gender} selection loads the matching generated body illustration`);
       }
     } finally { await context.close(); }
   }
