@@ -286,7 +286,7 @@ test('۱۹ · آیکن maskable تصویر جداگانه دارد (در نصب 
   assert.ok(maskable[0][0].includes('icon-maskable-512.png'), 'باید تصویر اختصاصی maskable باشد');
 });
 
-/* ── جعبهٔ جادویی / آینده‌نگری: مسیر تمام‌صفحه ── */
+/* ── جعبهٔ جادویی / مینی اکسل: مسیر تمام‌صفحه ── */
 test('جعبهٔ جادویی مسیر اختصاصی دارد', () => {
   assert.match(app, /case"magicbox":return\(0,ut\.jsx\)\(AopMagicBoxRoute,\{\}\);/);
   assert.match(app, /function AopMagicBoxRoute\(\)/);

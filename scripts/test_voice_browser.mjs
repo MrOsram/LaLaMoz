@@ -198,12 +198,12 @@ try {
   await page.waitForSelector('.aop-voice-header-trigger.is-listening');
   await speak('جعبه جادویی');
   await page.waitForSelector('.aop-magic-cell.is-open');
-  await speak('آینده نگری');
+  await speak('مینی اکسل');
   await page.waitForSelector('.aop-fs-page');
   await page.evaluate(()=>document.querySelector('#aop-fs-instruction').focus());
   await speak('جعبه جادویی');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page')&&!!document.querySelector('.aop-magic-cell.is-open'));
-  await speak('اینده نگری');
+  await speak('مینی‌اکسل');
   await page.waitForSelector('.aop-fs-page');
   await speak('برو به خانه');
   await page.waitForFunction(()=>!document.querySelector('.aop-fs-page'));
