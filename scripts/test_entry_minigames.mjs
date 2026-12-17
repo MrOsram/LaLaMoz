@@ -79,11 +79,28 @@ try {
       assert.equal(await page.locator('#btnSkip').isVisible(), false, 'required assessment cannot be skipped');
       await capture(page, 'math');
       await page.locator('.math-answer[data-answer="36"]').click();
-      assert.match(await page.locator('#mathStatus').textContent(), /دیگه/);
+      assert.match(await page.locator('#mathStatus').textContent(), /درست نیست/);
       await page.locator('.math-answer[data-answer="42"]').click();
-      assert.equal(await page.locator('#nextMath').isEnabled(), true);
       assert.equal(await page.locator('.math-answer[data-answer="42"]').getAttribute('aria-pressed'), 'true');
       assert.ok(Number((await page.locator('#mathScore').textContent()).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) > 0);
+      const solveGeneratedQuestion = async () => {
+        const answer = await page.locator('#mathQuestion').evaluate((node) => {
+          const digit = (text) => Number(text.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+          const a = digit(node.querySelector('#mathLeft').textContent);
+          const b = digit(node.querySelector('#mathRight').textContent);
+          const op = node.querySelector('#mathOperator').textContent;
+          return op === '×' ? a * b : op === '+' ? a + b : a - b;
+        });
+        await page.locator(`.math-answer[data-answer="${answer}"]`).click();
+      };
+      for (let prompt = 2; prompt <= 5; prompt++) {
+        await page.waitForFunction((expected) => document.querySelector('#mathProgressText')?.textContent.trim() === `${String(expected).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])} از ۵`, prompt, { timeout: 3000 });
+        await solveGeneratedQuestion();
+      }
+      await page.waitForFunction(() => !document.querySelector('#nextMath')?.disabled, { timeout: 3000 });
+      const mathResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.math);
+      assert.equal(mathResult?.rounds, 5, 'the arithmetic challenge contains five questions');
+      assert.equal(mathResult?.correct, 5, 'all five generated questions are scored');
 
       await page.locator('#nextMath').click();
       await page.waitForSelector('.screen.active[data-screen="game-memory"]');
@@ -99,6 +116,12 @@ try {
         });
         observer.observe(board, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
       });
+      const memoryAudioToggle = page.locator('.screen.active .mg-audio-toggle');
+      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'false');
+      await memoryAudioToggle.click();
+      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'true', 'audio is opt-in and has an announced pressed state');
+      await memoryAudioToggle.click();
+      assert.equal(await memoryAudioToggle.getAttribute('aria-pressed'), 'false');
       await page.locator('#memoryStart').click();
       for (let round = 1; round <= 3; round++) {
         await page.waitForFunction((expected) => {
@@ -106,20 +129,39 @@ try {
           return pads.length === 4 && pads.every((pad) => !pad.disabled)
             && Number((document.querySelector('#memoryRound')?.textContent || '').split('/')[0].replace(/[^0-9۰-۹]/g, '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) === expected;
         }, round, { timeout: 8000 });
-        const sequence = await page.evaluate((length) => window.__memoryFlashes.slice(-length), round);
-        assert.equal(sequence.length, round, `Simon sequence should contain ${round} color(s)`);
+        const sequenceLength = round + 2;
+        const sequence = await page.evaluate((length) => window.__memoryFlashes.slice(-length), sequenceLength);
+        assert.equal(sequence.length, sequenceLength, `Simon level ${round} should contain ${sequenceLength} colors`);
+        if (round === 1) {
+          const bluePad = page.locator('#memoryBoard .pad-blue');
+          const blueBox = await bluePad.boundingBox();
+          await page.mouse.move(blueBox.x + blueBox.width / 2, blueBox.y + blueBox.height / 2);
+          const activeBrightness = await bluePad.evaluate((pad) => {
+            pad.style.transition = 'none';
+            pad.classList.add('active');
+            const match = getComputedStyle(pad).filter.match(/brightness\(([\d.]+)\)/);
+            pad.classList.remove('active');
+            pad.style.removeProperty('transition');
+            return match ? Number(match[1]) : 1;
+          });
+          assert.ok(activeBrightness >= 2.1, `Simon flash brightness should be at least 2.1, got ${activeBrightness}`);
+        }
         if (round === 1) {
           const flashCount = await page.evaluate(() => window.__memoryFlashes.length);
           await page.locator(`#memoryBoard .memory-pad[data-pad="${(sequence[0] + 1) % 4}"]`).click();
           await page.waitForFunction(() => document.querySelector('#memoryStatus')?.textContent.includes('نزدیک بود'));
           assert.equal(await page.locator('#nextMemory').isEnabled(), false, 'an incorrect memory tap cannot pass the round');
           await page.waitForFunction(() => [...document.querySelectorAll('#memoryBoard .memory-pad')].every((pad) => !pad.disabled), { timeout: 5000 });
-          const replay = await page.evaluate((start) => window.__memoryFlashes.slice(start, start + 1), flashCount);
+          const replay = await page.evaluate(({ start, length }) => window.__memoryFlashes.slice(start, start + length), { start: flashCount, length: sequenceLength });
           assert.deepEqual(replay, sequence, 'an incorrect tap replays the exact current sequence without erasing progress');
         }
         for (const color of sequence) await page.locator(`#memoryBoard .memory-pad[data-pad="${color}"]`).click();
       }
       await page.waitForFunction(() => !document.querySelector('#nextMemory').disabled, { timeout: 5000 });
+      const memoryResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.memory);
+      assert.equal(memoryResult?.rounds, 3);
+      assert.equal(memoryResult?.sequenceLength, 5, 'Simon difficulty escalates to a five-color sequence');
+      assert.equal(memoryResult?.mistakes, 1, 'the replayed sequence records the deliberate incorrect tap');
       await page.locator('#nextMemory').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
       const fruitRenderer = await page.evaluate(() => ({
@@ -156,9 +198,14 @@ try {
         let fruit = await page.locator('#reactionTarget').boundingBox();
         assert.ok(fruit && fruit.width > 70, 'a whole fruit is launched into the play area');
         if (attempt === 0) {
-          await page.waitForTimeout(80);
+          await page.waitForFunction((initial) => {
+            const target = document.querySelector('#reactionTarget');
+            if (!target || target.hidden) return false;
+            const current = target.getBoundingClientRect();
+            return Math.abs(current.y - initial.y) > 5;
+          }, fruit, { timeout: 900 });
           const fruitInMotion = await page.locator('#reactionTarget').boundingBox();
-          assert.ok(Math.abs(fruitInMotion.y - fruit.y) > 5, 'the fruit follows a live throw arc rather than staying static');
+          assert.ok(fruitInMotion && Math.abs(fruitInMotion.y - fruit.y) > 5, 'the fruit follows a live throw arc rather than staying static');
           const meshPixels = await page.locator('#bladeCanvas').evaluate((canvas) => {
             const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
             let visible = 0;
@@ -201,11 +248,16 @@ try {
       assert.equal(reactionResult?.attempts, 3);
       assert.equal(reactionResult?.hits, 2, 'only a swipe through the moving fruit, not a tap or missed throw, scores a slice');
       assert.equal(reactionResult?.misses, 1, 'the untouched throw is recorded as a miss');
+      assert.equal(reactionResult?.precisionPct, 67);
+      assert.ok(reactionResult?.points > 0, 'successful slices award a recorded performance score');
       await page.locator('#nextReaction').click();
       await page.waitForSelector('.screen.active[data-screen="game-focus"]');
       await capture(page, 'focus');
       await page.locator('.focus-chip[data-focus="mind"]').click();
       await page.locator('.focus-chip[data-focus="wellbeing"]').click();
+      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
+      assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('.focus-chip[data-focus="health"]').getAttribute('aria-pressed'), 'false');
       await page.locator('#nextFocus').click();
       await page.waitForSelector('.screen.active[data-screen="optional-gate"]');
       assert.equal(await page.locator('#btnTryMiniGames').count(), 0, 'there is no optional assessment entry point');
@@ -275,7 +327,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding mini-game page errors: ${pageErrors.join(' | ')}`);
-  console.log('entry assessments: PASS — mandatory route, math scoring, three Simon rounds, three reaction trials with copied Blender mesh rendering, saved results, optional-detail skip, mobile controls, and no page errors');
+  console.log('entry assessments: PASS — mandatory route, math scoring, five-question math challenge, three escalating Simon rounds, three reaction trials with copied Blender mesh rendering, saved results, optional-detail skip, mobile controls, and no page errors');
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

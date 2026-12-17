@@ -565,12 +565,6 @@
       ]
     },
     {
-      "text": "آفرین، جواب درست بود!",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "آفلاینی؛ تغییرات بعداً همگام می‌شن.",
       "sources": [
         "assets/js/api-client.js"
@@ -1742,6 +1736,12 @@
       ]
     },
     {
+      "text": "این گزینه درست نیست؛ پاسخ دیگری انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "این گزینه دیگر در دسترس نیست.",
       "sources": [
         "assets/js/voice-control.js"
@@ -1751,12 +1751,6 @@
       "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "این یکی نه؛ یک بار دیگه امتحان کن.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -4244,6 +4238,12 @@
       ]
     },
     {
+      "text": "خاموش‌کردن صدای بازی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "خانه",
       "sources": [
         "assets/js/aop-workout.js",
@@ -4838,6 +4838,12 @@
       "text": "درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره بگویید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "درست است؛ پرسش بعدی آماده می‌شود.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5614,12 +5620,6 @@
       "text": "زمان تأیید تموم شد؛ دوباره درخواست بده.",
       "sources": [
         "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "زمان تموم شد؛ می‌تونی ادامه بدی.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -6631,6 +6631,18 @@
       ]
     },
     {
+      "text": "صدا خاموش",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "صدا روشن",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "صدای راهنما فعال باشد",
       "sources": [
         "assets/js/aop-workout.js"
@@ -6873,12 +6885,6 @@
     },
     {
       "text": "عادت‌ها:",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "عالی بود! هر سه مرحله رو گذروندی.",
       "sources": [
         "aop-entry.html"
       ]
@@ -7167,6 +7173,12 @@
       "text": "فعال‌سازی میکروفون بیش از حد طول کشید؛ مجوز دستگاه را بررسی کن.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "فعال‌کردن صدای بازی",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -9254,6 +9266,12 @@
       ]
     },
     {
+      "text": "هنوز فرصت داری؛ با آرامش انتخاب کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "هنوز فعالیتی مشمول تعهد نکردی؛ فقط با تأیید خودت اضافه می‌شه.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -9275,12 +9293,6 @@
       "text": "هنوز نموداری انتخاب نشده؛ از بخش انتخاب نمودارها شروع کن.",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هنوز وقت داری.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
@@ -9473,6 +9485,12 @@
       "text": "وضعیت",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": "وضعیت آزمون محاسبه",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -9966,6 +9984,12 @@
       ]
     },
     {
+      "text": "پرسش بعدی؛ تمرکزت را حفظ کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "پروتئین",
       "sources": [
         "assets/js/app.js"
@@ -10085,6 +10109,12 @@
       ]
     },
     {
+      "text": "پنج پرسش؛ تمرکزت را حفظ کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "پنجاه",
       "sources": [
         "assets/js/app.js"
@@ -10194,9 +10224,21 @@
       ]
     },
     {
+      "text": "پیشرفت مراحل حافظه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "پیشرفت من",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "پیشرفت پرسش‌های محاسبه",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -11347,12 +11389,6 @@
       "text": "یک کاسه ماست و یک عدد موز",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "یک گزینه رو انتخاب کن.",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {

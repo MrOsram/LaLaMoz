@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-O5YDUU/Bjx5q/uu4Qq6ZrHlS/664x+mEHCAp42bFAlA=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-+qn3/CEAxRJ0/WdKo2aHjp69p1gf/sg97vdLh8gF2ZE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-M1C+ntrAVSHV6UTQ639viJCOw6KBAIRpQ7dtKfwiDzk=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Auoxj97PkeYOaT2baSYpPg5/xQThHqkQ064nKACYOSE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -495,18 +495,34 @@
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
+  .mg-topline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;height:36px;min-height:36px;direction:rtl}
+  .mg-topline .mg-kicker{justify-self:center;min-width:0;max-width:100%;margin:0;text-align:center}
+  .mg-audio-toggle{position:static;transform:translateY(-2px);z-index:2;grid-column:2;display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:999px;background:rgba(7,11,19,.68);color:#f1d8aa;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+  .mg-audio-toggle:hover,.mg-audio-toggle:focus-visible{outline:2px solid var(--mg-gold);outline-offset:2px;border-color:var(--mg-gold)}
+  .mg-audio-toggle[aria-pressed="true"]{border-color:rgba(142,226,178,.55);background:rgba(30,104,70,.3);color:#baf4d0}
+  .mg-audio-toggle>span:first-child{font-size:1rem}
   .mg-kicker{width:max-content;max-width:100%;margin:0 auto 3px;padding:4px 11px;border:1px solid rgba(var(--mg-gold-rgb),.36);border-radius:999px;
     color:var(--mg-gold);background:rgba(12,17,25,.62);font-size:.75rem;font-weight:800;letter-spacing:.02em}
   .mg-instruction{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:12px;
     background:rgba(8,13,22,.76);color:#f5ead8;font-size:.86rem;text-align:center}
   .mg-instruction span:first-child{color:var(--mg-gold);font-size:1.1rem}
-  .math-clock{display:grid;grid-template-columns:auto auto minmax(56px,1fr);align-items:center;gap:9px;min-height:38px;padding:7px 11px;border:1px solid rgba(237,195,127,.27);border-radius:11px;background:rgba(6,10,17,.68);color:#f7e8cb;font-size:.8rem;font-variant-numeric:tabular-nums}
+  .math-hud{display:grid;gap:8px;width:min(100%,520px);margin-inline:auto;padding:10px 12px;border:1px solid rgba(var(--mg-gold-rgb),.24);border-radius:14px;background:linear-gradient(145deg,rgba(11,17,27,.88),rgba(23,25,32,.66));box-shadow:inset 0 1px rgba(255,255,255,.05),0 10px 28px rgba(0,0,0,.16)}
+  .math-clock{display:grid;grid-template-columns:auto auto minmax(56px,1fr);align-items:center;gap:9px;min-height:30px;color:#f7e8cb;font-size:.8rem;font-variant-numeric:tabular-nums}
   .math-clock-icon{font-size:1.12rem;color:var(--mg-gold)}
+  .math-clock.is-urgent{color:#ffb8af}.math-clock.is-urgent .math-clock-icon{color:#ff8d83}.math-clock.is-urgent .math-clock-track i{background:linear-gradient(90deg,#eb675e,#ffc29a)}
+  .math-hud-stats{display:flex;justify-content:space-between;gap:10px;color:rgba(245,234,216,.72);font-size:.75rem}
+  .math-hud-stats b{color:#fff1d9;font-variant-numeric:tabular-nums}
+  .mg-progress{height:5px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}
+  .mg-progress i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d59b4f,#ffe6ae);box-shadow:0 0 12px rgba(237,195,127,.55);transition:width .3s cubic-bezier(.2,.7,.2,1)}
   .math-clock-track{height:7px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.12)}
   .math-clock-track i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f0c47c,#fff0c8);transform-origin:right center;transition:transform .25s linear}
-  .math-question{display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,24px);padding:clamp(12px,2.2dvh,20px);border:1px solid rgba(var(--mg-gold-rgb),.48);border-radius:14px;
-    background:linear-gradient(135deg,rgba(8,13,22,.88),rgba(23,24,31,.82));box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);color:#fff1dd;
+  .math-question{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,24px);min-height:clamp(104px,16dvh,150px);padding:clamp(12px,2.2dvh,20px);border:1px solid rgba(var(--mg-gold-rgb),.48);border-radius:18px;
+    background:radial-gradient(circle at 50% 0,rgba(237,195,127,.16),transparent 62%),linear-gradient(135deg,rgba(8,13,22,.94),rgba(23,24,31,.88));box-shadow:0 18px 44px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.07);color:#fff1dd;overflow:hidden;
     font-family:var(--font-tech);font-size:clamp(2.2rem,12vw,3.6rem);font-weight:800;direction:ltr}
+  .math-question::after{content:"";position:absolute;inset-inline:12%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,230,174,.65),transparent)}
+  .math-question span{min-width:1.1em;text-align:center}.math-question strong{display:grid;place-items:center;width:1.1em;height:1.1em;border-radius:12px;background:rgba(237,195,127,.11);color:#ffe2a5}
+  .math-question.is-entering{animation:math-question-in .28s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes math-question-in{from{opacity:.55;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
   .math-question b{color:var(--mg-gold);font-size:.7em}.math-question strong{color:var(--mg-gold)}
   .math-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:ltr}
   .math-answer{min-height:60px;border:1px solid rgba(var(--mg-gold-rgb),.52);border-radius:12px;background:rgba(7,12,21,.83);color:#fff2dd;font-family:var(--font-persian);font-size:1.55rem;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
@@ -520,21 +536,26 @@
   .mini-game .cta-area{margin-top:auto}
   .mini-game .cta-area .btn{border-color:rgba(var(--mg-gold-rgb),.45);background:linear-gradient(135deg,#9d713d,#dfb979 60%,#a47841);color:#10131a}
   .mini-game .cta-area .btn:disabled{opacity:.5;filter:saturate(.45)}
-  .memory-panel{display:grid;justify-items:center;gap:12px;width:min(100%,420px);margin:auto auto 4px;padding:clamp(14px,3vw,22px);border:1px solid rgba(var(--mg-gold-rgb),.37);border-radius:16px;
-    background:rgba(7,11,19,.79);box-shadow:0 18px 45px rgba(0,0,0,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-  .memory-meta{display:flex;align-items:center;justify-content:space-between;width:100%;color:rgba(235,238,244,.74);font-size:.82rem}.memory-meta b{color:var(--mg-gold);font-family:var(--font-tech);font-size:1rem}
+  .memory-panel{position:relative;display:grid;justify-items:center;gap:12px;width:min(100%,420px);margin:auto auto 4px;padding:clamp(14px,3vw,22px);border:1px solid rgba(var(--mg-gold-rgb),.37);border-radius:20px;
+    background:radial-gradient(ellipse at 50% 0,rgba(237,195,127,.1),transparent 55%),rgba(7,11,19,.86);box-shadow:0 22px 55px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.05);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .memory-meta{display:flex;align-items:center;justify-content:space-between;width:100%;color:rgba(235,238,244,.74);font-size:.82rem}.memory-meta b{margin-inline-start:5px;color:var(--mg-gold);font-family:var(--font-tech);font-size:1rem;font-variant-numeric:tabular-nums}
+  .memory-panel>.mg-progress{width:100%}
+  .memory-pad{position:relative;overflow:hidden}.memory-pad::after{content:"";position:absolute;inset:10%;border:1px solid rgba(255,255,255,.24);border-radius:50%;opacity:.65;pointer-events:none}
   .memory-board{display:grid;grid-template-columns:repeat(2,clamp(94px,28vw,136px));gap:12px;direction:ltr}
   .memory-pad{width:clamp(94px,28vw,136px);height:clamp(94px,28vw,136px);min-height:0;border:2px solid rgba(255,255,255,.32);border-radius:50%;opacity:.76;cursor:pointer;transition:filter .13s,transform .13s,opacity .13s,box-shadow .13s}
   .memory-pad:disabled{cursor:default}.memory-pad:focus-visible{outline:3px solid #fff;outline-offset:4px}
-  .pad-blue{background:radial-gradient(circle at 35% 30%,#74d5ff,#167de0 65%,#073c82);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(34,143,255,.32)}
-  .pad-gold{background:radial-gradient(circle at 35% 30%,#ffe8a3,#efa82b 65%,#9a5d09);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(247,177,54,.3)}
-  .pad-red{background:radial-gradient(circle at 35% 30%,#ff9aa8,#d73354 65%,#76162c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(239,55,92,.3)}
-  .pad-green{background:radial-gradient(circle at 35% 30%,#9dffc2,#32b66f 65%,#0d663c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(52,194,112,.3)}
-  .memory-pad.active,.memory-pad.is-lit{opacity:1;filter:brightness(1.65);transform:scale(1.035);box-shadow:0 0 30px rgba(255,240,206,.48),inset 0 0 28px rgba(255,255,255,.4)}
+  .pad-blue{--memory-glow:34,143,255;background:radial-gradient(circle at 35% 30%,#74d5ff,#167de0 65%,#073c82);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(34,143,255,.32)}
+  .pad-gold{--memory-glow:255,183,54;background:radial-gradient(circle at 35% 30%,#ffe8a3,#efa82b 65%,#9a5d09);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(247,177,54,.3)}
+  .pad-red{--memory-glow:255,55,92;background:radial-gradient(circle at 35% 30%,#ff9aa8,#d73354 65%,#76162c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(239,55,92,.3)}
+  .pad-green{--memory-glow:52,194,112;background:radial-gradient(circle at 35% 30%,#9dffc2,#32b66f 65%,#0d663c);box-shadow:inset 0 0 18px rgba(255,255,255,.22),0 0 16px rgba(52,194,112,.3)}
+  .mini-game button.memory-pad:is(.active,.is-lit){opacity:1!important;filter:brightness(2.15) saturate(1.35)!important;transform:scale(1.045);box-shadow:0 0 0 5px rgba(255,240,206,.16),0 0 30px rgba(var(--memory-glow),.9),0 0 54px rgba(var(--memory-glow),.55),inset 0 0 34px rgba(255,255,255,.68)!important}
+  .mini-game button.memory-pad:is(.active,.is-lit)::after{opacity:1;border-color:rgba(255,255,255,.72)}
+  .memory-board{gap:clamp(10px,3vw,16px)}
   .mg-start{min-height:46px;padding:8px 20px;border:1px solid rgba(var(--mg-gold-rgb),.52);border-radius:999px;background:rgba(167,118,52,.16);color:#ffe4b4;font:inherit;font-weight:800;cursor:pointer}
   .mg-start:hover,.mg-start:focus-visible{outline:2px solid var(--mg-gold);outline-offset:2px;background:rgba(167,118,52,.29)}.mg-start[hidden]{display:none}
-  .reaction-stats{display:flex;justify-content:center;gap:12px}
-  .reaction-stats>div{display:grid;gap:3px;min-width:112px;padding:9px 12px;text-align:center;border:1px solid rgba(var(--mg-gold-rgb),.28);border-radius:11px;background:rgba(7,11,19,.74)}
+  .reaction-stats{display:flex;justify-content:center;gap:10px;width:min(100%,440px);margin-inline:auto}
+  .reaction-stats>div{display:grid;flex:1 1 0;gap:3px;min-width:0;padding:9px 8px;text-align:center;border:1px solid rgba(var(--mg-gold-rgb),.28);border-radius:12px;background:linear-gradient(145deg,rgba(20,24,33,.86),rgba(7,11,19,.82));box-shadow:inset 0 1px rgba(255,255,255,.04)}
+  .reaction-stats b{font-variant-numeric:tabular-nums}
   .reaction-stats span{color:rgba(235,238,244,.7);font-size:.75rem}.reaction-stats b{color:#fff1d9;font-family:var(--font-tech);font-size:1.05rem}
   .reaction-arena{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 220px;min-height:210px;max-height:38dvh;width:100%;overflow:hidden;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:18px;
     background:radial-gradient(ellipse at 50% 55%,rgba(232,176,87,.14),transparent 58%),rgba(5,10,17,.4);touch-action:pan-y}
@@ -546,20 +567,32 @@
   .fruit-target[hidden]{display:none}.fruit-target:focus-visible{opacity:1;border:2px dashed var(--mg-gold);outline:3px solid #fff;outline-offset:5px}
   .reaction-prompt{position:absolute;inset-block-start:10px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:88%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
   .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:6}
-  @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}.reaction-halo{animation:none}}
+  @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}.reaction-halo{animation:none}.math-question.is-entering{animation:none}}
+  .focus-selection-status{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 12px;border:1px solid rgba(var(--mg-gold-rgb),.25);border-radius:12px;background:rgba(7,11,19,.64);color:rgba(235,238,244,.72);font-size:.8rem}
+  .focus-selection-status b{color:var(--mg-gold);font-variant-numeric:tabular-nums}
   .focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:center}
   .focus-chip{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:72px;padding:10px;border:1px solid rgba(237,195,127,.28);border-radius:13px;background:rgba(7,11,19,.76);color:#fff2df;text-align:start;white-space:normal}
-  .focus-chip.selected{border-color:var(--mg-gold);background:rgba(167,118,52,.24);box-shadow:0 0 0 1px rgba(var(--mg-gold-rgb),.2)}
+  .focus-chip{position:relative;overflow:hidden;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+  .focus-chip.selected{border-color:var(--mg-gold);background:linear-gradient(135deg,rgba(167,118,52,.3),rgba(25,28,34,.86));box-shadow:0 0 0 1px rgba(var(--mg-gold-rgb),.25),0 8px 24px rgba(0,0,0,.18)}
+  .focus-chip.selected::after{content:"✓";position:absolute;inset-block-start:7px;inset-inline-end:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mg-gold);color:#17130d;font-size:.8rem;font-weight:900}
   .focus-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid rgba(var(--mg-gold-rgb),.31);border-radius:11px;background:rgba(255,255,255,.04);font-size:1.15rem}
   .focus-chip>span:last-child{display:grid;gap:3px;min-width:0}.focus-chip b{font-size:.78rem;line-height:1.4}.focus-chip small{color:rgba(235,238,244,.64);font-size:.75rem;line-height:1.45}
   .focus-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  @media(max-width:360px){.mini-game{gap:8px}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
-  @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mg-head .q-sub{display:none}.memory-board{grid-template-columns:repeat(2,clamp(64px,14vh,88px));gap:6px}.memory-pad{width:clamp(64px,14vh,88px);height:clamp(64px,14vh,88px)}.reaction-arena{min-height:150px}.math-question{padding:8px}.focus-chip{min-height:58px}}
+  @media(max-width:360px){.mini-game{gap:8px}.mg-audio-label{display:none}.mg-audio-toggle{padding:0}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
+  @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mini-game .mg-head{gap:2px}.mg-head .q-sub{display:none}.mg-instruction{padding:6px 9px}.mg-footnote{display:none}.memory-board{grid-template-columns:repeat(2,clamp(64px,14vh,88px));gap:6px}.memory-pad{width:clamp(64px,14vh,88px);height:clamp(64px,14vh,88px)}.reaction-arena{min-height:150px}.math-hud{gap:5px;padding:6px 9px}.math-question{min-height:70px;padding:6px;font-size:1.8rem}.focus-chip{min-height:58px}}
   @media(max-height:640px) and (orientation:landscape){
-    .mini-game{gap:4px;padding:2px 0 0}
-    .mini-game .mg-head{gap:1px}
-    .mini-game .q-title{font-size:1.05rem;line-height:1.2}
+    .mini-game{gap:2px;padding:2px 0 0}
+    .mini-game .mg-head{gap:2px}
+    .mini-game .q-title{font-size:.95rem;line-height:1.1}
+    .mg-topline{min-height:32px}
+    .math-hud{gap:3px;padding:3px 8px}
+    .math-hud-stats{display:none}
+    .math-clock{min-height:24px;font-size:.75rem}
+    .math-answers{gap:4px}
+    .mg-status{min-height:15px;line-height:1.2}
     .mg-kicker{margin-bottom:0;padding:2px 9px;font-size:.75rem}
+    .mg-audio-label{display:none}
+    .mg-audio-toggle{padding:0}
     .mg-instruction,.mg-footnote{display:none}
     .math-clock{min-height:28px;padding:3px 8px;gap:6px;font-size:.75rem}
     .math-clock-track{height:5px}
@@ -567,15 +600,17 @@
     .math-answers{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
     .math-answer{min-height:44px;font-size:1.05rem}
     .mg-status{min-height:18px;font-size:.75rem}
-    .memory-panel{gap:0;margin:auto auto 0;padding:2px 10px}
+    .memory-panel{gap:0;margin:auto auto 0;padding:0 8px;border-radius:14px}
     .memory-meta{font-size:.75rem;line-height:1}
     .memory-meta b{font-size:.75rem;line-height:1}
+    .memory-panel>.mg-progress{height:3px}
     .memory-board{grid-template-columns:repeat(2,44px);gap:2px}
     .memory-pad{width:44px;height:44px}
     .memory-panel .mg-status{min-height:15px;font-size:.75rem;line-height:1.1}
-    .memory-panel .mg-start{min-height:32px;padding:4px 12px}
+    .memory-panel:has(#memoryStart:not([hidden])) .mg-status{height:0;min-height:0;overflow:hidden;line-height:1}
+    .memory-panel .mg-start{min-height:44px;padding:4px 12px}
     .reaction-stats{gap:8px}
-    .reaction-stats>div{min-width:96px;padding:4px 8px}
+    .reaction-stats>div{min-width:0;padding:4px 8px}
     .reaction-arena{min-height:96px;max-height:25dvh;flex-basis:96px}
     .reaction-halo{width:min(42vw,150px)}
     .reaction-prompt{inset-block-start:4px;font-size:.75rem}
@@ -1265,17 +1300,21 @@ screensEl.innerHTML = `
 <!-- آزمون‌های اجباری آنبوردینگ؛ پس از تکمیل پرسش‌های اصلی -->
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
-    <span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMathTitle">یک محاسبهٔ سریع</h1>
     <p class="q-sub">پاسخ درست را انتخاب کن؛ پاسخ سریع‌تر امتیاز بیشتری دارد.</p>
   </div>
   <div class="mg-instruction"><span aria-hidden="true">✦</span><span>جواب درست رو از بین گزینه‌ها پیدا کن.</span></div>
-  <div class="math-clock" aria-label="زمان باقی‌مانده">
-    <span class="math-clock-icon" aria-hidden="true">⌛</span>
-    <span id="mathTime">۲۸ ثانیه</span>
-    <span class="math-clock-track"><i id="mathTimeBar"></i></span>
+  <div class="math-hud" aria-label="وضعیت آزمون محاسبه">
+    <div class="math-clock" aria-label="زمان باقی‌مانده">
+      <span class="math-clock-icon" aria-hidden="true">⌛</span>
+      <span id="mathTime">۲۸ ثانیه</span>
+      <span class="math-clock-track"><i id="mathTimeBar"></i></span>
+    </div>
+    <div class="math-hud-stats"><span>پرسش <b id="mathProgressText">۱ از ۵</b></span><span>پیاپی <b id="mathStreak">۰</b></span></div>
+    <div class="mg-progress" role="progressbar" aria-label="پیشرفت پرسش‌های محاسبه" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="mathProgress"></i></div>
   </div>
-  <div class="math-question" dir="ltr" aria-label="هفت ضربدر شش، چند می‌شود؟"><span>۷ × ۶</span><b>=</b><strong>؟</strong></div>
+  <div class="math-question" id="mathQuestion" dir="ltr" aria-label="هفت ضربدر شش، چند می‌شود؟"><span id="mathLeft">۷</span><b id="mathOperator">×</b><span id="mathRight">۶</span><b>=</b><strong>؟</strong></div>
   <div class="math-answers" id="mathAnswers" role="group" aria-label="گزینه‌های پاسخ">
     <button type="button" class="math-answer" data-answer="42">۴۲</button>
     <button type="button" class="math-answer" data-answer="36">۳۶</button>
@@ -1289,12 +1328,13 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
   <div class="mg-head">
-    <span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها را به خاطر می‌سپاری؟</h1>
     <p class="q-sub">رنگ‌ها را دقیقاً به همان ترتیب انتخاب کن.</p>
   </div>
   <div class="memory-panel">
-    <div class="memory-meta"><span>مرحله</span><b id="memoryRound" dir="ltr">۰ / ۳</b></div>
+    <div class="memory-meta"><span>مرحله <b id="memoryRound" dir="ltr">۰ / ۳</b></span><span>طول دنباله <b id="memoryLength">—</b></span></div>
+    <div class="mg-progress" role="progressbar" aria-label="پیشرفت مراحل حافظه" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="memoryProgress"></i></div>
     <div class="memory-board" id="memoryBoard" role="group" aria-label="دکمه‌های رنگی حافظه">
       <button class="memory-pad pad-blue" type="button" data-pad="0" aria-label="آبی" disabled></button>
       <button class="memory-pad pad-gold" type="button" data-pad="1" aria-label="زرد" disabled></button>
@@ -1310,13 +1350,14 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
-    <span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span>
+    <div class="mg-topline"><span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
     <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
   </div>
   <div class="reaction-stats" aria-live="polite">
-    <div><span>تلاش</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
+    <div><span>پرتاب</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
     <div><span>بهترین زمان</span><b id="reactionBest">—</b></div>
+    <div><span>امتیاز</span><b id="reactionScore">۰</b></div>
   </div>
   <div class="reaction-arena" id="reactionArena" aria-label="میدان بازی برش میوه">
     <div class="reaction-halo" aria-hidden="true"></div>
@@ -1334,6 +1375,7 @@ screensEl.innerHTML = `
     <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
     <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
   </div>
+  <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های شما</span><b id="focusSelectedCount">۰ انتخاب</b></div>
   <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
     <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true">🧠</span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
     <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true">💪</span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
@@ -2408,54 +2450,181 @@ function setMiniStatus(element, message, kind = "") {
   element.classList.toggle("is-bad", kind === "bad");
 }
 
+const miniGameAudioButtons = $$(".mg-audio-toggle");
+let miniGameSoundEnabled = false, miniGameAudioContext = null;
+function setMiniGameSound(enabled) {
+  miniGameSoundEnabled = Boolean(enabled);
+  try { sessionStorage.setItem("aop.minigame.sound", miniGameSoundEnabled ? "on" : "off"); } catch {}
+  miniGameAudioButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(miniGameSoundEnabled));
+    button.setAttribute("aria-label", miniGameSoundEnabled ? "خاموش‌کردن صدای بازی" : "فعال‌کردن صدای بازی");
+    const label = button.querySelector(".mg-audio-label");
+    if (label) label.textContent = miniGameSoundEnabled ? "صدا روشن" : "صدا خاموش";
+  });
+}
+function playMiniGameTone(frequency, duration = .12, waveform = "sine") {
+  if (!miniGameSoundEnabled) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    miniGameAudioContext ||= new AudioContextClass();
+    if (miniGameAudioContext.state === "suspended") miniGameAudioContext.resume();
+    const oscillator = miniGameAudioContext.createOscillator();
+    const volume = miniGameAudioContext.createGain();
+    const now = miniGameAudioContext.currentTime;
+    oscillator.type = waveform;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    volume.gain.setValueAtTime(.0001, now);
+    volume.gain.exponentialRampToValueAtTime(.055, now + .012);
+    volume.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    oscillator.connect(volume);
+    volume.connect(miniGameAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + duration + .015);
+  } catch {}
+}
+miniGameAudioButtons.forEach((button) => button.addEventListener("click", () => setMiniGameSound(!miniGameSoundEnabled)));
+try { setMiniGameSound(sessionStorage.getItem("aop.minigame.sound") === "on"); } catch { setMiniGameSound(false); }
+
 let mathFinished = false, mathRemaining = 28, mathStartedAt = 0;
+let mathQuestions = [], mathIndex = 0, mathPoints = 0, mathStreak = 0, mathMaxStreak = 0, mathCorrectCount = 0, mathMistakes = 0;
 const mathAnswers = $$("#mathAnswers .math-answer");
-function finishMathQuestion(score, message) {
+const mathQuestion = $("#mathQuestion");
+function makeMathQuestion(index) {
+  if (index === 0) return { a: 7, b: 6, op: "×", answer: 42 };
+  const operators = ["×", "+", "−"];
+  const op = operators[Math.floor(Math.random() * operators.length)];
+  let a = op === "×" ? 3 + Math.floor(Math.random() * 8) : 12 + Math.floor(Math.random() * 39);
+  let b = op === "×" ? 2 + Math.floor(Math.random() * 9) : 3 + Math.floor(Math.random() * 28);
+  if (op === "−" && b > a) [a, b] = [b, a];
+  return { a, b, op, answer: op === "×" ? a * b : op === "+" ? a + b : a - b };
+}
+function shuffleMathChoices(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+function mathChoices(question, index) {
+  if (index === 0) return [42, 36, 48, 40];
+  const offsets = [1, -1, 2, -2, 5, -5, 10, -10, 3, -3].map((offset) => question.answer + offset).filter((value) => value >= 0);
+  const distractors = shuffleMathChoices([...new Set(offsets)]).slice(0, 3);
+  return shuffleMathChoices([question.answer, ...distractors]);
+}
+function renderMathQuestion() {
+  const question = mathQuestions[mathIndex];
+  mathQuestion.classList.remove("is-entering");
+  void mathQuestion.offsetWidth;
+  mathQuestion.classList.add("is-entering");
+  $("#mathLeft").textContent = fa(question.a);
+  $("#mathOperator").textContent = question.op;
+  $("#mathRight").textContent = fa(question.b);
+  mathQuestion.setAttribute("aria-label", `${fa(question.a)} ${question.op} ${fa(question.b)} چند می‌شود؟`);
+  $("#mathProgressText").textContent = `${fa(mathIndex + 1)} از ${fa(mathQuestions.length)}`;
+  const progress = Math.round((mathIndex / mathQuestions.length) * 100);
+  $("#mathProgress").style.width = `${progress}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathIndex));
+  const choices = mathChoices(question, mathIndex);
+  mathAnswers.forEach((button, index) => {
+    const answer = choices[index];
+    button.dataset.answer = String(answer);
+    button.textContent = fa(answer);
+    button.disabled = false;
+    button.classList.remove("is-correct", "is-wrong");
+    button.setAttribute("aria-pressed", "false");
+  });
+}
+function finishMathQuestion(message, kind = "") {
   if (mathFinished) return;
   mathFinished = true;
   stopMiniGameTasks();
-  setMiniGameResult("math", { answer: 42, points: score, seconds: Math.max(0, Math.round((performance.now() - mathStartedAt) / 1000)) });
-  $("#mathScore").textContent = fa(score);
+  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  setMiniGameResult("math", {
+    rounds: mathQuestions.length, correct: mathCorrectCount, mistakes: mathMistakes,
+    maxStreak: mathMaxStreak, points: mathPoints,
+    seconds: Math.max(0, Math.round((performance.now() - mathStartedAt) / 1000)),
+  });
   mathAnswers.forEach((button) => { button.disabled = true; });
   $("#nextMath").disabled = false;
-  setMiniStatus($("#mathStatus"), message, score ? "good" : "bad");
+  setMiniStatus($("#mathStatus"), message, kind);
 }
 window.enterHooks["game-math"] = () => {
   stopMiniGameTasks();
   mathFinished = false;
   mathRemaining = 28;
   mathStartedAt = performance.now();
+  mathQuestions = Array.from({ length: 5 }, (_, index) => makeMathQuestion(index));
+  mathIndex = 0;
+  mathPoints = 0;
+  mathStreak = 0;
+  mathMaxStreak = 0;
+  mathCorrectCount = 0;
+  mathMistakes = 0;
   $("#nextMath").disabled = true;
   $("#mathScore").textContent = fa(0);
+  $("#mathStreak").textContent = fa(0);
   $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
+  $(".math-clock").classList.remove("is-urgent");
   $("#mathTimeBar").style.transform = "scaleX(1)";
-  setMiniStatus($("#mathStatus"), "یک گزینه رو انتخاب کن.");
-  mathAnswers.forEach((button) => { button.disabled = false; button.classList.remove("is-correct", "is-wrong"); button.setAttribute("aria-pressed", "false"); });
+  setMiniStatus($("#mathStatus"), "پنج پرسش؛ تمرکزت را حفظ کن.");
+  renderMathQuestion();
   gameInterval = window.setInterval(() => {
     mathRemaining = Math.max(0, 28 - Math.floor((performance.now() - mathStartedAt) / 1000));
-    $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
-    $("#mathTimeBar").style.transform = `scaleX(${mathRemaining / 28})`;
-    if (!mathRemaining) finishMathQuestion(0, "زمان تموم شد؛ می‌تونی ادامه بدی.");
+  $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
+  $(".math-clock").classList.toggle("is-urgent", mathRemaining <= 6);
+  $("#mathTimeBar").style.transform = `scaleX(${mathRemaining / 28})`;
+    if (!mathRemaining) finishMathQuestion(`آزمون تمام شد؛ ${fa(mathCorrectCount)} پاسخ درست ثبت شد.`, mathCorrectCount ? "good" : "bad");
   }, 200);
   window.setEntryScreenCleanup(stopMiniGameTasks);
 };
 mathAnswers.forEach((button) => button.addEventListener("click", () => {
-  if (mathFinished) return;
-  const correct = Number(button.dataset.answer) === 42;
+  if (mathFinished || button.disabled) return;
+  const correct = Number(button.dataset.answer) === mathQuestions[mathIndex]?.answer;
   button.setAttribute("aria-pressed", "true");
   button.classList.add(correct ? "is-correct" : "is-wrong");
-  if (correct) {
-    mathAnswers.forEach((option) => { option.disabled = true; });
-    const score = Math.max(1, Math.ceil(mathRemaining / 4));
-    finishMathQuestion(score, "آفرین، جواب درست بود!");
-  } else {
-    setMiniStatus($("#mathStatus"), "این یکی نه؛ یک بار دیگه امتحان کن.", "bad");
-    gameTimeout(() => { button.classList.remove("is-wrong"); button.setAttribute("aria-pressed", "false"); setMiniStatus($("#mathStatus"), "هنوز وقت داری."); }, 700);
+  if (!correct) {
+    playMiniGameTone(196, .16, "triangle");
+    mathMistakes += 1;
+    mathStreak = 0;
+    $("#mathStreak").textContent = fa(0);
+    button.disabled = true;
+    setMiniStatus($("#mathStatus"), "این گزینه درست نیست؛ پاسخ دیگری انتخاب کن.", "bad");
+    gameTimeout(() => {
+      button.classList.remove("is-wrong");
+      button.setAttribute("aria-pressed", "false");
+      button.disabled = false;
+      setMiniStatus($("#mathStatus"), "هنوز فرصت داری؛ با آرامش انتخاب کن.");
+    }, 600);
+    return;
   }
+  playMiniGameTone(659.25, .14, "sine");
+  mathCorrectCount += 1;
+  mathStreak += 1;
+  mathMaxStreak = Math.max(mathMaxStreak, mathStreak);
+  mathPoints += 10 + Math.ceil(mathRemaining / 7) + Math.min(6, mathStreak * 2);
+  $("#mathScore").textContent = fa(mathPoints);
+  $("#mathStreak").textContent = fa(mathStreak);
+  mathAnswers.forEach((option) => { option.disabled = true; });
+  $("#mathProgressText").textContent = `${fa(mathCorrectCount)} از ${fa(mathQuestions.length)}`;
+  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  if (mathIndex + 1 >= mathQuestions.length) {
+    finishMathQuestion(`عالی بود؛ ${fa(mathCorrectCount)} پرسش را با ${fa(mathPoints)} امتیاز تمام کردی.`, "good");
+    return;
+  }
+  setMiniStatus($("#mathStatus"), mathStreak > 1 ? `درست است؛ زنجیرهٔ ${fa(mathStreak)}تایی!` : "درست است؛ پرسش بعدی آماده می‌شود.", "good");
+  gameTimeout(() => {
+    mathIndex += 1;
+    renderMathQuestion();
+    setMiniStatus($("#mathStatus"), "پرسش بعدی؛ تمرکزت را حفظ کن.");
+  }, 480);
 }));
 $("#nextMath").addEventListener("click", () => { if (!$("#nextMath").disabled) go("game-memory"); });
 
-let memorySequence = [], memoryRound = 0, memoryInput = 0, memoryShowing = false, memoryDone = false;
+let memorySequence = [], memoryRound = 0, memoryInput = 0, memoryShowing = false, memoryDone = false, memoryMistakes = 0, memoryStartedAt = 0;
 const memoryPads = $$("#memoryBoard .memory-pad");
 function setMemoryPadsEnabled(enabled) { memoryPads.forEach((pad) => { pad.disabled = !enabled; }); }
 function playMemorySequence() {
@@ -2473,6 +2642,7 @@ function playMemorySequence() {
       return;
     }
     const pad = memoryPads[memorySequence[index]];
+    playMiniGameTone([261.63, 329.63, 392, 523.25][memorySequence[index]], .2, "sine");
     pad.classList.add("active");
     gameTimeout(() => {
       pad.classList.remove("active");
@@ -2484,12 +2654,17 @@ function playMemorySequence() {
 }
 function startMemoryGame() {
   stopMiniGameTasks();
-  memorySequence = [Math.floor(Math.random() * 4)];
+  memorySequence = Array.from({ length: 3 }, () => Math.floor(Math.random() * 4));
   memoryRound = 1;
+  memoryMistakes = 0;
+  memoryStartedAt = performance.now();
   memoryInput = 0;
   memoryShowing = false;
   memoryDone = false;
   $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  $("#memoryLength").textContent = fa(memorySequence.length);
+  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
   $("#memoryStart").hidden = true;
   $("#nextMemory").disabled = true;
   playMemorySequence();
@@ -2501,9 +2676,14 @@ window.enterHooks["game-memory"] = () => {
   memoryInput = 0;
   memoryShowing = false;
   memoryDone = false;
+  memoryMistakes = 0;
+  memoryStartedAt = 0;
   memoryPads.forEach((pad) => pad.classList.remove("active"));
   setMemoryPadsEnabled(false);
   $("#memoryRound").textContent = `${fa(0)} / ${fa(3)}`;
+  $("#memoryLength").textContent = "—";
+  $("#memoryProgress").style.width = "0%";
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "0");
   $("#memoryStart").hidden = false;
   $("#memoryStart").disabled = false;
   $("#nextMemory").disabled = true;
@@ -2514,7 +2694,9 @@ $("#memoryStart").addEventListener("click", startMemoryGame);
 memoryPads.forEach((pad) => pad.addEventListener("click", () => {
   if (memoryShowing || memoryDone || !memorySequence.length) return;
   const selected = Number(pad.dataset.pad);
+  playMiniGameTone([261.63, 329.63, 392, 523.25][selected], .15, "sine");
   if (selected !== memorySequence[memoryInput]) {
+    memoryMistakes += 1;
     memoryInput = 0;
     setMemoryPadsEnabled(false);
     setMiniStatus($("#memoryStatus"), "نزدیک بود؛ دوباره ترتیب رو ببین.", "bad");
@@ -2530,18 +2712,23 @@ memoryPads.forEach((pad) => pad.addEventListener("click", () => {
     memoryDone = true;
     setMemoryPadsEnabled(false);
     $("#nextMemory").disabled = false;
-    setMiniGameResult("memory", { rounds: 3 });
-    setMiniStatus($("#memoryStatus"), "عالی بود! هر سه مرحله رو گذروندی.", "good");
+    $("#memoryProgress").style.width = "100%";
+    $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "3");
+    setMiniGameResult("memory", { rounds: 3, sequenceLength: memorySequence.length, mistakes: memoryMistakes, seconds: Math.max(0, Math.round((performance.now() - memoryStartedAt) / 1000)) });
+    setMiniStatus($("#memoryStatus"), `درخشان بود؛ دنبالهٔ ${fa(memorySequence.length)}رنگی را کامل کردی.`, "good");
     return;
   }
   memoryRound += 1;
   memorySequence.push(Math.floor(Math.random() * 4));
   $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  $("#memoryLength").textContent = fa(memorySequence.length);
+  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
   gameTimeout(playMemorySequence, 520);
 }));
 $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disabled) go("game-reaction"); });
 
-let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0;
+let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0, reactionScore = 0;
 let reactionFrame = 0, reactionLastFrame = 0, fruitMotion = null, slicingPointer = null, previousBladePoint = null;
 const reactionReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let bladeTrail = [], juiceDrops = [], melonPieces = [];
@@ -2565,6 +2752,7 @@ function resizeBladeCanvas() {
 }
 function updateReactionStats() {
   $("#reactionRound").textContent = `${fa(reactionAttempt)} / ${fa(3)}`;
+  $("#reactionScore").textContent = fa(reactionScore);
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
   $("#reactionBest").textContent = best == null ? "—" : `${fa(best)} میلی‌ثانیه`;
 }
@@ -2692,7 +2880,7 @@ function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
 function drawGameFruit(ctx, now) {
   if (fruitNinjaMeshes && !fruitMotion && ["idle", "waiting", "false-start"].includes(reactionPhase)) {
     const arenaWidth = reactionArena.clientWidth, arenaHeight = reactionArena.clientHeight;
-    const size = Math.min(112, arenaWidth * .32, arenaHeight * .48);
+    const size = Math.min(112, arenaWidth * .32, arenaHeight * .68);
     const age = reactionReducedMotion ? 0 : now / 1000;
     drawFruitMesh(ctx, fruitNinjaMeshes.whole, arenaWidth / 2, arenaHeight * .55 + Math.sin(age * 1.5) * 3,
       size * .9, size, [Math.PI / 2 + Math.sin(age * 1.1) * .06, age * .18, Math.sin(age * .8) * .08], .94);
@@ -2785,8 +2973,8 @@ function launchReactionFruit() {
   reactionPhase = "flying";
   const startX = width * (.34 + Math.random() * .32);
   const startY = height - 52;
-  const initialVelocity = Math.max(360, height * 1.92);
-  const gravity = Math.max(760, height * 4.15);
+  const initialVelocity = Math.max(280, height * 1.32);
+  const gravity = Math.max(420, height * 1.7);
   fruitMotion = { x: startX, y: startY, vx: (Math.random() - .5) * 150,
     vy: -initialVelocity, gravity, angle: (Math.random() - .5) * .25,
     spin: (Math.random() - .5) * 2.1, sliced: false, slicedAt: 0 };
@@ -2816,7 +3004,8 @@ function finishReactionGame() {
   reactionArena.classList.remove("is-live");
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
   const average = reactionTimes.length ? Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length) : null;
-  setMiniGameResult("reaction", { attempts: reactionResults.length, hits: reactionTimes.length, misses: reactionResults.filter((result) => !result.hit).length, bestMs: best, averageMs: average });
+  const hits = reactionTimes.length;
+  setMiniGameResult("reaction", { attempts: reactionResults.length, hits, misses: reactionResults.filter((result) => !result.hit).length, precisionPct: Math.round((hits / Math.max(1, reactionResults.length)) * 100), bestMs: best, averageMs: average, points: reactionScore });
   $("#nextReaction").disabled = false;
   setMiniStatus($("#reactionPrompt"), best == null
     ? "آزمون به پایان رسید؛ دفعهٔ بعد میوه‌ها را برش بزن."
@@ -2864,7 +3053,9 @@ function sliceReactionFruit(from, to) {
   reactionTarget.disabled = true;
   reactionTarget.classList.add("is-sliced");
   reactionTimes.push(reactionMs);
-  reactionResults.push({ hit: true, ms: reactionMs });
+  reactionScore += Math.max(100, 1200 - reactionMs);
+  reactionResults.push({ hit: true, ms: reactionMs, points: Math.max(100, 1200 - reactionMs) });
+  try { navigator.vibrate?.(18); } catch {}
   const cutLength = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y));
   const normalX = -(to.y - from.y) / cutLength, normalY = (to.x - from.x) / cutLength;
   const targetSize = reactionTarget.getBoundingClientRect();
@@ -2925,6 +3116,7 @@ function startReactionGame() {
   reactionAttempt = 0;
   reactionTimes = [];
   reactionResults = [];
+  reactionScore = 0;
   reactionStartedAt = 0;
   fruitMotion = null;
   bladeTrail = [];
@@ -2950,6 +3142,7 @@ window.enterHooks["game-reaction"] = () => {
   reactionAttempt = 0;
   reactionTimes = [];
   reactionResults = [];
+  reactionScore = 0;
   fruitMotion = null;
   bladeTrail = [];
   juiceDrops = [];
@@ -2989,13 +3182,23 @@ reactionTarget.addEventListener("keydown", (event) => {
 });
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
-$$("#gameFocusGrid .focus-chip").forEach((chip) => chip.addEventListener("click", () => {
-  chip.classList.toggle("selected");
-  S.focusAreas = $$("#gameFocusGrid .focus-chip.selected").map((selected) => selected.dataset.focus);
+const focusChips = $$("#gameFocusGrid .focus-chip");
+function syncFocusSelections() {
+  S.focusAreas = focusChips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.focus);
+  focusChips.forEach((chip) => chip.setAttribute("aria-pressed", chip.classList.contains("selected") ? "true" : "false"));
+  $("#focusSelectedCount").textContent = `${fa(S.focusAreas.length)} انتخاب`;
   save();
+}
+window.enterHooks["game-focus"] = () => {
+  focusChips.forEach((chip) => chip.classList.toggle("selected", Array.isArray(S.focusAreas) && S.focusAreas.includes(chip.dataset.focus)));
+  syncFocusSelections();
+};
+focusChips.forEach((chip) => chip.addEventListener("click", () => {
+  chip.classList.toggle("selected");
+  syncFocusSelections();
 }));
 $("#nextFocus").addEventListener("click", () => {
-  S.focusAreas = $$("#gameFocusGrid .focus-chip.selected").map((chip) => chip.dataset.focus);
+  syncFocusSelections();
   setMiniGameResult("focus", { areas: [...S.focusAreas] });
   openOptionalGate();
 });
