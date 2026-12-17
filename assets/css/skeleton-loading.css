@@ -83,6 +83,16 @@
   border-color: rgba(120, 160, 200, 0.14) !important;
 }
 
+/* Settings' custom theme is an interactive editor, not a loading placeholder.
+   Keep its controls usable during route-pulse skeletons as well as initial load. */
+:is(html.aop-skel-on, html.aop-skel-cards)
+  main#aop-main-content #aopCustomTheme,
+:is(html.aop-skel-on, html.aop-skel-cards)
+  main#aop-main-content #aopCustomTheme * {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
 /* — ۳) دکمه‌های هدر (کروم بالای صفحه) در هر دو حالت، همان اسکلت — */
 :is(html.aop-skel-on, html.aop-skel-cards, html.aop-skel-exit)
   #root header button:not([role="dialog"] *) {
