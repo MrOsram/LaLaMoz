@@ -262,6 +262,13 @@ try {
           const documentWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
           const activityGrid = active?.querySelector('#activityGrid') || null;
           const heading = active?.querySelector('.q-head') || null;
+          const accountHead = active?.dataset.screen === 'name' ? active.querySelector('.q-head') : null;
+          const firstAccountField = active?.dataset.screen === 'name' ? active.querySelector('.identity-name-field') : null;
+          const accountFieldGap = accountHead && firstAccountField
+            ? firstAccountField.getBoundingClientRect().top - accountHead.getBoundingClientRect().bottom
+            : null;
+          const dietGrid = active?.dataset.screen === 'diet' ? active.querySelector('#dietGrid') : null;
+          const dietColumnCount = dietGrid ? getComputedStyle(dietGrid).gridTemplateColumns.split(' ').length : null;
           const activityLayout = active?.dataset.screen === 'activity' && activityGrid && heading && cta
             ? (() => {
                 const gridStyle = getComputedStyle(activityGrid);
@@ -278,8 +285,11 @@ try {
                 };
               })()
             : null;
+          const ctaReachable = !!(active?.classList.contains('is-long') && active.scrollHeight > active.clientHeight
+            && ctaCss?.position === 'static' && ctaBox
+            && ctaBox.bottom <= active.getBoundingClientRect().top + active.scrollHeight + 1);
           const ctaVisible = noCta || (!!ctaBox && ctaCss.display !== 'none' && ctaCss.visibility !== 'hidden'
-            && Number(ctaCss.opacity) > 0 && ctaBox.top >= -1 && ctaBox.bottom <= viewportHeight + 1);
+            && Number(ctaCss.opacity) > 0 && ctaBox.top >= -1 && ctaBox.bottom <= viewportHeight + 1) || ctaReachable;
           return {
             activeName: active?.dataset.screen || null,
             fitTier: document.querySelector('#app')?.dataset.fit || '0',
@@ -291,11 +301,14 @@ try {
               hasRemovedText: welcomeCopyHasRemovedText,
             } : null,
             activityLayout,
+            accountFieldGap,
+            dietColumnCount,
             ctaBox,
             ctaStyle: ctaCss ? { position: ctaCss.position, zIndex: ctaCss.zIndex, pointerEvents: ctaCss.pointerEvents, visibility: ctaCss.visibility } : null,
             ctaPosition: ctaCss?.position || 'none',
             isLong: active?.classList.contains('is-long') || false,
             ctaVisible,
+            ctaReachable,
             ctaHitTests,
             small: size,
             topbarSmall,
@@ -313,6 +326,12 @@ try {
         if (screen === 'activity' && !result.activityLayout?.balanced) {
           failures.push(`${label}: activity choices are not vertically centered between the question and footer (${JSON.stringify(result.activityLayout)})`);
         }
+        if (screen === 'name' && result.accountFieldGap > 80) {
+          failures.push(`${label}: account form is visually detached from its heading (${result.accountFieldGap.toFixed(1)}px gap)`);
+        }
+        if (screen === 'diet' && width <= 360 && result.dietColumnCount !== 2) {
+          failures.push(`${label}: compact diet options should use two readable columns, got ${result.dietColumnCount}`);
+        }
         if (screen === 'welcome') {
           const install = result.installButton;
           if (!install || install.left < -1 || install.top < -1 || install.right > width + 1 || install.bottom > height + 1) {
@@ -324,7 +343,10 @@ try {
             welcomeInstallFailures.push(`${label}: welcome copy does not match the requested text (${JSON.stringify(install)})`);
           }
         }
-        if (!result.ctaVisible) failures.push(`${label}: CTA is missing or outside the viewport (${JSON.stringify(result.ctaBox)})`);
+        if (!result.ctaVisible) failures.push(`${label}: CTA is missing or outside the viewport and scroll flow (${JSON.stringify(result.ctaBox)})`);
+        if (screen === 'diet' && width <= 360 && result.isLong && result.ctaPosition !== 'static') {
+          failures.push(`${label}: long diet CTA must follow the remaining content instead of covering it`);
+        }
         if (result.small.length || result.topbarSmall.length) smallTargets.push({ label, screen: result.small, topbar: result.topbarSmall });
         if (result.unhittable.length || result.topbarUnhittable.length || result.ctaHitTests.length) {
           unhittableControls.push({ label, fitTier: result.fitTier, isLong: result.isLong, ctaBox: result.ctaBox, screenOverflow: result.screenOverflow, screen: result.unhittable, topbar: result.topbarUnhittable, cta: result.ctaHitTests });

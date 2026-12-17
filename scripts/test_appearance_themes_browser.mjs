@@ -146,7 +146,7 @@ const SEED = {
 };
 
 /* the whole preset catalogue — sage/navy/dawn from the first drop,
-   samurai/ninja added later. A preset that is not listed here is a preset
+   samurai/ninja and the Achaemenid-inspired palette added later. A preset that is not listed here is a preset
    nobody checks, so the list is the contract. */
 const THEMES = [
   /* ninja first: it is the default theme since 2026-12-09 */
@@ -155,6 +155,7 @@ const THEMES = [
   { id: 'navy', scheme: 'dark', canvas: 'rgb(27, 39, 64)', accent: /252, 243, 178/ },
   { id: 'dawn', scheme: 'light', canvas: 'rgb(247, 242, 233)', accent: /15, 95, 92/ },
   { id: 'samurai', scheme: 'light', canvas: 'rgb(243, 237, 225)', accent: /163, 49, 42/ },
+  { id: 'achaemenid', scheme: 'light', canvas: 'rgb(243, 235, 221)', accent: /35, 91, 143/ },
 ];
 const THEME_IDS = THEMES.map(t => t.id).sort();
 

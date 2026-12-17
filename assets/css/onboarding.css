@@ -68,6 +68,18 @@ body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.s
   backdrop-filter: blur(8px);
 }
 
+/* The two-column diet grid needs one extra card row on very narrow screens.
+   Keep its final sensitivity chips reachable rather than letting the sticky
+   footer cover them; the CTA follows the content in the same scroll flow. */
+body[data-aop-shell="entry"] #screens > .screen[data-screen="diet"].is-long > .cta-area {
+  position: static;
+  inset-block-end: auto;
+  background: none;
+  border-block-start: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* The activity choices use the same two-sided free space as the question header,
    while the footer itself remains anchored to the bottom of the screen. */
 body[data-aop-shell="entry"] #screens > .screen:not([data-screen="done"]):not(.screen--welcome)[data-screen="activity"] > .cta-area {
