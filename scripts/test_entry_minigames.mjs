@@ -124,8 +124,8 @@ try {
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
       assert.equal(await page.evaluate(() => window.__nextReactionListenerCount), 1,
         'the reaction continue action must be registered exactly once');
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-screen="game-reaction"]'), '::before')
-        .backgroundImage.includes('onboarding-ancient-gate.webp'));
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-screen="game-reaction"] .mini-game'), '::before')
+        .backgroundImage.includes('onboarding-ancient-gate.svg'));
       const fruitRenderer = await page.evaluate(() => ({
         images: document.querySelectorAll('#reactionArena img').length,
         canvas: !!document.querySelector('#bladeCanvas'),
@@ -239,7 +239,7 @@ try {
         const y = rect.y + rect.height * 0.52;
         await page.mouse.move(rect.x - 14, y, { steps: 2 });
         await page.mouse.down();
-        await page.mouse.move(rect.x + rect.width + 14, y, { steps: 6 });
+        await page.mouse.move(rect.x + rect.width + 14, y - 8, { steps: 2 });
         await page.mouse.up();
         await page.waitForFunction(() => document.querySelector('#reactionTarget')?.classList.contains('is-sliced'),
           null, { timeout: 2500 });
