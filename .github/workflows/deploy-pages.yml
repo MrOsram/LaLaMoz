@@ -294,7 +294,7 @@ jobs:
       - name: Browser test — onboarding flow (questions → video → appearance → app)
         run: |
           mkdir -p /tmp/browser-logs
-          node scripts/test_onboarding_flow.mjs 2>&1 | tee "/tmp/browser-logs/test_onboarding_flow.mjs.log"; rc=${PIPESTATUS[0]}
+          REQUIRE_BROWSER_TESTS=1 node scripts/test_onboarding_flow.mjs 2>&1 | tee "/tmp/browser-logs/test_onboarding_flow.mjs.log"; rc=${PIPESTATUS[0]}
           grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_onboarding_flow.mjs.log" && rc=1
           if [ "$rc" -ne 0 ]; then echo "::error::test_onboarding_flow.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_onboarding_flow.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
@@ -302,7 +302,7 @@ jobs:
       - name: Browser test — entry layout (targets, hit-tests, CTA)
         run: |
           mkdir -p /tmp/browser-logs
-          timeout --signal=TERM --kill-after=15s 10m node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_layout.mjs.log"; rc=${PIPESTATUS[0]}
+          REQUIRE_BROWSER_TESTS=1 timeout --signal=TERM --kill-after=15s 10m node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_layout.mjs.log"; rc=${PIPESTATUS[0]}
           grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_layout.mjs.log" && rc=1
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_layout.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_layout.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
@@ -310,15 +310,15 @@ jobs:
       - name: Browser test — mini-game layouts (portrait + landscape)
         run: |
           mkdir -p /tmp/browser-logs
-          LAYOUT_VIEWPORTS=320x568,390x844,667x375,844x390,1280x800 LAYOUT_SCREENS=game-math,game-memory,game-reaction,game-focus timeout --signal=TERM --kill-after=15s 10m node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigame_layout.mjs.log"; rc=${PIPESTATUS[0]}
+          REQUIRE_BROWSER_TESTS=1 LAYOUT_VIEWPORTS=320x568,360x640,390x844,667x375,844x390,1280x800 LAYOUT_SCREENS=game-math,game-memory,game-reaction,game-focus,optional-gate timeout --signal=TERM --kill-after=15s 10m node scripts/test_entry_layout.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigame_layout.mjs.log"; rc=${PIPESTATUS[0]}
           grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_minigame_layout.mjs.log" && rc=1
-          if [ "$rc" -ne 0 ]; then echo "::error::mini-game layout checks failed"; fi
+          if [ "$rc" -ne 0 ]; then echo "::error::mini-game layout checks failed: $(tail -n 25 '/tmp/browser-logs/test_entry_minigame_layout.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
       - name: Browser test — entry ruler (weight slider)
         run: |
           mkdir -p /tmp/browser-logs
-          node scripts/test_entry_ruler.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_ruler.mjs.log"; rc=${PIPESTATUS[0]}
+          REQUIRE_BROWSER_TESTS=1 node scripts/test_entry_ruler.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_ruler.mjs.log"; rc=${PIPESTATUS[0]}
           grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_ruler.mjs.log" && rc=1
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_ruler.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_ruler.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
@@ -326,7 +326,7 @@ jobs:
       - name: Browser test — required onboarding assessments
         run: |
           mkdir -p /tmp/browser-logs
-          node scripts/test_entry_minigames.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigames.mjs.log"; rc=${PIPESTATUS[0]}
+          REQUIRE_BROWSER_TESTS=1 node scripts/test_entry_minigames.mjs 2>&1 | tee "/tmp/browser-logs/test_entry_minigames.mjs.log"; rc=${PIPESTATUS[0]}
           grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_entry_minigames.mjs.log" && rc=1
           if [ "$rc" -ne 0 ]; then echo "::error::test_entry_minigames.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_entry_minigames.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc

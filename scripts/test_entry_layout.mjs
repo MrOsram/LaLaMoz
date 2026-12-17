@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { withDeadline } from './lib/async-deadline.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
-const DEFAULT_VIEWPORTS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1280, 800], [844, 390]];
+const DEFAULT_VIEWPORTS = [[320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [768, 1024], [1280, 800], [844, 390]];
 const DEFAULT_SCREENS = ['welcome', 'gender', 'age', 'height', 'weight', 'activity', 'goal', 'pace', 'target', 'diet', 'work', 'mind', 'rest', 'habits', 'social', 'name', 'done'];
 const NO_CTA = new Set(["done"]); // صفحهٔ ویدئوی پایانی طبق مشخصات هیچ CTA دیده‌شده‌ای ندارد
 const parseViewports = (value) => value
@@ -38,9 +38,10 @@ let playwright = null;
 for (const name of ['playwright', 'playwright-core']) {
   try { playwright = require(name); break; } catch {}
 }
+const REQUIRE_BROWSER = process.env.REQUIRE_BROWSER_TESTS === '1';
 if (!playwright?.chromium) {
   console.log('entry layout: SKIPPED (install Playwright and provide Chromium to run browser checks)');
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const server = createServer(async (req, res) => {
@@ -74,7 +75,7 @@ try {
 } catch (error) {
   await new Promise((resolve) => server.close(resolve));
   console.log(`entry layout: SKIPPED (Chromium could not launch: ${String(error).split('\n')[0]})`);
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const failures = [];
@@ -623,6 +624,49 @@ try {
       `ruleReached=${ruleReached}, navigatedIn=${navigatedIn === null ? 'هرگز' : `${navigatedIn}ms`}`,
     ]);
     await rulePage.close();
+    await ctx.close();
+  }
+
+  // Runtime orientation / resize check: rotating between portrait (390x844) and
+  // short landscape (667x375) must keep zero horizontal overflow and no CTA overlap.
+  if (!process.env.LAYOUT_SCREENS) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, bypassCSP: true });
+    await ctx.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
+    const p = await ctx.newPage();
+    p.on('pageerror', (err) => pageErrors.push(`orientation: ${err.message}`));
+    for (const sc of ['game-math', 'game-reaction', 'diet']) {
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.goto(`${base}/aop-entry.html#step=${sc}&demo=1`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      await p.waitForSelector(`.screen.active[data-screen="${sc}"]`, { timeout: 10000 });
+      for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 360, height: 640 }]) {
+        await p.setViewportSize(size);
+        await p.waitForTimeout(220);
+        const check = await p.evaluate(() => {
+          const active = document.querySelector('.screen.active');
+          const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+          const screenOverflowX = active ? active.scrollWidth - active.clientWidth : 0;
+          const cta = active?.querySelector(':scope > .cta-area');
+          const ctaRect = cta ? cta.getBoundingClientRect() : null;
+          let obscured = false;
+          if (active && cta && ctaRect) {
+            const ctaSticky = getComputedStyle(cta).position === 'sticky' && active.dataset.screen?.startsWith('game-');
+            for (const el of active.querySelectorAll('button, input, [role="button"], [role="slider"]')) {
+              if (!ctaSticky || el.closest('.cta-area') || el.hidden || !el.offsetParent) continue;
+              const r = el.getBoundingClientRect();
+              if (r.height < 4 || r.width < 4) continue;
+              if (r.bottom > ctaRect.top + 2 && r.top < ctaRect.bottom) { obscured = true; break; }
+            }
+          }
+          return { docOverflow, screenOverflowX, obscured };
+        });
+        if (check.docOverflow > 1 || check.screenOverflowX > 1) {
+          failures.push(`orientation ${sc} -> ${size.width}x${size.height}: horizontal overflow (${check.docOverflow}/${check.screenOverflowX})`);
+        }
+        if (check.obscured) {
+          failures.push(`orientation ${sc} -> ${size.width}x${size.height}: interactive control obscured by CTA`);
+        }
+      }
+    }
     await ctx.close();
   }
 } finally {

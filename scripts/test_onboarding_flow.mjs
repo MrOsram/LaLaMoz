@@ -15,9 +15,10 @@ let playwright = null;
 for (const name of ['playwright', 'playwright-core']) {
   try { playwright = require(name); break; } catch {}
 }
+const REQUIRE_BROWSER = process.env.REQUIRE_BROWSER_TESTS === '1';
 if (!playwright?.chromium) {
   console.log('onboarding flow: SKIPPED (install Playwright and provide Chromium)');
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const MIME = {
@@ -85,7 +86,7 @@ try {
 } catch (error) {
   await new Promise((resolve) => server.close(resolve));
   console.log(`onboarding flow: SKIPPED (Chromium could not launch: ${String(error).split('\n')[0]})`);
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const pageErrors = [];
@@ -471,6 +472,123 @@ try {
     assert.ok(saved.state?.memory?.preferences?.some((item) => item.includes('کتوژنیک')));
     assert.equal(saved.onboarding, null);
     await context.close();
+  }
+
+  // Account creation 3-state contract: server created, existing login, real error + retry,
+  // local-only fallback, concurrency lock, plus minor (<18) safety and failed scene asset resilience.
+  {
+    const { context, page } = await newPage();
+    let loginCalls = 0;
+    let mode = 'created';
+    await page.route('**/api/v1/health/**', (route) => {
+      if (mode === 'static404') return route.fulfill({ status: 404, body: 'not found' });
+      if (mode === 'offline') return route.abort('failed');
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', registration: mode !== 'closed' }) });
+    });
+    await page.route('**/api/v1/auth/csrf/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ csrf: 'test-token' }) }));
+    await page.route('**/api/v1/auth/login-phone/**', async (route) => {
+      loginCalls += 1;
+      await new Promise((r) => setTimeout(r, 120));
+      if (mode === 'name_mismatch') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'name_mismatch' }) });
+      if (mode === 'server500') return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'boom' }) });
+      if (mode === 'netdrop') return route.abort('failed');
+      if (mode === 'existing') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: { id: 1 }, created: false }) });
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ user: { id: 2 }, created: true }) });
+    });
+    try {
+      // 1) Server created + concurrency mutex (double click -> 1 POST)
+      mode = 'created';
+      await page.goto(url('/aop-entry.html?case=created#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'name');
+      await page.fill('#fName', 'آرمان');
+      await page.fill('#fPhone', '09123456789');
+      await page.locator('#btnFinishOnboarding').evaluate((b) => { b.click(); b.click(); });
+      await waitScreen(page, 'done');
+      assert.equal(loginCalls, 1, 'rapid double submit must not send duplicate login-phone requests');
+      const createdOutcome = await page.evaluate(() => window.__lastAccountOutcome);
+      assert.equal(createdOutcome?.state, 'server');
+      assert.equal(createdOutcome?.created, true);
+
+      // 2) Existing account login (created: false)
+      mode = 'existing';
+      await page.goto(url('/aop-entry.html?case=existing#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'name');
+      await page.fill('#fName', 'آرمان');
+      await page.fill('#fPhone', '09123456789');
+      await page.click('#btnFinishOnboarding');
+      await waitScreen(page, 'done');
+      const existingOutcome = await page.evaluate(() => window.__lastAccountOutcome);
+      assert.equal(existingOutcome?.state, 'server');
+      assert.equal(existingOutcome?.created, false);
+
+      // 3) name_mismatch stays on name, preserves inputs, NO local bypass
+      mode = 'name_mismatch';
+      await page.goto(url('/aop-entry.html?case=mismatch#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'name');
+      await page.fill('#fName', 'اسم غلط');
+      await page.fill('#fPhone', '09123456789');
+      await page.click('#btnFinishOnboarding');
+      await page.waitForFunction(() => !document.querySelector('#nameSaveError').hidden);
+      assert.equal(await page.locator('.screen.active').getAttribute('data-screen'), 'name');
+      assert.equal(await page.locator('#fName').inputValue(), 'اسم غلط', 'form input is preserved on error');
+      assert.equal(await page.locator('#fPhone').inputValue(), '09123456789');
+      assert.equal(await page.locator('#btnContinueLocal').isVisible(), false, 'auth mismatch must not offer local bypass');
+
+      // 4) 500 server error keeps input, shows retry + local fallback option, retry recovers
+      mode = 'server500';
+      await page.fill('#fName', 'سارا');
+      await page.click('#btnFinishOnboarding');
+      await page.waitForFunction(() => document.querySelector('#btnContinueLocal') && !document.querySelector('#btnContinueLocal').hidden);
+      assert.equal(await page.evaluate(() => window.__lastAccountOutcome?.state), 'error');
+      mode = 'created';
+      await page.click('#btnFinishOnboarding');
+      await waitScreen(page, 'done');
+      assert.equal(await page.evaluate(() => window.__lastAccountOutcome?.state), 'server');
+
+      // 5) Static host (404 health) explicitly labels local-only mode and never claims server account
+      mode = 'static404';
+      await page.goto(url('/aop-entry.html?case=static404#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'name');
+      await page.waitForFunction(() => document.querySelector('#btnFinishLabel')?.textContent.includes('محلی'));
+      await page.fill('#fName', 'مینا');
+      await page.fill('#fPhone', '09123456789');
+      await page.click('#btnFinishOnboarding');
+      await waitScreen(page, 'done');
+      assert.equal(await page.evaluate(() => window.__lastAccountOutcome?.state), 'local');
+
+      // 6) Offline health failure (network abort) does NOT silently proceed; exposes local-only continue
+      mode = 'offline';
+      await page.goto(url('/aop-entry.html?case=offline#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'name');
+      await page.fill('#fName', 'نرگس');
+      await page.fill('#fPhone', '09123456789');
+      await page.click('#btnFinishOnboarding');
+      await page.waitForFunction(() => document.querySelector('#btnContinueLocal') && !document.querySelector('#btnContinueLocal').hidden, null, { timeout: 15000 });
+      assert.equal(await page.locator('.screen.active').getAttribute('data-screen'), 'name');
+      assert.equal(await page.evaluate(() => window.__lastAccountOutcome?.state), 'local');
+      await page.click('#btnContinueLocal');
+      await waitScreen(page, 'done');
+
+      // 7) Minor (<18) safety guard: stale lose/gain goal never produces a calorie deficit
+      await page.goto(url('/aop-entry.html?case=minor#step=goal&demo=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'goal');
+      const minorPlan = await page.evaluate(() => {
+        S.age = 15; S.goal = 'lose'; S.pace = 'fast';
+        applyGoalGate();
+        S.goal = 'lose'; // simulate stale draft
+        return compute();
+      });
+      assert.equal(minorPlan.isMinor, true);
+      assert.equal(minorPlan.cal, Math.round(minorPlan.tdee / 10) * 10 > 1200 ? Math.round(minorPlan.tdee / 10) * 10 : minorPlan.cal);
+      assert.ok(minorPlan.cal >= minorPlan.tdee - 10, 'minor plan must not apply adult calorie deficit');
+
+      // 8) Failed scene backdrop image never breaks onboarding
+      await page.route('**/onboarding-scene-*.webp*', (route) => route.abort('failed'));
+      await page.goto(url('/aop-entry.html?case=noimg#step=diet&demo=1'), { waitUntil: 'domcontentloaded' });
+      await waitScreen(page, 'diet');
+      await page.click('#btnSkip');
+      await waitScreen(page, 'name');
+    } finally { await context.close(); }
   }
 
   assert.deepEqual(pageErrors, [], `browser errors: ${pageErrors.join(' | ')}`);

@@ -14,9 +14,10 @@ let playwright = null;
 for (const name of ['playwright', 'playwright-core']) {
   try { playwright = require(name); break; } catch {}
 }
+const REQUIRE_BROWSER = process.env.REQUIRE_BROWSER_TESTS === '1';
 if (!playwright?.chromium) {
   console.log('entry mini-games: SKIPPED (install Playwright and provide local Chromium)');
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const MIME = {
@@ -45,7 +46,7 @@ try {
 } catch (error) {
   await new Promise((resolve) => server.close(resolve));
   console.log(`entry mini-games: SKIPPED (Chromium could not launch: ${String(error).split('\n')[0]})`);
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 const pageErrors = [];
 const shotDir = process.env.ENTRY_MINIGAME_SHOTS ? join(ROOT, '.tmp-shots', 'onboarding-mini-games') : null;
@@ -255,6 +256,17 @@ try {
       assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
       assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('.focus-chip[data-focus="health"]').getAttribute('aria-pressed'), 'false');
+      await page.locator('.focus-chip[data-focus="wellbeing"]').click();
+      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۱ انتخاب', 'deselecting a focus chip updates count');
+      const deselectedState = await page.locator('.focus-chip[data-focus="wellbeing"]').evaluate((el) => ({
+        selected: el.classList.contains('selected'),
+        checked: el.getAttribute('aria-checked'),
+        pressed: el.getAttribute('aria-pressed'),
+      }));
+      assert.equal(deselectedState.selected, false, 'deselected focus chip drops .selected');
+      assert.equal(deselectedState.checked ?? deselectedState.pressed, 'false', 'deselected focus chip exposes unchecked/unpressed ARIA state');
+      await page.locator('.focus-chip[data-focus="wellbeing"]').click();
+      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
       await page.locator('#nextFocus').click();
       await page.waitForSelector('.screen.active[data-screen="optional-gate"]');
       assert.equal(await page.locator('#btnTryMiniGames').count(), 0, 'there is no optional assessment entry point');
@@ -312,7 +324,10 @@ try {
     }
   }
 
-  for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+  for (const viewport of [
+    { width: 320, height: 568 }, { width: 360, height: 640 }, { width: 390, height: 844 },
+    { width: 667, height: 375 }, { width: 844, height: 390 }, { width: 1280, height: 800 },
+  ]) {
     for (const [screen, selector, expectedCount] of [
       ['game-math', '.math-answer', 4], ['game-memory', '.memory-pad', 4],
       ['game-reaction', '#reactionStart', 1], ['game-focus', '.focus-chip', 6],
@@ -332,6 +347,105 @@ try {
         assert.equal(await cta.isVisible(), true, `${screen} CTA remains reachable at ${viewport.width}×${viewport.height}`);
       } finally { await context.close(); }
     }
+  }
+
+  // Lazy mesh loading: web-meshes.json must NOT be fetched before entering game-reaction,
+  // and must only be fetched once when entering/re-entering game-reaction.
+  {
+    const { context, page } = await open('welcome');
+    const meshRequests = [];
+    page.on('request', (req) => { if (req.url().includes('web-meshes.json')) meshRequests.push(req.url()); });
+    try {
+      await page.waitForTimeout(350);
+      assert.equal(meshRequests.length, 0, 'web-meshes.json must not load on welcome screen');
+      await page.evaluate(() => go('game-math'));
+      await page.waitForSelector('.screen.active[data-screen="game-math"]');
+      await page.waitForTimeout(250);
+      assert.equal(meshRequests.length, 0, 'web-meshes.json must not load on earlier mini-games');
+      await page.evaluate(() => go('game-reaction'));
+      await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
+      await page.waitForFunction(() => window.__fruitNinjaMeshLoaded === true, { timeout: 8000 });
+      assert.equal(meshRequests.length, 1, 'web-meshes.json is fetched once upon entering game-reaction');
+      await page.evaluate(() => go('game-focus'));
+      await page.waitForSelector('.screen.active[data-screen="game-focus"]');
+      await page.evaluate(() => go('game-reaction'));
+      await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
+      await page.waitForTimeout(250);
+      assert.equal(meshRequests.length, 1, 'cached mesh prevents duplicate network requests');
+    } finally { await context.close(); }
+  }
+
+  // Offline / failed mesh load: real interactive procedural Canvas fallback + retry recovery.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', bypassCSP: true });
+    await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
+    const page = await context.newPage();
+    page.on('pageerror', (error) => pageErrors.push(`mesh-fallback: ${error.message}`));
+    let blockMesh = true;
+    await page.route('**/web-meshes.json*', (route) => (blockMesh ? route.abort('failed') : route.continue()));
+    try {
+      await page.goto(`${base}/aop-entry.html#step=game-reaction&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
+      await page.waitForFunction(() => window.__fruitNinjaMeshState === 'fallback', { timeout: 8000 });
+      assert.equal(await page.locator('#reactionRetryMesh').isVisible(), true, 'retry button appears when mesh load fails');
+      assert.equal(await page.locator('#reactionArena img').count(), 0, 'fallback never uses a static watermelon <img>');
+      await page.waitForFunction(() => {
+        const c = document.querySelector('#bladeCanvas');
+        if (!c) return false;
+        const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+        let green = 0;
+        for (let i = 0; i < data.length; i += 16) if (data[i + 1] > data[i] * 1.2 && data[i + 3] > 100) green++;
+        return green > 20;
+      }, null, { timeout: 5000 });
+      // Keyboard-only start & slice works in fallback mode (with reduced motion)
+      await page.locator('#reactionStart').focus();
+      await page.keyboard.press('Enter');
+      for (let i = 0; i < 3; i++) {
+        await page.waitForFunction(() => {
+          const t = document.querySelector('#reactionTarget');
+          return t && !t.hidden && !t.disabled;
+        }, null, { timeout: 6000 });
+        await page.keyboard.press('Space');
+        await page.waitForFunction(() => document.querySelector('#reactionTarget')?.classList.contains('is-sliced'), null, { timeout: 2500 });
+      }
+      await page.waitForFunction(() => !document.querySelector('#nextReaction').disabled, { timeout: 6000 });
+      const res = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.reaction);
+      assert.equal(res?.hits, 3, 'all 3 trials are playable via keyboard in procedural fallback mode');
+      // Retry recovers the real Blender mesh once connectivity returns
+      blockMesh = false;
+      await page.locator('#reactionRetryMesh').click();
+      await page.waitForFunction(() => window.__fruitNinjaMeshLoaded === true && window.__fruitNinjaMeshState === 'ready', { timeout: 8000 });
+    } finally { await context.close(); }
+  }
+
+  // A wrong answer advances once, and its delayed callback cannot leak the old state.
+  {
+    const { context, page } = await open('game-math');
+    try {
+      await page.locator('#mathAnswers .math-answer[data-answer="36"]').click();
+      await page.waitForFunction(() => document.querySelector('#mathProgressText')?.textContent.trim() === '۲ از ۵');
+      await page.waitForTimeout(700);
+      const state = await page.evaluate(() => ({
+        progress: document.querySelector('#mathProgressText')?.textContent || '',
+        status: document.querySelector('#mathStatus')?.textContent || '',
+        wrongClass: document.querySelectorAll('#mathAnswers .math-answer.is-wrong').length,
+      }));
+      assert.match(state.progress, /^۲\s*از\s*۵/, 'the wrong answer advances exactly one question');
+      assert.match(state.status, /پرسش بعدی/, 'the next question message remains after the delayed callback');
+      assert.equal(state.wrongClass, 0, 'wrong-answer highlight does not leak onto the next question');
+    } finally { await context.close(); }
+  }
+
+  // Resize during active reaction screen updates canvas dimensions cleanly
+  {
+    const { context, page } = await open('game-reaction', { width: 390, height: 844 });
+    try {
+      const beforeW = await page.locator('#bladeCanvas').evaluate((c) => c.width);
+      await page.setViewportSize({ width: 667, height: 375 });
+      await page.waitForTimeout(250);
+      const afterW = await page.locator('#bladeCanvas').evaluate((c) => c.width);
+      assert.notEqual(beforeW, afterW, 'bladeCanvas resizes when viewport changes during game-reaction');
+    } finally { await context.close(); }
   }
 
   assert.deepEqual(pageErrors, [], `unexpected onboarding mini-game page errors: ${pageErrors.join(' | ')}`);
