@@ -415,12 +415,6 @@
       ]
     },
     {
-      "text": "آب و وعده‌ها رو در طول روز ثبت کن؛ خواب و وزن رو هر روز. فعالیت رو فقط بعد از انجام وارد کن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "آبی",
       "sources": [
         "aop-entry.html"
@@ -4382,19 +4376,7 @@
       ]
     },
     {
-      "text": "خواب ثبت شد؛ وزن را بررسی کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خواب و وزن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "خواب و وزن ثبت شده",
       "sources": [
         "assets/js/app.js"
       ]
@@ -4553,12 +4535,6 @@
     },
     {
       "text": "دانلود پشتیبان داده‌ها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در production باید از پروکسی بک‌اند (Django) استفاده شود.",
       "sources": [
         "assets/js/app.js"
       ]
@@ -5524,12 +5500,6 @@
     },
     {
       "text": "روشن / در حال فعال‌سازی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "روند هفت روز گذشته",
       "sources": [
         "assets/js/app.js"
       ]
@@ -6946,12 +6916,6 @@
       ]
     },
     {
-      "text": "عملیات مالی نیازمند تایید دستی است.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "عنوان و یک مرحله برای ماموریت ویژه لازمه.",
       "sources": [
         "assets/js/app.js"
@@ -7437,12 +7401,6 @@
     },
     {
       "text": "قهوه",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "قواعد امنیتی",
       "sources": [
         "assets/js/app.js"
       ]
@@ -8828,6 +8786,12 @@
       ]
     },
     {
+      "text": "نمودارهای هفتهٔ جاری",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "نمونهٔ تم‌های رنگی",
       "sources": [
         "aop-appearance.html",
@@ -9455,12 +9419,6 @@
       ]
     },
     {
-      "text": "وزن ثبت شد؛ خواب را ثبت کن",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "وزن هدف (کیلوگرم)",
       "sources": [
         "aop-entry.html"
@@ -9673,12 +9631,6 @@
       "text": "٬",
       "sources": [
         "aop-entry.html"
-      ]
-    },
-    {
-      "text": "پاداش‌ها فقط یک‌بار و توسط سیستم صادر می‌شوند.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -10828,12 +10780,6 @@
     },
     {
       "text": "کلید API ثبت نشده",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "کلید API در هیچ فایل HTML/JS ذخیره نمی‌شود.",
       "sources": [
         "assets/js/app.js"
       ]
