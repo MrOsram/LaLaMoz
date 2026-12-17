@@ -759,7 +759,6 @@
     {
       "text": "ابزار",
       "sources": [
-        "assets/js/ai-fast-chat.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -1016,6 +1015,7 @@
     {
       "text": "از کجا شروع کنیم؟",
       "sources": [
+        "assets/js/app.js",
         "assets/js/site-tour.js"
       ]
     },
@@ -1236,6 +1236,18 @@
       ]
     },
     {
+      "text": "اقدام ابزار",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اقدام با ابزارهای داخلی و تأییدهای امن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "اقدامات سریع",
       "sources": [
         "assets/js/aop-workout.js"
@@ -1322,6 +1334,12 @@
       "text": "انتخاب جنسیت",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "انتخاب حالت دستیار هوشمند",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1517,6 +1535,12 @@
     },
     {
       "text": "ایجاد کن",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ایجنت",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -2219,6 +2243,12 @@
       ]
     },
     {
+      "text": "برای هر درخواست، گفت‌وگو یا ابزار مناسب را انتخاب می‌کنم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "برای ورود دستی لمس کن",
       "sources": [
         "aop-entry.html"
@@ -2240,6 +2270,12 @@
       "text": "برای کادر عددی، عدد را با رقم بگویید؛ دوباره دیکته را شروع کنید.",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "برای کارهای LaLaMoz از ابزارهای مجاز استفاده می‌کنم.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3170,6 +3206,12 @@
       ]
     },
     {
+      "text": "تشخیص هوشمند بین گفت‌وگو و انجام کار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
       "sources": [
         "assets/js/voice-control.js"
@@ -3968,6 +4010,12 @@
       ]
     },
     {
+      "text": "حالت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "حالت ابزار",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4010,12 +4058,6 @@
       ]
     },
     {
-      "text": "حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
       "text": "حالت چت",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4041,12 +4083,6 @@
     },
     {
       "text": "حالت گفت‌وگو فعال شد؛ از این به بعد فقط حرف می‌زنیم، بدون ابزار.",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
-      "text": "حالت:",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -4509,6 +4545,12 @@
       ]
     },
     {
+      "text": "دارم درخواستت رو بررسی می‌کنم…",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "دارم گوش می‌دم…",
       "sources": [
         "assets/js/arman.js"
@@ -4624,9 +4666,14 @@
       ]
     },
     {
+      "text": "در حال اجرای مرحله‌های درخواستت…",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "در حال انجام…",
       "sources": [
-        "assets/js/app.js",
         "assets/js/arman.js",
         "assets/js/magicbox-view.js"
       ]
@@ -4796,7 +4843,6 @@
     {
       "text": "درخواستت رو بنویس…",
       "sources": [
-        "assets/js/ai-fast-chat.js",
         "assets/js/app.js"
       ]
     },
@@ -4966,6 +5012,12 @@
       "text": "دستیار مینی اکسل",
       "sources": [
         "assets/js/magicbox-view.js"
+      ]
+    },
+    {
+      "text": "دستیار هوشمند LaLaMoz",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -5692,6 +5744,12 @@
     },
     {
       "text": "سؤال",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "سؤال بپرس یا کاری برای انجام‌دادن بسپار…",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -7202,7 +7260,7 @@
       ]
     },
     {
-      "text": "فقط گپ بزن…",
+      "text": "فقط پاسخ می‌دهم؛ هیچ ابزاری اجرا نمی‌شود.",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -7891,12 +7949,6 @@
       ]
     },
     {
-      "text": "مثلاً: «برای امروز سه ماموریت بساز» یا «گزارش روزانه‌ام رو ذخیره کن». ابزارها اجرا می‌شن.",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "مثلاً: درد کمر، زانو یا شانه… (اختیاری)",
       "sources": [
         "assets/js/aop-workout.js"
@@ -8068,12 +8120,6 @@
       "text": "مرورگرت پنجرهٔ نصب خودکار برای این صفحه نمی‌دهد؛ نصب دستی هم کار سختی نیست.",
       "sources": [
         "assets/js/install-prompt.js"
-      ]
-    },
-    {
-      "text": "مرکز کنترل",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -8327,6 +8373,12 @@
     },
     {
       "text": "موسیقی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "موضوع گفت‌وگو رو بنویس…",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -9113,12 +9165,6 @@
     },
     {
       "text": "هستهٔ هوش مصنوعی",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "هستهٔ هوش مصنوعی LaLaMoz",
       "sources": [
         "assets/js/app.js"
       ]
@@ -10645,6 +10691,12 @@
       ]
     },
     {
+      "text": "کاری که می‌خوای انجام بدم رو بنویس…",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "کاغذ و مرکب",
       "sources": [
         "assets/js/appearance-custom.js"
@@ -11080,6 +11132,12 @@
       ]
     },
     {
+      "text": "گزارش زندهٔ اجرای ایجنت",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "گزارش من",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -11181,6 +11239,12 @@
       "sources": [
         "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "گفت‌وگوی آزاد، بدون اجرای ابزار",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {

@@ -24,7 +24,6 @@
 
   var MODE_KEY = 'aop.ai.mode.v1';
   var MODES = ['auto', 'chat', 'tool'];
-  var MODE_LABELS = { auto: 'خودکار', chat: 'گفت‌وگو', tool: 'ابزار' };
 
   /* ── حالت (auto = تشخیص خودکار، chat = همیشه گفت‌وگو، tool = همیشه ابزار) ── */
   function getMode() {
@@ -766,34 +765,56 @@
     } catch (_) { return ''; }
   }
 
-  /* ── دکمهٔ حالت بالای کادر پیام (تزریق DOM؛ React دوباره می‌سازد، پس دیده‌بان) ── */
+  /* ── انتخاب‌گر حالت گفت‌وگو/ایجنت (React گاهی composer را می‌سازد؛ دیده‌بان جایش را حفظ می‌کند) ── */
   function installToggle() {
     if (typeof document === 'undefined' || !document.body) return;
+    var modes = [
+      { id: 'auto', label: 'خودکار', title: 'برای هر درخواست، گفت‌وگو یا ابزار مناسب را انتخاب می‌کنم.' },
+      { id: 'chat', label: 'گفت‌وگو', title: 'فقط پاسخ می‌دهم؛ هیچ ابزاری اجرا نمی‌شود.' },
+      { id: 'tool', label: 'ایجنت', title: 'برای کارهای LaLaMoz از ابزارهای مجاز استفاده می‌کنم.' }
+    ];
+    var descriptions = {
+      auto: 'تشخیص هوشمند بین گفت‌وگو و انجام کار',
+      chat: 'گفت‌وگوی آزاد، بدون اجرای ابزار',
+      tool: 'اقدام با ابزارهای داخلی و تأییدهای امن'
+    };
     var bar = document.createElement('div');
     bar.className = 'aop-fastchat-bar';
     bar.setAttribute('dir', 'rtl');
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'aop-fastchat-btn';
-    btn.setAttribute('aria-label', 'حالت پاسخ هسته: خودکار، گفت‌وگو یا ابزار');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'انتخاب حالت دستیار هوشمند');
+    var options = document.createElement('div');
+    options.className = 'aop-fastchat-options';
+    var buttons = {};
+    modes.forEach(function (mode) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aop-fastchat-btn';
+      btn.textContent = mode.label;
+      btn.title = mode.title;
+      btn.setAttribute('aria-label', 'حالت ' + mode.label + ': ' + mode.title);
+      btn.setAttribute('data-mode', mode.id);
+      btn.addEventListener('click', function () { setMode(mode.id); paint(); });
+      buttons[mode.id] = btn;
+      options.appendChild(btn);
+    });
+    var hint = document.createElement('span');
+    hint.className = 'aop-fastchat-hint';
+    hint.setAttribute('aria-live', 'polite');
+    bar.appendChild(options);
+    bar.appendChild(hint);
     function paint() {
       var m = getMode();
-      var label = 'حالت: ' + MODE_LABELS[m];
-      /* This button lives under the body observer: rewriting identical text would
-         emit childList again and recursively schedule ensure() forever. */
-      if (btn.textContent !== label) btn.textContent = label;
-      if (btn.getAttribute('data-mode') !== m) btn.setAttribute('data-mode', m);
+      modes.forEach(function (mode) {
+        var btn = buttons[mode.id];
+        var selected = mode.id === m;
+        if (btn.getAttribute('aria-pressed') !== String(selected)) btn.setAttribute('aria-pressed', String(selected));
+      });
+      if (hint.textContent !== descriptions[m]) hint.textContent = descriptions[m];
       var ta = document.querySelector('.aop-composer textarea');
-      var placeholder = m === 'chat' ? 'فقط گپ بزن…' : 'درخواستت رو بنویس…';
+      var placeholder = m === 'chat' ? 'موضوع گفت‌وگو رو بنویس…' : m === 'tool' ? 'کاری که می‌خوای انجام بدم رو بنویس…' : 'سؤال بپرس یا کاری برای انجام‌دادن بسپار…';
       if (ta && ta.getAttribute('placeholder') !== placeholder) ta.setAttribute('placeholder', placeholder);
     }
-    btn.addEventListener('click', function () {
-      var order = ['auto', 'chat', 'tool'];
-      var next = order[(order.indexOf(getMode()) + 1) % order.length];
-      setMode(next);
-      paint();
-    });
-    bar.appendChild(btn);
     var style = document.createElement('style');
     style.textContent =
       '.aop-stream-preview{position:fixed;z-index:59;left:0;right:0;' +
@@ -802,12 +823,7 @@
       'background:rgba(8,16,26,.96);max-height:34vh;overflow:auto;direction:rtl}' +
       '.aop-stream-preview.is-in-bar{position:static;width:auto;margin:0 0 6px;max-height:30vh}' +
       '.aop-stream-head{font-size:10.5px;letter-spacing:.06em;color:var(--cyan,#22d3ee);margin-bottom:4px}' +
-      '.aop-stream-body{font-size:14.5px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;color:#e6f1ff}' +
-      '.aop-fastchat-bar{display:flex;justify-content:flex-start;padding:0 2px 6px}' +
-      '.aop-fastchat-btn{min-height:32px;padding:4px 12px;font-size:12px;line-height:1.6;border-radius:999px;' +
-      'border:1px solid var(--line,#2a3441);background:var(--panel,#0b1220);color:var(--mute,#9fb0c3);cursor:pointer}' +
-      '.aop-fastchat-btn[data-mode="chat"]{border-color:var(--cyan,#22d3ee);color:var(--cyan,#22d3ee)}' +
-      '.aop-fastchat-btn[data-mode="tool"]{border-color:var(--gold,#f2b23d);color:var(--gold,#f2b23d)}';
+      '.aop-stream-body{font-size:14.5px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;color:#e6f1ff}';
     document.head.appendChild(style);
     function ensure() {
       var composer = document.querySelector('.aop-composer');
@@ -817,8 +833,6 @@
       }
       paint();
     }
-    /* دیده‌بان فقط وقتی کار می‌کند که دکمه جابه‌جا/حذف شده باشد — کارِ بی‌جهت
-     * هنگامِ سرِ جایش از نظر کارایی بی‌اثر است و هرگز نباید تکرار شود. */
     try {
       var obs = new MutationObserver(function () {
         var c = document.querySelector('.aop-composer');
