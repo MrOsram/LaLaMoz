@@ -78,11 +78,18 @@ class AuthFlowTests(TestCase):
             resp = self._register(username="bad_phone", phone_number=raw)
             self.assertEqual(resp.status_code, 400, raw)
 
-    def test_register_duplicate_phone_is_rejected(self):
-        self.assertEqual(self._register(username="first_phone", phone_number="09121112233").status_code, 201)
-        resp = self._register(username="second_phone", phone_number="+989121112233")
-        self.assertEqual(resp.status_code, 400)
-        self.assertIn("phone_number", resp.json())
+    def test_register_allows_same_phone_and_name_up_to_ten_profiles(self):
+        for index in range(10):
+            resp = self._register(
+                username=f"same_phone_{index}", display_name="آرمان", phone_number="09121112233"
+            )
+            self.assertEqual(resp.status_code, 201, resp.content)
+        blocked = self._register(
+            username="same_phone_10", display_name="آرمان", phone_number="+989121112233"
+        )
+        self.assertEqual(blocked.status_code, 400)
+        self.assertIn("phone_number", blocked.json())
+        self.assertEqual(User.objects.filter(phone_number="+989121112233").count(), 10)
 
     def test_register_without_phone_still_works(self):
         resp = self._register(username="no_phone")
@@ -238,11 +245,38 @@ class PhoneAccountTests(TestCase):
         self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 1)
         self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 200)
 
-    def test_name_must_match_the_phone(self):
-        self.assertEqual(self._login_by_phone().status_code, 201)
-        resp = self._login_by_phone(name="کسی دیگر")
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(resp.json()["code"], "name_mismatch")
+    def test_different_names_create_profiles_but_same_name_reuses_one(self):
+        first = self._login_by_phone()
+        second = self._login_by_phone(name="نام دیگر")
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 201)
+        first_username = first.json()["user"]["username"]
+        again = self._login_by_phone()
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(again.json()["user"]["username"], first_username)
+        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 2)
+
+    def test_login_reuses_first_when_identical_phone_name_profiles_already_exist(self):
+        first = User.objects.create_user(
+            username="duplicate-name-first", display_name="آرمان", phone_number="+989123456789"
+        )
+        User.objects.create_user(
+            username="duplicate-name-second", display_name="آرمان", phone_number="+989123456789"
+        )
+        response = self._login_by_phone()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["username"], first.username)
+        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 2)
+
+    def test_phone_profile_limit_has_generic_error(self):
+        for index in range(10):
+            self.assertEqual(
+                self._login_by_phone(name=f"نام {index}").status_code, 201
+            )
+        blocked = self._login_by_phone(name="پروفایل یازدهم")
+        self.assertEqual(blocked.status_code, 400)
+        self.assertEqual(blocked.json()["code"], "account_unavailable")
+        self.assertNotIn("10", blocked.json()["detail"])
 
     def test_invalid_phone_rejected(self):
         for raw in ["123", "09123456789012", "0812345678"]:
