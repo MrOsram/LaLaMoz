@@ -102,9 +102,14 @@ const dismissGate = async (page) => {
   await sleep(120);
 };
 
+/* تا «نشانه‌گذاری‌شده» صبر می‌کنیم، نه فقط تا وجودِ کارت: نشانه‌گذاری بعد از
+   mount با یک debounceِ ۶۰ms روی MutationObserver هم انجام می‌شود، پس خواندنِ
+   فوری می‌توانست لحظهٔ میان mount و نشانه‌گذاری را بگیرد و به‌صورت فلیکی
+   «متن شفاف نیست» بدهد. */
 const SKEL_WAIT = () => {
   const h = document.documentElement;
-  return h.classList.contains('aop-skel-on') && !!document.querySelector('main#aop-main-content section.frame');
+  return h.classList.contains('aop-skel-on')
+    && !!document.querySelector('main#aop-main-content section.frame.aop-skel-card');
 };
 
 const readEntryState = () => {
@@ -132,6 +137,85 @@ const readEntryState = () => {
     hbAnim: hs.animationName,
     hbChild: hb.firstElementChild ? getComputedStyle(hb.firstElementChild).visibility : null,
   };
+};
+
+/* ——— اسکلتِ پیش از mount (همان چیزی که کاربر روی رفرش می‌بیند) ———
+   با قطع app.js این حالت را نگه می‌داریم و هندسه‌اش را می‌سنجیم: قابِ کارت‌ها
+   واقعاً اعمال شده (پدینگ/خط/گوشه)، هیچ افقی سرریز نمی‌کند، و ترتیبِ هیروی
+   موبایل همان ترتیبِ صفحهٔ واقعی است (متن → دکمه‌ها → KPI). این بخش جلوی
+   رگرسیونِ «یک تایپ در نام کلاس، همهٔ کارت‌ها بی‌قاب» را می‌گیرد که یک بار
+   اسکلت را به مشتی نوارِ به‌هم‌ریخته تبدیل کرد. */
+const readShell = () => {
+  const shell = document.getElementById('aop-skeleton');
+  /* کارتِ ساده (نه هیرو) معیارِ قاب است: هیرو در lg گرید می‌شود و گپِ ۱۶px دارد. */
+  const card = shell && [...shell.querySelectorAll('.aop-skel-card')]
+    .find((c) => !c.classList.contains('aop-skel-hero'));
+  const cs = (el) => getComputedStyle(el);
+  const box = (el) => { const r = el.getBoundingClientRect(); return { y: r.top, left: r.left, right: r.right }; };
+  const heroCopy = shell && shell.querySelector('.aop-skel-hero-copy');
+  const heroActions = shell && shell.querySelector('.aop-skel-actions');
+  const heroKpis = shell && shell.querySelector('.aop-skel-kpis');
+  const grid = shell && shell.querySelector('.aop-skel-checkin-grid');
+  const outside = [];
+  if (shell) {
+    for (const el of shell.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && (r.right > window.innerWidth + 0.5 || r.left < -0.5)) {
+        outside.push((el.className || el.tagName).toString().slice(0, 40));
+      }
+    }
+    for (const c of shell.querySelectorAll('.aop-skel-card')) {
+      const cr = c.getBoundingClientRect();
+      for (const el of c.querySelectorAll('.aop-sk')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && (r.left < cr.left - 0.5 || r.right > cr.right + 0.5)) {
+          outside.push('bar outside card: ' + (el.className || '').slice(0, 30));
+        }
+      }
+    }
+  }
+  return {
+    hasShell: !!shell,
+    bars: shell ? shell.querySelectorAll('.aop-sk').length : 0,
+    card: card ? {
+      display: cs(card).display,
+      padTop: cs(card).paddingTop,
+      padStart: cs(card).paddingInlineStart,
+      border: cs(card).borderTopWidth,
+      radius: cs(card).borderTopLeftRadius,
+      gap: cs(card).rowGap,
+    } : null,
+    order: [heroCopy, heroActions, heroKpis].filter(Boolean).map(box),
+    checkinCols: grid ? cs(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+    docW: document.documentElement.scrollWidth,
+    winW: window.innerWidth,
+    outside: outside.slice(0, 5),
+  };
+};
+
+const openShell = async (width, height) => {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height, deviceScaleFactor: 1 });
+  await page.setRequestInterception(true);
+  page.on('request', (req) => {
+    if (/\/assets\/js\/app\.js(\?|$)/.test(req.url())) req.abort();
+    else req.continue();
+  });
+  await page.evaluateOnNewDocument(() => {
+    try {
+      sessionStorage.setItem('aop.booted', '1');
+      localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 1e10));
+      localStorage.setItem('aop.site-tour.v1', 'seen');
+    } catch { /* noop */ }
+  });
+  await page.goto(`${base}/index.html?skip-entry=1`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForFunction(() => {
+    const s = document.getElementById('aop-skeleton');
+    if (!s) return false;
+    /* نوارِ اول می‌تواند داخل بخشِ پنهانِ هدر (greet) باشد؛ هر نوارِ دیده‌شدنی کافی است. */
+    return [...s.querySelectorAll('.aop-sk')].some((b) => b.getBoundingClientRect().width > 0);
+  }, { timeout: 15000, polling: 50 });
+  return page;
 };
 
 try {
@@ -269,6 +353,43 @@ try {
   await mob.page.screenshot({ path: join(SHOT_DIR, 'skeleton-entry-mobile.png') });
   assert(mob.pageErrors.length === 0, `mobile page errors: ${mob.pageErrors.slice(0, 3).join(' | ')}`);
 
+  /* اسکلت پیش از mount در ۳۹۰ — همان چیزی که روی رفرش دیده می‌شود */
+  const shellMobile = await openShell(390, 844);
+  const sm = await shellMobile.evaluate(readShell);
+  await shellMobile.screenshot({ path: join(SHOT_DIR, 'skeleton-shell-mobile.png') });
+  assert(sm.hasShell && sm.bars >= 20, 'pre-paint shell must still paint its bars');
+  assert(sm.card, 'pre-paint shell has no .aop-skel-card');
+  if (sm.card) {
+    assert(sm.card.display === 'flex', `skeleton card frame must be a flex column (got ${sm.card.display}) — class-name typo?`);
+    assert(sm.card.padTop === '16px' && sm.card.padStart === '16px', `skeleton card must keep its 16px padding (got ${sm.card.padTop}/${sm.card.padStart})`);
+    assert(sm.card.border !== '0px', `skeleton card must keep its hairline border (got ${sm.card.border})`);
+    assert(sm.card.radius !== '0px', `skeleton card must keep its radius (got ${sm.card.radius})`);
+    assert(sm.card.gap === '12px', `skeleton card must keep its 12px stack gap (got ${sm.card.gap})`);
+  }
+  assert(sm.docW === sm.winW, `pre-paint shell must not overflow horizontally (doc ${sm.docW} vs win ${sm.winW})`);
+  assert(sm.outside.length === 0, `pre-paint shell has blocks outside the viewport/their card: ${sm.outside.join(' , ')}`);
+  if (sm.order.length === 3) {
+    assert(sm.order[0].y < sm.order[1].y && sm.order[1].y < sm.order[2].y,
+      `phone hero order must be copy → actions → KPIs (got y ${sm.order.map((o) => Math.round(o.y)).join('/')})`);
+  }
+  assert(sm.checkinCols === 1, `phone check-in strip must be a single column (got ${sm.checkinCols})`);
+  await shellMobile.close();
+
+  /* اسکلت پیش از mount در ۱۲۸۰ — همان چیدمانِ دوستونیِ واقعی */
+  const shellDesk = await openShell(1280, 800);
+  const sd = await shellDesk.evaluate(readShell);
+  await shellDesk.screenshot({ path: join(SHOT_DIR, 'skeleton-shell-desktop.png') });
+  assert(sd.card && sd.card.padTop === '16px', 'desktop skeleton card must keep its frame too');
+  assert(sd.docW === sd.winW, `desktop pre-paint shell must not overflow (doc ${sd.docW} vs win ${sd.winW})`);
+  assert(sd.outside.length === 0, `desktop pre-paint shell has blocks outside their card: ${sd.outside.join(' , ')}`);
+  if (sd.order.length === 3) {
+    assert(Math.abs(sd.order[2].y - sd.order[0].y) < 24,
+      `desktop hero must pair the KPI trio beside the copy (copy y ${Math.round(sd.order[0].y)} vs kpis y ${Math.round(sd.order[2].y)})`);
+    assert(sd.order[1].y > sd.order[0].y, 'desktop action row must sit under the copy');
+  }
+  assert(sd.checkinCols === 4, `desktop check-in strip must be four columns (got ${sd.checkinCols})`);
+  await shellDesk.close();
+
   await mob.page.close();
   await page.close();
 } catch (err) {
@@ -282,4 +403,4 @@ if (problems.length) {
   console.error('skeleton browser: FAILED — ' + problems.join(' ; '));
   process.exit(1);
 }
-console.log('skeleton browser: OK (entry styles, dialog exception, clean exit, nav pulse w/ frameless coverage, revisit quiet, mobile shot)');
+console.log('skeleton browser: OK (entry styles, dialog exception, clean exit, nav pulse w/ frameless coverage, revisit quiet, pre-paint shell responsive @390/1280, mobile shot)');

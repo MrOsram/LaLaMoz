@@ -81,6 +81,11 @@
   pointer-events: none;
   color: transparent !important;
   border-color: rgba(120, 160, 200, 0.14) !important;
+  /* کارت‌های واقعی روی color/background/border ترنزیشن دارند؛ در حالت اسکلت
+     این ترنزیشن‌ها فقط یک «نیمه‌رنگ»ِ چندفریمی می‌سازند (متنِ کارت چند فریم
+     نیمه‌خوانا می‌شود) و آزمونِ رنگ را هم زمان‌محور می‌کنند. اسکلت باید
+     لحظه‌ای باشد؛ محو شدن فقط در فازِ خروج (aop-skel-exit) اتفاق می‌افتد. */
+  transition: none !important;
 }
 
 /* Settings' custom theme is an interactive editor, not a loading placeholder.
