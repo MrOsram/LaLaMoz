@@ -179,6 +179,8 @@ AI_PROXY_ENABLED = env.bool("AI_PROXY_ENABLED", default=True)
 # ارائه‌دهندهٔ OpenAI-compatible اصلی؛ کلید فقط سمت سرور و از GitHub Secret می‌آید.
 # اگر پاسخ ندهد، مسیر قدیمی Coarena با AI_UPSTREAM_* به‌عنوان پشتیبان امتحان می‌شود.
 AI_API_KEY = env("AI_API_KEY", default="")
+# جست‌وجوی وب آرمان: با کلید Tavily نتایج بهتر؛ بدون کلید از DuckDuckGo/ویکی‌پدیا.
+TAVILY_API_KEY = env("TAVILY_API_KEY", default="")
 AI_BASE_URL = env("AI_BASE_URL", default="https://ahura.site/v1").rstrip("/")
 AI_MODEL = env("AI_MODEL", default="puta").strip()
 AI_AUTH_SCHEME = env("AI_AUTH_SCHEME", default="bearer").strip() or "bearer"
@@ -222,6 +224,7 @@ ARMAN_LLM_MAX_ATTEMPTS = env.int("ARMAN_LLM_MAX_ATTEMPTS", default=4)
 ARMAN_LLM_MAX_TOKENS = env.int("ARMAN_LLM_MAX_TOKENS", default=700)
 ARMAN_CONTEXT_MESSAGES = env.int("ARMAN_CONTEXT_MESSAGES", default=12)
 ARMAN_PENDING_TTL_SECONDS = env.int("ARMAN_PENDING_TTL_SECONDS", default=300)
+TAVILY_SEARCH_TIMEOUT = env.float("TAVILY_SEARCH_TIMEOUT", default=12.0)
 ARMAN_MAX_TEXT = env.int("ARMAN_MAX_TEXT", default=2000)
 ARMAN_MAX_AUDIO_BYTES = env.int("ARMAN_MAX_AUDIO_BYTES", default=2_000_000)
 ARMAN_SPEECH_URL = env("ARMAN_SPEECH_URL", default="http://127.0.0.1:8765")

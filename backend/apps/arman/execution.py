@@ -79,6 +79,21 @@ def execute_tool(user, session, tool_name: str, args: dict, *, request_id: str =
     return result
 
 
+WHERE_SAVED = {
+    "quests.create": "بخش مأموریت‌ها",
+    "quests.update": "بخش مأموریت‌ها",
+    "goals.create": "بخش اهداف",
+    "goals.update": "بخش اهداف",
+    "commitments.invoice_decide": "بخش تعهد روزانه",
+}
+
+
+def where_saved(tool_name: str) -> str:
+    """جای ذخیرهٔ قلم ثبت‌شده — برای اینکه پاسخ بگوید «کجا گذاشته». """
+    place = WHERE_SAVED.get(tool_name or "")
+    return f" — در {place} ذخیره شد" if place else ""
+
+
 def summarize(tool_name: str, args: dict) -> str:
     """خلاصهٔ انسانی عملیات برای نمایش/تأیید — از خود ورودیِ اعتبارسنجی‌شده."""
     args = args or {}

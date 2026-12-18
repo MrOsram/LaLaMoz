@@ -682,6 +682,7 @@
     {
       "text": "آنلاین",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
       ]
     },
@@ -855,9 +856,33 @@
       ]
     },
     {
+      "text": "اتصال به سرور برقرار نشد؛ اینترنت رو بررسی کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "اتصال به سرور قطع شد؛ اطلاعاتت روی همین مرورگر ذخیره شد اما حساب سروری ساخته نشد.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی برقرار شد.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی برقرار نشد؛ اینترنت رو بررسی کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی موقتاً برقرار نیست؛ دوباره تلاش کن.",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -1300,12 +1325,6 @@
       "text": "اقدام ابزار",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اقدام با ابزارهای داخلی و تأییدهای امن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1873,6 +1892,12 @@
       ]
     },
     {
+      "text": "اینترنت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "اینجا بگو جدول چه بسازد؛ مثلاً «A2 تا A5 نام درس‌ها، B خالی». فرمول‌ها زنده محاسبه می‌شوند.",
       "sources": [
         "assets/js/site-tour.js"
@@ -2327,6 +2352,12 @@
       "text": "برای استفاده از آرمان، اول وارد حسابت شو.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "برای استفاده از هوش مصنوعی، کلید API رو از تنظیمات وارد کن.",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -2899,6 +2930,12 @@
       ]
     },
     {
+      "text": "بستن پیام خطا",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "بستن پیشنهاد نصب",
       "sources": [
         "assets/js/install-prompt.js"
@@ -3437,12 +3474,6 @@
       ]
     },
     {
-      "text": "تشخیص هوشمند بین گفت‌وگو و انجام کار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
       "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
       "sources": [
         "assets/js/voice-control.js"
@@ -3554,6 +3585,12 @@
       "text": "تلاش دوباره",
       "sources": [
         "assets/js/aop-workout.js",
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "تلاش مجدد",
+      "sources": [
         "assets/js/app.js"
       ]
     },
@@ -3851,6 +3888,12 @@
       ]
     },
     {
+      "text": "توی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تکرار",
       "sources": [
         "assets/js/aop-workout.js",
@@ -4094,6 +4137,12 @@
       ]
     },
     {
+      "text": "جست و جوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جستجو",
       "sources": [
         "assets/js/ai-fast-chat.js",
@@ -4114,6 +4163,12 @@
       ]
     },
     {
+      "text": "جستجوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جست‌وجو",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4127,6 +4182,18 @@
     },
     {
       "text": "جست‌وجوی خالی",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب:",
       "sources": [
         "assets/js/app.js"
       ]
@@ -4662,6 +4729,12 @@
       ]
     },
     {
+      "text": "خطا: عبارت جست‌وجو خالی است.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "خطای ابزار",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -4683,12 +4756,6 @@
       "text": "خطای سرور آرمان؛ دوباره تلاش کنید.",
       "sources": [
         "assets/js/voice-control.js"
-      ]
-    },
-    {
-      "text": "خطای هسته:",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -5016,13 +5083,8 @@
     {
       "text": "در حال بررسی…",
       "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "در حال تبدیل گفتار با Whisper محلی…",
-      "sources": [
-        "assets/js/voice-stt.js"
+        "aop-entry.html",
+        "assets/js/app.js"
       ]
     },
     {
@@ -5074,12 +5136,6 @@
       ]
     },
     {
-      "text": "در حال پرسش از آرمان…",
-      "sources": [
-        "assets/js/voice-control.js"
-      ]
-    },
-    {
       "text": "در حال پیدا کردن بخش…",
       "sources": [
         "assets/js/site-tour.js"
@@ -5113,6 +5169,12 @@
       "text": "در نسخه‌های تازه iOS، اگر «Open as Web App» آمد، روشن بگذار.",
       "sources": [
         "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "در وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -5784,6 +5846,12 @@
       ]
     },
     {
+      "text": "رفتن به آخرین پیام",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "رفتن به برنامهٔ تمرینی همین صفحه",
       "sources": [
         "assets/js/app.js"
@@ -5793,12 +5861,6 @@
       "text": "رفتن به تمرین",
       "sources": [
         "assets/js/aop-workout-integration.js"
-      ]
-    },
-    {
-      "text": "رفتن به تنظیمات",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -9869,6 +9931,12 @@
       ]
     },
     {
+      "text": "هنوز به هوش مصنوعی وصل نشد؛ کمی بعد دوباره تلاش کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "هنوز جلسه‌ای ثبت نشده است.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -9935,21 +10003,27 @@
       ]
     },
     {
+      "text": "هوش مصنوعی آرمان در حال پردازش درخواست است…",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "هوش مصنوعی الان در دسترس نیست؛ بر اساس پروفایلت پیشنهاد می‌دهم.",
       "sources": [
         "assets/js/aop-workout.js"
       ]
     },
     {
-      "text": "هوش مصنوعی در دسترس نیست؛ تنظیمات اتصال را بررسی کنید.",
+      "text": "هوش مصنوعی در حال پردازش گفتار است…",
       "sources": [
-        "assets/js/magicbox-view.js"
+        "assets/js/voice-stt.js"
       ]
     },
     {
-      "text": "هوش مصنوعی وصل نیست؛ اتصالش رو از تنظیمات بررسی کن.",
+      "text": "هوش مصنوعی در دسترس نیست؛ تنظیمات اتصال را بررسی کنید.",
       "sources": [
-        "assets/js/app.js"
+        "assets/js/magicbox-view.js"
       ]
     },
     {
@@ -11837,12 +11911,6 @@
       "sources": [
         "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "گفت‌وگوی آزاد، بدون اجرای ابزار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
       ]
     },
     {
