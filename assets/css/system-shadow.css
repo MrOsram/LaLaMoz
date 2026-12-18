@@ -36,8 +36,8 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 .frame::before,.frame::after{box-shadow:none}
 /* No global brightness/opacity filters: labels and warnings keep their contrast. */
 .btn,.aw-btn{background:var(--shell-btn-bg,var(--t-s2))!important;color:var(--t-ink)!important;border-color:var(--t-line-strong)!important;clip-path:none!important;text-shadow:none!important}
-.aw-btn-primary{background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--t-ink)!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
-.btn-primary:not(#\#){background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--t-ink)!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
+.aw-btn-primary{background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--shell-btn-ink,var(--t-ink))!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
+.btn-primary:not(#\#){background:var(--shell-btn-primary,var(--primary-fill))!important;color:var(--shell-btn-ink,var(--t-ink))!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important}
 .aw-btn-primary:hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line-hover,var(--primary-line))!important}
 .btn-primary:not(#\#):hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line-hover,var(--primary-line))!important}
 .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):hover:not(:disabled){background:var(--t-s4)!important;border-color:var(--accent)!important}
@@ -50,7 +50,7 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 :is(input,textarea)::placeholder{color:var(--t-faint);opacity:1}
 :is(.inp,.aop-meal-input,.aop-fs-prompt):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Primary actions are readable filled controls, not flashing neon outlines. */
-.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--shell-btn-primary,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important;color:var(--t-ink)!important}
+.aop-meal-submit,.aop-activity-submit,.aop-fs-submit,.aop-site-tour-actions [data-action="next"]{background:var(--shell-btn-primary,var(--primary-fill))!important;border-color:var(--shell-btn-primary-line,var(--primary-line))!important;color:var(--shell-btn-ink,var(--t-ink))!important}
 .aop-meal-submit:hover:not(:disabled),.aop-activity-submit:hover:not(:disabled){filter:none;background:var(--shell-btn-primary-hover,var(--primary-fill))!important}
 .aop-meal-card,.aop-daily-activity,.aop-smart-activity{background:var(--t-s2)!important;border-color:var(--t-line)!important}
 .aop-meal-heading-icon,.aop-meal-total-card,.aop-meal-form,.aop-meal-macro-card{background:var(--t-s3)!important;border-color:var(--t-line)!important}
@@ -66,8 +66,9 @@ html,body{background-color:var(--t-s0);color:var(--t-ink)}
 .aop-skill-branch[open]{border-color:var(--shell-violet-line,var(--shadow-violet))}
 .aop-level-lv{color:var(--shadow-violet);text-shadow:none}
 .aop-level-card{border-color:var(--shell-level-line,var(--t-line2))}
-.aop-day-strip .aop-day.is-active,.aop-unified-tabs button.active{background:var(--shell-active-bg,var(--t-s4));color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
-.aop-day-strip .aop-day.is-active .aop-day-num{color:var(--accent)}
+.aop-day-strip .aop-day.is-active,.aop-unified-tabs button.active{background:var(--shell-active-bg,var(--t-s4));color:var(--shell-active-ink,var(--accent));box-shadow:inset 0 -2px var(--accent)}
+.aop-day-strip .aop-day.is-active .aop-day-num{color:var(--shell-active-ink,var(--accent))}
+.aop-day-strip .aop-day.is-active .aop-day-wd{color:var(--shell-active-ink,var(--accent))}
 .aop-bottom-five button[aria-current="page"]{color:var(--accent)}
 .aop-checkin-action.is-done{border-color:var(--success);color:var(--success)}
 /* Guide remains a high-contrast instruction surface, with precise existing geometry. */

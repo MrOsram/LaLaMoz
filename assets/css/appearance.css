@@ -467,24 +467,24 @@ html[data-theme="samurai"] {
 
   --t-ink: #1e1a16;
   --t-mute: #5a5148;
-  --t-faint: #6f6459;
+  --t-faint: #64594d;
   --t-on-accent: #ffffff;
   /* #7b6a9c was 4.11:1 on the #f3ede1 wash — under the 4.5:1 floor the
      palette gate enforces; deepened to keep the required margin on all five
      surfaces of the paper theme. */
   --shadow-violet: #655484;
 
-  --t-glow: rgba(163, 49, 42, .22);
+  --t-glow: rgba(155, 46, 39, .22);
   --t-grid: rgba(196, 180, 154, .38);
   --t-grad-from: #fbf7ee;
   --t-grad-to: #f3ede1;
 
-  --accent: #a3312a;
+  --accent: #9b2e27;
   --primary-fill: var(--accent);
   --primary-ink: var(--t-on-accent);
   --primary-line: var(--accent);
-  --accent-rgb: 163, 49, 42;
-  --color-cyan: #a3312a;
+  --accent-rgb: 155, 46, 39;
+  --color-cyan: #9b2e27;
 
   --void: var(--t-s0);
   --abyss: var(--t-s1);
@@ -496,10 +496,10 @@ html[data-theme="samurai"] {
   --mute: var(--t-mute);
   --faint: var(--t-faint);
 
-  --blue: #a3312a;
-  --blue-rgb: 163, 49, 42;
-  --cyan: #a3312a;
-  --system-blue: #a3312a;
+  --blue: #9b2e27;
+  --blue-rgb: 155, 46, 39;
+  --cyan: #9b2e27;
+  --system-blue: #9b2e27;
   /* @8a5a0b was 4.43:1 on --t-s3 (#e7decd) — below the 4.5:1 floor the
      palette gate enforces, so both gold and warning deepen together. */
   --gold: #7f5309;
@@ -510,7 +510,7 @@ html[data-theme="samurai"] {
   --danger: #7a1414;
   --danger-rgb: 122, 20, 20;
   --line-deep-rgb: 196, 180, 154;
-  --cyan-glow: 0 0 12px -4px rgba(163, 49, 42, .3);
+  --cyan-glow: 0 0 12px -4px rgba(155, 46, 39, .3);
   --gold-glow: 0 0 12px -4px rgba(138, 90, 11, .3);
 }
 
@@ -1617,3 +1617,43 @@ html[data-aop-brightness="adjusted"]::after {
 @media (forced-colors: active) {
   html[data-aop-brightness="adjusted"]::after { display: none; }
 }
+
+/* ── shell interactions follow each palette (2026-12-18) ─────────────────
+   The --shell-* layer (system-shadow.css) was born with the default shell and
+   its values live in :root, so every other theme kept painting the ninja
+   buttons/pills. Each non-default palette now derives them from its own
+   accent; the ink vars let system-shadow keep its rule while picking the
+   readable ink per fill. The default shell keeps its hand-tuned literals. */
+html[data-theme="sage"],
+html[data-theme="navy"],
+html[data-theme="dawn"],
+html[data-theme="samurai"],
+html[data-theme="achaemenid"],
+html[data-theme="custom"] {
+  --shell-btn-bg: var(--t-s3);
+  --shell-btn-primary: color-mix(in srgb, var(--accent) 84%, var(--t-s2));
+  --shell-btn-primary-hover: color-mix(in srgb, var(--accent) 94%, var(--t-s2));
+  --shell-btn-primary-line: color-mix(in srgb, var(--accent) 75%, var(--t-line-strong));
+  --shell-btn-primary-line-hover: var(--accent);
+  --shell-btn-ghost-hover: var(--t-s4);
+  --shell-btn-danger-bg: color-mix(in srgb, var(--danger) 84%, var(--t-s2));
+  --shell-btn-danger-line: color-mix(in srgb, var(--danger) 75%, var(--t-line-strong));
+  --shell-btn-gold-bg: color-mix(in srgb, var(--gold) 84%, var(--t-s2));
+  --shell-btn-gold-line: color-mix(in srgb, var(--gold) 75%, var(--t-line-strong));
+  --shell-violet-line: var(--t-line-strong);
+  --shell-level-line: var(--t-line-strong);
+  --shell-active-bg: color-mix(in srgb, var(--accent) 84%, var(--t-s2));
+  --shell-btn-ink: var(--t-on-accent);
+  --shell-active-ink: var(--t-on-accent);
+  --t-header-rgb: var(--t-s0-rgb);
+}
+
+/* Old-palette surface literals baked into the app bundle as Tailwind
+   arbitrary utilities. They painted navy glass on every palette; point them
+   at the theme surfaces (appearance.css loads after app.css). */
+html[data-theme] .bg-\[\#070b14\] { background: var(--t-s2); }
+html[data-theme] .bg-\[\#070b14\]\/60 { background: rgba(var(--t-s2-rgb), .6); }
+html[data-theme] .bg-\[\#070b14\]\/70 { background: rgba(var(--t-s2-rgb), .7); }
+html[data-theme] .bg-\[\#070b14\]\/30 { background: rgba(var(--t-s2-rgb), .3); }
+html[data-theme] .bg-\[\#060a12\] { background: var(--t-s3); }
+html[data-theme] .bg-\[\#05080f\] { background: var(--t-s0); }

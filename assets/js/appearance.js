@@ -597,6 +597,7 @@
      charts and their legends never paint a dark-theme neon on paper. */
   var COLOR_TOKEN = {
     accent: "--accent", ink: "--t-ink", mute: "--t-mute", faint: "--t-faint",
+    surface4: "--t-s4",
     gold: "--gold", violet: "--shadow-violet", success: "--success",
     danger: "--danger", warning: "--warning", line: "--t-line2", surface: "--t-s2"
   };
@@ -713,6 +714,7 @@
      charts and their legends never paint a dark-theme neon on paper. */
   var COLOR_TOKEN = {
     accent: "--accent", ink: "--t-ink", mute: "--t-mute", faint: "--t-faint",
+    surface4: "--t-s4",
     gold: "--gold", violet: "--shadow-violet", success: "--success",
     danger: "--danger", warning: "--warning", line: "--t-line2", surface: "--t-s2"
   };
