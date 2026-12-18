@@ -1,5 +1,16 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۱۸ — حذف کارت «انتخاب‌های تو» از صفحهٔ «دوست داری روی چی کار کنی؟» (این PR)
+
+**گزارش مالک:** «کارت "انتخاب های تو" که اون پایین صفحه "دوست داری روی چی کار
+کنی؟" است را حذف کن.» کارت وضعیتِ `.focus-selection-status` (شامل `#focusSelectedCount`)
+زیر چیپ‌های حوزه در مرحلهٔ `game-focus` حذف شد: HTML داخل قالب «Screens markup»،
+نوشتن `textContent` در `syncFocusSelections`، استایل‌های inline و پنج بلوک در
+`growth-radar.css` (سه ریسپانسیو). اعلان sr-only `#focusLiveAnnounce` و منطق
+انتخاب/ذخیره `focusAreas` دست‌نخورده ماند. در `test_entry_minigames.mjs` هفده
+assertion شمارش به `.focus-chip.selected` count و assertion فاصلهٔ status bar تا
+CTA حذف شد؛ هش‌های CSP با `audit_security.py --write-csp` بازتولید شد.
+
 ## ۲۰۲۶-۱۲-۱۸ — حذف کامل مودال «نسخهٔ پیش‌انتشار» (این PR)
 
 **گزارش مالک:** «کاملاً مودال هشدار پیش‌انتشار حذف شود؛ دیگر هرگز به کاربر

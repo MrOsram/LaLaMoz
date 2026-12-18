@@ -237,6 +237,54 @@ try {
   });
   assert.equal(selected, null, 'with no saved theme no preset should claim to be selected (the reset row says it is the default)');
 
+  /* Brightness is independently remembered per theme and never blocks clicks. */
+  const firstBrightness = await page.evaluate(() => ({
+    value: document.getElementById('aopBrightnessRange')?.value,
+    name: document.querySelector('label[for="aopBrightnessRange"]')?.textContent,
+    count: document.querySelectorAll('#aopBrightnessRange').length,
+  }));
+  assert.deepEqual(firstBrightness, {value:'100', name:'روشنایی تم', count:1});
+  const values = {ninja:85, sage:115, navy:90, dawn:110, samurai:95, achaemenid:105};
+  for (const [id, value] of Object.entries(values)) {
+    const state = await page.evaluate(({id,value}) => {
+      window.AopAppearance.apply(id);
+      const slider = document.getElementById('aopBrightnessRange');
+      slider.value = value;
+      slider.dispatchEvent(new Event('input', {bubbles:true}));
+      const veil = getComputedStyle(document.documentElement, '::after');
+      return {value:slider.value, text:slider.getAttribute('aria-valuetext'),
+        opacity:Number(veil.opacity), pointer:veil.pointerEvents,
+        stored:JSON.parse(localStorage.getItem('aop.appearance.brightness.v1'))[id]};
+    }, {id,value});
+    assert.equal(Number(state.value), value);
+    assert.match(state.text, /درصد/);
+    assert.equal(state.stored, value);
+    assert.ok(Math.abs(state.opacity - Math.abs(value-100)/100)<0.001, `wrong visual brightness for ${id}`);
+    assert.equal(state.pointer, 'none', 'brightness veil must not intercept controls');
+  }
+  for (const [id,value] of Object.entries(values)) {
+    assert.equal(await page.evaluate(id => { window.AopAppearance.apply(id); return Number(document.getElementById('aopBrightnessRange').value); }, id), value, `brightness for ${id} was not restored`);
+  }
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => !!document.getElementById('aopBrightnessRange'), {timeout:15000});
+  assert.equal(await page.evaluate(() => Number(document.getElementById('aopBrightnessRange').value)), values.achaemenid, 'brightness must survive reload');
+  const customBrightness = await page.evaluate(() => {
+    localStorage.setItem('aop.appearance.custom.v1', JSON.stringify({canvas:'#0B1220',card:'#131C2E',accent:'#5EEAD4',ink:'#E6EDF7'}));
+    window.AopAppearanceCustom.apply();
+    const slider=document.getElementById('aopBrightnessRange');
+    const initial=slider.value;
+    slider.value='88'; slider.dispatchEvent(new Event('input',{bubbles:true}));
+    return {initial, stored:JSON.parse(localStorage.getItem('aop.appearance.brightness.v1')).custom};
+  });
+  assert.deepEqual(customBrightness, {initial:'100', stored:88});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => !!document.getElementById('aopBrightnessRange'), {timeout:15000});
+  assert.equal(await page.evaluate(() => Number(document.getElementById('aopBrightnessRange').value)),88, 'custom brightness must survive reload');
+  assert.equal(await page.evaluate(() => {window.AopAppearance.apply('ninja'); return Number(document.getElementById('aopBrightnessRange').value);}),85);
+  await page.evaluate(() => document.querySelector('.aop-brightness-reset').click());
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-aop-brightness')),false, 'reset must remove the veil');
+  await page.evaluate(() => { localStorage.removeItem('aop.appearance.brightness.v1'); window.dispatchEvent(new StorageEvent('storage',{key:'aop.appearance.brightness.v1'})); window.AopAppearance.apply('system'); });
+
   /* 2 — each preset paints the page, and inputs/buttons follow it */
   for (const t of THEMES) {
     const probe = await page.evaluate(async (id) => {
@@ -503,6 +551,14 @@ try {
     () => document.querySelectorAll('#apgShell .aop-appearance-card').length >= 3 && !!document.getElementById('aopCustomTheme'),
     { timeout: 15000 },
   );
+  const gateBrightness = await gatePage.evaluate(() => {
+    const slider = document.getElementById('aopBrightnessRange');
+    if (!slider) return null;
+    slider.value = '93'; slider.dispatchEvent(new Event('input', {bubbles:true}));
+    return {value:slider.value, opacity:getComputedStyle(document.documentElement,'::after').opacity};
+  });
+  assert.deepEqual(gateBrightness, {value:'93', opacity:'0.07'}, 'appearance gate must expose a working brightness control');
+  await gatePage.evaluate(() => document.querySelector('.aop-brightness-reset').click());
   const gateState = await gatePage.evaluate(() => ({
     cards: [...document.querySelectorAll('#apgShell .aop-appearance-card')].map(c => c.getAttribute('data-theme-id')),
     presetsBefore: document.querySelectorAll('#aopAppearanceSection .aop-appearance-grid .aop-appearance-card').length,
