@@ -59,6 +59,23 @@ assert.doesNotMatch(cssWithoutVarFallbacks, /#[0-9a-f]{3,8}\b/i, 'skeleton.css m
 /* No rule may clip a real element: overflow:hidden here would hide a defect. */
 assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /overflow:\s*hidden/, 'skeletons must never hide defects with overflow:hidden');
 
+/* The card frame must exist under the name the markup (and the runtime layer)
+   actually uses. This rule once shipped as `.aop-sk-card` — one letter short —
+   so no card ever got its frame, padding, radius or column gap: the bars sat
+   flush against the page edge and the "page" painted as a ragged pile. */
+assert.match(css, /(^|[\s}])\.aop-skel-card\s*\{[^}]*display:\s*flex/, 'the .aop-skel-card frame rule is missing (name typo?) — skeleton cards lose padding/border/gap');
+assert.match(css, /(^|[\s}])\.aop-skel-card\s*\{[^}]*padding:\s*var\(--skel-card-pad\)/, 'the card frame must keep its padding');
+assert.doesNotMatch(css, /\.aop-sk-card[\s,{:]/, 'stray `.aop-sk-card` selector: the card class is `.aop-skel-card`');
+
+/* The mobile hero must read like the real one: copy → actions → KPIs. */
+assert.match(css, /\.aop-skel-hero-row\s*\{\s*display:\s*contents/, 'the phone hero must dissolve its row wrapper to re-order copy/actions/KPIs');
+assert.match(css, /\.aop-skel-hero-copy\s*\{\s*order:\s*1[;\s}]/, 'hero copy must come first on a phone');
+assert.match(css, /\.aop-skel-actions\s*\{\s*order:\s*2[;\s}]/, 'the action row must sit between the copy and the KPIs on a phone');
+assert.match(css, /\.aop-skel-kpis\s*\{\s*order:\s*3[;\s}]/, 'the KPI trio must come last on a phone');
+/* Explicit column counts (no `auto-fit` floor) so no breakpoint leaves an
+   orphan tile or a two-column strip on a phone. */
+assert.doesNotMatch(css, /\.aop-skel-checkin-grid\s*\{[^}]*auto-fit/, 'the check-in strip must use explicit column counts, not auto-fit');
+
 /* ── 3) the runtime helper contract ────────────────────────────────────── */
 assert.doesNotMatch(jsCode, /localStorage|sessionStorage/, 'the skeleton helper must not read or write storage');
 assert.doesNotMatch(jsCode, /<script|innerHTML\s*=|insertAdjacentHTML/, 'the helper must not inject markup from strings');

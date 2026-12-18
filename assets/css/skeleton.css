@@ -76,8 +76,13 @@ html[data-theme="dawn"] {
 .aop-sk--icon { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
 .aop-sk--circle { width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; }
 
-/* A card is the same frame the app uses, so the swap does not shift. */
-.aop-sk-card {
+/* A card is the same frame the app uses, so the swap does not shift.
+   NOTE: the class is `.aop-skel-card` — the very same hook the runtime layer
+   (skeleton-loading.css/-.js) uses. This rule used to be written `.aop-sk-card`
+   (a one-letter typo), so no skeleton card ever got its frame, padding, radius
+   or gap: every bar sat flush on the page edge and the cards read as a ragged
+   pile instead of a page. scripts/test_skeleton.mjs now guards the name. */
+.aop-skel-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -200,23 +205,69 @@ html[data-theme="dawn"] {
 }
 .aop-skel-kpi .aop-sk--line { width: 70%; }
 
+/* Columns follow the measured action row of the real page: one column on a
+   phone, two on a small tablet, three from 768px. (Guarded by
+   scripts/test_skeleton_browser.mjs, which measures the pre-paint shell.) */
 .aop-skel-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-@media (max-width: 479px) {
-  .aop-skel-actions { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) {
+  .aop-skel-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* The real hero stacks (briefing copy over the three KPIs) below the lg break. */
-@media (max-width: 1023px) {
-  .aop-skel-hero-copy, .aop-skel-kpis { flex: 1 1 100%; }
+@media (min-width: 768px) {
+  .aop-skel-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Below the lg break the real hero is a single column that reads
+     briefing copy → the three actions → the KPI trio.
+   The markup keeps the wide-screen pairing (copy | KPIs), so the phone layout
+   is re-ordered here instead of letting the KPI grid push the buttons away:
+   `display: contents` dissolves the wrapper and the card's own flex column
+   orders copy, actions, KPIs. Without this the skeleton promised a layout the
+   page never had, which is what made the load feel disordered. */
+@media (max-width: 1023px) {
+  .aop-skel-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .aop-skel-hero-row { display: contents; }
+  .aop-skel-hero-copy { order: 1; flex: 0 0 auto; }
+  .aop-skel-actions { order: 2; }
+  .aop-skel-kpis { order: 3; flex: 0 0 auto; }
+}
+
+/* From lg the real hero is two columns — briefing copy over its action row on
+   the right, the KPI trio on the left — so the skeleton draws exactly that
+   instead of one full-width row of buttons under both. */
+@media (min-width: 1024px) {
+  .aop-skel-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .aop-skel-hero-row { display: contents; }
+  .aop-skel-hero-copy { grid-column: 1; grid-row: 1; }
+  .aop-skel-actions { grid-column: 1; grid-row: 2; }
+  .aop-skel-kpis { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+}
+
+/* The real check-in strip: 1 column on phones, 2 on tablets, 4 from 1200px
+   (measured at 390/560/1024/1280). `auto-fit` with a 150px floor used to make
+   two ragged columns plus an orphan tile on a 390px phone. */
 .aop-skel-checkin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+@media (min-width: 560px) {
+  .aop-skel-checkin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .aop-skel-checkin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .aop-skel-tile {
   display: flex;

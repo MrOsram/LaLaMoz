@@ -81,6 +81,11 @@
   pointer-events: none;
   color: transparent !important;
   border-color: rgba(120, 160, 200, 0.14) !important;
+  /* کارت‌های واقعی روی color/background/border ترنزیشن دارند؛ در حالت اسکلت
+     این ترنزیشن‌ها فقط یک «نیمه‌رنگ»ِ چندفریمی می‌سازند (متنِ کارت چند فریم
+     نیمه‌خوانا می‌شود) و آزمونِ رنگ را هم زمان‌محور می‌کنند. اسکلت باید
+     لحظه‌ای باشد؛ محو شدن فقط در فازِ خروج (aop-skel-exit) اتفاق می‌افتد. */
+  transition: none !important;
 }
 
 /* Settings' custom theme is an interactive editor, not a loading placeholder.
@@ -138,6 +143,19 @@ html.aop-skel-exit
   --aop-skel-a: 0;
   animation: none;
   transition: --aop-skel-a 240ms ease-out;
+}
+
+/* لایهٔ در حال محو شدن هم نباید لمس را برباید: در فاز خروج کلاسِ «وضعیت»
+   برداشته می‌شود و pointer-events به auto برمی‌گشت، پس تا ۴۰۰ms پس از هر
+   تعویض صفحه کارتِ اسکلت روی محتوای واقعی hit-test می‌گرفت و کنترل‌های زیرش
+   (مثلاً skill-starter در #/ai) «بدون پاسخ» می‌شدند.
+   عمداً فقط کارت‌ها: دکمه‌های هدر کنترلِ واقعی‌اند و همان لحظهٔ شروع خروج باید
+   کلیک‌پذیر باشند (پیش از این‌که برچسبشان کامل برگردد)، وگرنه هر آزمونی که
+   بعد از «پایان aop-skel-on» کلیک می‌کند دکمهٔ ≡ را «پوشیده» می‌بیند. */
+html.aop-skel-exit
+  main#aop-main-content
+  .aop-skel-card {
+  pointer-events: none;
 }
 
 /* ظاهر شدن نرم محتوا: محتوای کارت‌ها و خودِ دکمه‌های هدر (۳۶۰ms).
