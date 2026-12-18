@@ -62,6 +62,15 @@
       if (!health || health.status !== 'ok') { silentConfigure(false, false); scheduleProbe(); return; }
       probeAttempts = 0;
 
+      /* اگر دورهٔ آنبوردینگ سرور عوض شده (مثلاً بعد از ریست دیتابیس)، پیش از
+         بررسی نشست یا سینک، فقط یک بار دادهٔ کهنه پاک و کاربر به آنبوردینگ می‌رود. */
+      if (health.onboarding_epoch &&
+          typeof root.AOPSync.ensureOnboardingEpoch === 'function' &&
+          root.AOPSync.ensureOnboardingEpoch(health.onboarding_epoch)) {
+        silentConfigure(false, false);
+        return;
+      }
+
     var me = null;
       try { me = await root.AOPApi.me(); } catch (_) { me = null; }
 

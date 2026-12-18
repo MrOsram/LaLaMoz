@@ -175,6 +175,22 @@
     s.setProperty("--success", rgbHex(ensureContrast([47, 141, 86], hexToRgb(t.card), 4.5, false).rgb));
     s.setProperty("--danger", rgbHex(ensureContrast(inkRgb, hexToRgb(t.card), 4.5, true).rgb));
     s.setProperty("--warning", s.getPropertyValue("--gold"));
+    /* the shell interaction layer must follow the custom palette as well */
+    s.setProperty("--shell-btn-bg", t.input);
+    s.setProperty("--shell-btn-primary", "color-mix(in srgb, " + t.accent + " 84%, " + t.card + ")");
+    s.setProperty("--shell-btn-primary-hover", "color-mix(in srgb, " + t.accent + " 94%, " + t.card + ")");
+    s.setProperty("--shell-btn-primary-line", "color-mix(in srgb, " + t.accent + " 75%, " + t.line2 + ")");
+    s.setProperty("--shell-btn-primary-line-hover", t.accent);
+    s.setProperty("--shell-btn-ghost-hover", t.hover);
+    s.setProperty("--shell-btn-danger-bg", "color-mix(in srgb, " + s.getPropertyValue("--danger") + " 84%, " + t.card + ")");
+    s.setProperty("--shell-btn-danger-line", "color-mix(in srgb, " + s.getPropertyValue("--danger") + " 75%, " + t.line2 + ")");
+    s.setProperty("--shell-btn-gold-bg", "color-mix(in srgb, " + s.getPropertyValue("--gold") + " 84%, " + t.card + ")");
+    s.setProperty("--shell-btn-gold-line", "color-mix(in srgb, " + s.getPropertyValue("--gold") + " 75%, " + t.line2 + ")");
+    s.setProperty("--shell-violet-line", t.line2);
+    s.setProperty("--shell-level-line", t.line2);
+    s.setProperty("--shell-active-bg", "color-mix(in srgb, " + t.accent + " 84%, " + t.card + ")");
+    s.setProperty("--shell-btn-ink", t.onAccent);
+    s.setProperty("--shell-active-ink", t.onAccent);
     try {
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", t.canvas.toUpperCase());
@@ -192,7 +208,11 @@
       "--t-line2","--t-line-strong","--t-line-rgb","--t-ink","--t-mute","--t-faint","--t-on-accent",
       "--accent","--accent-rgb","--color-cyan","--color-blue","--primary-fill","--primary-ink",
       "--primary-line","--t-grad-from","--t-grad-to","--t-glow","--t-grid","--t-header-rgb",
-      "--gold","--success","--danger","--warning"];
+      "--gold","--success","--danger","--warning",
+      "--shell-btn-bg","--shell-btn-primary","--shell-btn-primary-hover","--shell-btn-primary-line",
+      "--shell-btn-primary-line-hover","--shell-btn-ghost-hover","--shell-btn-danger-bg",
+      "--shell-btn-danger-line","--shell-btn-gold-bg","--shell-btn-gold-line","--shell-violet-line",
+      "--shell-level-line","--shell-active-bg","--shell-btn-ink","--shell-active-ink"];
     for (var i = 0; i < names.length; i++) html.style.removeProperty(names[i]);
   }
 

@@ -276,16 +276,7 @@
   color: var(--accent);
   background-color: var(--t-accent-wash) !important;
 }
-#root nav.fixed.bottom-0 button[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 6px;
-  inset-inline: 34%;
-  height: 2px;
-  border-radius: 99px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--t-accent-glow);
-}
+/* The active icon already contains its indicator; do not add a second line. */
 #root nav.fixed.bottom-0 button:active {
   transform: scale(.96);
 }

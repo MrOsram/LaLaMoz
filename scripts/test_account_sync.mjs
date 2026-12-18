@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const code = readFileSync(join(here, '..', 'assets', 'js', 'account-sync.js'), 'utf8');
 
-function setup({ shell = 'main', health = [], me = null } = {}) {
+function setup({ shell = 'main', health = [], me = null, ensureEpoch = null } = {}) {
   const healthQueue = [...health];
   const calls = { health: 0, me: 0 };
   const configured = [];
@@ -64,6 +64,7 @@ function setup({ shell = 'main', health = [], me = null } = {}) {
       configure(o) { configured.push({ ...o }); },
       async start(u) { started.push(u); },
       stop(o) { stopped.push({ ...o }); },
+      ...(ensureEpoch ? { ensureOnboardingEpoch: ensureEpoch } : {}),
     },
   };
   sandbox.window = sandbox;
@@ -188,4 +189,30 @@ test('auth:expired: توقف سینک و خاموش‌کردن بی‌صدا', a
   assert.deepEqual(t.stopped[0], { clearLocal: false });
   const last = t.configured[t.configured.length - 1];
   assert.deepEqual(last, { backend: false, aiProxy: false });
+});
+
+test('onboarding_epoch mismatch stops before me() and AOPSync.start()', async () => {
+  const seen = [];
+  const t = setup({
+    health: [{ status: 'ok', ai_proxy: true, onboarding_epoch: 'ep-99' }],
+    me: { user: { id: 1 } },
+    ensureEpoch: (ep) => { seen.push(ep); return true; },
+  });
+  await t.flush();
+  assert.deepEqual(seen, ['ep-99']);
+  assert.equal(t.calls.me, 0);
+  assert.equal(t.started.length, 0);
+  assert.equal(t.activeTimers().length, 0);
+  assert.deepEqual(t.configured[t.configured.length - 1], { backend: false, aiProxy: false });
+});
+
+test('onboarding_epoch match proceeds to me() and AOPSync.start()', async () => {
+  const t = setup({
+    health: [{ status: 'ok', ai_proxy: true, onboarding_epoch: 'ep-99' }],
+    me: { user: { id: 2 } },
+    ensureEpoch: () => false,
+  });
+  await t.flush();
+  assert.equal(t.calls.me, 1);
+  assert.equal(t.started.length, 1);
 });
