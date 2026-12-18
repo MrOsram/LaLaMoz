@@ -2,11 +2,22 @@
    six-dimensional interactive growth radar (`assets/js/growth-radar.js`).
    No browser required — runs in CI's pre-install `Node tests — ESM` step. */
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const require = createRequire(import.meta.url);
-const radar = require('../assets/js/growth-radar.js');
+const jsSrc = await readFile(new URL('../assets/js/growth-radar.js', import.meta.url), 'utf8');
+/* Load the browser UMD script via Function in the current realm so it keeps the
+   same Array prototype (for assert/strict) and works identically whether or not
+   CI writes a temporary `package.json` with `"type": "module"`. */
+const fakeWindow = {};
+const fakeModule = { exports: {} };
+vm.runInThisContext(`(function (window, globalThis, module, exports) {\n${jsSrc}\n})`, { filename: 'growth-radar.js' })(
+  fakeWindow,
+  fakeWindow,
+  fakeModule,
+  fakeModule.exports,
+);
+const radar = fakeWindow.AOPGrowthRadar || fakeModule.exports;
 
 const AXES = ['mind', 'health', 'work', 'relationships', 'habits', 'wellbeing'];
 const cfg = radar.DEFAULT_CONFIG;
@@ -96,7 +107,6 @@ assert.equal(done.settled, true);
 assert.deepEqual(done.radii, to);
 
 /* ── 7. Static security, CSP & CSS contract checks ── */
-const jsSrc = await readFile(new URL('../assets/js/growth-radar.js', import.meta.url), 'utf8');
 const jsCode = jsSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 assert.doesNotMatch(jsCode, /\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bnew Function\b/, 'growth-radar.js must be DOM-safe & CSP-clean');
 assert.match(jsSrc, /^\/\/ @ts-check/m, 'growth-radar.js keeps JSDoc type checking enabled');
