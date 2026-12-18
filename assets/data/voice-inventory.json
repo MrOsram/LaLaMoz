@@ -3273,12 +3273,6 @@
       ]
     },
     {
-      "text": "تحلیل با AI",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "تحلیل شخصی",
       "sources": [
         "assets/js/stats-viz.js"
