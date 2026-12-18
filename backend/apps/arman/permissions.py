@@ -24,6 +24,7 @@ TOOL_LEVELS = {
     "report.daily": "ANALYZE",
     "commitments.status": "READ",
     "time.now": "READ",
+    "web.search": "READ",
     "quests.search": "READ",
     "goals.search": "READ",
     "commitments.invoices": "READ",

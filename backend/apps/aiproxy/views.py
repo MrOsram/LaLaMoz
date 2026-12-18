@@ -928,6 +928,36 @@ def _proxy(request, path: str, method: str):
 # (CsrfSessionAuthentication روی درخواست‌های ناامن) + سهمیه‌های سمت سرور.
 @api_view(["POST"])
 @permission_classes([AllowAny])
+def web_search(request):
+    """جست‌وجوی واقعی وب برای هستهٔ AI (مسیر جایگزین فرانت).
+
+    از همان سرویس مشترک core استفاده می‌کند؛ اگر هیچ سرویسی در دسترس نبود 503
+    صادقانه برمی‌گردد، نه نتیجهٔ ساختگی. میزبان‌های ثابت، ضد SSRF.
+    """
+    from apps.core import websearch
+
+    data = request.data if hasattr(request, "data") else {}
+    query = data.get("query") if isinstance(data, dict) else None
+    limit = data.get("limit") if isinstance(data, dict) else None
+    if not isinstance(query, str) or not query.strip():
+        return JsonResponse(
+            {"detail": "عبارت جست‌وجو خالی است.", "code": "empty_query"}, status=400
+        )
+    if len(query) > 200:
+        return JsonResponse(
+            {"detail": "عبارت جست‌وجو خیلی طولانی است.", "code": "query_too_long"}, status=400
+        )
+    try:
+        out = websearch.search_web(query, limit if isinstance(limit, int) else 5)
+    except websearch.WebSearchUnavailable as exc:
+        return JsonResponse(
+            {"detail": str(exc), "code": "web_search_unavailable"}, status=503
+        )
+    return JsonResponse(out)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
 def chat_completions(request):
     return _proxy(request, "chat/completions", "POST")
 

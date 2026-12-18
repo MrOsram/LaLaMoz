@@ -314,6 +314,72 @@ class ArmanApiTests(APITestCase):
             ArmanAudit.objects.filter(user=self.user, event="tool.execute", tool="quests.create").exists()
         )
 
+    # ── نتیجهٔ ابزار خواندنی باید محتوایی در چت بیاید ──
+
+    @mock.patch("apps.arman.views.brain.complete")
+    def test_read_tool_second_pass_puts_result_in_chat(self, m_complete):
+        m_complete.side_effect = [
+            _brain_json({"reply": "بررسی می‌کنم.", "action": {"name": "time.now", "args": {}}, "ui_action": None}),
+            _brain_json({"reply": "امروز جمعه ۲۷ آذر ۱۴۰۵، ساعت ۱۷:۲۰ است."}),
+        ]
+        resp = self.client.post(
+            "/api/v1/arman/message/", {"text": "امروز چندمه؟"}, format="json"
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
+        data = resp.json()
+        self.assertIn("۲۷ آذر", data["reply"])  # محتوای واقعی، نه فقط «انجام شد»
+        self.assertNotIn("نتیجهٔ", data["reply"])
+        self.assertEqual(m_complete.call_count, 2)
+
+    @mock.patch("apps.arman.views.brain.complete")
+    def test_read_tool_result_falls_back_to_raw_when_outcome_pass_unavailable(self, m_complete):
+        m_complete.side_effect = [
+            _brain_json({"reply": "بررسی می‌کنم.", "action": {"name": "time.now", "args": {}}, "ui_action": None}),
+            brain.BrainUnavailable("down"),
+        ]
+        resp = self.client.post(
+            "/api/v1/arman/message/", {"text": "ساعت چنده؟"}, format="json"
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
+        data = resp.json()
+        self.assertIn("نتیجهٔ", data["reply"])  # fallback صادقانه: خود نتیجه در چت
+        self.assertIn('"now"', data["reply"])
+
+    # ── قلم ثبت‌شده: بگو کجا ذخیره شد ──
+
+    @mock.patch("apps.arman.views.brain.complete")
+    def test_write_tool_reports_where_saved(self, m_complete):
+        m_complete.return_value = _brain_json(
+            {"reply": "در حال ساخت...", "action": {"name": "quests.create", "args": {"title": "گزارش دقیق"}}, "ui_action": None}
+        )
+        resp = self.client.post(
+            "/api/v1/arman/message/", {"text": "یک مأموریت گزارش دقیق بساز"}, format="json"
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
+        data = resp.json()
+        self.assertIn("انجام شد", data["reply"])
+        self.assertIn("در بخش مأموریت‌ها ذخیره شد", data["reply"])
+        self.assertEqual(m_complete.call_count, 1)  # نوشتنی‌ها تماس دوم ندارند
+
+    # ── ابزار جست‌وجوی وب ──
+
+    def test_web_search_tool_registered_read_level(self):
+        tool = get_tool("web.search")
+        self.assertEqual(tool.level, "READ")
+        with self.assertRaises(ToolError):
+            tool.validate({"query": ""})  # عبارت کوتاه رد می‌شود
+        clean = tool.validate({"query": "اخبار قهوه", "limit": 3})
+        self.assertEqual(clean["_limit"], 3)
+
+    def test_web_search_unavailable_is_honest_tool_error(self):
+        from apps.core import websearch as ws
+
+        tool = get_tool("web.search")
+        with mock.patch.object(ws, "search_web", side_effect=ws.WebSearchUnavailable("در دسترس نیست")):
+            with self.assertRaises(ToolError) as ctx:
+                tool.handler(self.user, {"query": "قهوه", "_limit": 5})
+        self.assertEqual(ctx.exception.status, 503)
+
     # ── حذف = تأیید صریح (دو مرحله) ──────────────────────────────────
 
     @mock.patch("apps.arman.views.brain.complete")

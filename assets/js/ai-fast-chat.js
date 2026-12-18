@@ -98,6 +98,7 @@
     'الان ساعت', 'ساعت الان', 'امروز چه روزیه', 'امروز چه روزی است', 'چه روزیه',
     'چه روزی است', 'روز هفته', 'امروز کیه',
     'جستجو', 'جست و جو', 'جست‌وجو', 'search ', 'سرچ ',
+    'اینترنت', 'توی وب', 'در وب', 'آنلاین', 'جست و جوی وب', 'جستجوی وب',
     'what is the date', "what's the date", 'what is today', "what's today",
     'what day is it', 'what time is it', 'current date', 'current time', 'today date'
   ];
