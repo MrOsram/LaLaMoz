@@ -144,6 +144,14 @@ for (const t of ['مرور هفتگی', 'نقشهٔ ذهنی‌ام رو برر�
 // ── پرامپت گفت‌وگوی بدون ابزار هم تاریخ واقعی دارد ──
 assert.match(api.chatSystemPrompt(), /\(20\d\d-\d\d-\d\d\)/, 'chat prompt must carry the real date');
 
+// ── جست‌وجوی وب: در رجیستری، در مسیر اجرا، و روتینگ عبارت‌های اینترنتی ──
+assert.ok(/name:"web_search"/.test(appSource), 'core registry offers web_search');
+assert.ok(appSource.includes('if(t==="web_search")return AopWebSearch(a);'), 'web_search is executed');
+assert.ok(appSource.includes('/api/v1/ai/web_search/'), 'web_search calls the server search endpoint');
+for (const t of ['اینترنت رو بگرد', 'در وب دنبال آخرین اخبار بگرد', 'آنلاین سرچ کن']) {
+  assert.equal(api.classify(t).kind, 'tool', `web request should use tools: ${t}`);
+}
+
 // ── ابزارهای lookup در رجیستری هسته ثبت و در مسیر اجرا مسیریابی شده‌اند ──
 assert.ok(/name:"current_datetime"/.test(appSource), 'core registry offers current_datetime');
 assert.ok(/name:"search"/.test(appSource), 'core registry offers search');
@@ -230,7 +238,7 @@ for (const t of [
 // ── مهارت‌ها: مسیر API اصلی حفظ می‌شود و فقط ابزارهای مجاز مهارت ارسال می‌شوند ──
 {
   const env = makeEnv();
-  const names = ['read_site_section', 'current_datetime', 'search', 'save_report', 'add_suggestion', 'spend_coins'];
+  const names = ['read_site_section', 'current_datetime', 'search', 'web_search', 'save_report', 'add_suggestion', 'spend_coins'];
   const tools = names.map((name) => ({ type: 'function', function: { name, description: name, parameters: { type: 'object', properties: {} } } }));
   await env.sandbox.fetch('/api/v1/ai/chat/completions', {
     method: 'POST',
@@ -244,7 +252,7 @@ for (const t of [
   });
   const sent = JSON.parse(net(env.calls)[0].init.body);
   assert.equal(sent.model, 'configured-main-api-model', 'skill routing must not replace the configured AI model');
-  assert.deepEqual(sent.tools.map((tool) => tool.function.name), ['read_site_section', 'current_datetime', 'search', 'save_report', 'add_suggestion']);
+  assert.deepEqual(sent.tools.map((tool) => tool.function.name), ['read_site_section', 'current_datetime', 'search', 'web_search', 'save_report', 'add_suggestion']);
   assert.match(sent.messages[0].content, /مهارت فعال: مرورگر هفتگی/);
   assert.match(sent.messages[0].content, /محدودیت اجرا/);
 }

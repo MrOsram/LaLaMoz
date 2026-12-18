@@ -244,6 +244,15 @@ def _dj_message(exc: DjValidationError) -> str:
         return "عملیات نامعتبر است."
 
 
+def _web_search(user, args):
+    from apps.core import websearch
+
+    try:
+        return websearch.search_web(args.get("query", ""), args.get("_limit", 5))
+    except websearch.WebSearchUnavailable as exc:
+        raise ToolError(str(exc), "web_search_unavailable", 503) from exc
+
+
 def _time_now(user, args):
     from django.utils import timezone
 
@@ -263,6 +272,17 @@ def _goals_search(user, args):
     qs = Goal.objects.filter(user=user, payload__title__icontains=q).order_by("-created_at_ms", "-id")
     rows = [x.payload for x in qs[:50]]
     return {"goals": _cap_list(rows, args.get("_limit", 20)), "total": qs.count()}
+
+
+def _v_web_search(args):
+    args = dict(args or {})
+    args["query"] = _text(args.get("query"), min_len=2, max_len=200, label="عبارت جست‌وجو")
+    try:
+        limit = int(args.get("limit") or 5)
+    except (TypeError, ValueError) as exc:
+        raise ToolError("تعداد نتایج باید عدد باشد.", "bad_argument") from exc
+    args["_limit"] = max(1, min(limit, 8))
+    return args
 
 
 def _v_search(args):
@@ -498,6 +518,14 @@ def _specs() -> dict[str, Tool]:
             {},
             _time_now,
             _v_empty,
+            level="READ",
+        ),
+        "web.search": Tool(
+            "web.search",
+            "جست‌وجوی واقعی در اینترنت و وب برای اطلاعات به‌روز بیرونی (اخبار، رویدادها، واقعیت‌های جدید). خروجی: عنوان، منبع و چکیدهٔ نتایج.",
+            {"query": "عبارت جست‌وجو (الزامی)", "limit": "۱ تا ۸"},
+            _web_search,
+            _v_web_search,
             level="READ",
         ),
         "quests.search": Tool(
