@@ -682,6 +682,7 @@
     {
       "text": "آنلاین",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
       ]
     },
@@ -1870,6 +1871,12 @@
       "text": "این یک تست صدا است. صدای راهنما به درستی کار می‌کند؛ نام حرکت‌ها را انگلیسی می‌گوید.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "اینترنت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -3851,6 +3858,12 @@
       ]
     },
     {
+      "text": "توی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تکرار",
       "sources": [
         "assets/js/aop-workout.js",
@@ -4094,6 +4107,12 @@
       ]
     },
     {
+      "text": "جست و جوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جستجو",
       "sources": [
         "assets/js/ai-fast-chat.js",
@@ -4114,6 +4133,12 @@
       ]
     },
     {
+      "text": "جستجوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جست‌وجو",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4127,6 +4152,18 @@
     },
     {
       "text": "جست‌وجوی خالی",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب:",
       "sources": [
         "assets/js/app.js"
       ]
@@ -4662,6 +4699,12 @@
       ]
     },
     {
+      "text": "خطا: عبارت جست‌وجو خالی است.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "خطای ابزار",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -5101,6 +5144,12 @@
       "text": "در نسخه‌های تازه iOS، اگر «Open as Web App» آمد، روشن بگذار.",
       "sources": [
         "assets/js/install-prompt.js"
+      ]
+    },
+    {
+      "text": "در وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
