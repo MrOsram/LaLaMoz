@@ -155,7 +155,7 @@ const THEMES = [
   { id: 'sage', scheme: 'light', canvas: 'rgb(250, 250, 247)', accent: /67, 96, 63/ },
   { id: 'navy', scheme: 'dark', canvas: 'rgb(27, 39, 64)', accent: /252, 243, 178/ },
   { id: 'dawn', scheme: 'light', canvas: 'rgb(247, 242, 233)', accent: /15, 95, 92/ },
-  { id: 'samurai', scheme: 'light', canvas: 'rgb(243, 237, 225)', accent: /163, 49, 42/ },
+  { id: 'samurai', scheme: 'light', canvas: 'rgb(243, 237, 225)', accent: /155, 46, 39/ }, /* 2026-12-18: #9b2e27 — contrast nudge (4.5:1 on s1) */
   { id: 'achaemenid', scheme: 'light', canvas: 'rgb(243, 235, 221)', accent: /35, 91, 143/ },
 ];
 const THEME_IDS = THEMES.map(t => t.id).sort();
