@@ -15,7 +15,7 @@ const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 /* ── 1. SKIPPABLE ── */
 const sk = html.match(/const SKIPPABLE = \{([^}]*)\}/);
 assert.ok(sk, 'SKIPPABLE must exist');
-const skippableKeys = sk[1].split(',').map((s) => s.trim().split(':')[0].trim()).filter(Boolean);
+const skippableKeys = sk[1].split(',').map((s) => s.trim().split(':')[0].trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
 for (const required of ['gender', 'age', 'height', 'weight', 'activity', 'goal']) {
   assert.ok(!skippableKeys.includes(required), `سؤال اجباری «${required}» نباید قابل رد شدن باشد`);
 }
@@ -58,11 +58,16 @@ assert.ok(/ai: '<rect width="16"[\s\S]{0,200}rx="2"/.test(quick), 'آیکون sv
 const v = index.match(/quick\.access\.js\?v=(\d+)/) || index.match(/quick-access\.js\?v=(\d+)/);
 assert.ok(v && Number(v[1]) >= 12, 'cache-buster quick-access.js باید ≥ 12 باشد (تغییر محتوا)');
 
-/* ── 6. قرارداد v18: آزمون‌ها و حساب غیرقابل ردشدن + cache-buster ── */
-for (const nonSkip of ['game-math', 'game-memory', 'game-reaction', 'game-focus', 'name']) {
-  assert.ok(!skippableKeys.includes(nonSkip), `مرحلهٔ «${nonSkip}» نباید قابل رد شدن باشد`);
+/* ── 6. قرارداد: بازی‌ها جداگانه قابل ردند، حساب اجباری است ── */
+for (const game of ['game-math', 'game-memory', 'game-reaction', 'game-focus']) {
+  assert.ok(skippableKeys.includes(game), `بازی «${game}» باید امکان رد جداگانه داشته باشد`);
 }
+assert.ok(!skippableKeys.includes('name'), 'مرحلهٔ ساخت حساب نباید قابل رد شدن باشد');
+const gate = html.match(/<section class="screen screen--choice" data-screen="optional-gate"[\s\S]*?<\/section>/)?.[0] || '';
+assert.match(gate, /بازی‌های ردشده نتیجه‌ای ندارند/, 'باید شفاف باشد که بازی ردشده نتیجه‌ای ثبت نمی‌کند');
+assert.doesNotMatch(gate, /آزمون‌های انجام‌شده|آزمون‌های آنبوردینگ کامل شد|آفرین، آزمون‌ها رو تموم کردی|آزمون‌ها رو با موفقیت/,
+  'متن انتخاب مسیر نباید نتیجهٔ بازی‌های ردشده را موفقیت‌آمیز جا بزند');
 const ov = html.match(/onboarding\.css\?v=(\d+)/);
 assert.ok(ov && Number(ov[1]) >= 18, 'cache-buster onboarding.css باید ≥ 18 باشد');
 
-console.log('entry required/optional contract: PASS — سوالات ۱ تا۶ و آزمون‌ها و حساب اجباری، بقیه اختیاری، چیپ و اعلام شفاف سر جایشان است و آیکون ≡ برگشته.');
+console.log('entry required/optional contract: PASS — سوالات اصلی و حساب اجباری‌اند؛ بازی‌ها و شخصی‌سازی تکمیلی قابل ردند و متن نتیجه گمراه‌کننده نیست.');
