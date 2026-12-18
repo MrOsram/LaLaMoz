@@ -4257,9 +4257,10 @@ html {
    - harsh grid cutting through translucent replies (.aop-chat.console-bg)
    - sub-header cascade & double env(safe-area-inset-top) below sticky header
    - RTL swapped safe-area-inset-left/right on .aop-chat-col
-   - inverted RTL user-bubble corner (start-end -> start-start) & wasted width
+   - inverted RTL user-bubble corner (start-end -> start-start) & opposite-side alignment
    - concentric radius mismatch on .aop-fastchat-btn inside 999px capsule
-     caused by the global [data-aop-corners] button rule
+     caused by the global [data-aop-corners] button rule (kept in dedicated
+     radius-only rules so state selectors are never shadowed)
    - double dashed borders in .aop-bubble-foot/.aop-tools & clunky copy box
    - unstyled .aop-banner / .aop-link alerts (incl. pending-approval entry)
    - flat/cramped rectangular composer & dim send control
@@ -4280,30 +4281,60 @@ html[data-theme] .aop-chat.console-bg,
 
 /* Strip artificial drop shadow imposed on every button by system-shadow.css
    inside the flat, calm chat canvas (focus-visible rings remain untouched). */
-html body #root .aop-chat :is(button.aop-ibtn, button.aop-fastchat-btn, button.aop-copy, button.aop-link, button.aop-skill-starter, button.aop-ref),
-html body #root .aop-chat :is(button.aop-ibtn, button.aop-fastchat-btn, button.aop-copy, button.aop-link, button.aop-skill-starter, button.aop-ref):is(:hover, :active, :focus),
+html body #root .aop-chat :is(button.aop-ibtn, button.aop-fastchat-btn, button.aop-copy, button.aop-link, button.aop-banner-close, button.aop-skill-starter, button.aop-ref),
+html body #root .aop-chat :is(button.aop-ibtn, button.aop-fastchat-btn, button.aop-copy, button.aop-link, button.aop-banner-close, button.aop-skill-starter, button.aop-ref):is(:hover, :active, :focus),
 html body #root .aop-chat button.aop-send:disabled {
   box-shadow: none !important;
   text-shadow: none !important;
 }
 
+/* Dedicated corner-radius overrides so the global [data-aop-corners] button
+   rule and premium.css focus-visible 6px radius never deform chat controls
+   and never raise specificity on background/border/color base rules. */
+html[data-aop-corners] #root .aop-chat button.aop-ibtn,
+#root .aop-chat button.aop-ibtn:focus-visible {
+  border-radius: 12px !important;
+}
+html[data-aop-corners] #root .aop-chat button.aop-skill-starter,
+#root .aop-chat button.aop-skill-starter:focus-visible {
+  border-radius: 14px !important;
+}
+html[data-aop-corners] #root .aop-chat button.aop-copy,
+html[data-aop-corners] #root .aop-chat .aop-bubble-foot button.aop-ref,
+html[data-aop-corners] #root .aop-chat button.aop-link,
+html[data-aop-corners] #root .aop-chat button.aop-banner-close,
+#root .aop-chat :is(button.aop-copy, .aop-bubble-foot button.aop-ref, button.aop-link, button.aop-banner-close):focus-visible {
+  border-radius: 10px !important;
+}
+html[data-aop-corners] #root .aop-chat button.aop-fastchat-btn,
+html[data-aop-corners] #root .aop-chat button.aop-send,
+html[data-aop-corners] #root .aop-chat button.aop-scroll-down,
+#root .aop-chat :is(button.aop-fastchat-btn, button.aop-send, button.aop-scroll-down):focus-visible {
+  border-radius: 999px !important;
+}
+html[data-aop-corners] #root .aop-chat textarea.aop-input,
+#root .aop-chat textarea.aop-input:focus-visible {
+  border-radius: 0 !important;
+}
+
 /* 1) Sub-header — starts below the global sticky header, so no extra top safe-area */
 #root .aop-chat-top {
   gap: 10px;
-  min-height: 58px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  min-height: 54px;
+  padding-top: 7px;
+  padding-bottom: 7px;
   padding-left: max(16px, env(safe-area-inset-left));
   padding-right: max(16px, env(safe-area-inset-right));
   border-bottom: 1px solid var(--t-line);
-  background: rgba(var(--t-s0-rgb), 0.88);
+  background: rgba(var(--t-s0-rgb), 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 @media (min-width: 1024px) {
   #root .aop-chat-top {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    min-height: 56px;
+    padding-top: 9px;
+    padding-bottom: 9px;
     padding-left: 24px;
     padding-right: 24px;
   }
@@ -4311,9 +4342,9 @@ html body #root .aop-chat button.aop-send:disabled {
 @media (max-width: 1023.98px) {
   #root .aop-chat-top {
     gap: 8px;
-    min-height: 56px;
-    padding-top: 6px;
-    padding-bottom: 6px;
+    min-height: 52px;
+    padding-top: 5px;
+    padding-bottom: 5px;
   }
   #root .aop-chat-top > .aop-ibtn[aria-label="بازگشت به خانه"] {
     display: none;
@@ -4328,7 +4359,7 @@ html body #root .aop-chat button.aop-send:disabled {
 #root .aop-chat-title h1 {
   font-size: 14.5px;
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.38;
   letter-spacing: 0;
   color: var(--t-ink);
 }
@@ -4336,9 +4367,9 @@ html body #root .aop-chat button.aop-send:disabled {
   #root .aop-chat-title h1 { font-size: 15.5px; }
 }
 #root .aop-chat-sub {
-  gap: 7px;
+  gap: 6px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--t-mute);
 }
 #root .aop-chat .aop-status {
@@ -4350,12 +4381,21 @@ html body #root .aop-chat button.aop-send:disabled {
 }
 #root .aop-chat .aop-status.on {
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
+}
+#root .aop-chat .aop-status.checking {
+  background: var(--t-mute);
+  animation: aop-status-pulse 1.3s ease-in-out infinite;
+}
+@keyframes aop-status-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 /* Header & drawer icon buttons */
-html[data-aop-corners] #root .aop-chat button.aop-ibtn,
 #root .aop-chat button.aop-ibtn {
+  width: 44px;
+  height: 44px;
   border-radius: 12px !important;
   border: 1px solid var(--t-line);
   background: var(--t-s1);
@@ -4377,6 +4417,7 @@ html[data-aop-corners] #root .aop-chat button.aop-ibtn,
   background: transparent;
   border-color: transparent;
   color: var(--t-mute);
+  cursor: default;
 }
 html[dir="rtl"] #root .aop-chat-top > .aop-ibtn[aria-label="بازگشت به خانه"] svg {
   transform: scaleX(-1);
@@ -4456,8 +4497,12 @@ html[dir="rtl"] #root .aop-chat-top > .aop-ibtn[aria-label="بازگشت به خ
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-html[data-aop-corners] #root .aop-chat button.aop-skill-starter,
 #root .aop-chat button.aop-skill-starter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: start;
   border-radius: 14px !important;
   min-height: 76px;
   padding: 13px 15px;
@@ -4485,69 +4530,79 @@ html[data-aop-corners] #root .aop-chat button.aop-skill-starter,
   color: var(--t-mute);
 }
 
-/* 4) Messages & editorial conversation rhythm */
+/* 4) Messages — clear opposite-side dialogue in RTL (user right, AI left) */
 #root .aop-chat .aop-msgs {
-  gap: 16px;
+  gap: 14px;
 }
 @media (min-width: 640px) {
-  #root .aop-chat .aop-msgs { gap: 20px; }
+  #root .aop-chat .aop-msgs { gap: 18px; }
 }
 #root .aop-chat .aop-msg-user {
   justify-content: flex-start;
 }
 #root .aop-chat .aop-msg-ai {
-  justify-content: flex-start;
+  justify-content: flex-end;
 }
 #root .aop-chat .aop-bubble {
-  border-radius: 18px;
+  border-radius: 20px;
   border: 1px solid var(--t-line);
   background: var(--t-s2);
   box-shadow: none;
   min-width: 0;
+  text-align: start;
 }
 #root .aop-chat .aop-msg-user .aop-bubble {
   width: fit-content;
-  max-width: min(84%, 560px);
+  max-width: min(80%, 520px);
   padding: 10px 15px 11px;
-  border-radius: 18px;
-  border-start-end-radius: 18px;
+  border-radius: 20px;
+  border-start-end-radius: 20px;
   border-start-start-radius: 5px;
-  border-color: var(--t-line2);
+  border-color: rgba(var(--accent-rgb), 0.26);
   background: var(--t-s4);
-  box-shadow: none;
+  box-shadow: 0 2px 10px -8px rgba(var(--t-s0-rgb), 0.65);
 }
 #root .aop-chat .aop-msg-ai .aop-bubble {
   width: fit-content;
-  max-width: 100%;
-  padding: 13px 16px 8px;
-  border-radius: 18px;
-  border-end-end-radius: 18px;
-  border-color: rgba(var(--accent-rgb), 0.28);
+  max-width: min(86%, 620px);
+  padding: 12px 16px 4px;
+  border-radius: 20px;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 5px;
+  border-end-end-radius: 20px;
+  border-color: var(--t-line);
   background: var(--t-s2);
-  box-shadow: 0 1px 0 rgba(var(--t-line-rgb), 0.4);
+  box-shadow: 0 2px 12px -10px rgba(var(--t-s0-rgb), 0.72);
+}
+#root .aop-chat .aop-msg-ai .aop-bubble:has(table, pre) {
+  max-width: min(92%, 680px);
 }
 #root .aop-chat .aop-msg-ai .aop-thinking-bubble {
-  padding: 13px 16px 14px;
+  padding: 12px 16px 13px;
 }
 @media (min-width: 640px) {
   #root .aop-chat .aop-msg-ai .aop-bubble {
-    max-width: min(100%, 700px);
-    padding: 14px 18px 10px;
+    max-width: min(84%, 640px);
+    padding: 13px 18px 8px;
   }
   #root .aop-chat .aop-msg-ai .aop-thinking-bubble {
-    padding: 14px 18px 15px;
+    padding: 13px 18px 14px;
   }
 }
 @media (max-width: 420px) {
   #root .aop-chat .aop-msg-user .aop-bubble {
-    max-width: 88%;
+    max-width: 84%;
     padding: 9px 13px 10px;
   }
   #root .aop-chat .aop-msg-ai .aop-bubble {
-    padding: 12px 14px 6px;
+    max-width: 90%;
+    padding: 11px 14px 4px;
+  }
+  #root .aop-chat .aop-msg-ai .aop-bubble:has(table, pre) {
+    max-width: 94%;
   }
   #root .aop-chat .aop-msg-ai .aop-thinking-bubble {
-    padding: 12px 14px 13px;
+    padding: 11px 14px 12px;
   }
 }
 #root .aop-chat .aop-who {
@@ -4723,15 +4778,14 @@ html[data-aop-corners] #root .aop-chat button.aop-skill-starter,
   border: 0;
   gap: 6px;
 }
-html[data-aop-corners] #root .aop-chat button.aop-copy,
 #root .aop-chat button.aop-copy {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 10px;
-  margin-inline-start: -10px;
+  padding: 0 8px;
+  margin-inline-start: -8px;
   border: 1px solid transparent;
   border-radius: 10px !important;
   background: transparent;
@@ -4756,7 +4810,6 @@ html[data-aop-corners] #root .aop-chat button.aop-copy,
   border-color: var(--success);
   color: var(--success);
 }
-html[data-aop-corners] #root .aop-chat .aop-bubble-foot button.aop-ref,
 #root .aop-chat .aop-bubble-foot button.aop-ref {
   min-height: 44px;
   padding: 0 12px;
@@ -4766,7 +4819,7 @@ html[data-aop-corners] #root .aop-chat .aop-bubble-foot button.aop-ref,
   clip-path: none !important;
 }
 
-/* 6) Banners (errors, offline notice, pending-confirmation entry to drawer) */
+/* 6) Banners (errors, reconnect notice, pending-confirmation entry to drawer) */
 #root .aop-chat .aop-banner {
   display: flex;
   align-items: center;
@@ -4785,13 +4838,23 @@ html[data-aop-corners] #root .aop-chat .aop-bubble-foot button.aop-ref,
   min-width: 0;
   overflow-wrap: anywhere;
 }
+#root .aop-chat .aop-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
 #root .aop-chat .aop-banner.gold {
   border-color: var(--gold);
+  border-inline-start-width: 3px;
+}
+html:not([data-theme="custom"]) #root .aop-chat .aop-banner.gold {
+  background-image: linear-gradient(270deg, rgba(var(--gold-rgb), 0.1) 0%, transparent 55%);
 }
 #root .aop-chat .aop-banner.danger {
   border-color: var(--danger);
+  border-inline-start-width: 3px;
 }
-html[data-aop-corners] #root .aop-chat button.aop-link,
 #root .aop-chat button.aop-link {
   flex: none;
   display: inline-flex;
@@ -4807,131 +4870,185 @@ html[data-aop-corners] #root .aop-chat button.aop-link,
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+#root .aop-chat button.aop-link:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 #root .aop-chat .aop-banner.gold button.aop-link {
+  background: var(--t-s2);
   color: var(--gold);
   border-color: var(--gold);
 }
 #root .aop-chat .aop-banner.danger button.aop-link {
+  background: var(--t-s2);
   color: var(--danger);
   border-color: var(--danger);
 }
-#root .aop-chat button.aop-link:hover,
+#root .aop-chat button.aop-link:hover:not(:disabled),
 #root .aop-chat button.aop-link:focus-visible {
-  background: var(--t-s2);
+  background: var(--t-s4);
+}
+#root .aop-chat button.aop-banner-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px !important;
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+#root .aop-chat button.aop-banner-close:hover,
+#root .aop-chat button.aop-banner-close:focus-visible {
+  background: var(--t-s3);
+  color: var(--t-ink);
 }
 @media (max-width: 380px) {
   #root .aop-chat .aop-banner {
     flex-wrap: wrap;
   }
-  #root .aop-chat button.aop-link {
+  #root .aop-chat .aop-banner-actions,
+  #root .aop-chat .aop-banner > button.aop-link {
     margin-inline-start: auto;
   }
 }
 
-/* 7) Mode switcher (.aop-fastchat-bar) — concentric pill, balanced width */
+/* 7) Mode switcher (.aop-fastchat-bar) — centered concentric pill capsule */
 #root .aop-chat .aop-fastchat-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 0 0 10px;
+  justify-content: center;
+  padding: 0 0 8px;
 }
 #root .aop-chat .aop-fastchat-options {
   display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 4px;
+  width: 100%;
+  max-width: 336px;
+  gap: 3px;
   padding: 3px;
   border: 1px solid var(--t-line);
   border-radius: 999px;
   background: var(--t-s1);
+  box-shadow: inset 0 1px 2px rgba(var(--t-s0-rgb), 0.55);
 }
-html[data-aop-corners] #root .aop-chat button.aop-fastchat-btn,
 #root .aop-chat button.aop-fastchat-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid transparent;
+  padding: 0 12px;
+  border: 1.5px solid transparent;
   border-radius: 999px !important;
   background: transparent;
+  background-image: none;
   color: var(--t-mute);
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 #root .aop-chat button.aop-fastchat-btn:hover:not([aria-pressed="true"]) {
   color: var(--t-ink);
   background: var(--t-s3);
 }
 #root .aop-chat button.aop-fastchat-btn[aria-pressed="true"] {
-  background: var(--t-s2);
-  border-color: rgba(var(--accent-rgb), 0.5);
+  background-color: var(--t-s2);
+  background-image: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--accent-rgb), 0.08) 100%);
+  border-color: var(--accent);
   color: var(--accent);
 }
+html body #root .aop-chat button.aop-fastchat-btn[aria-pressed="true"],
+html body #root .aop-chat button.aop-fastchat-btn[aria-pressed="true"]:is(:hover, :active, :focus) {
+  box-shadow: inset 0 1px 0 rgba(var(--accent-rgb), 0.24), 0 4px 14px -8px rgba(var(--accent-rgb), 0.55) !important;
+}
 #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"] {
-  background: var(--t-s2);
+  background-color: var(--t-s2);
+  background-image: none;
   border-color: var(--gold);
   color: var(--gold);
 }
-#root .aop-chat .aop-fastchat-hint {
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--t-mute);
+html body #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"],
+html body #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"]:is(:hover, :active, :focus) {
+  box-shadow: inset 0 0 0 0.5px var(--gold) !important;
 }
-@media (max-width: 640px) {
-  #root .aop-chat .aop-fastchat-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-    padding-bottom: 9px;
-  }
-  #root .aop-chat .aop-fastchat-options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-  }
-  html[data-aop-corners] #root .aop-chat button.aop-fastchat-btn,
-  #root .aop-chat button.aop-fastchat-btn {
-    padding: 0 10px;
-  }
-  #root .aop-chat .aop-fastchat-hint {
-    text-align: center;
-  }
+html:not([data-theme="custom"]) #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"] {
+  background-image: linear-gradient(180deg, rgba(var(--gold-rgb), 0.14) 0%, rgba(var(--gold-rgb), 0.08) 100%);
+}
+html:not([data-theme="custom"]) body #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"],
+html:not([data-theme="custom"]) body #root .aop-chat button.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"]:is(:hover, :active, :focus) {
+  box-shadow: inset 0 1px 0 rgba(var(--gold-rgb), 0.28), 0 4px 16px -8px rgba(var(--gold-rgb), 0.65) !important;
+}
+#root .aop-chat button.aop-fastchat-btn:focus-visible {
+  outline-offset: -2px !important;
+}
+#root .aop-chat button.aop-fastchat-btn[data-mode="tool"]:focus-visible {
+  outline-color: var(--gold) !important;
+}
+#root .aop-chat .aop-fastchat-hint {
+  display: none;
 }
 
 /* 8) Composer dock — floating pill, crisp breathing room above --aop-nav-h */
 #root .aop-chat-composer {
+  position: relative;
   flex: none;
-  padding: 12px 0 calc(14px + env(safe-area-inset-bottom));
+  padding: 10px 0 calc(14px + env(safe-area-inset-bottom));
   background: linear-gradient(
     180deg,
     rgba(var(--t-s0-rgb), 0) 0%,
-    rgba(var(--t-s0-rgb), 0.92) 26%,
-    var(--t-s0) 60%
+    rgba(var(--t-s0-rgb), 0.92) 28%,
+    var(--t-s0) 64%
   );
 }
 @media (max-width: 1023.98px) {
-  #root .aop-chat-composer { padding: 10px 0 12px; }
+  #root .aop-chat-composer { padding: 8px 0 12px; }
 }
 html.aop-kb #root .aop-chat-composer { padding-bottom: 10px; }
+
+#root .aop-chat button.aop-scroll-down {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--t-line2);
+  border-radius: 999px !important;
+  background: var(--t-s2);
+  color: var(--t-ink);
+  cursor: pointer;
+  box-shadow: 0 6px 18px -10px rgba(var(--t-s0-rgb), 0.9);
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+#root .aop-chat button.aop-scroll-down:hover,
+#root .aop-chat button.aop-scroll-down:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 #root .aop-chat .aop-composer {
   display: flex;
   align-items: flex-end;
   gap: 8px;
   padding: 6px;
-  padding-inline-start: 14px;
+  padding-inline-start: 16px;
   border: 1px solid var(--t-line2);
-  border-radius: 24px;
+  border-radius: 26px;
   background: var(--t-s2);
   box-shadow: 0 8px 28px -18px rgba(var(--t-s0-rgb), 0.85);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -4940,7 +5057,13 @@ html.aop-kb #root .aop-chat-composer { padding-bottom: 10px; }
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
 }
-html[data-aop-corners] #root .aop-chat textarea.aop-input,
+#root .aop-chat .aop-chat-composer:has(.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"]) .aop-composer:focus-within {
+  border-color: var(--gold);
+  box-shadow: none;
+}
+html:not([data-theme="custom"]) #root .aop-chat .aop-chat-composer:has(.aop-fastchat-btn[data-mode="tool"][aria-pressed="true"]) .aop-composer:focus-within {
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.18);
+}
 #root .aop-chat textarea.aop-input {
   min-height: 44px;
   max-height: 160px;
@@ -4953,11 +5076,9 @@ html[data-aop-corners] #root .aop-chat textarea.aop-input,
   color: var(--t-ink);
   outline: none;
 }
-html[data-aop-corners] #root .aop-chat textarea.aop-input:focus-visible,
 #root .aop-chat textarea.aop-input:focus-visible {
   outline: none;
 }
-html[data-aop-corners] #root .aop-chat button.aop-send,
 #root .aop-chat button.aop-send {
   width: 44px;
   min-width: 44px;
@@ -4975,10 +5096,10 @@ html[data-aop-corners] #root .aop-chat button.aop-send,
   transform: scale(0.96);
 }
 #root .aop-chat button.aop-send:disabled {
-  background: var(--t-s4);
+  background: var(--t-s3);
   border-color: var(--t-line);
   color: var(--t-mute);
-  opacity: 0.72;
+  opacity: 0.6;
   cursor: default;
   transform: none;
 }
@@ -5014,23 +5135,25 @@ html[dir="rtl"] #root .aop-chat button.aop-send svg {
 
 /* Compact secondary heights on pointer-fine desktop (keeps >= 32px target) */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html[data-aop-corners] #root .aop-chat button.aop-fastchat-btn,
+  #root .aop-chat button.aop-ibtn { width: 36px; height: 36px; }
   #root .aop-chat button.aop-fastchat-btn { min-height: 34px; }
-  html[data-aop-corners] #root .aop-chat button.aop-copy,
   #root .aop-chat button.aop-copy { min-height: 32px; }
-  html[data-aop-corners] #root .aop-chat .aop-bubble-foot button.aop-ref,
   #root .aop-chat .aop-bubble-foot button.aop-ref { min-height: 34px; }
-  html[data-aop-corners] #root .aop-chat button.aop-link,
   #root .aop-chat button.aop-link { min-height: 34px; }
+  #root .aop-chat button.aop-banner-close { width: 32px; height: 32px; }
+  #root .aop-chat button.aop-scroll-down { width: 36px; height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #root .aop-chat .aop-status.checking { animation: none; opacity: 0.75; }
   #root .aop-chat button.aop-skill-starter,
   #root .aop-chat button.aop-send,
   #root .aop-chat button.aop-ibtn,
   #root .aop-chat button.aop-fastchat-btn,
   #root .aop-chat button.aop-copy,
   #root .aop-chat button.aop-link,
+  #root .aop-chat button.aop-banner-close,
+  #root .aop-chat button.aop-scroll-down,
   #root .aop-chat .aop-composer { transition: none; }
   #root .aop-chat button.aop-skill-starter:hover,
   #root .aop-chat button.aop-send:hover:not(:disabled),

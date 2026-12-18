@@ -856,9 +856,33 @@
       ]
     },
     {
+      "text": "اتصال به سرور برقرار نشد؛ اینترنت رو بررسی کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "اتصال به سرور قطع شد؛ اطلاعاتت روی همین مرورگر ذخیره شد اما حساب سروری ساخته نشد.",
       "sources": [
         "aop-entry.html"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی برقرار شد.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی برقرار نشد؛ اینترنت رو بررسی کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "اتصال به هوش مصنوعی موقتاً برقرار نیست؛ دوباره تلاش کن.",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -1301,12 +1325,6 @@
       "text": "اقدام ابزار",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "اقدام با ابزارهای داخلی و تأییدهای امن",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -2337,6 +2355,12 @@
       ]
     },
     {
+      "text": "برای استفاده از هوش مصنوعی، کلید API رو از تنظیمات وارد کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "برای این هفته داده‌ای ثبت نشده است.",
       "sources": [
         "assets/js/app.js"
@@ -2906,6 +2930,12 @@
       ]
     },
     {
+      "text": "بستن پیام خطا",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "بستن پیشنهاد نصب",
       "sources": [
         "assets/js/install-prompt.js"
@@ -3444,12 +3474,6 @@
       ]
     },
     {
-      "text": "تشخیص هوشمند بین گفت‌وگو و انجام کار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
-      ]
-    },
-    {
       "text": "تشخیص گفتار در این مرورگر در دسترس نیست؛ متن را با صفحه‌کلید بنویس.",
       "sources": [
         "assets/js/voice-control.js"
@@ -3561,6 +3585,12 @@
       "text": "تلاش دوباره",
       "sources": [
         "assets/js/aop-workout.js",
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "تلاش مجدد",
+      "sources": [
         "assets/js/app.js"
       ]
     },
@@ -4729,12 +4759,6 @@
       ]
     },
     {
-      "text": "خطای هسته:",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "خلاصهٔ جریمهٔ امروز",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -5059,7 +5083,8 @@
     {
       "text": "در حال بررسی…",
       "sources": [
-        "aop-entry.html"
+        "aop-entry.html",
+        "assets/js/app.js"
       ]
     },
     {
@@ -5821,6 +5846,12 @@
       ]
     },
     {
+      "text": "رفتن به آخرین پیام",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "رفتن به برنامهٔ تمرینی همین صفحه",
       "sources": [
         "assets/js/app.js"
@@ -5830,12 +5861,6 @@
       "text": "رفتن به تمرین",
       "sources": [
         "assets/js/aop-workout-integration.js"
-      ]
-    },
-    {
-      "text": "رفتن به تنظیمات",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -9906,6 +9931,12 @@
       ]
     },
     {
+      "text": "هنوز به هوش مصنوعی وصل نشد؛ کمی بعد دوباره تلاش کن.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "هنوز جلسه‌ای ثبت نشده است.",
       "sources": [
         "assets/js/aop-workout.js"
@@ -9993,12 +10024,6 @@
       "text": "هوش مصنوعی در دسترس نیست؛ تنظیمات اتصال را بررسی کنید.",
       "sources": [
         "assets/js/magicbox-view.js"
-      ]
-    },
-    {
-      "text": "هوش مصنوعی وصل نیست؛ اتصالش رو از تنظیمات بررسی کن.",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -11886,12 +11911,6 @@
       "sources": [
         "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
-      ]
-    },
-    {
-      "text": "گفت‌وگوی آزاد، بدون اجرای ابزار",
-      "sources": [
-        "assets/js/ai-fast-chat.js"
       ]
     },
     {

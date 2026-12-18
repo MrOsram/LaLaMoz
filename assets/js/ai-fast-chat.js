@@ -526,7 +526,7 @@
     if (!el) return;
     var body = el.querySelector('.aop-stream-body');
     if (body) body.textContent = text;
-    var scroller = document.querySelector('.aop-msgs');
+    var scroller = document.querySelector('.aop-chat-scroll') || document.querySelector('.aop-msgs');
     if (scroller && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160) {
       scroller.scrollTop = scroller.scrollHeight;
     }
@@ -815,11 +815,6 @@
       { id: 'chat', label: 'گفت‌وگو', title: 'فقط پاسخ می‌دهم؛ هیچ ابزاری اجرا نمی‌شود.' },
       { id: 'tool', label: 'ایجنت', title: 'برای کارهای LaLaMoz از ابزارهای مجاز استفاده می‌کنم.' }
     ];
-    var descriptions = {
-      auto: 'تشخیص هوشمند بین گفت‌وگو و انجام کار',
-      chat: 'گفت‌وگوی آزاد، بدون اجرای ابزار',
-      tool: 'اقدام با ابزارهای داخلی و تأییدهای امن'
-    };
     var bar = document.createElement('div');
     bar.className = 'aop-fastchat-bar';
     bar.setAttribute('dir', 'rtl');
@@ -840,11 +835,7 @@
       buttons[mode.id] = btn;
       options.appendChild(btn);
     });
-    var hint = document.createElement('span');
-    hint.className = 'aop-fastchat-hint';
-    hint.setAttribute('aria-live', 'polite');
     bar.appendChild(options);
-    bar.appendChild(hint);
     function paint() {
       var m = getMode();
       modes.forEach(function (mode) {
@@ -852,7 +843,6 @@
         var selected = mode.id === m;
         if (btn.getAttribute('aria-pressed') !== String(selected)) btn.setAttribute('aria-pressed', String(selected));
       });
-      if (hint.textContent !== descriptions[m]) hint.textContent = descriptions[m];
       var ta = document.querySelector('.aop-composer textarea');
       var placeholder = m === 'chat' ? 'موضوع گفت‌وگو رو بنویس…' : m === 'tool' ? 'کاری که می‌خوای انجام بدم رو بنویس…' : 'سؤال بپرس یا کاری برای انجام‌دادن بسپار…';
       if (ta && ta.getAttribute('placeholder') !== placeholder) ta.setAttribute('placeholder', placeholder);

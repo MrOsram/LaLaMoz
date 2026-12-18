@@ -40,7 +40,7 @@
   var KEEPALIVE_LIMIT = 55000;
 
   var st = {
-    backend: false, aiProxy: false,
+    backend: false, aiProxy: false, probed: false,
     active: false, hydrated: false, importPending: false,
     baseRevision: 0, lastHashes: null, lastUser: null,
     dirty: false, pushing: false, pushTimer: null, interval: null,
@@ -477,6 +477,7 @@
   function configure(opts) {
     st.backend = !!opts.backend;
     st.aiProxy = !!opts.aiProxy;
+    st.probed = true;
     if (root.AOPApi) installAiProxy();
     emit('configured', status());
   }
@@ -488,7 +489,7 @@
       revision: st.baseRevision, lastSaved: st.lastSaved,
       lastError: st.lastError ? (st.lastError.message || String(st.lastError)) : null,
       online: root.AOPApi ? root.AOPApi.isOnline() : true,
-      aiProxy: st.aiProxy, user: st.lastUser
+      aiProxy: st.aiProxy, probed: st.probed, user: st.lastUser
     };
   }
 
