@@ -359,6 +359,12 @@ body[data-aop-shell="entry"] .identity-name-field input {
 }
 
 /* نام و شمارهٔ حساب زیر هم و فشرده؛ هیچ‌کدام زیر ۴۴px لمس نمی‌شوند. */
+body[data-aop-shell="entry"] .screen[data-screen="name"] .field {
+  flex: 0 0 auto;
+}
+body[data-aop-shell="entry"] .screen[data-screen="name"] .cta-area {
+  flex: 0 0 auto;
+}
 body[data-aop-shell="entry"] .screen[data-screen="name"] .field + .field {
   margin-block-start: 10px;
 }
@@ -3100,7 +3106,8 @@ body[data-aop-shell="entry"] .screen[data-screen="name"] input[aria-invalid="tru
 
   /* Match diet.is-long: let the CTA scroll naturally on short landscape (e.g. 667x375)
      so the sticky footer never obscures the bottom chip row on the work step. */
-  body[data-aop-shell="entry"] #screens > .screen[data-screen="work"].is-long > .cta-area {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="work"].is-long > .cta-area,
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .cta-area {
     position: static;
     inset-block-end: auto;
     background: none;
