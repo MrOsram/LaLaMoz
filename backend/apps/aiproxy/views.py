@@ -50,7 +50,13 @@ def _public_speech_csrf_rejection(request):
     django_request = getattr(request, "_request", request)
     middleware = CsrfViewMiddleware(lambda inner_request: None)
     middleware.process_request(django_request)
-    return middleware.process_view(django_request, lambda inner_request: None, (), {})
+    rejection = middleware.process_view(django_request, lambda inner_request: None, (), {})
+    if rejection is not None:
+        return JsonResponse(
+            {"detail": "توکن CSRF نامعتبر یا غایب است.", "code": "csrf_failed"},
+            status=403,
+        )
+    return None
 
 
 def _enforce_persian_language_policy(payload: dict) -> None:
@@ -1093,7 +1099,7 @@ def speech_transcription(request):
             status=502,
         )
 
-    transcript = str(transcript or "").strip()[:2000]
+    transcript = str(transcript or "").replace("\ufffd", "").strip()[:2000]
     if not transcript:
         return JsonResponse(
             {"detail": "گفتاری تشخیص داده نشد؛ واضح‌تر صحبت کن.", "code": "empty_transcript"},

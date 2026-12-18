@@ -1025,10 +1025,17 @@
         if (!response.ok) throw new Error('local_tts_' + response.status);
         const blob = await response.blob();
         if (!blob || blob.size < 1000 || gen !== this.gen) throw new Error('local_tts_empty');
+        /* Pass raw bytes directly so Web Audio does not need fetch('blob:...'),
+           which connect-src 'self' blocks on mobile browsers and forces fallback
+           to HTMLAudio autoplay restrictions. */
+        const audioBytes = typeof blob.arrayBuffer === 'function'
+          ? await blob.arrayBuffer().catch(() => null)
+          : null;
+        if (gen !== this.gen) return false;
 
         const url = URL.createObjectURL(blob);
         try {
-          const played = await this.playUrl(url, item);
+          const played = await this.playUrl(url, item, audioBytes);
           if (played) this.localTtsFailureUntil = 0;
           else this.localTtsFailureUntil = Date.now() + 15000;
           return played;
@@ -1044,17 +1051,23 @@
       }
     }
 
-    async playUrl(url, item) {
+    async playUrl(url, item, audioBytes) {
       /* Piper WAV should use the AudioContext unlocked by the voice-button tap.
          HTMLAudio.play() after an async network response is rejected by some mobile browsers. */
+      const genAtStart = this.gen;
       const ctx = this.audioCtx;
       if (ctx && typeof ctx.decodeAudioData === 'function' && typeof ctx.createBufferSource === 'function') {
         try {
           if (ctx.state === 'suspended') await ctx.resume();
-          const response = await fetch(url);
-          if (!response.ok) throw new Error('local_audio_fetch_failed');
-          const bytes = await response.arrayBuffer();
+          let bytes = audioBytes;
+          if (!bytes) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('local_audio_fetch_failed');
+            bytes = await response.arrayBuffer();
+          }
+          if (this.gen !== genAtStart) return false;
           const decoded = await ctx.decodeAudioData(bytes.slice(0));
+          if (this.gen !== genAtStart) return false;
           return await new Promise((resolve) => {
             const source = ctx.createBufferSource();
             source.buffer = decoded;
