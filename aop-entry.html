@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-hGHlC+BUHYCz9C8/lgVXG3UeB1LNN8GToyeHiyTIOso=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-6nhN80/DkJzUI+rTDZ46fvJIHoSM3ERQ7uFdUWBSzDM=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-Rqhg6Mwwmdo3wzFRS3FUeQUzsJdSJWVN0twHFamxTNA=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-lEMJwvigTwsSzY/MfMHw/vCHGcNRa650nO8/bneprqc=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -26,6 +26,7 @@
 <script src="./assets/js/backend-sync.js?v=9" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <script src="./assets/js/media-preload.js?v=3" defer></script>
+<script src="./assets/js/growth-radar.js?v=1" defer></script>
 <title>همراه شخصی</title>
 <meta name="description" content="چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.">
 <link rel="canonical" href="https://lalamoz.ir/">
@@ -921,6 +922,7 @@
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
 <link rel="stylesheet" href="./assets/css/onboarding.css?v=18" />
+<link rel="stylesheet" href="./assets/css/growth-radar.css?v=1" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=7" />
@@ -1419,15 +1421,19 @@ screensEl.innerHTML = `
     <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
     <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
   </div>
-  <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های تو</span><b id="focusSelectedCount">۰ انتخاب</b></div>
-  <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
-    <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10.5 20h3M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/><path d="M12 7v3M10.5 8.5h3"/></svg></span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.4-8.8C2.6 8 4.8 5 8 5c1.8 0 3.2.9 4 2.2C12.8 5.9 14.2 5 16 5c3.2 0 5.4 3 4.4 6.2C19 15.6 12 20 12 20Z"/><path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.4"/></svg></span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg></span><span><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="12" r="4.8"/><circle cx="14.8" cy="12" r="4.8"/></svg></span><span><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16M9 14.5l2 2 4-4"/></svg></span><span><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/><path d="M16.5 5v3M15 6.5h3"/></svg></span><span><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span></button>
+  <div class="focus-workspace" id="gameFocusWorkspace">
+    <div class="focus-radar-host" id="gameFocusRadar" aria-hidden="true"></div>
+    <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
+      <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10.5 20h3M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/><path d="M12 7v3M10.5 8.5h3"/></svg></span><span class="focus-copy"><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.4-8.8C2.6 8 4.8 5 8 5c1.8 0 3.2.9 4 2.2C12.8 5.9 14.2 5 16 5c3.2 0 5.4 3 4.4 6.2C19 15.6 12 20 12 20Z"/><path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.4"/></svg></span><span class="focus-copy"><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg></span><span class="focus-copy"><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="12" r="4.8"/><circle cx="14.8" cy="12" r="4.8"/></svg></span><span class="focus-copy"><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16M9 14.5l2 2 4-4"/></svg></span><span class="focus-copy"><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/><path d="M16.5 5v3M15 6.5h3"/></svg></span><span class="focus-copy"><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span><span class="focus-check" aria-hidden="true"></span></button>
+    </div>
   </div>
+  <div class="focus-selection-status" role="status"><span>انتخاب‌های تو</span><b id="focusSelectedCount">۰ انتخاب</b></div>
+  <p class="sr-only" id="focusLiveAnnounce" aria-live="polite" aria-atomic="true"></p>
   <div class="cta-area"><button class="btn btn-primary" id="nextFocus" type="button">ادامهٔ تنظیمات</button></div>
 </section>
 
@@ -3681,22 +3687,146 @@ document.addEventListener("visibilitychange", () => {
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
 const focusChips = $$("#gameFocusGrid .focus-chip");
-function syncFocusSelections() {
-  S.focusAreas = focusChips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.focus);
-  focusChips.forEach((chip) => chip.setAttribute("aria-pressed", chip.classList.contains("selected") ? "true" : "false"));
-  $("#focusSelectedCount").textContent = `${fa(S.focusAreas.length)} انتخاب`;
+const focusGridEl = $("#gameFocusGrid");
+const focusWorkspaceEl = $("#gameFocusWorkspace");
+const focusRadarHost = $("#gameFocusRadar");
+const focusLiveEl = $("#focusLiveAnnounce");
+const focusAxisIds = focusChips.map((chip) => chip.dataset.focus);
+let focusRadar = null;
+
+function setFocusRadarUnavailable() {
+  if (focusRadarHost) focusRadarHost.hidden = true;
+  if (focusWorkspaceEl) focusWorkspaceEl.classList.add("is-radar-unavailable");
+}
+
+function setFocusCardHover(id) {
+  focusChips.forEach((chip) => chip.classList.toggle("is-radar-hover", !!id && chip.dataset.focus === id));
+}
+
+function toggleFocusAxis(id, opts) {
+  const chip = focusChips.find((c) => c.dataset.focus === id);
+  if (!chip) return;
+  const mod = window.AOPGrowthRadar;
+  const next = mod && typeof mod.toggleSelection === "function"
+    ? mod.toggleSelection(S.focusAreas, id, focusAxisIds)
+    : (() => {
+        const cur = Array.isArray(S.focusAreas) ? S.focusAreas.slice() : [];
+        const i = cur.indexOf(id);
+        if (i >= 0) cur.splice(i, 1); else cur.push(id);
+        return focusAxisIds.filter((k) => cur.includes(k));
+      })();
+  const wasSelected = chip.classList.contains("selected");
+  focusChips.forEach((c) => c.classList.toggle("selected", next.includes(c.dataset.focus)));
+  syncFocusSelections({ pulseId: !wasSelected ? id : null, announceId: id, selectedNow: !wasSelected });
+  if (opts && opts.pointerType === "touch" && navigator.vibrate) {
+    try { navigator.vibrate(8); } catch (e) {}
+  }
+}
+
+function ensureFocusRadar(allowFallback) {
+  if (focusRadar || !focusRadarHost) return focusRadar;
+  const mod = window.AOPGrowthRadar;
+  if (!mod || typeof mod.mount !== "function") {
+    if (allowFallback) setFocusRadarUnavailable();
+    return null;
+  }
+  try {
+    const axes = focusChips.map((chip) => ({
+      id: chip.dataset.focus,
+      label: (chip.querySelector("b")?.textContent || "").trim(),
+      subtitle: (chip.querySelector("small")?.textContent || "").trim(),
+      iconEl: chip.querySelector(".focus-icon svg"),
+    }));
+    focusRadar = mod.mount(focusRadarHost, {
+      axes,
+      initialSelected: Array.isArray(S.focusAreas) ? S.focusAreas : [],
+      onToggle: (id, meta) => toggleFocusAxis(id, meta),
+      onHover: (id) => setFocusCardHover(id),
+    });
+    focusRadarHost.hidden = false;
+    if (focusWorkspaceEl) focusWorkspaceEl.classList.remove("is-radar-unavailable");
+    focusRadarHost._growthRadar = focusRadar;
+    return focusRadar;
+  } catch (e) {
+    setFocusRadarUnavailable();
+    return null;
+  }
+}
+
+function syncFocusSelections(opts) {
+  const mod = window.AOPGrowthRadar;
+  const raw = focusChips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.focus);
+  S.focusAreas = mod && typeof mod.normalizeSelection === "function" ? mod.normalizeSelection(raw, focusAxisIds) : raw;
+  focusChips.forEach((chip) => {
+    const on = S.focusAreas.includes(chip.dataset.focus);
+    chip.classList.toggle("selected", on);
+    chip.setAttribute("role", "checkbox");
+    chip.setAttribute("aria-checked", on ? "true" : "false");
+    if (chip.hasAttribute("aria-pressed")) chip.removeAttribute("aria-pressed");
+  });
+  const countText = `${fa(S.focusAreas.length)} انتخاب`;
+  $("#focusSelectedCount").textContent = countText;
+  if (focusRadar) {
+    focusRadar.update(S.focusAreas, {
+      immediate: !!(opts && opts.immediate),
+      pulseId: opts && opts.pulseId ? opts.pulseId : null,
+    });
+  }
+  if (focusLiveEl && opts && opts.announceId) {
+    const chip = focusChips.find((c) => c.dataset.focus === opts.announceId);
+    const label = (chip?.querySelector("b")?.textContent || "").trim();
+    if (label) focusLiveEl.textContent = `${label} ${opts.selectedNow ? "انتخاب شد" : "لغو شد"}؛ ${countText}`;
+  }
   save();
 }
+
 window.enterHooks["game-focus"] = () => {
-  focusChips.forEach((chip) => chip.classList.toggle("selected", Array.isArray(S.focusAreas) && S.focusAreas.includes(chip.dataset.focus)));
-  syncFocusSelections();
+  const saved = Array.isArray(S.focusAreas) ? S.focusAreas : [];
+  focusChips.forEach((chip) => chip.classList.toggle("selected", saved.includes(chip.dataset.focus)));
+  ensureFocusRadar(document.readyState !== "loading");
+  syncFocusSelections({ immediate: true });
 };
-focusChips.forEach((chip) => chip.addEventListener("click", () => {
-  chip.classList.toggle("selected");
-  syncFocusSelections();
-}));
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const prevHidden = focusRadarHost ? focusRadarHost.hidden : false;
+    ensureFocusRadar(true);
+    if (focusRadar) focusRadar.update(Array.isArray(S.focusAreas) ? S.focusAreas : [], { immediate: true });
+    if (window.currentEntryStep === "game-focus" && focusRadarHost && focusRadarHost.hidden !== prevHidden) {
+      window.dispatchEvent(new Event("resize"));
+    }
+  }, { once: true });
+} else {
+  ensureFocusRadar(true);
+}
+
+focusChips.forEach((chip, idx) => {
+  let lastPointer = "mouse";
+  chip.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType || "mouse"; }, { passive: true });
+  chip.addEventListener("click", () => {
+    const pt = lastPointer;
+    lastPointer = "mouse";
+    toggleFocusAxis(chip.dataset.focus, { pointerType: pt });
+  });
+  chip.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch" && focusRadar) focusRadar.setHovered(chip.dataset.focus); });
+  chip.addEventListener("pointerleave", () => { if (focusRadar) focusRadar.setHovered(null); });
+  chip.addEventListener("focus", () => { if (focusRadar) focusRadar.setHovered(chip.dataset.focus); });
+  chip.addEventListener("blur", (e) => { if (focusRadar && !focusGridEl?.contains(e.relatedTarget)) focusRadar.setHovered(null); });
+  chip.addEventListener("keydown", (e) => {
+    if (e.key === " " || e.key === "Enter") { lastPointer = "keyboard"; return; }
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    let nextIdx = idx;
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") nextIdx = (idx + 1) % focusChips.length;
+    else if (e.key === "ArrowRight" || e.key === "ArrowUp") nextIdx = (idx - 1 + focusChips.length) % focusChips.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = focusChips.length - 1;
+    focusChips[nextIdx].focus();
+  });
+});
+
 $("#nextFocus").addEventListener("click", () => {
-  syncFocusSelections();
+  syncFocusSelections({ immediate: true });
   setMiniGameResult("focus", { areas: [...S.focusAreas] });
   openOptionalGate();
 });
