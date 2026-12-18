@@ -1153,6 +1153,12 @@
       ]
     },
     {
+      "text": "اطلاعات ثبت‌نام",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "اطلاعات هسته",
       "sources": [
         "assets/js/app.js"
@@ -4156,12 +4162,6 @@
       ]
     },
     {
-      "text": "حافظه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "حافظهٔ اختصاصی تو",
       "sources": [
         "assets/js/app.js"
@@ -4363,6 +4363,12 @@
     },
     {
       "text": "حساب سروری تو با موفقیت ساخته شد.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
+      "text": "حساب کاربری",
       "sources": [
         "aop-entry.html"
       ]
@@ -6653,6 +6659,12 @@
       ]
     },
     {
+      "text": "شخصی‌سازی",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "شرایط شروع",
       "sources": [
         "aop-entry.html"
@@ -8253,12 +8265,6 @@
       ]
     },
     {
-      "text": "محاسبه",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
       "text": "محدودهٔ ناشناخته.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -8331,6 +8337,12 @@
       ]
     },
     {
+      "text": "مراحل ثبت‌نام و ادامه",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "مرحلهٔ قبل",
       "sources": [
         "aop-entry.html"
@@ -8344,12 +8356,6 @@
     },
     {
       "text": "مرحلهٔ ۱ از ۱",
-      "sources": [
-        "aop-entry.html"
-      ]
-    },
-    {
-      "text": "مرحله‌های بعد",
       "sources": [
         "aop-entry.html"
       ]
@@ -9799,12 +9805,6 @@
       "text": "واحد",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "واکنش",
-      "sources": [
-        "aop-entry.html"
       ]
     },
     {
