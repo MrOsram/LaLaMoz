@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-HL5ApH58NhBj53/DLFfjhfwJG6fQkbChRXR5oXRpkYQ=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-n13LLfxbdG3UvGh/ldfxv4uv5YE/v3K7jBseO5esOnE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-HL5ApH58NhBj53/DLFfjhfwJG6fQkbChRXR5oXRpkYQ=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-2Sc58H28bYp4VyztEkNkv6q7q8iTo2nfFsLNg/gVDNI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -23,7 +23,7 @@
 <script src="./assets/js/entry-restore.js?v=4"></script>
 <script src="./assets/js/api-client.js?v=5" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
-<script src="./assets/js/backend-sync.js?v=9" defer></script>
+<script src="./assets/js/backend-sync.js?v=10" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <script src="./assets/js/media-preload.js?v=3" defer></script>
 <script src="./assets/js/growth-radar.js?v=1" defer></script>
@@ -4025,6 +4025,7 @@ const NAME_SUB_LOCAL = "در این نسخه سرور حساب فعال نیست
 let accountSubmitInFlight = false;
 let accountBackendProbe = null;
 let accountBackendState = "unknown"; /* unknown | ok | static | unreachable */
+let serverOnboardingEpoch = "";
 
 function recordAccountOutcome(outcome) {
   window.__lastAccountOutcome = outcome;
@@ -4079,6 +4080,14 @@ async function checkAccountBackend(force = false) {
   accountBackendProbe = api.health(3500)
     .then((health) => {
       if (!health || health.status !== "ok") return (accountBackendState = "unreachable");
+      if (typeof health.onboarding_epoch === "string" && health.onboarding_epoch.trim()) {
+        serverOnboardingEpoch = health.onboarding_epoch.trim();
+        try {
+          if (window.AOPSync && typeof window.AOPSync.rememberOnboardingEpoch === "function") {
+            window.AOPSync.rememberOnboardingEpoch(serverOnboardingEpoch);
+          }
+        } catch (e) {}
+      }
       // login-phone also authenticates existing accounts, even when signup is closed.
       return (accountBackendState = "ok");
     })
@@ -4358,6 +4367,18 @@ function enterApp(errorTarget = $("#entrySaveError")) {
     return false;
   }
   onboardingSynced = true;
+  try {
+    if (window.AOPSync && typeof window.AOPSync.markOnboardingComplete === "function") {
+      window.AOPSync.markOnboardingComplete(serverOnboardingEpoch, {
+        offline: accountBackendState === "unreachable",
+      });
+    } else if (serverOnboardingEpoch) {
+      localStorage.setItem("aop.onboarding.epoch.v1", serverOnboardingEpoch);
+      localStorage.setItem("aop.onboarding.resetEpoch.v1", serverOnboardingEpoch);
+      localStorage.setItem("aop.onboarding.pendingPush.v1", "1");
+      localStorage.removeItem("aop_arman_session");
+    }
+  } catch (e) {}
   try {
     localStorage.removeItem("aop.profile");
     localStorage.removeItem(KEY);

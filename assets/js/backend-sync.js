@@ -10,6 +10,27 @@
   'use strict';
   var root = typeof window !== 'undefined' ? window : globalThis;
   var KEY = 'aop.state.v1';
+  var EPOCH_DONE_KEY = 'aop.onboarding.epoch.v1';
+  var EPOCH_RESET_KEY = 'aop.onboarding.resetEpoch.v1';
+  var EPOCH_PENDING_PUSH_KEY = 'aop.onboarding.pendingPush.v1';
+  var EPOCH_PENDING_LOCAL = 'pending-local';
+  var DRAFT_LOCAL_KEY = 'aop_onboarding_v1';
+  var STALE_LOCAL_KEYS = [
+    KEY,
+    'aop.profile',
+    'aop_arman_session',
+    'aop.appearance.onboarded.v1',
+    'aop.onboarding.appearanceDone.v1',
+    EPOCH_PENDING_PUSH_KEY,
+    EPOCH_DONE_KEY
+  ];
+  var STALE_SESSION_KEYS = [
+    'aop.visitor.v1',
+    'aop.gate.guard.v1',
+    'aop.gate.enter.v1',
+    'aop.onboarding.video-arrival.v1',
+    'aop.account.mode.v1'
+  ];
   var AI_ORIGIN = 'https://coarena.ai/api/v1';
   var PUSH_DEBOUNCE = 1500;
   var INTERVAL = 20000;
@@ -22,7 +43,7 @@
     dirty: false, pushing: false, pushTimer: null, interval: null,
     lastSaved: null, lastError: null
   };
-  var origSetItem = null, origRemoveItem = null, aiInstalled = false;
+  var origSetItem = null, origRemoveItem = null, aiInstalled = false, epochRedirecting = false;
   var listeners = Object.create(null);
 
   function emit(name, detail) {
@@ -169,7 +190,11 @@
     var data = readLocal();
     if (data == null) data = {};
     var current = hashesOf(data);
-    if (sameHashes(current, st.lastHashes)) { st.dirty = false; return; }
+    if (sameHashes(current, st.lastHashes)) {
+      st.dirty = false;
+      if (hasPendingOnboardingPush()) clearPendingOnboardingPush();
+      return;
+    }
     if (!root.AOPApi || !root.AOPApi.isOnline()) { emit('offline'); return; }
     st.pushing = true;
     emit('saving');
@@ -180,6 +205,7 @@
       st.dirty = !sameHashes(hashesOf(readLocal() || {}), current);
       st.lastSaved = res.updated_at || new Date().toISOString();
       st.lastError = null;
+      if (!st.dirty && hasPendingOnboardingPush()) clearPendingOnboardingPush();
       emit('saved', { revision: res.revision, at: st.lastSaved });
       if (st.dirty) schedulePush();
     } catch (err) {
@@ -198,6 +224,8 @@
           st.lastHashes = hashesOf(merged);
           st.dirty = !sameHashes(hashesOf(readLocal() || {}), st.lastHashes);
           st.lastSaved = res2.updated_at || new Date().toISOString();
+          st.lastError = null;
+          if (!st.dirty && hasPendingOnboardingPush()) clearPendingOnboardingPush();
           emit('saved', { revision: res2.revision, at: st.lastSaved, merged: true });
           if (st.dirty) schedulePush();
         } catch (e2) {
@@ -239,6 +267,9 @@
     st.dirty = true;
     if (old !== JSON.stringify(data)) notifyApp(old, JSON.stringify(data));
     await push();
+    if (!st.dirty && !st.lastError && st.active && hasPendingOnboardingPush()) {
+      clearPendingOnboardingPush();
+    }
     emit('hydrated', { revision: st.baseRevision, onboardingPreserved: true });
   }
 
@@ -259,7 +290,7 @@
       hydrate({}, 0);
       return;
     }
-    if (isOnboarded(local) && !isOnboarded(res.data)) {
+    if (isOnboarded(local) && (!isOnboarded(res.data) || hasPendingOnboardingPush())) {
       await keepCompletedLocalOnboarding(local, res.data, res.revision);
       return;
     }
@@ -444,6 +475,127 @@
     };
   }
 
+  /* ── دورهٔ آنبوردینگ (یک‌بار شروع دوباره پس از ریست دیتابیس یا تغییر epoch) ── */
+  function lsGet(k) {
+    try { var ls = storage(); return ls ? ls.getItem(k) : null; } catch (_) { return null; }
+  }
+  function lsSetRaw(k, v) {
+    try {
+      var ls = storage();
+      if (!ls) return false;
+      var str = String(v);
+      if (origSetItem) origSetItem.call(ls, k, str);
+      else ls.setItem(k, str);
+      return ls.getItem(k) === str;
+    } catch (_) { return false; }
+  }
+  function lsRemoveRaw(k) {
+    try {
+      var ls = storage();
+      if (!ls) return false;
+      if (origRemoveItem) origRemoveItem.call(ls, k);
+      else ls.removeItem(k);
+      return ls.getItem(k) === null;
+    } catch (_) { return false; }
+  }
+  function normalizeEpoch(value) {
+    if (typeof value !== 'string') return '';
+    var v = value.trim();
+    if (!v || v === EPOCH_PENDING_LOCAL || v.length > 160) return '';
+    return v;
+  }
+  function skipEntryRequested() {
+    try {
+      var search = root.location && typeof root.location.search === 'string' ? root.location.search : '';
+      return search.indexOf('skip-entry') >= 0 || /(?:[?&]|^)skip_entry(?:=1?)?(?:&|$)/.test(search);
+    } catch (_) { return false; }
+  }
+  function hasPendingOnboardingPush() {
+    return lsGet(EPOCH_PENDING_PUSH_KEY) === '1';
+  }
+  function clearPendingOnboardingPush() {
+    lsRemoveRaw(EPOCH_PENDING_PUSH_KEY);
+  }
+  function rememberOnboardingEpoch(epoch) {
+    var clean = normalizeEpoch(epoch);
+    if (!clean) return;
+    lsSetRaw(EPOCH_RESET_KEY, clean);
+  }
+  function markOnboardingComplete(epoch, opts) {
+    var clean = normalizeEpoch(epoch) || normalizeEpoch(lsGet(EPOCH_RESET_KEY));
+    var isOffline = !!(opts && opts.offline);
+    if (clean) {
+      lsSetRaw(EPOCH_DONE_KEY, clean);
+      lsSetRaw(EPOCH_RESET_KEY, clean);
+      lsSetRaw(EPOCH_PENDING_PUSH_KEY, '1');
+      lsRemoveRaw('aop_arman_session');
+      return clean;
+    }
+    if (isOffline) {
+      lsSetRaw(EPOCH_DONE_KEY, EPOCH_PENDING_LOCAL);
+      lsSetRaw(EPOCH_PENDING_PUSH_KEY, '1');
+      lsRemoveRaw('aop_arman_session');
+      return EPOCH_PENDING_LOCAL;
+    }
+    return '';
+  }
+  function clearStaleSessionKeys() {
+    try {
+      var ss = root.sessionStorage;
+      if (!ss) return;
+      for (var i = 0; i < STALE_SESSION_KEYS.length; i++) ss.removeItem(STALE_SESSION_KEYS[i]);
+      var toDrop = [];
+      for (var j = 0; j < ss.length; j++) {
+        var sk = typeof ss.key === 'function' ? ss.key(j) : null;
+        if (sk && sk.indexOf('aop.commit.') === 0) toDrop.push(sk);
+      }
+      for (var k = 0; k < toDrop.length; k++) ss.removeItem(toDrop[k]);
+    } catch (_) {}
+  }
+  function ensureOnboardingEpoch(epoch) {
+    if (epochRedirecting) return true;
+    var clean = normalizeEpoch(epoch);
+    if (!clean || skipEntryRequested()) return false;
+    var ls = null;
+    try { ls = storage(); } catch (_) { ls = null; }
+    if (!ls || typeof ls.getItem !== 'function') return false;
+
+    var done = lsGet(EPOCH_DONE_KEY);
+    if (done === clean) return false;
+    if (done === EPOCH_PENDING_LOCAL) {
+      lsSetRaw(EPOCH_DONE_KEY, clean);
+      lsSetRaw(EPOCH_RESET_KEY, clean);
+      return false;
+    }
+
+    var reset = lsGet(EPOCH_RESET_KEY);
+    if (st.active) stop({ clearLocal: false });
+    /* پیش‌نویس آنبوردینگ فقط یک بار در هر epoch پاک می‌شود تا تب دوم پاسخ‌های
+       تازهٔ کاربر در حال تکمیل آنبوردینگ را از بین نبرد. */
+    if (reset !== clean) lsRemoveRaw(DRAFT_LOCAL_KEY);
+    var cleared = true;
+    for (var i = 0; i < STALE_LOCAL_KEYS.length; i++) {
+      if (!lsRemoveRaw(STALE_LOCAL_KEYS[i])) cleared = false;
+    }
+    clearStaleSessionKeys();
+    var stamped = lsSetRaw(EPOCH_RESET_KEY, clean);
+    /* بدون پاک‌شدن واقعی state محلی ریدایرکت نکن تا حلقهٔ بی‌نهایت ساخته نشود. */
+    if (!cleared || !stamped || lsGet(KEY) !== null) return false;
+
+    epochRedirecting = true;
+    try {
+      var rawHash = root.location && typeof root.location.hash === 'string' ? root.location.hash : '';
+      var hash = /^#\/?[A-Za-z0-9_-]/.test(rawHash) ? rawHash : '';
+      var entryUrl = './aop-entry.html' + hash;
+      if (root.location && typeof root.location.replace === 'function') {
+        root.location.replace(entryUrl);
+        return true;
+      }
+    } catch (_) {}
+    epochRedirecting = false;
+    return false;
+  }
+
   root.AOPSync = {
     configure: configure,
     start: start,
@@ -453,13 +605,21 @@
     checkRevision: checkRevision,
     importLocal: importLocal,
     startFresh: startFresh,
+    ensureOnboardingEpoch: ensureOnboardingEpoch,
+    rememberOnboardingEpoch: rememberOnboardingEpoch,
+    markOnboardingComplete: markOnboardingComplete,
+    hasPendingOnboardingPush: hasPendingOnboardingPush,
     status: status,
     on: on,
     /* برای تست‌ها */
     _internals: {
       stable: stable, hash: hash, hashesOf: hashesOf, merge: merge,
       hasMeaningfulData: hasMeaningfulData, hydrate: hydrate, markDirty: markDirty,
-      state: st, KEY: KEY
+      state: st, KEY: KEY,
+      EPOCH_DONE_KEY: EPOCH_DONE_KEY,
+      EPOCH_RESET_KEY: EPOCH_RESET_KEY,
+      EPOCH_PENDING_PUSH_KEY: EPOCH_PENDING_PUSH_KEY,
+      EPOCH_PENDING_LOCAL: EPOCH_PENDING_LOCAL
     }
   };
 })();

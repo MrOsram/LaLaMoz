@@ -2,7 +2,12 @@
 import tempfile
 from pathlib import Path
 
+from unittest.mock import patch
+
+from django.db import IntegrityError
 from django.test import TestCase, override_settings
+
+from apps.core.models import SiteState
 
 
 class HealthTests(TestCase):
@@ -15,6 +20,36 @@ class HealthTests(TestCase):
         self.assertEqual(body["auth"], "required")
         self.assertIn("ai_proxy", body)
         self.assertTrue(body["registration"])  # دروازهٔ ورود تب ثبت‌نام را نشان می‌دهد
+        self.assertIsInstance(body["onboarding_epoch"], str)
+        self.assertGreaterEqual(len(body["onboarding_epoch"]), 16)
+
+    def test_onboarding_epoch_is_stable_and_regenerates_after_wipe(self):
+        first = self.client.get("/api/v1/health/").json()["onboarding_epoch"]
+        second = self.client.get("/api/v1/health/").json()["onboarding_epoch"]
+        self.assertEqual(first, second)
+        self.assertEqual(SiteState.objects.get(pk=1).onboarding_epoch, first)
+
+        SiteState.objects.all().delete()
+        regenerated = self.client.get("/api/v1/health/").json()["onboarding_epoch"]
+        self.assertTrue(regenerated)
+        self.assertNotEqual(regenerated, first)
+        self.assertEqual(SiteState.objects.get(pk=1).onboarding_epoch, regenerated)
+
+    def test_onboarding_epoch_combines_env_override(self):
+        base = SiteState.objects.get(pk=1).onboarding_epoch
+        with override_settings(ONBOARDING_EPOCH="v2"):
+            epoch = self.client.get("/api/v1/health/").json()["onboarding_epoch"]
+        self.assertEqual(epoch, f"{base}:v2")
+
+    def test_site_state_enforces_singleton_constraint(self):
+        with self.assertRaises(IntegrityError):
+            SiteState.objects.create(id=2, onboarding_epoch="duplicate")
+
+    def test_health_returns_empty_epoch_when_db_fails(self):
+        with patch("apps.core.views.connection.cursor", side_effect=RuntimeError("db down")):
+            resp = self.client.get("/api/v1/health/")
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(resp.json()["onboarding_epoch"], "")
 
 
 @override_settings(ROOT_URLCONF="apps.core.test_urls", SERVE_FRONTEND=True)

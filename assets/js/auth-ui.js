@@ -233,6 +233,21 @@
       if (session && session.created === true) {
         try { window.dispatchEvent(new Event('aop:auth-signed-in')); } catch (e) {}
       }
+      if (session && session.user && window.AOPSync &&
+          typeof window.AOPSync.hasPendingOnboardingPush === 'function' &&
+          window.AOPSync.hasPendingOnboardingPush() &&
+          typeof window.AOPSync.start === 'function') {
+        try {
+          var syncSt = typeof window.AOPSync.status === 'function' ? window.AOPSync.status() : null;
+          if (!syncSt || !syncSt.active) {
+            window.AOPSync.start(session.user).then(function () {
+              if (typeof window.AOPSync.configure === 'function') {
+                window.AOPSync.configure({ backend: true, aiProxy: !!(syncSt && syncSt.aiProxy) });
+              }
+            }, function () {});
+          }
+        } catch (e) {}
+      }
       var done = retry;
       retry = null;
       close();
@@ -259,6 +274,13 @@
     health.then(function (h) {
       /* بک‌اند نیست / سلامت نامعلوم: چیزی برای ورود نیست و کاربر نباید قفل شود. */
       if (!h || h.status !== 'ok') { skip(); return; }
+      /* پیش از بازکردن کارت ورود، دورهٔ آنبوردینگ را چک کن تا کاربر قدیمی یک بار
+         مستقیم به آنبوردینگ هدایت شود و پشت کارت ورود گیر نکند. */
+      if (h.onboarding_epoch && window.AOPSync &&
+          typeof window.AOPSync.ensureOnboardingEpoch === 'function' &&
+          window.AOPSync.ensureOnboardingEpoch(h.onboarding_epoch)) {
+        return;
+      }
       return api.me().then(function (me) {
         if (me && me.user) { if (typeof cb === 'function') cb(me.user); return; }
         open(cb);

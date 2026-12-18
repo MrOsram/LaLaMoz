@@ -427,3 +427,160 @@ test('stop with clearLocal removes state and notifies reset', async (t) => {
   assert.equal(last.newValue, null);
   assert.equal(sync.status().active, false);
 });
+
+test('ensureOnboardingEpoch ignores missing epoch and skip-entry queries', (t) => {
+  const { sync, ls } = setup(t);
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true } }));
+
+  assert.equal(sync.ensureOnboardingEpoch(''), false);
+  assert.equal(sync.ensureOnboardingEpoch(null), false);
+  globalThis.location.search = '?skip-entry=1';
+  assert.equal(sync.ensureOnboardingEpoch('ep-1'), false);
+  globalThis.location.search = '?foo=1&skip_entry=1';
+  assert.equal(sync.ensureOnboardingEpoch('ep-1'), false);
+  assert.equal(replaced.length, 0);
+  assert.ok(ls.getItem(KEY));
+});
+
+test('ensureOnboardingEpoch clears stale keys once, keeps device prefs, and stops active sync', async (t) => {
+  const { sync, ls, puts, setState } = setup(t);
+  const ss = globalThis.sessionStorage;
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  globalThis.location.hash = '#/dashboard';
+
+  setState({ revision: 3, updated_at: 'now', data: { settings: { onboarded: true } } });
+  await sync.start({ username: 'old-user' });
+  const putsBefore = puts.length;
+
+  ls.setItem('aop_onboarding_v1', JSON.stringify({ step: 2 }));
+  ls.setItem('aop.profile', 'old');
+  ls.setItem('aop_arman_session', '999');
+  ls.setItem('aop.appearance.onboarded.v1', '1');
+  ls.setItem('aop.onboarding.appearanceDone.v1', '1');
+  ls.setItem('aop.appearance.v1', '{"theme":"ember"}');
+  ls.setItem('aop.voice.consent.v1', 'granted');
+  ss.setItem('aop.visitor.v1', '1');
+  ss.setItem('aop.account.mode.v1', '{"state":"server"}');
+  ss.setItem('aop.commit.pending', '1');
+  ss.setItem('unrelated.key', 'keep');
+
+  assert.equal(sync.ensureOnboardingEpoch('ep-fresh'), true);
+  assert.deepEqual(replaced, ['./aop-entry.html#/dashboard']);
+  assert.equal(sync.status().active, false);
+  assert.equal(puts.length, putsBefore);
+  assert.equal(ls.getItem(KEY), null);
+  assert.equal(ls.getItem('aop_onboarding_v1'), null);
+  assert.equal(ls.getItem('aop.profile'), null);
+  assert.equal(ls.getItem('aop_arman_session'), null);
+  assert.equal(ls.getItem('aop.appearance.onboarded.v1'), null);
+  assert.equal(ls.getItem('aop.onboarding.appearanceDone.v1'), null);
+  assert.equal(ls.getItem(sync._internals.EPOCH_RESET_KEY), 'ep-fresh');
+  assert.equal(ls.getItem('aop.appearance.v1'), '{"theme":"ember"}');
+  assert.equal(ls.getItem('aop.voice.consent.v1'), 'granted');
+  assert.equal(ss.getItem('aop.visitor.v1'), null);
+  assert.equal(ss.getItem('aop.account.mode.v1'), null);
+  assert.equal(ss.getItem('aop.commit.pending'), null);
+  assert.equal(ss.getItem('unrelated.key'), 'keep');
+
+  // فراخوانی دوم در همان تب نباید ریدایرکت تکراری بزند
+  assert.equal(sync.ensureOnboardingEpoch('ep-fresh'), true);
+  assert.equal(replaced.length, 1);
+});
+
+test('ensureOnboardingEpoch preserves in-progress draft when resetEpoch already matches', (t) => {
+  const { sync, ls } = setup(t);
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  ls.setItem(sync._internals.EPOCH_RESET_KEY, 'ep-fresh');
+  ls.setItem('aop_onboarding_v1', JSON.stringify({ firstName: 'جدید' }));
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true } }));
+
+  assert.equal(sync.ensureOnboardingEpoch('ep-fresh'), true);
+  assert.equal(ls.getItem(KEY), null);
+  assert.equal(ls.getItem('aop_onboarding_v1'), JSON.stringify({ firstName: 'جدید' }));
+  assert.deepEqual(replaced, ['./aop-entry.html']);
+});
+
+test('markOnboardingComplete prevents repeat redirect and rememberOnboardingEpoch backs it up', (t) => {
+  const { sync, ls } = setup(t);
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  ls.setItem('aop_arman_session', 'stale-id');
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true }, profile: { name: 'آرمان' } }));
+
+  sync.rememberOnboardingEpoch('ep-42');
+  assert.equal(sync.markOnboardingComplete(''), 'ep-42');
+  assert.equal(ls.getItem(sync._internals.EPOCH_DONE_KEY), 'ep-42');
+  assert.equal(sync.hasPendingOnboardingPush(), true);
+  assert.equal(ls.getItem('aop_arman_session'), null);
+
+  assert.equal(sync.ensureOnboardingEpoch('ep-42'), false);
+  assert.equal(replaced.length, 0);
+  assert.ok(ls.getItem(KEY));
+});
+
+test('offline onboarding completion is promoted to server epoch without wiping', (t) => {
+  const { sync, ls } = setup(t);
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true }, profile: { name: 'آفلاین' } }));
+
+  assert.equal(sync.markOnboardingComplete('', { offline: true }), 'pending-local');
+  assert.equal(sync.ensureOnboardingEpoch('ep-online'), false);
+  assert.equal(ls.getItem(sync._internals.EPOCH_DONE_KEY), 'ep-online');
+  assert.equal(replaced.length, 0);
+  assert.ok(ls.getItem(KEY));
+});
+
+test('pull keeps freshly completed onboarding over already-onboarded server state until push succeeds', async (t) => {
+  const { sync, ls, puts, setState, setPut } = setup(t);
+  ls.setItem(KEY, JSON.stringify({
+    settings: { onboarded: true, kcalTarget: 2300 },
+    profile: { name: 'نام تازه' },
+  }));
+  sync.markOnboardingComplete('ep-new');
+  setState({
+    revision: 5,
+    updated_at: 'old',
+    data: {
+      settings: { onboarded: true, kcalTarget: 1700 },
+      profile: { name: 'نام قدیمی' },
+      quests: [{ id: 'keep-me' }],
+    },
+  });
+
+  // تلاش اول خطا می‌دهد: pendingPush باید باقی بماند
+  setPut(async (_base, _data, n) => {
+    if (n === 1) throw Object.assign(new Error('boom'), { status: 503 });
+    return { revision: 6, updated_at: 'saved' };
+  });
+  await sync.start({ username: 'existing' });
+  assert.equal(sync.hasPendingOnboardingPush(), true);
+  assert.equal(JSON.parse(ls.getItem(KEY)).profile.name, 'نام تازه');
+  assert.deepEqual(JSON.parse(ls.getItem(KEY)).quests, [{ id: 'keep-me' }]);
+
+  // تلاش دوم موفق می‌شود: pendingPush پاک می‌شود
+  await sync.push();
+  assert.equal(sync.hasPendingOnboardingPush(), false);
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].data.profile.name, 'نام تازه');
+  assert.deepEqual(puts[1].data.quests, [{ id: 'keep-me' }]);
+});
+
+test('ensureOnboardingEpoch refuses redirect on broken storage and strips unsafe hashes', (t) => {
+  const { sync, ls } = setup(t);
+  const replaced = [];
+  globalThis.location.replace = (u) => replaced.push(u);
+  const origSet = ls.setItem;
+  ls.setItem = () => { throw new Error('QuotaExceededError'); };
+  assert.equal(sync.ensureOnboardingEpoch('ep-fail'), false);
+  assert.equal(replaced.length, 0);
+
+  ls.setItem = origSet;
+  globalThis.location.hash = '#//evil.example/phish';
+  assert.equal(sync.ensureOnboardingEpoch('ep-ok'), true);
+  assert.deepEqual(replaced, ['./aop-entry.html']);
+});
