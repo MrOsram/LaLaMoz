@@ -26,6 +26,7 @@ TOOL_LEVELS = {
     "time.now": "READ",
     "quests.search": "READ",
     "goals.search": "READ",
+    "web.search": "READ",
     "commitments.invoices": "READ",
     "commitments.invoice_decide": "CONFIRM",
     "commitments.stop": "CONFIRM",
