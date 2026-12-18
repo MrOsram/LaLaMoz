@@ -21,7 +21,7 @@ def normalize_phone(value: str) -> str:
     """شمارهٔ موبایل ایران را به شکل یکدست E.164 («+98912…») برمی‌گرداند.
 
     ارقام فارسی/عربی، فاصله، خط تیره و پیشوندهای ۰، ۰۰، +۹۸ و ۹۸ پذیرفته می‌شوند؛
-    هر چیز دیگری (کوتاه/بلند/غیرموبایل) رد می‌شود تا دو حساب با یک شماره ساخته نشود.
+    هر چیز دیگری (کوتاه/بلند/غیرموبایل) رد می‌شود تا شمارهٔ حساب‌ها یکدست بماند.
     """
     raw = str(value or "").translate(_DIGITS)
     digits = "".join(ch for ch in raw if ch.isdigit())
@@ -41,7 +41,7 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, max_length=128)
     email = serializers.EmailField(required=False, allow_blank=True)
     display_name = serializers.CharField(required=False, allow_blank=True, max_length=80)
-    # حساب‌سازی از آنبوردینگ: نام + شماره (بدون کد یک‌بارمصرف؛ تأیید شماره در دامنهٔ فعلی نیست)
+    # حساب‌سازی از آنبوردینگ: نام + شماره + رمز (بدون کد یک‌بارمصرف؛ تأیید شماره در دامنهٔ فعلی نیست)
     phone_number = serializers.CharField(required=False, allow_blank=True, max_length=24)
 
     def validate_username(self, value):
@@ -85,10 +85,11 @@ class LoginSerializer(serializers.Serializer):
 
 
 class LoginByPhoneSerializer(serializers.Serializer):
-    """نام + شماره؛ ورودِ بدون رمز/کد (تصمیم محصول: آنبوردینگ = ثبت‌نام)."""
+    """نام + شماره + رمز؛ creates accounts or authenticates existing phone profiles."""
 
     display_name = serializers.CharField(max_length=80)
     phone_number = serializers.CharField(max_length=24)
+    password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
 
     def validate_display_name(self, value):
         value = (value or "").strip()

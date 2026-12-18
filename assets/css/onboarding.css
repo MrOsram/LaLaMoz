@@ -359,6 +359,12 @@ body[data-aop-shell="entry"] .identity-name-field input {
 }
 
 /* نام و شمارهٔ حساب زیر هم و فشرده؛ هیچ‌کدام زیر ۴۴px لمس نمی‌شوند. */
+body[data-aop-shell="entry"] .screen[data-screen="name"] .field {
+  flex: 0 0 auto;
+}
+body[data-aop-shell="entry"] .screen[data-screen="name"] .cta-area {
+  flex: 0 0 auto;
+}
 body[data-aop-shell="entry"] .screen[data-screen="name"] .field + .field {
   margin-block-start: 10px;
 }
@@ -603,6 +609,43 @@ body[data-aop-shell="entry"] .field-hint {
   body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .field-hint,
   body[data-aop-shell="entry"] #screens > .screen[data-screen="name"] .cta-area > p {
     display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  /* A three-field account form needs all three controls and its action reachable
+     on very short landscape viewports. Use compact label/control rows only when
+     the normal stacked layout cannot fit; the fields remain full-size targets. */
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 4px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .q-head {
+    margin-block: 0 2px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .identity-name-field {
+    display: grid;
+    grid-template-columns: minmax(116px, 0.72fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    margin: 0 !important;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .identity-name-field label {
+    margin: 0;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .identity-name-field input {
+    min-height: 44px;
+  }
+
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .cta-area {
+    margin: 2px 0 0;
+    padding-block: 2px;
   }
 }
 
@@ -3100,7 +3143,8 @@ body[data-aop-shell="entry"] .screen[data-screen="name"] input[aria-invalid="tru
 
   /* Match diet.is-long: let the CTA scroll naturally on short landscape (e.g. 667x375)
      so the sticky footer never obscures the bottom chip row on the work step. */
-  body[data-aop-shell="entry"] #screens > .screen[data-screen="work"].is-long > .cta-area {
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="work"].is-long > .cta-area,
+  body[data-aop-shell="entry"] #screens > .screen[data-screen="name"].is-long > .cta-area {
     position: static;
     inset-block-end: auto;
     background: none;

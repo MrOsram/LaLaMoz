@@ -176,7 +176,7 @@
       return request('auth/login/', { method: 'POST', body: payload, skipAuthEvents: true })
         .then(function (res) { csrfToken = null; return res; });
     },
-    /* ورود/ساخت حساب با نام + شماره (بدون رمز، بدون کد یک‌بارمصرف). */
+    /* ورود/ساخت حساب با نام + شماره + رمز (بدون کد یک‌بارمصرف). */
     loginByPhone: function (payload) {
       return request('auth/login-phone/', { method: 'POST', body: payload, skipAuthEvents: true })
         .then(function (res) { csrfToken = null; return res; });

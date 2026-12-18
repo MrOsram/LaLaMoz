@@ -1,8 +1,7 @@
-/* E2E مرورگری: «ورود به سایت فقط با حساب» + «ساخت حساب در آنبوردینگ با نام و شماره».
+/* E2E مرورگری: ورود و ساخت حساب با نام + شماره + رمز.
  * مسیر واقعی: خوشامد → جنسیت → سن → قد → وزن → تحرک → هدف → سرعت → وزن هدف →
- * (رد کردن اختیاری‌ها) → صفحهٔ حساب (نام + شماره) → ویدئو → برنامه → سه رفرش.
- * سپس: از دست رفتن سند محلی (از سرور برمی‌گردد)، از دست رفتن نشست (کارت ورود با
- * نام و شماره، بدون رمز) و ورود دوباره به همان حساب.
+ * (رد کردن اختیاری‌ها) → صفحهٔ حساب → ویدئو → برنامه → سه رفرش.
+ * سپس از دست رفتن سند محلی و نشست، و ورود دوباره با شماره/رمز همراه با تغییر نام.
  *
  * اجرا (Django روی 8000 با SQLite و سرو فرانت‌اند):
  *   DATABASE_URL=sqlite:////tmp/aopdev.db DJANGO_SETTINGS_MODULE=config.settings.dev \
@@ -26,6 +25,7 @@ const BASE = (process.argv.find((a) => a.startsWith('--base-url=')) || '--base-u
 const phone = process.env.PHONE || ('0912' + String(Date.now()).slice(-7));
 const phoneFa = phone.replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
 const phoneE164 = '+98' + phone.slice(1);
+const accountPassword = 'R8#pL5!zQ2@w';
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: 'shell',
@@ -77,7 +77,7 @@ try {
   await page.click('#btnSkip'); await sleep(600);    // diet's skip jumps to the account screen
   ok(await screenNow() === 'name', 'reached the account screen', await screenNow());
   ok(await page.$eval('#fPhone', el => el.type) === 'tel', 'phone input is a tel field');
-  ok(!(await page.$$('input[type=password]')).length, 'no password field anywhere');
+  ok(await page.$eval('#fPassword', el => el.type) === 'password', 'account screen asks for a password');
 
   console.log('── 2) empty submit is blocked ──');
   await page.click('#btnFinishOnboarding');
@@ -97,6 +97,7 @@ try {
   console.log('── 4) real signup with Persian digits ──');
   await page.$eval('#fPhone', el => { el.value = ''; });
   await page.type('#fPhone', phoneFa);
+  await page.fill('#fPassword', accountPassword);
   await page.click('#btnFinishOnboarding');
   const created = await page.waitForFunction(() => {
     return fetch('/api/v1/auth/me/', { credentials: 'same-origin' })
@@ -133,15 +134,16 @@ try {
   const gate = await page.evaluate(() => {
     const g = document.querySelector('.aop-auth-gate');
     const main = document.getElementById('aop-main');
-    return { open: !!g && !g.hidden, inert: !!main && main.inert, phone: !!document.querySelector('#aop-auth-phone'), pass: !!document.querySelector('input[type=password]') };
+    return { open: !!g && !g.hidden, inert: !!main && main.inert, phone: !!document.querySelector('#aop-auth-phone'), password: !!document.querySelector('#aop-auth-password') };
   });
   ok(gate.open, 'login card opens when the session is missing', JSON.stringify(gate));
   ok(gate.inert, 'dashboard is shielded until the session exists');
-  ok(gate.phone && !gate.pass, 'the card asks for a phone, never a password');
+  ok(gate.phone && gate.password, 'the card asks for both phone and password');
 
-  console.log('── 8) same phone + name → session restored, same account ──');
-  await page.type('#aop-auth-user', 'آرمان');
+  console.log('── 8) same phone + correct password → same account, updated display name ──');
+  await page.type('#aop-auth-user', 'نام تازه');
   await page.type('#aop-auth-phone', phone);
+  await page.type('#aop-auth-password', accountPassword);
   await page.click('.aop-auth-submit');
   await sleep(2500);
   const after = await page.evaluate(() => {
@@ -152,6 +154,7 @@ try {
   ok(!after.open && !after.inert, 'card closes and the dashboard is interactive', JSON.stringify(after));
   const me = await page.evaluate(() => fetch('/api/v1/auth/me/', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null));
   ok(me && me.user && me.user.phone_number === phoneE164, 'same account re-attached', JSON.stringify(me));
+  ok(me && me.user && me.user.display_name === 'نام تازه', 'submitted display name updates the existing account', JSON.stringify(me));
 
   const realErrors = errs.filter(e => !/ResizeObserver|Non-Error|favicon|Failed to load resource/i.test(e));
   ok(realErrors.length === 0, 'no unexpected page errors', realErrors.slice(0, 2).join(' | '));

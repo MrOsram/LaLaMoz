@@ -208,30 +208,30 @@ class AuthFlowTests(TestCase):
 
 
 class PhoneAccountTests(TestCase):
-    """ورود به سایت فقط با حساب؛ ساخت حساب همان آنبوردینگ با نام + شماره."""
+    """حساب با نام + شماره + رمز ساخته و بازیابی می‌شود."""
 
     def setUp(self):
         self.client = APIClient()
 
-    def _login_by_phone(self, name="آرمان", phone="09123456789"):
+    def _login_by_phone(self, name="آرمان", phone="09123456789", password="S3cure-pass!"):
         return self.client.post(
             "/api/v1/auth/login-phone/",
-            {"display_name": name, "phone_number": phone},
+            {"display_name": name, "phone_number": phone, "password": password},
             format="json",
         )
 
-    def test_first_entry_creates_account_and_session(self):
+    def test_first_entry_creates_password_protected_account_and_session(self):
         resp = self._login_by_phone(phone="۰۹۱۲ ۳۴۵ ۶۷۸۹")
         self.assertEqual(resp.status_code, 201)
         body = resp.json()
         self.assertTrue(body["created"])
         self.assertEqual(body["user"]["display_name"], "آرمان")
         self.assertEqual(body["user"]["phone_number"], "+989123456789")
+        user = User.objects.get(phone_number="+989123456789")
+        self.assertTrue(user.has_usable_password())
+        self.assertTrue(user.check_password("S3cure-pass!"))
         me = self.client.get("/api/v1/auth/me/")
         self.assertEqual(me.status_code, 200)
-        self.assertEqual(me.json()["user"]["phone_number"], "+989123456789")
-        # رمز ورود ندارد؛ فقط شماره/نام
-        self.assertFalse(User.objects.get(phone_number="+989123456789").has_usable_password())
 
     def test_second_entry_reuses_the_same_account(self):
         first = self._login_by_phone()
@@ -245,38 +245,70 @@ class PhoneAccountTests(TestCase):
         self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 1)
         self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 200)
 
-    def test_different_names_create_profiles_but_same_name_reuses_one(self):
+    def test_correct_password_logs_into_existing_phone_account_and_updates_name(self):
         first = self._login_by_phone()
-        second = self._login_by_phone(name="نام دیگر")
         self.assertEqual(first.status_code, 201)
-        self.assertEqual(second.status_code, 201)
-        first_username = first.json()["user"]["username"]
-        again = self._login_by_phone()
-        self.assertEqual(again.status_code, 200)
-        self.assertEqual(again.json()["user"]["username"], first_username)
-        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 2)
+        username = first.json()["user"]["username"]
+        self.client.post("/api/v1/auth/logout/")
 
-    def test_login_reuses_first_when_identical_phone_name_profiles_already_exist(self):
+        changed = self._login_by_phone(name="نام جدید")
+        self.assertEqual(changed.status_code, 200)
+        self.assertFalse(changed.json()["created"])
+        self.assertEqual(changed.json()["user"]["username"], username)
+        self.assertEqual(changed.json()["user"]["display_name"], "نام جدید")
+        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 1)
+
+    def test_wrong_password_does_not_rename_existing_account(self):
+        self._login_by_phone()
+        self.client.post("/api/v1/auth/logout/")
+        response = self._login_by_phone(name="نام اشتباه", password="Wrong-pass-123!")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "bad_credentials")
+        self.assertEqual(User.objects.get(phone_number="+989123456789").display_name, "آرمان")
+
+    def test_password_selects_the_matching_profile_for_a_shared_phone(self):
         first = User.objects.create_user(
-            username="duplicate-name-first", display_name="آرمان", phone_number="+989123456789"
+            username="duplicate-name-first", password="First-password-88!",
+            display_name="آرمان", phone_number="+989123456789",
+        )
+        second = User.objects.create_user(
+            username="duplicate-name-second", password="Second-password-88!",
+            display_name="آرمان", phone_number="+989123456789",
+        )
+        response = self._login_by_phone(name="نام دوم", password="Second-password-88!")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["username"], second.username)
+        self.assertEqual(first.display_name, "آرمان")
+        second.refresh_from_db()
+        self.assertEqual(second.display_name, "نام دوم")
+
+    def test_legacy_passwordless_account_can_set_password_with_its_old_name(self):
+        user = User.objects.create_user(
+            username="legacy-phone-user", display_name="آرمان", phone_number="+989123456789"
         )
         User.objects.create_user(
-            username="duplicate-name-second", display_name="آرمان", phone_number="+989123456789"
+            username="legacy-phone-other-name", display_name="نام قدیمی دیگر", phone_number="+989123456789"
         )
+        self.assertFalse(user.has_usable_password())
         response = self._login_by_phone()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["user"]["username"], first.username)
-        self.assertEqual(User.objects.filter(phone_number="+989123456789").count(), 2)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("S3cure-pass!"))
 
-    def test_phone_profile_limit_has_generic_error(self):
-        for index in range(10):
-            self.assertEqual(
-                self._login_by_phone(name=f"نام {index}").status_code, 201
-            )
-        blocked = self._login_by_phone(name="پروفایل یازدهم")
-        self.assertEqual(blocked.status_code, 400)
-        self.assertEqual(blocked.json()["code"], "account_unavailable")
-        self.assertNotIn("10", blocked.json()["detail"])
+    def test_weak_initial_password_is_rejected_without_creating_account(self):
+        response = self._login_by_phone(password="12345678")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "weak_password")
+        self.assertFalse(User.objects.filter(phone_number="+989123456789").exists())
+
+    def test_missing_password_is_rejected(self):
+        response = self.client.post(
+            "/api/v1/auth/login-phone/",
+            {"display_name": "آرمان", "phone_number": "09123456789"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.json())
 
     def test_invalid_phone_rejected(self):
         for raw in ["123", "09123456789012", "0812345678"]:
@@ -298,7 +330,7 @@ class PhoneAccountTests(TestCase):
         anon = APIClient(enforce_csrf_checks=True)
         resp = anon.post(
             "/api/v1/auth/login-phone/",
-            {"display_name": "آرمان", "phone_number": "09123456789"},
+            {"display_name": "آرمان", "phone_number": "09123456789", "password": "S3cure-pass!"},
             format="json",
         )
         self.assertEqual(resp.status_code, 403)
@@ -387,7 +419,7 @@ class ThrottleTests(TestCase):
                 client = APIClient()
                 resp = client.post(
                     "/api/v1/auth/login-phone/",
-                    {"display_name": f"کاربر {idx}", "phone_number": phone},
+                    {"display_name": f"کاربر {idx}", "phone_number": phone, "password": "S3cure-pass!"},
                     format="json",
                 )
                 self.assertEqual(resp.status_code, 201, phone)

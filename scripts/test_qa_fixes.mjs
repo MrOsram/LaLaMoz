@@ -198,27 +198,27 @@ test('۱۱ · هر سه ابزار ژست واقعی کاربر را ثبت می
   assert.equal([...entry.matchAll(/\$\("#hPlus"\)\.addEventListener\("click", \(\) => markBodyTouched/g)].length, 1);
 });
 
-/* ── بند ۱۲ (بازبینی ۲۰۲۶-۱۲-۰۸): حساب از آنبوردینگ ساخته می‌شود — نام + شماره ──
-   سیاست محصول عوض شد: ورود به سایت فقط با حساب است و ساخت حساب همان آنبوردینگ.
-   هنوز هیچ فیلد رمز، هیچ کد یک‌بارمصرف و هیچ مرحلهٔ تأیید جداگانه‌ای وجود ندارد. */
-test('۱۲ · صفحهٔ حساب: نام و شمارهٔ موبایل، هر دو الزامی', () => {
+/* ── بند ۱۲: حساب از آنبوردینگ ساخته می‌شود — نام + شماره + رمز ──
+   ورود به حساب موجود با شماره/رمز است؛ OTP همچنان وجود ندارد. */
+test('۱۲ · صفحهٔ حساب: نام، شماره و رمز همگی الزامی‌اند', () => {
   assert.match(entry, /data-screen="name"/);
   assert.match(entry, /id="fName"/);
   assert.match(entry, /id="fPhone" type="tel"/);
   assert.match(entry, /نام <span>\(الزامی\)<\/span>/);
   assert.match(entry, /شمارهٔ موبایل <span>\(الزامی\)<\/span>/);
+  assert.match(entry, /id="fPassword" type="password"[^>]*required/);
   assert.match(entry, /هیچ پیامک یا کدی فرستاده نمی‌شود/);
 });
-test('۱۲ · مسیر جدید هنوز رمز، کد یک‌بارمصرف یا مرحلهٔ phone ندارد', () => {
+test('۱۲ · رمز وجود دارد اما کد یک‌بارمصرف یا مرحلهٔ phone ندارد', () => {
   assert.doesNotMatch(entry, /data-screen="phone"/);
   assert.doesNotMatch(entry, /id="phoneIn"/);
-  assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE|type="password"|id="[^"]*otp/i);
+  assert.doesNotMatch(entry, /id="emailIn"|EMAIL_RE|id="[^"]*otp/i);
   assert.match(entry, /function normalizePhone\(/, 'شماره پیش از ارسال یکدست می‌شود');
 });
 test('۱۲ · نام/شماره خالی جلوی ساخت حساب را می‌گیرد و ورود با ویدئو انجام می‌شود', () => {
   assert.match(entry, /async function finishOnboarding\(\)[\s\S]*?await ensureAccount\(\)[\s\S]*?go\("done"\)/);
-  assert.match(entry, /function ensureAccount\(\)[\s\S]*?if \(!name\)[\s\S]*?if \(!phone\)/);
-  assert.match(entry, /api\.loginByPhone\(\{ display_name: name, phone_number: phone \}\)/);
+  assert.match(entry, /function ensureAccount\(\)[\s\S]*?if \(!name\)[\s\S]*?if \(!phone\)[\s\S]*?password\.length < 8/);
+  assert.match(entry, /api\.loginByPhone\(\{ display_name: name, phone_number: phone, password \}\)/);
   assert.match(entry, /function doneEnter\(\) \{[\s\S]*?enterApp\(\$\("#doneSaveError"\)\)[\s\S]*?\}/);
   assert.match(entry, /doneVideoContinue\.addEventListener\("click", \(\) => \{ doneEnter\(\); \}\)/);
   /* after onboarding the user goes to «ظاهر سیستم» first, then to the app */

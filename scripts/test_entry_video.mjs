@@ -93,7 +93,7 @@ test("JS: ورود خودکار ۵ ثانیه فقط برای خطا/نارسا�
   assert.match(source, /requestAnimationFrame\(\(\) => doneVideo\.classList\.add\("is-visible"\)\)/);
   // hook و مقصد ورود دست‌نخورده
   assert.match(source, /enterHooks\.done = enterDoneScreen;/);
-  /* finishOnboarding اکنون اول حساب (نام + شماره) را می‌سازد و بعد به «done» می‌رود. */
+  /* finishOnboarding اکنون اول حساب (نام + شماره + رمز) را می‌سازد و بعد به «done» می‌رود. */
   assert.match(source, /async function finishOnboarding\(\) \{[\s\S]{0,200}?await ensureAccount\(\)[\s\S]{0,200}?go\("done"\);/);
 });
 

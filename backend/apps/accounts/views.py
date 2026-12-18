@@ -19,8 +19,9 @@ from rest_framework.throttling import SimpleRateThrottle
 from .models import User
 from .phone_accounts import (
     PhoneProfileInactive,
-    PhoneProfileLimitReached,
+    PhoneProfileBadCredentials,
     PhoneProfileSignupClosed,
+    PhoneProfileWeakPassword,
     get_or_create_phone_profile,
 )
 from .serializers import (
@@ -151,11 +152,11 @@ def login_view(request):
 @permission_classes([AllowAny])
 @throttle_classes([LoginThrottle, LoginIpThrottle])
 def login_by_phone(request):
-    """ورود/ساخت حساب با «نام + شمارهٔ موبایل» — بدون رمز و بدون کد یک‌بارمصرف.
+    """ورود/ساخت حساب با نام + شماره + رمز (بدون کد یک‌بارمصرف).
 
-    ترکیب دقیق نام و شماره، اگر قبلاً ثبت شده باشد، همیشه همان حساب را بازیابی
-    می‌کند؛ نام متفاوت می‌تواند پروفایل دیگری برای همان شماره بسازد.
-    همیشه با throttle «login» و الزام CSRF (احراز هویت نشست‌محور) اجرا می‌شود.
+    رمزِ معتبر حساب‌های همین شماره را تشخیص می‌دهد. در صورت تطبیق، نام واردشده
+    روی همان حساب به‌روز می‌شود؛ در غیر این صورت حساب جدید ساخته می‌شود اگر
+    شماره هنوز حسابی نداشته باشد.
     """
     ser = LoginByPhoneSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
@@ -164,17 +165,28 @@ def login_by_phone(request):
 
     try:
         user, created = get_or_create_phone_profile(
-            phone, name, allow_create=settings.ALLOW_SIGNUP
+            phone,
+            name,
+            ser.validated_data["password"],
+            allow_create=settings.ALLOW_SIGNUP,
+        )
+    except PhoneProfileBadCredentials:
+        return Response(
+            {
+                "detail": "شماره یا رمز درست نیست. اگر حساب قدیمی داری، نام قبلی را وارد کن و یک رمز بگذار.",
+                "code": "bad_credentials",
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    except PhoneProfileWeakPassword as exc:
+        return Response(
+            {"detail": exc.messages[0], "code": "weak_password"},
+            status=status.HTTP_400_BAD_REQUEST,
         )
     except PhoneProfileSignupClosed:
         return Response(
             {"detail": "ساخت حساب روی این سرور بسته است. با مدیر تماس بگیرید.", "code": "signup_closed"},
             status=status.HTTP_403_FORBIDDEN,
-        )
-    except PhoneProfileLimitReached:
-        return Response(
-            {"detail": "امکان ساخت حساب با این شماره وجود ندارد.", "code": "account_unavailable"},
-            status=status.HTTP_400_BAD_REQUEST,
         )
     except PhoneProfileInactive:
         return Response(

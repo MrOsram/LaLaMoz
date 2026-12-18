@@ -369,16 +369,19 @@ try {
     const accountGate = await page.evaluate(() => ({
       nameField: !!document.querySelector('#fName'),
       phoneType: document.querySelector('#fPhone')?.type || '',
+      passwordType: document.querySelector('#fPassword')?.type || '',
       hasResult: !!document.querySelector('[data-screen="result"]'),
       onboarding: JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'),
     }));
     assert.equal(accountGate.nameField, true, 'the account screen asks for a name');
     assert.equal(accountGate.phoneType, 'tel', 'the account screen asks for a phone');
+    assert.equal(accountGate.passwordType, 'password', 'the account screen asks for a secret password');
     assert.equal(accountGate.hasResult, false);
     assert.equal(accountGate.onboarding?.goal, 'maintain');
     assert.equal(accountGate.onboarding?.optionalStarted, false, 'skipping optional setup clears its route flag');
     await page.fill('#fName', 'سارا');
     await page.fill('#fPhone', '09123456789');
+    await page.fill('#fPassword', 'S3cure-pass!');
     await page.click('#btnFinishOnboarding');
     await waitScreen(page, 'done');
     const preVideo = await page.evaluate(() => ({
@@ -454,6 +457,7 @@ try {
     /* سیاست «ورود فقط با حساب»: شمارهٔ موبایل هم در صفحهٔ حساب الزامی است. */
     assert.equal(await page.locator('#fPhone').count(), 1, 'the account screen has a phone field');
     await page.fill('#fPhone', '09123456789');
+    await page.fill('#fPassword', 'S3cure-pass!');
     const pending = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || 'null'));
     assert.equal(pending?.firstName, 'مینا');
     assert.equal(pending?.diet, 'keto');
@@ -489,7 +493,7 @@ try {
     await page.route('**/api/v1/auth/login-phone/**', async (route) => {
       loginCalls += 1;
       await new Promise((r) => setTimeout(r, 120));
-      if (mode === 'name_mismatch') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'name_mismatch' }) });
+      if (mode === 'bad_credentials') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'bad_credentials', detail: 'شماره یا رمز درست نیست.' }) });
       if (mode === 'server500') return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'boom' }) });
       if (mode === 'netdrop') return route.abort('failed');
       if (mode === 'existing') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: { id: 1 }, created: false }) });
@@ -502,6 +506,7 @@ try {
       await waitScreen(page, 'name');
       await page.fill('#fName', 'آرمان');
       await page.fill('#fPhone', '09123456789');
+      await page.fill('#fPassword', 'S3cure-pass!');
       await page.locator('#btnFinishOnboarding').evaluate((b) => { b.click(); b.click(); });
       await waitScreen(page, 'done');
       assert.equal(loginCalls, 1, 'rapid double submit must not send duplicate login-phone requests');
@@ -515,18 +520,20 @@ try {
       await waitScreen(page, 'name');
       await page.fill('#fName', 'آرمان');
       await page.fill('#fPhone', '09123456789');
+      await page.fill('#fPassword', 'S3cure-pass!');
       await page.click('#btnFinishOnboarding');
       await waitScreen(page, 'done');
       const existingOutcome = await page.evaluate(() => window.__lastAccountOutcome);
       assert.equal(existingOutcome?.state, 'server');
       assert.equal(existingOutcome?.created, false);
 
-      // 3) name_mismatch stays on name, preserves inputs, NO local bypass
-      mode = 'name_mismatch';
+      // 3) Wrong password stays on name, preserves fields, and offers no local bypass
+      mode = 'bad_credentials';
       await page.goto(url('/aop-entry.html?case=mismatch#step=name&demo=1&qaHold=1'), { waitUntil: 'domcontentloaded' });
       await waitScreen(page, 'name');
       await page.fill('#fName', 'اسم غلط');
       await page.fill('#fPhone', '09123456789');
+      await page.fill('#fPassword', 'S3cure-pass!');
       await page.click('#btnFinishOnboarding');
       await page.waitForFunction(() => !document.querySelector('#nameSaveError').hidden);
       assert.equal(await page.locator('.screen.active').getAttribute('data-screen'), 'name');
@@ -552,6 +559,7 @@ try {
       await page.waitForFunction(() => document.querySelector('#btnFinishLabel')?.textContent.includes('محلی'));
       await page.fill('#fName', 'مینا');
       await page.fill('#fPhone', '09123456789');
+      await page.fill('#fPassword', 'S3cure-pass!');
       await page.click('#btnFinishOnboarding');
       await waitScreen(page, 'done');
       assert.equal(await page.evaluate(() => window.__lastAccountOutcome?.state), 'local');
@@ -562,6 +570,7 @@ try {
       await waitScreen(page, 'name');
       await page.fill('#fName', 'نرگس');
       await page.fill('#fPhone', '09123456789');
+      await page.fill('#fPassword', 'S3cure-pass!');
       await page.click('#btnFinishOnboarding');
       await page.waitForFunction(() => document.querySelector('#btnContinueLocal') && !document.querySelector('#btnContinueLocal').hidden, null, { timeout: 15000 });
       assert.equal(await page.locator('.screen.active').getAttribute('data-screen'), 'name');
