@@ -128,6 +128,28 @@ for (const t of [
   assert.equal(api.classify(t).kind, 'chat', `ordinary message must stay chat: ${t}`);
 }
 
+// ── سؤال‌های زمانی/جست‌وجو باید به ابزار بروند (پاسخ درست از ابزار می‌آید) ──
+for (const t of [
+  'امروز چندمه؟', 'تاریخ امروز چنده؟', 'الان ساعت چنده؟', 'امروز چه روزیه؟',
+  'چیزی دربارهٔ قهوه برام جستجو کن', "what's the date today?", 'what time is it?',
+]) {
+  assert.equal(api.classify(t).kind, 'tool', `lookup question should use tools: ${t}`);
+}
+
+// ── عبارت‌های فعال‌ساز مهارت‌ها باید به مسیر ابزار بروند تا مهارت واقعاً فعال شود ──
+for (const t of ['مرور هفتگی', 'نقشهٔ ذهنی‌ام رو بررسی کن', 'ماموریت‌های امروز']) {
+  assert.equal(api.classify(t).kind, 'tool', `skill trigger should use the tool path: ${t}`);
+}
+
+// ── پرامپت گفت‌وگوی بدون ابزار هم تاریخ واقعی دارد ──
+assert.match(api.chatSystemPrompt(), /\(20\d\d-\d\d-\d\d\)/, 'chat prompt must carry the real date');
+
+// ── ابزارهای lookup در رجیستری هسته ثبت و در مسیر اجرا مسیریابی شده‌اند ──
+assert.ok(/name:"current_datetime"/.test(appSource), 'core registry offers current_datetime');
+assert.ok(/name:"search"/.test(appSource), 'core registry offers search');
+assert.ok(appSource.includes('if(t==="current_datetime")return AopCurrentDateTime();'), 'current_datetime is executed');
+assert.ok(appSource.includes('if(t==="search")return AopSearchSite(a);'), 'search is executed');
+
 // ── سؤال دربارهٔ دادهٔ واقعی و درخواست روشن همچنان به ابزار می‌رود ──
 for (const t of [
   'وضعیت من چطوره؟', 'پیشرفتم رو نشون بده', 'برنامه‌ام چیه؟',
@@ -208,7 +230,7 @@ for (const t of [
 // ── مهارت‌ها: مسیر API اصلی حفظ می‌شود و فقط ابزارهای مجاز مهارت ارسال می‌شوند ──
 {
   const env = makeEnv();
-  const names = ['read_site_section', 'save_report', 'add_suggestion', 'spend_coins'];
+  const names = ['read_site_section', 'current_datetime', 'search', 'save_report', 'add_suggestion', 'spend_coins'];
   const tools = names.map((name) => ({ type: 'function', function: { name, description: name, parameters: { type: 'object', properties: {} } } }));
   await env.sandbox.fetch('/api/v1/ai/chat/completions', {
     method: 'POST',
@@ -222,7 +244,7 @@ for (const t of [
   });
   const sent = JSON.parse(net(env.calls)[0].init.body);
   assert.equal(sent.model, 'configured-main-api-model', 'skill routing must not replace the configured AI model');
-  assert.deepEqual(sent.tools.map((tool) => tool.function.name), ['read_site_section', 'save_report', 'add_suggestion']);
+  assert.deepEqual(sent.tools.map((tool) => tool.function.name), ['read_site_section', 'current_datetime', 'search', 'save_report', 'add_suggestion']);
   assert.match(sent.messages[0].content, /مهارت فعال: مرورگر هفتگی/);
   assert.match(sent.messages[0].content, /محدودیت اجرا/);
 }
