@@ -91,6 +91,17 @@
     'my schedule', 'how many quests'
   ];
 
+  /* سؤال‌های زمانی/تاریخی و درخواست‌های جست‌وجو: پاسخ درست فقط از ابزار می‌آید
+   * (مدل تاریخ را نمی‌داند و نباید حدس بزند). */
+  var TOOL_LOOKUP_PHRASES = [
+    'چندمه', 'تاریخ امروز', 'تاریخ امروزه', 'امروز تاریخ', 'ساعت چنده', 'ساعت چند',
+    'الان ساعت', 'ساعت الان', 'امروز چه روزیه', 'امروز چه روزی است', 'چه روزیه',
+    'چه روزی است', 'روز هفته', 'امروز کیه',
+    'جستجو', 'جست و جو', 'جست‌وجو', 'search ', 'سرچ ',
+    'what is the date', "what's the date", 'what is today', "what's today",
+    'what day is it', 'what time is it', 'current date', 'current time', 'today date'
+  ];
+
   /* ثبت رویدادهای واقعی کاربر در وضعیت شخصی. */
   var TOOL_EVENT_PHRASES = [
     'خوردم', 'نوشیدم', 'خوابیدم', 'تمرین کردم', 'ورزش کردم',
@@ -203,8 +214,15 @@
     }
     if (mode === 'tool') return { kind: 'tool' };
     /* auto: ابزار فقط با دستور روشن، سؤال صریح دربارهٔ دادهٔ شخصی یا ثبت رویداد. */
-    if (hasAny(s, TOOL_PHRASES) || hasAny(s, TOOL_DATA_PHRASES) || hasAny(s, TOOL_EVENT_PHRASES)) {
+    if (hasAny(s, TOOL_PHRASES) || hasAny(s, TOOL_DATA_PHRASES) || hasAny(s, TOOL_EVENT_PHRASES) ||
+        hasAny(s, TOOL_LOOKUP_PHRASES)) {
       return { kind: 'tool' };
+    }
+    /* عبارت‌های فعال‌ساز مهارت‌ها (مرور هفتگی، هدف‌هام، نقشهٔ ذهنی و…) باید به
+     * مسیر ابزار بروند تا خودِ مهارت فعال شود؛ وگرنه هیچ‌وقت استفاده نمی‌شوند. */
+    if (root.AOPSkills && typeof root.AOPSkills.discover === 'function') {
+      var found = root.AOPSkills.discover(raw);
+      if (found && found[0] && found[0].matched) return { kind: 'tool' };
     }
     var local2 = instantReply(raw);
     if (local2) return { kind: 'instant', reply: local2 };
@@ -213,10 +231,19 @@
   }
 
   /* ── پرامپت کوتاه گفت‌وگو (جایگزین پرامپت بلند + snapshot در مسیر چت) ── */
+  function todayLine() {
+    try {
+      var d = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return ' امروز ' + d.toLocaleDateString('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) +
+        ' (' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ')، ساعت ' +
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' به وقت ' + ((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || 'محلی') + ' است.';
+    } catch (_) { return ''; }
+  }
   function chatSystemPrompt() {
     var name = userName();
     return 'تو دستیار هوشمند سایت «لالاموز» هستی؛ گرم، صمیمی و فارسی‌زبان. همیشه پاسخ را به فارسی معیار، درست و روان بنویس؛ املاء، دستور زبان، نشانه‌گذاری و نیم‌فاصله‌ها را بازبینی کن. همیشه فارسی پاسخ بده، حتی اگر پیام کاربر به زبان دیگری باشد؛ فقط وقتی صریحاً درخواست پاسخ به زبان دیگری کرد، پاسخ را به همان زبان تغییر بده. صرفِ انگلیسی‌بودن پیام درخواست تغییر زبان نیست. الان فقط گفت‌وگو می‌کنی: هیچ ابزاری لازم نیست و هیچ تغییری در سیستم انجام نمی‌دهی.' +
-      (name ? ' نام کاربر: ' + name + '.' : '') +
+      (name ? ' نام کاربر: ' + name + '.' : '') + todayLine() +
       ' کوتاه و طبیعی جواب بده (معمولاً ۱ تا ۴ جمله)، مثل یک دوست خوب که گوش می‌دهد و همراهی می‌کند. اگر کاربر دربارهٔ داده‌های سیستمش (ماموریت، هدف، سلامت و…) پرسید، بگو برای آن بخش باید از حالت ابزار استفاده کند و سؤال را همان‌جا بپرسد؛ خودت عدد یا داده‌ای نساز. پاسخ و توضیحات را همیشه فارسی معیار بنویس و از نیم‌فاصلهٔ درست استفاده کن.';
   }
 
