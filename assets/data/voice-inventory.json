@@ -855,12 +855,6 @@
       ]
     },
     {
-      "text": "اتصال، حافظه و تاییدها",
-      "sources": [
-        "assets/js/app.js"
-      ]
-    },
-    {
       "text": "اجرای دستور ممکن نشد؛ دوباره تلاش کن.",
       "sources": [
         "assets/js/magicbox-view.js"
@@ -3675,6 +3669,12 @@
       "text": "تنظیمات ← اتصال هوش مصنوعی، پروکسی سرور را انتخاب کن.",
       "sources": [
         "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "تو",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -11422,6 +11422,12 @@
     },
     {
       "text": "کوبیده",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "کپی شد",
       "sources": [
         "assets/js/app.js"
       ]

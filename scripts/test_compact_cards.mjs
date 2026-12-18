@@ -165,8 +165,14 @@ try{
  await page.evaluate(()=>{location.hash='#/goals'});await new Promise(r=>setTimeout(r,400));
  const goals=await page.evaluate(()=>({cards:[...document.querySelectorAll('.aop-goals-grid .frame')].map(e=>e.textContent),text:document.querySelector('main')?.textContent||''}));
  if(goals.cards.length!==4||!goals.cards[0].includes('هدف 4')||goals.text.includes('اولویت‌های برتر'))throw new Error('goal priority grid: '+JSON.stringify(goals));
- await page.evaluate(()=>{location.hash='#/ai'});await new Promise(r=>setTimeout(r,400));
- await page.evaluate(()=>document.querySelector('button[aria-label="اطلاعات هسته"]').click());
+ await page.evaluate(()=>{
+   window.AOP.store.update(state=>{
+     state.pending=[{id:'p1',status:'pending',label:'کسر ۱۰ سکه'}];
+   });
+   location.hash='#/ai';
+ });await new Promise(r=>setTimeout(r,400));
+ if(await page.$('button[aria-label="اطلاعات هسته"]'))throw new Error('AI top info button should be removed');
+ await page.evaluate(()=>document.querySelector('.aop-banner.gold .aop-link').click());
  const drawer=await page.$eval('.aop-drawer',e=>e.textContent);
  if(drawer.includes('قواعد امنیتی')||!drawer.includes('وضعیت اتصال')||!drawer.includes('حافظهٔ اختصاصی تو')||!drawer.includes('در انتظار تایید تو'))throw new Error('AI drawer: '+drawer);
  console.log('PASS compact cards, daily summaries, priority order, AI drawer and health charts');

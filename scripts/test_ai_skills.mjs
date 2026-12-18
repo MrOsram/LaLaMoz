@@ -34,8 +34,8 @@ assert.equal(api.activate(skills[0].prompt, ['create_goal']), null, 'missing req
 assert.equal(api.discover('سلام').filter((x) => x.matched).length, 0);
 
 const skillIndex = index.indexOf('assets/js/ai-skills.js');
-const appIndex = index.indexOf('<script src="./assets/js/app.js?v=100"');
-const fastChatIndex = index.indexOf('<script src="./assets/js/ai-fast-chat.js?v=12"');
+const appIndex = index.indexOf('<script src="./assets/js/app.js?v=101"');
+const fastChatIndex = index.indexOf('<script src="./assets/js/ai-fast-chat.js?v=13"');
 assert.ok(skillIndex >= 0 && skillIndex < appIndex && appIndex < fastChatIndex, 'registry loads before UI and AI request routing');
 assert.ok(appSource.includes('if(allowed&&!allowed.includes(t))'), 'tool executor rejects calls outside the active skill');
 assert.ok(appSource.includes('Zx(p.function.name,k,n,skill&&skill.tools)'), 'the skill allowlist reaches real tool execution');
