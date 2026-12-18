@@ -1398,6 +1398,12 @@
       ]
     },
     {
+      "text": "انتخاب شد",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "انتخاب فرمان لغو شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -7819,6 +7825,12 @@
       "text": "لغو ثبت ماموریت",
       "sources": [
         "assets/js/voice-commands.js"
+      ]
+    },
+    {
+      "text": "لغو شد",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
