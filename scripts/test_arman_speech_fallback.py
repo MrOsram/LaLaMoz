@@ -89,6 +89,26 @@ class PersianSTTFallbackTests(unittest.TestCase):
         self.assertEqual(result["engine"], "faster-whisper")
         self.assertEqual(result["model_name"], self.small.name)
 
+    def test_streaming_requires_same_origin_and_csrf_cookie_secret(self):
+        class Connection:
+            request_headers = {
+                "Origin": "https://app.example.test",
+                "Host": "app.example.test",
+                "X-Forwarded-Proto": "https",
+                "Cookie": "csrftoken=secret-token",
+            }
+
+        conn = Connection()
+        self.assertTrue(SERVICE._ws_auth_valid(conn, "secret-token"))
+        self.assertFalse(SERVICE._ws_auth_valid(conn, "wrong-token"))
+        conn.request_headers["Origin"] = "https://attacker.example"
+        self.assertFalse(SERVICE._ws_auth_valid(conn, "secret-token"))
+
+    def test_streaming_rate_limiter_allows_twenty_per_minute(self):
+        SERVICE._ws_rate_buckets.clear()
+        self.assertTrue(all(SERVICE._ws_rate_allowed("192.0.2.1") for _ in range(20)))
+        self.assertFalse(SERVICE._ws_rate_allowed("192.0.2.1"))
+
 
 if __name__ == "__main__":
     unittest.main()

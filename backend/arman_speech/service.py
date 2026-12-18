@@ -20,12 +20,15 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hmac
 import io
 import json
 import logging
 import os
 import sys
 import threading
+from http.cookies import SimpleCookie
+from urllib.parse import urlsplit
 import time
 import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -164,8 +167,8 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
         segments, _info = stt["model"].transcribe(
             io.BytesIO(audio),
             language="fa",
-            # Wider beam than the previous greedy search (beam_size=1) consistently improves
-            # Persian transcription accuracy at a small CPU cost.
+            # Keep the accuracy-tested Persian beam; avoid trading command accuracy for
+            # an unmeasured decoder shortcut.
             beam_size=5,
             # Preserve short function words around commands and add modest edge padding to
             # handle clipped recorder boundaries without carrying silence into decoding.
@@ -175,10 +178,7 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
                 "min_silence_duration_ms": 250,
                 "speech_pad_ms": 180,
             },
-            # Re-enable faster-whisper's confidence fallback. If the first greedy pass looks
-            # low-confidence (high compression ratio / low log-prob), it re-decodes at higher
-            # temperatures. This recovers hard or noisy utterances without slowing down clean
-            # command speech, where the first pass already clears the thresholds.
+            # Keep confidence-based temperature fallback for hard or noisy utterances.
             temperature=(0.0, 0.2, 0.4),
             vad_filter=True,
             condition_on_previous_text=False,
@@ -502,9 +502,31 @@ class Handler(BaseHTTPRequestHandler):
 # استفاده می‌کند و صدا از سرور خارج نمی‌شود.
 WS_HOST = os.environ.get("ARMAN_STT_WS_HOST", HOST)
 WS_PORT = int(os.environ.get("ARMAN_STT_WS_PORT", "8766"))
-_WS_ROLLING_SECONDS = 6.0
+_WS_ROLLING_SECONDS = 12.0
 _WS_PARTIAL_EVERY = 0.7
-_WS_BYTES_PER_SEC = 32000  # تقریب ظرفیت opus/webm در bitrate متوسط
+_WS_BYTES_PER_SEC = 125000  # گنجایش ۱۲ ثانیه‌ای هم‌راستا با سقف ۱٫۵ مگابایت کلاینت
+_ws_rate_lock = threading.Lock()
+_ws_rate_buckets = {}
+_ws_connection_slots = threading.BoundedSemaphore(8)
+
+
+def _ws_rate_allowed(ip: str) -> bool:
+    now = time.monotonic()
+    with _ws_rate_lock:
+        bucket = _ws_rate_buckets.get(ip)
+        if not bucket or now - bucket[0] >= 60:
+            if ip not in _ws_rate_buckets and len(_ws_rate_buckets) >= 1000:
+                _ws_rate_buckets.pop(next(iter(_ws_rate_buckets)), None)
+            _ws_rate_buckets[ip] = (now, 1)
+            if len(_ws_rate_buckets) > 900:
+                for key, value in list(_ws_rate_buckets.items()):
+                    if now - value[0] >= 120:
+                        _ws_rate_buckets.pop(key, None)
+            return True
+        if bucket[1] >= 20:
+            return False
+        _ws_rate_buckets[ip] = (bucket[0], bucket[1] + 1)
+        return True
 
 
 def _ws_emit(state, msg):
@@ -541,7 +563,41 @@ def _ws_partial_loop(state):
             _ws_emit(state, {"type": "partial", "text": text})
 
 
+def _ws_auth_valid(conn, token: str) -> bool:
+    """Require same-origin plus the browser's CSRF cookie's unmasked secret."""
+    headers = conn.request_headers
+    origin = str(headers.get("Origin") or "")
+    host = str(headers.get("X-Forwarded-Host") or headers.get("Host") or "").split(",", 1)[0].strip()
+    scheme = str(headers.get("X-Forwarded-Proto") or "http").split(",", 1)[0].strip().lower()
+    try:
+        parsed = urlsplit(origin)
+        if parsed.scheme.lower() != scheme or parsed.netloc.lower() != host.lower():
+            return False
+        cookie = SimpleCookie()
+        cookie.load(str(headers.get("Cookie") or ""))
+        expected = cookie.get("csrftoken")
+        return bool(expected and token and hmac.compare_digest(expected.value, token))
+    except (TypeError, ValueError):
+        return False
+
+
 async def _ws_handler(conn):
+    try:
+        auth_message = await asyncio.wait_for(conn.recv(), timeout=5)
+        auth = json.loads(auth_message) if isinstance(auth_message, str) else {}
+        if auth.get("action") != "auth" or not _ws_auth_valid(conn, str(auth.get("csrf") or "")):
+            await conn.close(code=1008, reason="same-origin CSRF check failed")
+            return
+    except Exception:  # noqa: BLE001 — malformed or missing first-message auth
+        try:
+            await conn.close(code=1008, reason="WebSocket authentication required")
+        except Exception:
+            pass
+        return
+    ip = str(conn.request_headers.get("X-Real-IP") or "unknown").split(",", 1)[0].strip()
+    if not _ws_rate_allowed(ip) or not _ws_connection_slots.acquire(blocking=False):
+        await conn.close(code=1013, reason="speech capacity reached")
+        return
     loop = asyncio.get_event_loop()
     state = {"buffer": bytearray(), "running": True, "conn": conn, "loop": loop, "last_partial": ""}
     threading.Thread(target=_ws_partial_loop, args=(state,), daemon=True).start()
@@ -562,6 +618,7 @@ async def _ws_handler(conn):
                     audio = bytes(state["buffer"])
                     state["buffer"] = bytearray()
                     text = ""
+                    started_at = time.monotonic()
                     if len(audio) >= 4096 and _stt_sem.acquire(blocking=False):
                         try:
                             text = stt_transcribe(audio, "audio/webm")
@@ -569,9 +626,11 @@ async def _ws_handler(conn):
                             text = ""
                         finally:
                             _stt_sem.release()
-                    _ws_emit(state, {"type": "final", "text": text or state["last_partial"]})
+                    logger.info("streaming stt final in %.2fs (%d bytes)", time.monotonic() - started_at, len(audio))
+                    _ws_emit(state, {"type": "final", "text": text or state["last_partial"], "complete": bool(text)})
     finally:
         state["running"] = False
+        _ws_connection_slots.release()
 
 
 def start_ws_server():
