@@ -274,8 +274,8 @@ try {
     return { card: of(card), button: of(btn) };
   });
   assert(exitPE.card === 'none', `fading skeleton card must not capture taps (got pointer-events: ${exitPE.card})`);
-  assert(exitPE.button === 'none' || exitPE.button === 'missing',
-    `fading header button stand-in must not capture taps (got ${exitPE.button})`);
+  /* دکمه‌های هدر کنترلِ واقعی‌اند: در فاز خروج باید فوراً کلیک‌پذیر باشند. */
+  assert(exitPE.button !== 'none', `header controls must be clickable as soon as the exit starts (got pointer-events: ${exitPE.button})`);
 
   /* خروجِ تمیز: محتوا برگردد، مارک‌ها پاک شوند، هیچ کلاس اسکلتی نماند. */
   /* تا پایداری کامل صبر می‌کنیم: هیچ کلاس اسکلتی، مارکِ باقی‌مانده، و filter
