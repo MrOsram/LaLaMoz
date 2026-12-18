@@ -4922,12 +4922,6 @@
       ]
     },
     {
-      "text": "در حال تبدیل گفتار با Whisper محلی…",
-      "sources": [
-        "assets/js/voice-stt.js"
-      ]
-    },
-    {
       "text": "در حال تحلیل…",
       "sources": [
         "assets/js/app.js"
@@ -4973,12 +4967,6 @@
       "text": "در حال نوشتن؛ متن را بگویید یا «پایان دیکته» بگویید.",
       "sources": [
         "assets/js/app.js"
-      ]
-    },
-    {
-      "text": "در حال پرسش از آرمان…",
-      "sources": [
-        "assets/js/voice-control.js"
       ]
     },
     {
@@ -9801,9 +9789,21 @@
       ]
     },
     {
+      "text": "هوش مصنوعی آرمان در حال پردازش درخواست است…",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "هوش مصنوعی الان در دسترس نیست؛ بر اساس پروفایلت پیشنهاد می‌دهم.",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "هوش مصنوعی در حال پردازش گفتار است…",
+      "sources": [
+        "assets/js/voice-stt.js"
       ]
     },
     {
