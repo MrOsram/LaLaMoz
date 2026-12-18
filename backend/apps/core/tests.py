@@ -51,6 +51,19 @@ class HealthTests(TestCase):
         self.assertEqual(resp.status_code, 503)
         self.assertEqual(resp.json()["onboarding_epoch"], "")
 
+    def test_onboarding_epoch_returns_empty_on_sitestate_error_even_with_env_override(self):
+        with override_settings(ONBOARDING_EPOCH="v2"):
+            with patch("apps.core.models.SiteState.objects.filter", side_effect=RuntimeError("glitch")):
+                resp = self.client.get("/api/v1/health/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["onboarding_epoch"], "")
+
+    def test_onboarding_epoch_repairs_blank_row(self):
+        SiteState.objects.filter(pk=1).update(onboarding_epoch="")
+        epoch = self.client.get("/api/v1/health/").json()["onboarding_epoch"]
+        self.assertGreaterEqual(len(epoch), 16)
+        self.assertEqual(SiteState.objects.get(pk=1).onboarding_epoch, epoch)
+
 
 @override_settings(ROOT_URLCONF="apps.core.test_urls", SERVE_FRONTEND=True)
 class FrontendServeTests(TestCase):

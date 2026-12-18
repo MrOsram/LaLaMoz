@@ -485,7 +485,12 @@ test('ensureOnboardingEpoch clears stale keys once, keeps device prefs, and stop
   assert.equal(ss.getItem('aop.commit.pending'), null);
   assert.equal(ss.getItem('unrelated.key'), 'keep');
 
-  // فراخوانی دوم در همان تب نباید ریدایرکت تکراری بزند
+  // فراخوانی دوم در همان تب نباید ریدایرکت تکراری بزند و نوشتن ناخواسته روی state مسدود است
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true } }));
+  assert.equal(ls.getItem(KEY), null);
+  assert.ok(Number(ss.getItem('aop.onboarding.redirecting.v1')) > 0);
+  await sync.start({ username: 'late-start' });
+  assert.equal(sync.status().active, false);
   assert.equal(sync.ensureOnboardingEpoch('ep-fresh'), true);
   assert.equal(replaced.length, 1);
 });
@@ -509,11 +514,15 @@ test('markOnboardingComplete prevents repeat redirect and rememberOnboardingEpoc
   const replaced = [];
   globalThis.location.replace = (u) => replaced.push(u);
   ls.setItem('aop_arman_session', 'stale-id');
-  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true }, profile: { name: 'آرمان' } }));
 
+  // قبل از نوشتن aop.state.v1 (مرحلهٔ name در آنبوردینگ) epoch را به خاطر می‌سپارد
   sync.rememberOnboardingEpoch('ep-42');
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true }, profile: { name: 'آرمان' } }));
+  // پس از وجود aop.state.v1 (مثل ?fresh=1 قبل از تأیید) resetEpoch نباید عوض شود
+  sync.rememberOnboardingEpoch('ep-other');
   assert.equal(sync.markOnboardingComplete(''), 'ep-42');
   assert.equal(ls.getItem(sync._internals.EPOCH_DONE_KEY), 'ep-42');
+  assert.equal(globalThis.sessionStorage.getItem('aop.onboarding.epochVerified.v1'), 'ep-42');
   assert.equal(sync.hasPendingOnboardingPush(), true);
   assert.equal(ls.getItem('aop_arman_session'), null);
 
@@ -570,17 +579,46 @@ test('pull keeps freshly completed onboarding over already-onboarded server stat
   assert.deepEqual(puts[1].data.quests, [{ id: 'keep-me' }]);
 });
 
-test('ensureOnboardingEpoch refuses redirect on broken storage and strips unsafe hashes', (t) => {
+test('ensureOnboardingEpoch refuses redirect on broken storage', (t) => {
   const { sync, ls } = setup(t);
   const replaced = [];
   globalThis.location.replace = (u) => replaced.push(u);
-  const origSet = ls.setItem;
   ls.setItem = () => { throw new Error('QuotaExceededError'); };
   assert.equal(sync.ensureOnboardingEpoch('ep-fail'), false);
   assert.equal(replaced.length, 0);
+  assert.equal(globalThis.sessionStorage.getItem('aop.onboarding.redirecting.v1'), null);
+});
 
-  ls.setItem = origSet;
-  globalThis.location.hash = '#//evil.example/phish';
-  assert.equal(sync.ensureOnboardingEpoch('ep-ok'), true);
-  assert.deepEqual(replaced, ['./aop-entry.html']);
+test('ensureOnboardingEpoch strips unsafe and onboarding-step hashes', (t) => {
+  for (const badHash of ['#//evil.example/phish', '#step=done', '#step=done&demo=1']) {
+    const { sync } = setup(t);
+    const replaced = [];
+    globalThis.location.replace = (u) => replaced.push(u);
+    globalThis.location.hash = badHash;
+    assert.equal(sync.ensureOnboardingEpoch('ep-ok'), true);
+    assert.deepEqual(replaced, ['./aop-entry.html']);
+  }
+});
+
+test('start keeps dirty=true when initial pull fails while pendingPush is set', async (t) => {
+  const { sync, ls, puts } = setup(t);
+  ls.setItem(KEY, JSON.stringify({ settings: { onboarded: true }, profile: { name: 'جدید' } }));
+  sync.markOnboardingComplete('ep-offline-boot');
+  globalThis.AOPApi.getState = async () => { throw Object.assign(new Error('net'), { status: 0 }); };
+
+  await sync.start({ username: 'fresh' });
+  assert.equal(sync.status().dirty, true);
+  assert.equal(sync.hasPendingOnboardingPush(), true);
+
+  await sync.push();
+  assert.equal(puts.length, 1);
+  assert.equal(sync.hasPendingOnboardingPush(), false);
+});
+
+test('pull clears orphan pendingPush when local state is not onboarded', async (t) => {
+  const { sync, ls, setState } = setup(t);
+  ls.setItem(sync._internals.EPOCH_PENDING_PUSH_KEY, '1');
+  setState({ revision: 2, updated_at: 'now', data: { settings: { onboarded: true } } });
+  await sync.start({ username: 'existing' });
+  assert.equal(sync.hasPendingOnboardingPush(), false);
 });

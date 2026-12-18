@@ -100,27 +100,38 @@ def get_onboarding_epoch() -> str:
         from .models import SiteState
 
         row = SiteState.objects.filter(pk=1).values_list("onboarding_epoch", flat=True).first()
-        if not row:
+        if not str(row or "").strip():
             token = secrets.token_hex(12)
             try:
                 with transaction.atomic():
-                    obj, _ = SiteState.objects.get_or_create(
+                    obj, created = SiteState.objects.get_or_create(
                         pk=1, defaults={"onboarding_epoch": token}
                     )
-                    row = obj.onboarding_epoch
+                    if not created and not str(obj.onboarding_epoch or "").strip():
+                        updated = SiteState.objects.filter(pk=1, onboarding_epoch="").update(
+                            onboarding_epoch=token
+                        )
+                        row = (
+                            token
+                            if updated
+                            else SiteState.objects.filter(pk=1)
+                            .values_list("onboarding_epoch", flat=True)
+                            .first()
+                        )
+                    else:
+                        row = obj.onboarding_epoch
             except IntegrityError:
-                row = (
-                    SiteState.objects.filter(pk=1)
-                    .values_list("onboarding_epoch", flat=True)
-                    .first()
-                    or ""
-                )
+                row = SiteState.objects.filter(pk=1).values_list("onboarding_epoch", flat=True).first()
         db_epoch = str(row or "").strip()
     except Exception:  # noqa: BLE001  (health هرگز نباید ۵۰۰ بدهد)
         db_epoch = ""
-    if db_epoch and env_epoch:
+    # اگر خواندن ردیف دیتابیس شکست خورد، هرگز فقط env_epoch را برنگردان؛
+    # وگرنه قالب «<db>:v2» موقتاً به «v2» تغییر می‌کند و مرورگرهای سالم را پاک می‌کند.
+    if not db_epoch:
+        return ""
+    if env_epoch:
         return f"{db_epoch}:{env_epoch}"
-    return db_epoch or env_epoch
+    return db_epoch
 
 
 @never_cache

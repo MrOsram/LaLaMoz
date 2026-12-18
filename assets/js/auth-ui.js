@@ -242,7 +242,11 @@
           if (!syncSt || !syncSt.active) {
             window.AOPSync.start(session.user).then(function () {
               if (typeof window.AOPSync.configure === 'function') {
-                window.AOPSync.configure({ backend: true, aiProxy: !!(syncSt && syncSt.aiProxy) });
+                var curSt = typeof window.AOPSync.status === 'function' ? window.AOPSync.status() : null;
+                window.AOPSync.configure({
+                  backend: true,
+                  aiProxy: !!(lastHealthAiProxy || (curSt && curSt.aiProxy))
+                });
               }
             }, function () {});
           }
@@ -262,9 +266,11 @@
     });
   }
 
+  var lastHealthAiProxy = false;
+
   /* لایهٔ لازم برای «ورود به سایت فقط با حساب»: اگر سرور در دسترس است و نشست
      نداریم، کارت ورود را باز می‌کنیم و بعد از ورود callback را صدا می‌زنیم. */
-  function requireSession(cb, onSkip) {
+  function requireSession(cb, onSkip, onRedirect) {
     var api = window.AOPApi;
     function skip() { if (typeof onSkip === 'function') onSkip(); }
     if (!api || typeof api.me !== 'function') { skip(); return; } /* میزبان استاتیک: فقط محلی */
@@ -274,11 +280,13 @@
     health.then(function (h) {
       /* بک‌اند نیست / سلامت نامعلوم: چیزی برای ورود نیست و کاربر نباید قفل شود. */
       if (!h || h.status !== 'ok') { skip(); return; }
+      lastHealthAiProxy = !!h.ai_proxy;
       /* پیش از بازکردن کارت ورود، دورهٔ آنبوردینگ را چک کن تا کاربر قدیمی یک بار
          مستقیم به آنبوردینگ هدایت شود و پشت کارت ورود گیر نکند. */
       if (h.onboarding_epoch && window.AOPSync &&
           typeof window.AOPSync.ensureOnboardingEpoch === 'function' &&
           window.AOPSync.ensureOnboardingEpoch(h.onboarding_epoch)) {
+        if (typeof onRedirect === 'function') onRedirect();
         return;
       }
       return api.me().then(function (me) {
@@ -354,7 +362,14 @@
          نمی‌شود — وگرنه کاربرِ بدون بک‌اند یک پوستهٔ مرده می‌دید. */
       gateShield = shield;
       showSkeleton();
-      requireSession(function () { release(); }, function () { gateShield = null; release(); });
+      requireSession(
+        function () { release(); },
+        function () { gateShield = null; release(); },
+        function () {
+          main.inert = true;
+          main.setAttribute('aria-hidden', 'true');
+        }
+      );
     }
     /* بازدیدکنندهٔ آگاه («ادامهٔ مهمان») از دفعهٔ بعد در همین تب پوسته را می‌بیند. */
     document.addEventListener('keydown', function (ev) {

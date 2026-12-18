@@ -13,6 +13,8 @@
   var EPOCH_DONE_KEY = 'aop.onboarding.epoch.v1';
   var EPOCH_RESET_KEY = 'aop.onboarding.resetEpoch.v1';
   var EPOCH_PENDING_PUSH_KEY = 'aop.onboarding.pendingPush.v1';
+  var EPOCH_VERIFIED_SESSION_KEY = 'aop.onboarding.epochVerified.v1';
+  var EPOCH_REDIRECT_SESSION_KEY = 'aop.onboarding.redirecting.v1';
   var EPOCH_PENDING_LOCAL = 'pending-local';
   var DRAFT_LOCAL_KEY = 'aop_onboarding_v1';
   var STALE_LOCAL_KEYS = [
@@ -29,7 +31,8 @@
     'aop.gate.guard.v1',
     'aop.gate.enter.v1',
     'aop.onboarding.video-arrival.v1',
-    'aop.account.mode.v1'
+    'aop.account.mode.v1',
+    EPOCH_VERIFIED_SESSION_KEY
   ];
   var AI_ORIGIN = 'https://coarena.ai/api/v1';
   var PUSH_DEBOUNCE = 1500;
@@ -137,6 +140,7 @@
       origSetItem = root.Storage.prototype.setItem;
       origRemoveItem = root.Storage.prototype.removeItem;
       root.Storage.prototype.setItem = function (k, v) {
+        if (epochRedirecting && this === ls && k === KEY) return;
         origSetItem.apply(this, arguments);
         if (this === ls && k === KEY) markDirty();
       };
@@ -147,7 +151,11 @@
     } else {
       origSetItem = ls.setItem.bind(ls);
       origRemoveItem = ls.removeItem.bind(ls);
-      ls.setItem = function (k, v) { origSetItem(k, v); if (k === KEY) markDirty(); };
+      ls.setItem = function (k, v) {
+        if (epochRedirecting && k === KEY) return;
+        origSetItem(k, v);
+        if (k === KEY) markDirty();
+      };
       ls.removeItem = function (k) { origRemoveItem(k); if (k === KEY) markDirty(); };
     }
   }
@@ -258,14 +266,15 @@
        fields. This avoids turning a successful setup back into a first visit
        during startup hydration. */
     var data = merge(baseline, local || {}, null);
+    var raw = JSON.stringify(data);
     var old = null;
     try { old = storage().getItem(KEY); } catch (_) {}
-    writeLocalRaw(JSON.stringify(data));
+    writeLocalRaw(raw);
     st.baseRevision = revision || 0;
     st.lastHashes = hashesOf(baseline);
     st.hydrated = true;
     st.dirty = true;
-    if (old !== JSON.stringify(data)) notifyApp(old, JSON.stringify(data));
+    if (old !== raw) notifyApp(old, raw);
     await push();
     if (!st.dirty && !st.lastError && st.active && hasPendingOnboardingPush()) {
       clearPendingOnboardingPush();
@@ -287,6 +296,7 @@
         emit('import-choice', { local: local });
         return;
       }
+      if (hasPendingOnboardingPush()) clearPendingOnboardingPush();
       hydrate({}, 0);
       return;
     }
@@ -294,6 +304,7 @@
       await keepCompletedLocalOnboarding(local, res.data, res.revision);
       return;
     }
+    if (hasPendingOnboardingPush()) clearPendingOnboardingPush();
     hydrate(res.data, res.revision);
   }
 
@@ -343,6 +354,7 @@
   function onOnline() { if (st.active) { push(); checkRevision(); } }
 
   async function start(user) {
+    if (epochRedirecting) return;
     installInterceptor();
     st.active = true;
     st.lastUser = user ? user.username : null;
@@ -356,11 +368,16 @@
       /* بوت آفلاین با کش محلی؛ بعداً همگام می‌شود */
       st.hydrated = true;
       st.baseRevision = 0;
-      st.lastHashes = hashesOf(readLocal() || {});
+      if (hasPendingOnboardingPush()) {
+        st.lastHashes = null;
+        st.dirty = true;
+      } else {
+        st.lastHashes = hashesOf(readLocal() || {});
+      }
       st.lastError = err;
       emit('error', err);
     }
-    startTimers();
+    if (!epochRedirecting && st.active) startTimers();
   }
 
   async function importLocal() {
@@ -516,10 +533,17 @@
   function clearPendingOnboardingPush() {
     lsRemoveRaw(EPOCH_PENDING_PUSH_KEY);
   }
+  function ssSetSafe(k, v) {
+    try { if (root.sessionStorage) root.sessionStorage.setItem(k, String(v)); } catch (_) {}
+  }
+  function ssRemoveSafe(k) {
+    try { if (root.sessionStorage) root.sessionStorage.removeItem(k); } catch (_) {}
+  }
   function rememberOnboardingEpoch(epoch) {
     var clean = normalizeEpoch(epoch);
     if (!clean) return;
-    lsSetRaw(EPOCH_RESET_KEY, clean);
+    /* در مسیر ?fresh=1 اگر کاربر دادهٔ قبلی دارد و انصراف داد، resetEpoch را دست نزن. */
+    if (!lsGet(KEY)) lsSetRaw(EPOCH_RESET_KEY, clean);
   }
   function markOnboardingComplete(epoch, opts) {
     var clean = normalizeEpoch(epoch) || normalizeEpoch(lsGet(EPOCH_RESET_KEY));
@@ -529,12 +553,15 @@
       lsSetRaw(EPOCH_RESET_KEY, clean);
       lsSetRaw(EPOCH_PENDING_PUSH_KEY, '1');
       lsRemoveRaw('aop_arman_session');
+      ssSetSafe(EPOCH_VERIFIED_SESSION_KEY, clean);
+      ssRemoveSafe(EPOCH_REDIRECT_SESSION_KEY);
       return clean;
     }
     if (isOffline) {
       lsSetRaw(EPOCH_DONE_KEY, EPOCH_PENDING_LOCAL);
       lsSetRaw(EPOCH_PENDING_PUSH_KEY, '1');
       lsRemoveRaw('aop_arman_session');
+      ssRemoveSafe(EPOCH_REDIRECT_SESSION_KEY);
       return EPOCH_PENDING_LOCAL;
     }
     return '';
@@ -561,15 +588,24 @@
     if (!ls || typeof ls.getItem !== 'function') return false;
 
     var done = lsGet(EPOCH_DONE_KEY);
-    if (done === clean) return false;
+    if (done === clean) {
+      ssSetSafe(EPOCH_VERIFIED_SESSION_KEY, clean);
+      return false;
+    }
     if (done === EPOCH_PENDING_LOCAL) {
       lsSetRaw(EPOCH_DONE_KEY, clean);
       lsSetRaw(EPOCH_RESET_KEY, clean);
+      ssSetSafe(EPOCH_VERIFIED_SESSION_KEY, clean);
       return false;
     }
+    if (!root.location || typeof root.location.replace !== 'function') return false;
 
     var reset = lsGet(EPOCH_RESET_KEY);
     if (st.active) stop({ clearLocal: false });
+    try { installInterceptor(); } catch (_) {}
+    /* از همین لحظه نوشتن‌های ناخواستهٔ app.js روی aop.state.v1 هنگام خروج
+       صفحه مسدود می‌شود تا entry-restore.js دوباره کاربر را برنگرداند. */
+    epochRedirecting = true;
     /* پیش‌نویس آنبوردینگ فقط یک بار در هر epoch پاک می‌شود تا تب دوم پاسخ‌های
        تازهٔ کاربر در حال تکمیل آنبوردینگ را از بین نبرد. */
     if (reset !== clean) lsRemoveRaw(DRAFT_LOCAL_KEY);
@@ -580,18 +616,21 @@
     clearStaleSessionKeys();
     var stamped = lsSetRaw(EPOCH_RESET_KEY, clean);
     /* بدون پاک‌شدن واقعی state محلی ریدایرکت نکن تا حلقهٔ بی‌نهایت ساخته نشود. */
-    if (!cleared || !stamped || lsGet(KEY) !== null) return false;
+    if (!cleared || !stamped || lsGet(KEY) !== null) {
+      epochRedirecting = false;
+      return false;
+    }
 
-    epochRedirecting = true;
     try {
-      var rawHash = root.location && typeof root.location.hash === 'string' ? root.location.hash : '';
-      var hash = /^#\/?[A-Za-z0-9_-]/.test(rawHash) ? rawHash : '';
+      var rawHash = typeof root.location.hash === 'string' ? root.location.hash : '';
+      /* فقط مسیرهای داشبورد (#/...) حفظ شوند تا هش‌هایی مثل #step=done آنبوردینگ را دور نزنند. */
+      var hash = /^#\/[A-Za-z0-9_/-]+$/.test(rawHash) ? rawHash : '';
       var entryUrl = './aop-entry.html' + hash;
-      if (root.location && typeof root.location.replace === 'function') {
-        root.location.replace(entryUrl);
-        return true;
-      }
+      ssSetSafe(EPOCH_REDIRECT_SESSION_KEY, Date.now());
+      root.location.replace(entryUrl);
+      return true;
     } catch (_) {}
+    ssRemoveSafe(EPOCH_REDIRECT_SESSION_KEY);
     epochRedirecting = false;
     return false;
   }
