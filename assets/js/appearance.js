@@ -21,6 +21,55 @@
   var ACCENT_KEY = "aop.appearance.accentOverride.v1";
   var SECTION_ID = "aopAppearanceSection";
   var SECTION_CLASS = "aop-appearance";
+  var BRIGHTNESS_KEY = "aop.appearance.brightness.v1";
+  var brightnessLevels = readBrightnessLevels();
+
+  function readBrightnessLevels() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(BRIGHTNESS_KEY) || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function brightnessTheme() {
+    try {
+      if (localStorage.getItem("aop.appearance.mode.v1") === "custom") {
+        var custom = JSON.parse(localStorage.getItem("aop.appearance.custom.v1") || "null");
+        if (custom && ["canvas", "card", "accent", "ink"].every(function (key) {
+          return /^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(custom[key] || "").trim());
+        })) return "custom";
+      }
+    } catch (e) {}
+    var id = getSaved();
+    return isValid(id) ? id : "ninja"; // the system default and ninja share a palette
+  }
+  function brightnessValue(id) {
+    var n = Number(brightnessLevels[id]);
+    return Number.isFinite(n) && n >= 80 && n <= 120 ? Math.round(n) : 100;
+  }
+  function paintBrightness() {
+    var value = brightnessValue(brightnessTheme());
+    var html = document.documentElement;
+    var amount = Math.abs(value - 100) / 100;
+    html.style.setProperty("--aop-brightness-veil", value < 100 ? "#000" : "#fff");
+    html.style.setProperty("--aop-brightness-opacity", String(amount));
+    if (value === 100) html.removeAttribute("data-aop-brightness");
+    else html.setAttribute("data-aop-brightness", "adjusted");
+    var slider = document.getElementById("aopBrightnessRange");
+    if (slider) {
+      slider.value = String(value);
+      slider.setAttribute("aria-valuetext", new Intl.NumberFormat("fa-IR").format(value) + " درصد");
+      var output = document.getElementById("aopBrightnessValue");
+      if (output) output.textContent = new Intl.NumberFormat("fa-IR").format(value) + "٪";
+    }
+  }
+  function setBrightness(value) {
+    var n = Number(value);
+    if (!Number.isFinite(n)) return;
+    n = Math.max(80, Math.min(120, Math.round(n)));
+    brightnessLevels[brightnessTheme()] = n;
+    try { localStorage.setItem(BRIGHTNESS_KEY, JSON.stringify(brightnessLevels)); } catch (e) {}
+    paintBrightness();
+  }
 
   /* Preset samples. `swatches` are the exact chips drawn on each card and
      `preview` paints the miniature UI so the choice is visible before it is
@@ -197,6 +246,16 @@
   /* Run immediately (this file is in <head>, before first paint). */
   applyTheme(getSaved());
 
+  // Render immediately to avoid a flash on reload, including a saved custom theme.
+  paintBrightness();
+  window.addEventListener("aop:theme", paintBrightness);
+  window.addEventListener("storage", function (event) {
+    if (event.key === BRIGHTNESS_KEY || event.key === null) {
+      brightnessLevels = readBrightnessLevels();
+      paintBrightness();
+    }
+  });
+
   /* The chat overlay starts below the app header. Measure the real header
      height instead of guessing it, so the ≡ row is never covered on phones
      (where the header wraps to two rows) and the composer is never pushed off
@@ -304,6 +363,35 @@
     return n;
   }
 
+  function buildBrightnessControl() {
+    var box = el("section", "aop-brightness");
+    var row = el("div", "aop-brightness-head");
+    var label = el("label", "aop-brightness-label", "روشنایی تم");
+    label.htmlFor = "aopBrightnessRange";
+    var value = el("output", "aop-brightness-value");
+    value.id = "aopBrightnessValue";
+    value.htmlFor = "aopBrightnessRange";
+    row.appendChild(label);
+    row.appendChild(value);
+    box.appendChild(row);
+    var range = el("input", "aop-brightness-range");
+    range.id = "aopBrightnessRange";
+    range.type = "range";
+    range.min = "80";
+    range.max = "120";
+    range.step = "1";
+    range.addEventListener("input", function () { setBrightness(range.value); });
+    box.appendChild(range);
+    var footer = el("div", "aop-brightness-foot");
+    footer.appendChild(el("p", "aop-brightness-hint", "برای هر تم جدا ذخیره می‌شود؛ روشنایی خودِ نمایشگر تغییر نمی‌کند. روشن‌تر یا تیره‌تر کردن ممکن است خوانایی را کاهش دهد."));
+    var reset = el("button", "aop-brightness-reset", "بازنشانی روشنایی");
+    reset.type = "button";
+    reset.addEventListener("click", function () { setBrightness(100); });
+    footer.appendChild(reset);
+    box.appendChild(footer);
+    return box;
+  }
+
   function buildPreview(t, tall) {
     var wrap = el("span", "aop-appearance-preview" + (tall ? " is-tall" : ""));
     wrap.style.background = t.preview.canvas;
@@ -382,6 +470,7 @@
       grid.appendChild(card);
     });
     body.appendChild(grid);
+    body.appendChild(buildBrightnessControl());
 
     var reset = el("button", "aop-appearance-reset", "بازگشت به تم پیش‌فرض (شب زغالی)");
     reset.type = "button";
@@ -474,10 +563,12 @@
         var rule = sec.querySelector('[role="presentation"]');
         if (rule) rule.style.margin = "12px 16px 10px";
         anchor.appendChild(sec);
+        paintBrightness();
         return true;
       }
     }
     anchor.insertAdjacentElement("afterend", sec);
+    paintBrightness();
     return true;
   }
 
@@ -721,7 +812,12 @@
           card.addEventListener("click", function () { selectTheme(t.id); });
           grid.appendChild(card);
         });
+        var section = target.querySelector("#" + SECTION_ID);
+        if (section && !section.querySelector("#aopBrightnessRange")) {
+          grid.parentNode.insertBefore(buildBrightnessControl(), grid.nextSibling);
+        }
         syncSelection();
+        paintBrightness();
         return true;
       } catch (e) { return false; }
     },

@@ -1962,6 +1962,12 @@
       ]
     },
     {
+      "text": "بازنشانی روشنایی",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "بازه خارج از شبکه است.",
       "sources": [
         "assets/js/magicbox-engine.js"
@@ -5060,6 +5066,12 @@
       ]
     },
     {
+      "text": "درصد",
+      "sources": [
+        "assets/js/appearance.js"
+      ]
+    },
+    {
       "text": "دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.",
       "sources": [
         "assets/js/auth-ui.js"
@@ -5797,6 +5809,12 @@
       "text": "روشن / در حال فعال‌سازی",
       "sources": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "روشنایی تم",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
@@ -10090,6 +10108,12 @@
       "text": "٩",
       "sources": [
         "assets/js/magicbox-engine.js"
+      ]
+    },
+    {
+      "text": "٪",
+      "sources": [
+        "assets/js/appearance.js"
       ]
     },
     {
