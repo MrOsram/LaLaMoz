@@ -184,6 +184,18 @@
       ]
     },
     {
+      "text": ").replace(/ك/g,",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": ")، ساعت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": ")؛ مبلغ مورد اختلاف از قابل‌پرداخت جدا شد.",
       "sources": [
         "assets/js/commitment-daily.js"
@@ -217,6 +229,12 @@
       "text": ". تصمیم با شماست.",
       "sources": [
         "assets/js/commitment-daily.js"
+      ]
+    },
+    {
+      "text": ":t).toLowerCase().replace(/ي/g,",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -1033,6 +1051,12 @@
       ]
     },
     {
+      "text": "است.",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "استامبولی",
       "sources": [
         "assets/js/app.js"
@@ -1291,6 +1315,12 @@
       ]
     },
     {
+      "text": "الان ساعت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "الان وقت خوبیه برای ساخت عادت سالم",
       "sources": [
         "aop-entry.html"
@@ -1311,6 +1341,7 @@
     {
       "text": "امروز",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/app.js",
         "assets/js/voice-commands.js"
       ]
@@ -1328,9 +1359,27 @@
       ]
     },
     {
+      "text": "امروز تاریخ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "امروز هنوز انجام نشده",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "امروز چه روزی است",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "امروز چه روزیه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -1341,6 +1390,12 @@
     },
     {
       "text": "امروز چی کار کنم",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "امروز کیه",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
@@ -2940,6 +2995,12 @@
       ]
     },
     {
+      "text": "به وقت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "بهترین زمان برای ساختن عادت‌های خوب",
       "sources": [
         "aop-entry.html"
@@ -3127,6 +3188,24 @@
       ]
     },
     {
+      "text": "تاریخ امروز",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "تاریخ امروزه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "تاریخ و ساعت فعلی",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "تاریخچه",
       "sources": [
         "assets/js/aop-workout.js"
@@ -3264,12 +3343,6 @@
       "text": "تحلیل AI امروز",
       "sources": [
         "assets/js/aop-workout.js"
-      ]
-    },
-    {
-      "text": "تحلیل با AI",
-      "sources": [
-        "assets/js/app.js"
       ]
     },
     {
@@ -4015,8 +4088,15 @@
       ]
     },
     {
+      "text": "جست و جو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جستجو",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/aop-workout.js",
         "assets/js/app.js"
       ]
@@ -4031,6 +4111,24 @@
       "text": "جستجوی برنامه…",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "جست‌وجو",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "جست‌وجو در داده‌ها:",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی خالی",
+      "sources": [
+        "assets/js/app.js"
       ]
     },
     {
@@ -5812,6 +5910,12 @@
       ]
     },
     {
+      "text": "روز هفته",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "روز پیاپی",
       "sources": [
         "assets/js/app.js"
@@ -6113,6 +6217,24 @@
       ]
     },
     {
+      "text": "ساعت الان",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ساعت چند",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "ساعت چنده",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "سال",
       "sources": [
         "aop-entry.html"
@@ -6315,6 +6437,12 @@
       "text": "سرویس پاسخ نداد؛ دوباره امتحان کن.",
       "sources": [
         "assets/js/arman.js"
+      ]
+    },
+    {
+      "text": "سرچ",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -8328,6 +8456,12 @@
       "text": "محدودیت یا آسیبی داری؟",
       "sources": [
         "assets/js/aop-workout.js"
+      ]
+    },
+    {
+      "text": "محلی",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
       ]
     },
     {
@@ -10965,6 +11099,12 @@
       ]
     },
     {
+      "text": "چندمه",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "چه تجهیزاتی در دسترس داری؟",
       "sources": [
         "assets/js/aop-workout.js"
@@ -10972,6 +11112,18 @@
     },
     {
       "text": "چه خبر",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چه روزی است",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
+      "text": "چه روزیه",
       "sources": [
         "assets/js/ai-fast-chat.js"
       ]
