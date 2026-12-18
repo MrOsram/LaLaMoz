@@ -192,7 +192,7 @@ try {
   await page.evaluate(async () => {
     try {
       if (!window.AOPApi || !window.AOPApi.loginByPhone) return;
-      await window.AOPApi.loginByPhone({ display_name: "آزمون E2E", phone_number: "09120000456" });
+      await window.AOPApi.loginByPhone({ display_name: "آزمون E2E", phone_number: "09120000456", password: "E2e-test-password-987!" });
     } catch (e) { /* ثبت‌نام بسته یا سرور استاتیک */ }
     sessionStorage.setItem("aop.visitor.v1", "1");
   });

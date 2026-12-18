@@ -1,11 +1,9 @@
-/* حساب کاربری: ورود با شماره، ساخت حساب در آنبوردینگ.
+/* حساب کاربری: ورود و ساخت حساب با شماره و رمز.
    ------------------------------------------------------------------
-   سیاست محصول: «برای ورود به سایت باید حساب ساخته شود». ساخت حساب همان
-   آنبوردینگ است (نام + شماره، بدون هیچ کد یک‌بارمصرف). این فایل فقط یک کار
-   دارد: اگر نشست لازم است و وجود ندارد، کارتِ «ورود» را با نام و شماره نشان
-   می‌دهد تا همین کاربر روی همین مرورگر دوباره نشست بگیرد — بدون رمز، بدون
-   پیامک، بدون گام تأیید.
-   نشست کوکی HttpOnly است؛ هیچ توکن یا رمزی در JS ذخیره یا چاپ نمی‌شود.
+   ساخت حساب همان آنبوردینگ است (نام + شماره + رمز، بدون کد یک‌بارمصرف).
+   اگر شماره قبلاً ثبت شده باشد، رمز حساب را پیدا می‌کند و نام ورودی جدید
+   روی همان حساب ذخیره می‌شود. رمز فقط تا پایان درخواست در ورودی می‌ماند؛
+   نشست با کوکی HttpOnly مدیریت می‌شود.
    اتصال‌ها: AOPAuthUI.open(cb) و AOPAuthUI.requireSession(). */
 (function () {
   'use strict';
@@ -16,7 +14,7 @@
   var errBox = null;
   var userInput = null;
   var passInput = null;
-  var nameInput = null;
+  var passwordInput = null;
   var submitBtn = null;
   var tabLogin = null;
   var tabRegister = null;
@@ -31,10 +29,10 @@
     title: 'ورود به حساب',
     login: 'ورود',
     register: 'ساخت حساب',
-    user: 'نام',
+    user: 'نام نمایشی',
     pass: 'شمارهٔ موبایل',
-    name: 'نام نمایشی (اختیاری)',
-    note: 'همان نام و شماره‌ای را وارد کن که در آنبوردینگ ثبت کردی.',
+    password: 'رمز حساب',
+    note: 'با شماره و رمز وارد شو؛ نام واردشده روی حساب ذخیره می‌شود.',
     loginBtn: 'ورود',
     registerBtn: 'ساخت حساب و ورود',
     busy: 'لطفاً صبر کنید…',
@@ -62,12 +60,11 @@
     errBox.hidden = !msg;
   }
 
-  /* یک حالت: ورود با نام + شماره. هیچ تب/رمزی نیست. */
+  /* یک فرم ورود با نام نمایشی + شماره + رمز؛ تب ثبت‌نام جدا وجود ندارد. */
   function setMode() {
     mode = 'login';
     if (!card) return;
     if (tabs) tabs.hidden = true;
-    if (nameInput) nameInput.hidden = true;
     if (submitBtn) submitBtn.textContent = TEXT.loginBtn;
     showErr('');
   }
@@ -143,9 +140,8 @@
     passInput.inputMode = 'numeric';
     passInput.dir = 'ltr';
     passInput.maxLength = 16;
-    nameInput = field(TEXT.name, 'text', 'nickname', 'aop-auth-name');
-    nameInput.required = false;
-    nameInput.hidden = true;
+    passwordInput = field(TEXT.password, 'password', 'current-password', 'aop-auth-password');
+    passwordInput.minLength = 8;
 
     errBox = document.createElement('p');
     errBox.className = 'aop-auth-err';
@@ -197,26 +193,13 @@
     return digits.length === 10 && digits.charAt(0) === '9' ? '+98' + digits : '';
   }
 
-  function randomPassword() {
-    try {
-      var bytes = new Uint8Array(24);
-      (window.crypto || window.msCrypto).getRandomValues(bytes);
-      return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-    } catch (e) {
-      var out = '';
-      while (out.length < 48) out += Math.random().toString(16).slice(2);
-      return out.slice(0, 48);
-    }
-  }
-
-  /* نام + شماره → نشست. یک مسیر روشن: endpoint سرور خودش تشخیص می‌دهد حساب
-     هست (نشست قبلی) یا باید ساخته شود؛ برای کاربر یک دکمه است، نه دو. */
-  function signIn(name, phone) {
+  /* شماره + رمز احراز هویت می‌کنند؛ نام ورودی روی حساب موجود ذخیره می‌شود. */
+  function signIn(name, phone, password) {
     var api = window.AOPApi;
     if (typeof api.loginByPhone === 'function') {
-      return api.loginByPhone({ display_name: name, phone_number: phone });
+      return api.loginByPhone({ display_name: name, phone_number: phone, password: password });
     }
-    return api.register({ username: 'u' + phone.replace(/[^0-9]/g, ''), password: randomPassword(), display_name: name, phone_number: phone });
+    return api.register({ username: 'u' + phone.replace(/[^0-9]/g, ''), password: password, display_name: name, phone_number: phone });
   }
 
   function submit() {
@@ -224,8 +207,10 @@
     build();
     var name = (userInput.value || '').trim();
     var phone = normalizePhone(passInput.value || '');
-    if (!name) { showErr('نامت رو وارد کن.'); try { userInput.focus(); } catch (e) {} return; }
+    var password = passwordInput.value || '';
+    if (!name) { showErr('نام نمایشی را وارد کن.'); try { userInput.focus(); } catch (e) {} return; }
     if (!phone) { showErr('شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).'); try { passInput.focus(); } catch (e) {} return; }
+    if (password.length < 8) { showErr('رمز حساب باید حداقل ۸ نویسه باشد.'); try { passwordInput.focus(); } catch (e) {} return; }
 
     busy = true;
     submitBtn.disabled = true;
@@ -233,14 +218,15 @@
     showErr('');
 
     var api = window.AOPApi;
-    if (!api || typeof api.login !== 'function') {
+    if (!api || (typeof api.loginByPhone !== 'function' && typeof api.register !== 'function')) {
       busy = false; submitBtn.disabled = false; setMode();
       showErr('دروازهٔ حساب در دسترس نیست؛ صفحه را تازه کنید و دوباره تلاش کنید.');
       return;
     }
-    signIn(name, phone).then(function (session) {
+    signIn(name, phone, password).then(function (session) {
       busy = false;
       submitBtn.disabled = false;
+      passwordInput.value = '';
       setMode();
       /* فقط ثبت‌نام تازه (created:true): مودال نصب PWA ۳۰ ثانیه پس از آن پیشنهاد
          می‌شود. هیچ نام یا شماره‌ای در رخداد نیست؛ فقط زمان. */
@@ -378,6 +364,7 @@
     busy = false;
     /* رمز هرگز در DOM نمی‌ماند. */
     if (passInput) passInput.value = '';
+    if (passwordInput) passwordInput.value = '';
     if (submitBtn) { submitBtn.disabled = false; setMode(mode); }
   }
 

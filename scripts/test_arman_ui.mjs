@@ -73,7 +73,7 @@ try {
       const h = await window.AOPApi.health(4000);
       if (!h || h.status !== 'ok') return;
       if (h.registration !== false) {
-        await window.AOPApi.loginByPhone({ display_name: 'آزمون آرمان', phone_number: '09120000123' }).catch(() => {});
+        await window.AOPApi.loginByPhone({ display_name: 'آزمون آرمان', phone_number: '09120000123', password: 'Arman-test-password-987!' }).catch(() => {});
       }
       const g = document.querySelector('.aop-auth-gate');
       if (g) g.remove();

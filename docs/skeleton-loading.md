@@ -52,7 +52,7 @@
 ## نسخه‌ها
 
 `assets/css/skeleton.css?v=1` · `assets/js/skeleton.js?v=1` ·
-`app.js?v=97` · `aop-workout.js?v=63` · `auth-ui.js?v=5` · `index.html` (CSP بازتولید شد).
+`app.js?v=97` · `aop-workout.js?v=63` · `auth-ui.js?v=6` · `index.html` (CSP بازتولید شد).
 
 ## آنچه هنوز اندازه‌گیری نشده
 

@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-LmBywuUqcxrMcR8J0sO9QRX6U1UQ5KAoGFh7GsDYqzo=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-9ee6p6CVAsjTCqyhe6CXXi2WSm/8aq8HvFPGFRscN1o=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-W1HmlN7F3pGFzrTRRItpB0GE2/dbS0pxL6QKGXE8e/M=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-9ee6p6CVAsjTCqyhe6CXXi2WSm/8aq8HvFPGFRscN1o=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-n13LLfxbdG3UvGh/ldfxv4uv5YE/v3K7jBseO5esOnE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -13,7 +13,7 @@
 <script src="./assets/js/platform-updates.js?v=11" defer></script>
 <script src="./assets/js/reply-lang.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/install-prompt.css?v=1" />
-<script src="./assets/js/install-prompt.js?v=6" defer></script>
+<script src="./assets/js/install-prompt.js?v=7" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D10">
@@ -21,7 +21,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="./assets/js/entry-restore.js?v=4"></script>
-<script src="./assets/js/api-client.js?v=4" defer></script>
+<script src="./assets/js/api-client.js?v=5" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=9" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
@@ -1330,7 +1330,7 @@ screensEl.innerHTML = `
     <div class="choice-summary" role="group" aria-label="مراحل ثبت‌نام و ادامه">
       <div><b>پرسش‌های اصلی</b><span>اطلاعات لازم برای ثبت‌نام</span></div>
       <div><b>شخصی‌سازی تکمیلی</b><span>اختیاری؛ برای پیشنهادهای دقیق‌تر</span></div>
-      <div><b>ساخت حساب</b><span>ثبت حساب با نام و شمارهٔ موبایل</span></div>
+      <div><b>ساخت حساب</b><span>ثبت حساب با نام، شمارهٔ موبایل و رمز</span></div>
     </div>
   </div>
   <div class="cta-area choice-actions">
@@ -1619,7 +1619,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="name">
   <div class="q-head">
     <h1 class="q-title">حساب تو</h1>
-    <p class="q-sub" id="nameSub">با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.</p>
+    <p class="q-sub" id="nameSub">نام، شمارهٔ موبایل و یک رمز بساز؛ رمز برای ورودهای بعدی لازم است.</p>
   </div>
   <div class="field identity-name-field">
     <label for="fName">نام <span>(الزامی)</span></label>
@@ -1629,7 +1629,12 @@ screensEl.innerHTML = `
   <div class="field identity-name-field">
     <label for="fPhone">شمارهٔ موبایل <span>(الزامی)</span></label>
     <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" maxlength="16" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="phoneHint" required>
-    <p class="field-hint" id="phoneHint">فقط برای شناسایی حساب؛ هیچ پیامک یا کدی فرستاده نمی‌شود.</p>
+    <p class="field-hint" id="phoneHint">برای شناسایی حساب؛ هیچ پیامک یا کدی فرستاده نمی‌شود.</p>
+  </div>
+  <div class="field identity-name-field">
+    <label for="fPassword">رمز حساب <span>(الزامی، حداقل ۸ نویسه)</span></label>
+    <input id="fPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="passwordHint" required>
+    <p class="field-hint" id="passwordHint">رمزت را به خاطر بسپار؛ برای ورودهای بعدی لازم است.</p>
   </div>
   <div class="pe-seal-card" id="identitySeal" aria-hidden="true">
     <svg class="pe-seal-mark" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><polygon points="14,3 17,10.5 25,14 17,17.5 14,25 11,17.5 3,14 11,10.5"/><circle cx="14" cy="14" r="2.2" fill="currentColor" fill-opacity=".65" stroke="none"/></svg>
@@ -3986,9 +3991,10 @@ function compute() {
 <script>
 /* =============== حساب با نام و شماره (بدون هیچ کد یک‌بارمصرف) ===============
    سیاست محصول: ورود به سایت فقط با حساب است، و «ساخت حساب» همین آنبوردینگ است:
-   نام + شمارهٔ موبایل → نشست سروری. هیچ گام تأیید پیامکی/کدی در این نسخه نیست. */
+   نام + شمارهٔ موبایل + رمز → ساخت حساب یا ورود. هیچ گام تأیید پیامکی/کدی نیست. */
 const fNameIn = $("#fName");
 const fPhoneIn = $("#fPhone");
+const fPasswordIn = $("#fPassword");
 function captureOptionalName() {
   S.firstName = String(fNameIn?.value || "").trim().slice(0, 40);
   S.phone = String(fPhoneIn?.value || "").trim().slice(0, 24);
@@ -4010,13 +4016,19 @@ function setIdentityInvalid(field) {
     if (bad) fPhoneIn.setAttribute("aria-invalid", "true");
     fPhoneIn.setAttribute("aria-describedby", bad ? "phoneHint nameSaveError" : "phoneHint");
   }
+  if (fPasswordIn) {
+    const bad = field === "password";
+    fPasswordIn.toggleAttribute("aria-invalid", bad);
+    if (bad) fPasswordIn.setAttribute("aria-invalid", "true");
+    fPasswordIn.setAttribute("aria-describedby", bad ? "passwordHint nameSaveError" : "passwordHint");
+  }
 }
 const ACCOUNT_MODE_KEY = "aop.account.mode.v1";
-const NAME_SUB_SERVER = "با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.";
+const NAME_SUB_SERVER = "حساب با نام، شماره و رمز ساخته می‌شود؛ در ورودهای بعدی شماره و رمز لازم است.";
 const NAME_SUB_LOCAL = "در این نسخه سرور حساب فعال نیست؛ اطلاعاتت فقط به‌صورت محلی روی همین مرورگر ذخیره می‌شود و حساب سروری ساخته نمی‌شود.";
 let accountSubmitInFlight = false;
 let accountBackendProbe = null;
-let accountBackendState = "unknown"; /* unknown | ok | closed | static | unreachable */
+let accountBackendState = "unknown"; /* unknown | ok | static | unreachable */
 
 function recordAccountOutcome(outcome) {
   window.__lastAccountOutcome = outcome;
@@ -4071,7 +4083,7 @@ async function checkAccountBackend(force = false) {
   accountBackendProbe = api.health(3500)
     .then((health) => {
       if (!health || health.status !== "ok") return (accountBackendState = "unreachable");
-      if (health.registration === false) return (accountBackendState = "closed");
+      // login-phone also authenticates existing accounts, even when signup is closed.
       return (accountBackendState = "ok");
     })
     .catch((err) => {
@@ -4121,7 +4133,7 @@ function normalizePhone(input) {
 }
 async function ensureAccount() {
   const { name, phone } = isPhoneOrNameValid();
-  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه.", "name", "error"); try { fNameIn.focus(); } catch (e) {} return false; }
+  if (!name) { identityStatus("نامت رو وارد کن.", "name", "error"); try { fNameIn.focus(); } catch (e) {} return false; }
   if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).", "phone", "error"); try { fPhoneIn.focus(); } catch (e) {} return false; }
   S.firstName = name; S.phone = phone; save();
   setAccountActions({ label: "در حال بررسی…", showLocalFallback: false });
@@ -4144,23 +4156,20 @@ async function ensureAccount() {
     announceAccountLive(msg);
     return true;
   }
-  if (backend === "closed") {
-    recordAccountOutcome({ state: "error", created: false, reason: "signup_closed" });
-    identityStatus("ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.", "", "error");
-    setAccountActions({ label: "ساخت حساب و ادامه", showLocalFallback: false });
-    return false;
-  }
   if (backend === "unreachable") {
     recordAccountOutcome({ state: "local", created: false, reason: "unreachable" });
     identityStatus("اتصال به سرور برقرار نشد؛ اطلاعاتت به‌صورت محلی ذخیره شد، اما حساب سروری ساخته نشد.", "", "local");
     setAccountActions({ label: "تلاش مجدد برای ساخت حساب", showLocalFallback: true });
     return false;
   }
-  identityStatus("در حال ساخت حساب…", "", "pending");
+  const password = String(fPasswordIn?.value || "");
+  if (password.length < 8) { identityStatus("برای حساب، رمزی با حداقل ۸ نویسه انتخاب کن.", "password", "error"); try { fPasswordIn.focus(); } catch (e) {} return false; }
+  identityStatus("در حال ساخت حساب یا ورود…", "", "pending");
   try {
-    const session = await api.loginByPhone({ display_name: name, phone_number: phone });
+    const session = await api.loginByPhone({ display_name: name, phone_number: phone, password });
+    if (fPasswordIn) fPasswordIn.value = "";
     const created = !!(session && session.user && session.created === true);
-    const doneMsg = created ? "حساب سروری تو با موفقیت ساخته شد." : "با موفقیت وارد حساب قبلی خودت شدی.";
+    const doneMsg = created ? "حساب سروری تو با موفقیت ساخته شد." : "با موفقیت وارد حساب قبلی خودت شدی؛ نام حساب به‌روز شد.";
     recordAccountOutcome({ state: "server", created, reason: created ? "created" : "signed_in" });
     identityStatus(doneMsg, "", "server");
     announceAccountLive(doneMsg);
@@ -4174,14 +4183,15 @@ async function ensureAccount() {
     const code = (err && (err.code || (err.data && err.data.code))) || "request_failed";
     const localAllowed = canRetryWithLocal(err);
     recordAccountOutcome({ state: "error", created: false, reason: String(code), localSaved: true });
-    identityStatus(accountErrorText(err), "", "error");
+    identityStatus(accountErrorText(err), code === "weak_password" || code === "bad_credentials" ? "password" : "", "error");
     setAccountActions({ label: "تلاش مجدد برای ساخت حساب", showLocalFallback: localAllowed });
     return false;
   }
 }
 function accountErrorText(err) {
   const data = (err && err.data) || {};
-  if (data.code === "name_mismatch") return "این شماره با نام دیگری ثبت شده؛ همان نام قبلی رو وارد کن.";
+  if (data.code === "bad_credentials") return "شماره یا رمز درست نیست؛ اگر حساب قدیمی داری، نام قبلی را وارد کن و یک رمز بگذار.";
+  if (data.code === "weak_password") return data.detail || "رمز انتخابی به اندازهٔ کافی قوی نیست.";
   if (data.code === "signup_closed") return "ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.";
   if (err && (err.network || err.status === 0)) return "اتصال به سرور قطع شد؛ اطلاعاتت روی همین مرورگر ذخیره شد اما حساب سروری ساخته نشد.";
   if (err && typeof err.status === "number" && err.status >= 500) return "سرور موقتاً پاسخ نداد؛ اطلاعاتت محلی ذخیره شد. دوباره تلاش کن یا فعلاً محلی ادامه بده.";
@@ -4238,6 +4248,7 @@ if (btnContinueLocal) {
     const { name, phone } = isPhoneOrNameValid();
     if (!name || !phone) { ensureAccount(); return; }
     S.firstName = name; S.phone = phone; save();
+    if (fPasswordIn) fPasswordIn.value = "";
     const msg = "اطلاعاتت فقط به‌صورت محلی ذخیره شد؛ حساب سروری ساخته نشد.";
     recordAccountOutcome({ state: "local", created: false, reason: "user_local_continue" });
     announceAccountLive(msg);
@@ -4260,6 +4271,9 @@ if (fPhoneIn) {
     identityStatus("");
     paintIdentitySeal();
   });
+}
+if (fPasswordIn) {
+  fPasswordIn.addEventListener("input", () => identityStatus(""));
 }
 $("#btnFinishOnboarding").addEventListener("click", () => { finishOnboarding(); });
 

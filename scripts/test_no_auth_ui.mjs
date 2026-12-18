@@ -1,10 +1,10 @@
-/* سیاست محصول (۲۰۲۶-۱۲-۰۸): ورود به سایت فقط با حساب است و «ساخت حساب» همان
- * آنبوردینگ است — نام + شمارهٔ موبایل، بدون رمز و بدون کد یک‌بارمصرف.
+/* سیاست محصول: ورود به سایت فقط با حساب است و «ساخت حساب» همان
+ * آنبوردینگ است — نام + شمارهٔ موبایل + رمز، بدون کد یک‌بارمصرف.
  *
  * چیزهایی که این تست نگه می‌دارد:
  *  - هیچ چیپ/پنل/مودال حسابِ گوشهٔ صفحه و هیچ چیپِ نام کاربری وجود ندارد.
  *  - auth-ui.js (کارت ورود) هرگز روی صفحهٔ آنبوردینگ لود نمی‌شود.
- *  - آنبوردینگ هیچ فیلد رمز عبور ندارد و هیچ فرم ثبت‌نامی جدا از آن نیست.
+ *  - رمز فقط در ورودیِ گذرای آنبوردینگ می‌آید و هیچ فرم ثبت‌نامی جدا از آن نیست.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,17 +48,17 @@ test('the main shell resumes sync silently, with no UI', () => {
   assert.match(index, /account-sync\.js\?v=\d+/, 'cache-busted script tag');
 });
 
-test('onboarding is the signup surface: required name + phone, no password, no code', () => {
+test('onboarding is the signup surface: required name + phone + password, no code', () => {
   const entry = read('aop-entry.html');
   assert.match(entry, /<body data-aop-shell="entry"/, 'entry shell marker');
   assert.match(entry, /id="btnStart"/, 'onboarding start button exists');
   assert.match(entry, /syncToApp/, 'onboarding writes the app state');
   assert.match(entry, /id="fName"/, 'name field');
   assert.match(entry, /id="fPhone"[^>]*type="tel"/, 'phone field');
-  assert.match(entry, /AOPApi\.loginByPhone|api\.loginByPhone/, 'account is created through the API');
-  assert.match(entry, /ensureAccount\(\)/, 'finishing onboarding creates the account');
-  assert.doesNotMatch(entry, /form[\s\S]{0,80}password/i, 'no password form in onboarding');
-  assert.doesNotMatch(entry, /type="password"/i, 'no password input in onboarding');
+  assert.match(entry, /id="fPassword"[^>]*type="password"[^>]*required/, 'required password field');
+  assert.match(entry, /api\.loginByPhone\(\{ display_name: name, phone_number: phone, password \}\)/, 'password is submitted with the phone');
+  assert.match(entry, /ensureAccount\(\)/, 'finishing onboarding creates or logs into the account');
+  assert.doesNotMatch(entry, /localStorage\.setItem\([^\n]*password|S\.password\s*=/i, 'password is never stored in app state');
   assert.doesNotMatch(entry, /id="[^"]*otp|name="otp|کد تأیید را وارد/i, 'no one-time-code step in onboarding');
 });
 

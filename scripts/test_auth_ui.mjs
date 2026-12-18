@@ -1,5 +1,4 @@
-/* Browser regression test for the current account gate (name + mobile, no password).
- * The old test modeled a removed username/password + register-tab interface.
+/* Browser regression test for the current phone/password account gate.
  * Run with Puppeteer and Chromium: node scripts/test_auth_ui.mjs
  */
 import { createServer } from 'node:http';
@@ -32,7 +31,7 @@ window.AOPApi = {
   loginByPhone: (payload) => {
     window.__authCalls.push(payload);
     return window.__authMode === 'error'
-      ? Promise.reject({ status: 400, data: { detail: 'شماره یا نام درست نیست.' } })
+      ? Promise.reject({ status: 400, data: { detail: 'شماره یا رمز درست نیست.' } })
       : Promise.resolve({ user: { display_name: payload.display_name }, created: false });
   }
 };
@@ -80,6 +79,7 @@ try {
       name: !!name,
       phoneType: phone?.type,
       passFields: document.querySelectorAll('input[type=password]').length,
+      passwordMinLength: document.querySelector('#aop-auth-password')?.minLength,
       tabsHidden: document.querySelector('.aop-auth-tabs')?.hidden,
       mainInert: document.querySelector('#aop-main')?.inert,
     };
@@ -90,7 +90,8 @@ try {
   assert.equal(initial.focusedInside, true);
   assert.equal(initial.name, true);
   assert.equal(initial.phoneType, 'tel');
-  assert.equal(initial.passFields, 0, 'current account flow has no password field');
+  assert.equal(initial.passFields, 1, 'account gate requires a password');
+  assert.equal(initial.passwordMinLength, 8);
   assert.equal(initial.tabsHidden, true, 'legacy register/login tabs are not offered');
   assert.equal(initial.mainInert, true, 'the shell is shielded while the gate is open');
 
@@ -102,10 +103,11 @@ try {
 
   await page.$eval('#aop-auth-user', (el) => { el.value = 'آرمان'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.$eval('#aop-auth-phone', (el) => { el.value = '۰۹۱۲ ۳۴۵ ۶۷۸۹'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.$eval('#aop-auth-password', (el) => { el.value = 'S3cure-pass!'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.evaluate(() => { window.__authMode = 'error'; });
   await page.click('.aop-auth-submit');
   await page.waitForFunction(() => !document.querySelector('.aop-auth-err').hidden, { timeout: 3000 });
-  assert.match(await page.$eval('.aop-auth-err', (e) => e.textContent), /شماره یا نام/);
+  assert.match(await page.$eval('.aop-auth-err', (e) => e.textContent), /شماره یا رمز/);
   assert.equal(await page.$eval('.aop-auth-submit', (el) => el.disabled), false, 'submit is restored after API errors');
   assert.equal(await page.evaluate(() => window.AOPAuthUI.isOpen()), true);
 
@@ -114,9 +116,10 @@ try {
   await page.waitForFunction(() => !window.AOPAuthUI.isOpen() && !document.querySelector('#aop-main').inert, { timeout: 5000 });
   const calls = await page.evaluate(() => window.__authCalls);
   assert.equal(calls.length, 2, 'invalid response is retried once after user action');
-  assert.deepEqual(calls[1], { display_name: 'آرمان', phone_number: '+989123456789' }, 'phone digits normalize to E.164 before login');
+  assert.deepEqual(calls[1], { display_name: 'آرمان', phone_number: '+989123456789', password: 'S3cure-pass!' }, 'phone digits normalize and password is sent to the login API');
+  assert.equal(await page.$eval('#aop-auth-password', (el) => el.value), '', 'password is cleared after successful login');
   assert.equal(errors.length, 0, `no uncaught browser errors: ${errors.join(' | ')}`);
-  console.log('auth UI: PASS — current name/mobile gate, session shield, validation, API retry, phone normalization, and password-free flow');
+  console.log('auth UI: PASS — phone/password gate, session shield, validation, API retry, normalization, and transient password handling');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));

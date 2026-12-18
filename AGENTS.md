@@ -37,10 +37,11 @@ keeps the Persian voice (`tts.say(cue, {segments})`). The animation still starts
 **Signing in requires an account** (2026-12-08): the dashboard shell asks for one through
 `assets/js/auth-ui.js` when `/api/v1/auth/me/` says there is no session (it stays inert until the
 session exists; a backend-less/static host is never locked). **Signup == onboarding**
-(`aop-entry.html`): name + mobile number → `POST /api/v1/auth/login-phone/`, which creates the
-account on first use and re-attaches the session afterwards. There is **no password field, no
-one-time-code/SMS step and no account chip**, and none may be added to the UI.
-See `docs/backend/` for architecture, API, deployment, security and test reports.
+(`aop-entry.html`): display name + mobile number + password → `POST /api/v1/auth/login-phone/`.
+The password is hashed server-side and never saved in browser storage; phone + password select
+an account, and a successful login updates its display name to the submitted name. There is no
+one-time-code/SMS step or account chip. See `docs/backend/` for architecture, API, deployment,
+security and test reports.
 
 ## Hard constraints (violating these = broken deliverable)
 
