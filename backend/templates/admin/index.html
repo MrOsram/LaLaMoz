@@ -6,23 +6,10 @@
 <div id="content-main">
   <h1>مدیریت</h1>
   <section aria-labelledby="account-count-heading" class="module">
-    <h2 id="account-count-heading">تعداد حساب‌های ساخته‌شده</h2>
+    <h2 id="account-count-heading">تعداد شماره‌های ثبت‌شده</h2>
     <p style="font-size: 2rem; font-weight: 700; margin: 1rem;" aria-live="polite">
       {% registered_account_count %}
     </p>
-    {% registered_account_names as account_names %}
-    {% if account_names %}
-      <p style="margin: .25rem 1rem;">نام‌های ثبت‌شده:</p>
-      <div style="max-height: 50vh; overflow: auto; margin: .25rem 1rem 1rem;
-                  border: 1px solid #ddd; border-radius: 6px; padding: .5rem 1rem;
-                  columns: 2; column-gap: 2rem;">
-        <ul style="margin: 0; list-style: disc inside;">
-          {% for name in account_names %}<li>{{ name }}</li>{% endfor %}
-        </ul>
-      </div>
-    {% else %}
-      <p style="margin: .25rem 1rem 1rem; color: #666;">هنوز حسابی ساخته نشده است.</p>
-    {% endif %}
   </section>
 </div>
 {% endblock %}

@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-7Ert6dvVYBC66pFVhavvtdGP+oZTSgkNOUBqjf8kL1E=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-oNJKGWs5ijXKAMppyZjHEXWyJECzm/gQ5lvibJN4I6A=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -1313,22 +1313,22 @@ screensEl.innerHTML = `
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
-<!-- گذار پس از آزمون‌های اجباری به شخصی‌سازی تکمیلی یا ساخت حساب -->
+<!-- انتخاب ادامهٔ ثبت‌نام: شخصی‌سازی تکمیلی یا ساخت حساب -->
 <section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
   <div class="choice-panel frame">
     <span class="choice-mark" aria-hidden="true"><svg class="pe-lotus" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><g transform="translate(32 32)"><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(30)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(60)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(90)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(120)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(150)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(180)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(210)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(240)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(270)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(300)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(330)"/><circle r="4.5" fill="currentColor" fill-opacity=".28"/><circle r="1.8" fill="currentColor" stroke="none"/></g></svg></span>
-    <p class="choice-eyebrow">آزمون‌های آنبوردینگ کامل شد</p>
-    <h1 class="q-title" id="optionalGateTitle">آفرین، آزمون‌ها رو تموم کردی</h1>
-    <p class="q-sub">نتیجهٔ بازی‌ها برای شناخت بهتر سبک و علایقت ثبت شد. حالا می‌تونی چند سؤال تکمیلی جواب بدی یا حسابت رو بسازی.</p>
+    <p class="choice-eyebrow">ثبت‌نامت تا اینجا پیش رفته</p>
+    <h1 class="q-title" id="optionalGateTitle">قدم بعدی را انتخاب کن</h1>
+    <p class="q-sub">پرسش‌های اصلی ثبت‌نام پاسخ داده شدند. بازی‌هایی که انجام دادی به شناخت بهتر سبک و علاقه‌هات کمک می‌کنند؛ بازی‌های ردشده نتیجه‌ای ندارند. می‌تونی چند سؤال تکمیلی برای پیشنهادهای دقیق‌تر جواب بدی یا مستقیم حسابت رو بسازی.</p>
     <div class="pe-seals" aria-hidden="true">
-      <span class="pe-seal" style="--seal-i:0" title="محاسبه"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-opacity=".85"/></svg><span>محاسبه</span></span>
-      <span class="pe-seal" style="--seal-i:1" title="حافظه"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><polygon points="12,3 16,8 21,12 16,16 12,21 8,16 3,12 8,8"/><circle cx="12" cy="12" r="2.2"/></svg><span>حافظه</span></span>
-      <span class="pe-seal" style="--seal-i:2" title="واکنش"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13H12l-1 8L18.5 11H12l1-8Z"/></svg><span>واکنش</span></span>
+      <span class="pe-seal" style="--seal-i:0" title="اطلاعات ثبت‌نام"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-opacity=".85"/></svg><span>اطلاعات</span></span>
+      <span class="pe-seal" style="--seal-i:1" title="شخصی‌سازی"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><polygon points="12,3 16,8 21,12 16,16 12,21 8,16 3,12 8,8"/><circle cx="12" cy="12" r="2.2"/></svg><span>انتخاب</span></span>
+      <span class="pe-seal" style="--seal-i:2" title="حساب کاربری"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13H12l-1 8L18.5 11H12l1-8Z"/></svg><span>حساب</span></span>
     </div>
-    <div class="choice-summary" role="group" aria-label="مرحله‌های بعد">
-      <div><b>آزمون‌های انجام‌شده</b><span>محاسبه، حافظهٔ دیداری و سرعت واکنش</span></div>
-      <div><b>شخصی‌سازی تکمیلی</b><span>چند سؤال بیشتر برای پیشنهادهای دقیق‌تر</span></div>
-      <div><b>ساخت حساب</b><span>رفتن مستقیم به مرحلهٔ حساب</span></div>
+    <div class="choice-summary" role="group" aria-label="مراحل ثبت‌نام و ادامه">
+      <div><b>پرسش‌های اصلی</b><span>اطلاعات لازم برای ثبت‌نام</span></div>
+      <div><b>شخصی‌سازی تکمیلی</b><span>اختیاری؛ برای پیشنهادهای دقیق‌تر</span></div>
+      <div><b>ساخت حساب</b><span>ثبت حساب با نام و شمارهٔ موبایل</span></div>
     </div>
   </div>
   <div class="cta-area choice-actions">

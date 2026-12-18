@@ -59,27 +59,24 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError("این ایمیل قبلاً ثبت شده است.")
         return value
 
+    def validate_display_name(self, value):
+        return (value or "").strip()
+
     def validate_phone_number(self, value):
         value = (value or "").strip()
-        if not value:
-            return ""
-        normalized = normalize_phone(value)
-        if User.objects.filter(phone_number=normalized).exists():
-            raise serializers.ValidationError("این شماره قبلاً حساب دارد؛ با همان شماره وارد شو.")
-        return normalized
+        return normalize_phone(value) if value else ""
 
     def validate_password(self, value):
         password_validation.validate_password(value)
         return value
 
     def create(self, validated):
-        return User.objects.create_user(
-            username=validated["username"],
-            password=validated["password"],
-            email=validated.get("email") or None,
-            display_name=validated.get("display_name", ""),
-            phone_number=validated.get("phone_number", ""),
-        )
+        from .phone_accounts import PhoneProfileLimitReached, create_registered_profile
+
+        try:
+            return create_registered_profile(validated)
+        except PhoneProfileLimitReached:
+            raise serializers.ValidationError({"phone_number": "امکان ساخت حساب با این شماره وجود ندارد."})
 
 
 class LoginSerializer(serializers.Serializer):

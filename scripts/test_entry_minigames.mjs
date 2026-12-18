@@ -323,6 +323,26 @@ try {
     }
   }
 
+  // Skipping every game must not produce copy that implies tests were passed or results were collected.
+  {
+    const { context, page } = await open('game-math');
+    try {
+      const nextScreens = ['game-memory', 'game-reaction', 'game-focus', 'optional-gate'];
+      for (const next of nextScreens) {
+        await page.locator('#btnSkip').click();
+        await page.waitForSelector(`.screen.active[data-screen="${next}"]`);
+      }
+      const copy = await page.locator('.choice-panel').innerText();
+      assert.match(copy, /ثبت‌نامت تا اینجا پیش رفته/);
+      assert.match(copy, /بازی‌های ردشده نتیجه‌ای ندارند/);
+      assert.doesNotMatch(copy, /آزمون‌های انجام‌شده|آزمون‌های آنبوردینگ کامل شد|آفرین، آزمون‌ها رو تموم کردی|آزمون‌ها رو با موفقیت/,
+        'the next-step panel must never claim skipped games were completed or passed');
+      const results = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults);
+      assert.ok(['math', 'memory', 'reaction', 'focus'].every((key) => results?.[key]?.skipped === true),
+        'the scenario truly skipped all four games');
+    } finally { await context.close(); }
+  }
+
   for (const viewport of [
     { width: 320, height: 568 }, { width: 360, height: 640 }, { width: 390, height: 844 },
     { width: 667, height: 375 }, { width: 844, height: 390 }, { width: 1280, height: 800 },

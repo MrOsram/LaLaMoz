@@ -17,6 +17,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
 from .models import User
+from .phone_accounts import (
+    PhoneProfileInactive,
+    PhoneProfileLimitReached,
+    PhoneProfileSignupClosed,
+    get_or_create_phone_profile,
+)
 from .serializers import (
     LoginByPhoneSerializer,
     LoginSerializer,
@@ -147,9 +153,8 @@ def login_view(request):
 def login_by_phone(request):
     """ورود/ساخت حساب با «نام + شمارهٔ موبایل» — بدون رمز و بدون کد یک‌بارمصرف.
 
-    سیاست محصول: ورود به سایت فقط با حساب است و ساختن حساب همان آنبوردینگ.
-    اگر شمارهٔ عادی‌شده حساب داشته باشد و نام هم همان باشد → همان نشست قبلی.
-    اگر شماره حساب نداشته باشد → حساب ساخته می‌شود (ثبت‌نام بسته نباشد).
+    ترکیب دقیق نام و شماره، اگر قبلاً ثبت شده باشد، همیشه همان حساب را بازیابی
+    می‌کند؛ نام متفاوت می‌تواند پروفایل دیگری برای همان شماره بسازد.
     همیشه با throttle «login» و الزام CSRF (احراز هویت نشست‌محور) اجرا می‌شود.
     """
     ser = LoginByPhoneSerializer(data=request.data)
@@ -157,33 +162,29 @@ def login_by_phone(request):
     phone = ser.validated_data["phone_number"]
     name = ser.validated_data["display_name"]
 
-    user = User.objects.filter(phone_number=phone, is_active=True).first()
-    if user is not None:
-        if (user.display_name or "").strip() != name:
-            return Response(
-                {
-                    "detail": "نام با این شماره نمی‌خواند. همان نامی را وارد کن که با این شماره ثبت شد.",
-                    "code": "name_mismatch",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        login(request, user)
-        return Response({"user": UserSerializer(user).data, "created": False})
-
-    if not settings.ALLOW_SIGNUP:
+    try:
+        user, created = get_or_create_phone_profile(
+            phone, name, allow_create=settings.ALLOW_SIGNUP
+        )
+    except PhoneProfileSignupClosed:
         return Response(
             {"detail": "ساخت حساب روی این سرور بسته است. با مدیر تماس بگیرید.", "code": "signup_closed"},
             status=status.HTTP_403_FORBIDDEN,
         )
-    user = User.objects.create_user(
-        username="u" + phone.lstrip("+"),
-        display_name=name,
-        phone_number=phone,
-    )
-    user.set_unusable_password()  # ورود با رمز برای این حساب معنا ندارد
-    user.save(update_fields=["password"])
+    except PhoneProfileLimitReached:
+        return Response(
+            {"detail": "امکان ساخت حساب با این شماره وجود ندارد.", "code": "account_unavailable"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    except PhoneProfileInactive:
+        return Response(
+            {"detail": "این حساب در دسترس نیست.", "code": "account_unavailable"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     login(request, user)
-    return Response({"user": UserSerializer(user).data, "created": True}, status=status.HTTP_201_CREATED)
+    body = {"user": UserSerializer(user).data, "created": created}
+    return Response(body, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
 @api_view(["POST"])
