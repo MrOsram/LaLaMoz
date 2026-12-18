@@ -197,10 +197,13 @@ try {
         assert.ok(fruit && fruit.width > 70, 'a whole watermelon appears inside the play area');
         if (attempt === 0) {
           const relativeYAtStart = await page.locator('#reactionTarget').evaluate((target) => target.getBoundingClientRect().top - document.querySelector('#reactionArena').getBoundingClientRect().top);
+          const motionAtStart = await page.evaluate(() => ({ stationary: fruitMotion?.stationary, y: fruitMotion?.y }));
           await page.waitForTimeout(900);
           const fruitAtRest = await page.locator('#reactionTarget').boundingBox();
           const relativeYAtRest = await page.locator('#reactionTarget').evaluate((target) => target.getBoundingClientRect().top - document.querySelector('#reactionArena').getBoundingClientRect().top);
-          assert.ok(fruitAtRest && Math.abs(relativeYAtRest - relativeYAtStart) < 1, 'the whole watermelon stays in place instead of rising from the bottom');
+          const motionAtRest = await page.evaluate(() => ({ stationary: fruitMotion?.stationary, y: fruitMotion?.y }));
+          assert.equal(motionAtStart.stationary, true, 'the whole watermelon uses the stationary target mode');
+          assert.ok(fruitAtRest && motionAtRest.stationary === true && Math.abs(motionAtRest.y - motionAtStart.y) < 1, 'the whole watermelon stays in place instead of rising from the bottom');
           const arenaBox = await page.locator('#reactionArena').boundingBox();
           const relativeY = relativeYAtRest + fruitAtRest.height / 2;
           assert.ok(relativeY < arenaBox.height * .7, 'the target appears around the middle of the play area, not at its bottom edge');
