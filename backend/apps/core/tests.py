@@ -52,8 +52,30 @@ class FrontendServeTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("video/mp4", resp["Content-Type"])
 
+    def test_quick_access_music_served(self):
+        (Path(self.tmp.name) / "S.opus").write_bytes(b"OggS")
+        resp = self.client.get("/S.opus")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("audio/ogg", resp["Content-Type"])
+
+    def test_embedded_game_and_assets_served(self):
+        game = Path(self.tmp.name) / "game"
+        (game / "assets").mkdir(parents=True)
+        (game / "index.html").write_text("<html>game</html>", encoding="utf-8")
+        (game / "assets" / "bundle.js").write_text("window.game = true", encoding="utf-8")
+        root = self.client.get("/game/")
+        page = self.client.get("/game/index.html")
+        asset = self.client.get("/game/assets/bundle.js")
+        self.assertEqual(root.status_code, 200, "the standalone game's manifest start_url must resolve")
+        self.assertIn(b"game", root.content)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"game", page.content)
+        self.assertEqual(asset.status_code, 200)
+        self.assertIn("javascript", asset["Content-Type"])
+
     def test_sensitive_paths_blocked(self):
         for path in ("/secret.md", "/backend/.env", "/backend/config/settings/base.py",
-                     "/assets/../secret.md", "/.git/config", "/docs/backend/api.md"):
+                     "/assets/../secret.md", "/game/../secret.md", "/game/.env",
+                     "/.git/config", "/docs/backend/api.md"):
             resp = self.client.get(path)
             self.assertIn(resp.status_code, (403, 404), path)

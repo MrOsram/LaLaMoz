@@ -40,9 +40,9 @@ def ensure_visitor_cookie(request, response):
 # فقط این مسیرها از ریشهٔ ریپو قابل سرو شدن‌اند؛ بک‌اند/اسکریپت‌ها/داک‌ها هرگز.
 _FRONTEND_FILES = {
     "", "index.html", "aop-entry.html", "manifest.webmanifest", "robots.txt",
-    "favicon.ico", "WATER.mp4",
+    "favicon.ico", "WATER.mp4", "S.opus",
 }
-_FRONTEND_PREFIXES = ("assets/",)
+_FRONTEND_PREFIXES = ("assets/", "game/")
 _FRONTEND_PATTERNS = (re.compile(r"^VID_[A-Za-z0-9_]+\.mp4$"),)
 _BLOCKED = re.compile(r"(^|/)\.|^backend/|^deploy/|^docs/|^scripts/|^\.git")
 
@@ -148,6 +148,10 @@ def serve_frontend(request, path: str = ""):
     path = path.lstrip("/")
     if path in ("", "index.html"):
         path = "index.html"
+    elif path == "game/":
+        # The standalone game manifest uses /game/ as start_url; resolve it to
+        # the shipped entry document just like the site root does.
+        path = "game/index.html"
     allowed = (
         path in _FRONTEND_FILES
         or path.startswith(_FRONTEND_PREFIXES)
