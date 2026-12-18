@@ -27,7 +27,7 @@ from apps.accounts.views import _FixedScopeThrottle
 from . import brain, context, execution, speech
 from .models import ArmanMessage, ArmanPendingOp, ArmanSession
 from .serializers import ConfirmSerializer, MessageSerializer, SessionCreateSerializer, SpeechSerializer
-from .tools import ToolError
+from .tools import ToolError, get_tool
 
 logger = logging.getLogger(__name__)
 
@@ -239,6 +239,39 @@ def _bad_output(user, session, request_id: str) -> Response:
     return _error(502, "پاسخ نامعتبر از مدل؛ دوباره تلاش کن.", "bad_model_output")
 
 
+def _answer_from_result(question: str, first_reply: str, summary: str, result: dict, request_id: str) -> str:
+    """نتیجهٔ ابزار خواندنی باید به‌صورت محتوایی در چت بیاید؛ نه فقط «انجام شد».
+
+    تماس دوم کوچک با مدل برای شکل‌دادن به پاسخ؛ اگر مدل در دسترس نبود، خودِ
+    نتیجه به‌صورت فشرده و صادقانه می‌آید تا کاربر بی‌جواب نماند.
+    """
+    compact = json.dumps(result, ensure_ascii=False)[:900]
+    fallback = f"نتیجهٔ {summary}:\n{compact}"
+    try:
+        raw = brain.complete(
+            context.outcome_system_prompt(),
+            [
+                {
+                    "role": "user",
+                    "content": f"سؤال کاربر: {str(question)[:400]}\n\nنتیجهٔ ابزار ({summary}) به‌صورت JSON:\n{compact}",
+                }
+            ],
+            temperature=0.2,
+        )
+    except brain.BrainUnavailable:
+        return fallback
+    try:
+        parsed = brain.extract_json(raw)
+        out = parsed.get("reply")
+        if isinstance(out, str) and out.strip():
+            return out.strip()[:4000]
+    except (ValueError, KeyError, TypeError):
+        plain = raw.strip() if isinstance(raw, str) else ""
+        if plain and not plain.startswith(("{", "```")):
+            return plain[:4000]
+    return fallback
+
+
 # ── هستهٔ پیام (مشترک متن/صوت) ──────────────────────────────────────
 
 def _handle_text(
@@ -357,12 +390,17 @@ def _handle_text(
                     f"تا {pending['expires_at'][:16].replace('T', ' ')} معتبر است."
                 )
             elif dispatched["status"] == "executed":
+                summary = execution.summarize(action["name"], action["args"])
                 if action["name"] == "web.search":
                     reply = _web_search_reply(text, dispatched.get("result") or {})
+                elif get_tool(action["name"]).level == "READ":
+                    # دادهٔ ابزار خواندنی باید به پاسخ واقعی تبدیل شود، نه فقط «اجرا شد».
+                    reply = _answer_from_result(
+                        text, reply, summary, dispatched["result"], request_id
+                    )
                 else:
-                    # نتیجه از سرور و پس از اجرای واقعی می‌آید؛ تماس دوم با مدل لازم نیست.
-                    summary = execution.summarize(action["name"], action["args"])
-                    reply = f"{reply}\n\nانجام شد: {summary}."
+                    # قلم ثبت‌شده: هم «انجام شد»، هم اینکه کجا ذخیره شد.
+                    reply = f"{reply}\n\nانجام شد: {summary}{execution.where_saved(action['name'])}."
 
     assistant = _store(
         user,

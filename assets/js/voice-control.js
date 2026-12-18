@@ -5,7 +5,7 @@ import {canDictate, insertDictation} from './voice-dictation.js?v=2';
 import {safeSpeechAlternative} from './voice-alternatives.js?v=9';
 import {isDuplicateVoiceResult} from './voice-timing.js?v=3';
 import './reply-lang.js?v=1';
-import {createLocalVoiceRecognizer} from './voice-stt.js?v=3';
+import {createLocalVoiceRecognizer} from './voice-stt.js?v=4';
 
 /* ضبط صدا با اجازهٔ صریح کاربر؛ STT فقط با Whisper خودمیزبان LaLaMoz انجام می‌شود. */
 const root=document.createElement('div');root.id='aop-voice-control';root.dir='rtl';
@@ -15,7 +15,7 @@ root.innerHTML=`
       <div class="vc-consent-kicker">VOICE TUTORIAL · شروع یک‌باره</div>
       <h2 id="vc-consent-title">راهنمای شروع فرمان صوتی</h2>
       <p id="vc-consent-description">فرمان‌های کوتاه و روشن بگویید؛ مثلاً «برو به سلامت» یا «ثبت خوراک». برای پرسش‌های آزاد، سؤال‌تان را بگویید تا آرمان پاسخ بدهد؛ متن پاسخ اینجا می‌ماند و با صدای فارسی پخش می‌شود. فرمان‌های سایت در مرورگر بررسی می‌شوند و برای تفسیرشان درخواست AI نمی‌رود.</p>
-      <p class="vc-consent-privacy">حریم خصوصی: فایل صوتی از HTTPS به سرور LaLaMoz می‌رود و فقط Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ صدای خام به سرویس ثالث فرستاده یا در پایگاه داده ذخیره نمی‌شود. فقط اگر پرسش آزاد بپرسید، متن تشخیص‌داده‌شده برای پاسخ آرمان ارسال می‌شود. با توقف شنیدن، ضبط و ارسال قطعهٔ تازه متوقف می‌شود.</p>
+      <p class="vc-consent-privacy">حریم خصوصی: فایل صوتی از اتصال امن هم‌مبدأ به سرور LaLaMoz می‌رود و فقط Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ صدای خام به سرویس ثالث فرستاده یا در پایگاه داده ذخیره نمی‌شود. فقط اگر پرسش آزاد بپرسید، متن تشخیص‌داده‌شده برای پاسخ آرمان ارسال می‌شود. با توقف شنیدن، ضبط و ارسال قطعهٔ تازه متوقف می‌شود.</p>
       <div class="vc-consent-actions"><button type="button" class="vc-consent-accept">پذیرش، اجازه و شروع</button><button type="button" class="vc-consent-dismiss" aria-label="بستن">فعلاً نه</button></div>
     </section>
   </div>
@@ -45,7 +45,7 @@ root.innerHTML=`
   </div>
   <dialog class="vc-panel" role="dialog" aria-modal="true" aria-labelledby="vc-panel-title" aria-label="کنترل صوتی" hidden>
     <header class="vc-head"><div><span class="vc-kicker">VOICE CONTROL</span><h2 id="vc-panel-title">کنترل با فرمان صوتی</h2></div><button type="button" class="vc-close" aria-label="بستن پنل صوتی">✕</button></header>
-    <p>با اجازهٔ تو میکروفون فعال می‌شود. صدا فقط از راه HTTPS به سرور LaLaMoz می‌رود و Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ سرویس گفتار مرورگر یا سرویس ثالث استفاده نمی‌شود.</p>
+    <p>با اجازهٔ تو میکروفون فعال می‌شود. صدا فقط از اتصال امن هم‌مبدأ به سرور LaLaMoz می‌رود و Whisper خودمیزبان آن را به متن تبدیل می‌کند؛ سرویس گفتار مرورگر یا سرویس ثالث استفاده نمی‌شود.</p>
     <div class="vc-status" role="status" aria-live="polite">میکروفون خاموش است.</div>
     <p class="vc-result">آخرین فرمان: <span>—</span></p>
     <form class="vc-manual" hidden>
@@ -149,7 +149,7 @@ function hasArmanBridge(){
 function runArman(phrase){
   if(!hasArmanBridge()){armanBusy=false;feedback('آرمان هنوز آماده نیست؛ صفحه را تازه‌سازی کنید.');return;}
   armanBusy=true;
-  feedback('در حال پرسش از آرمان…');
+  feedback('هوش مصنوعی آرمان در حال پردازش درخواست است…');
   try{
     window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
       armanBusy=false;
