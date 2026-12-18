@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-i/K3Z4outCbZ0vS0Wes9nOeBuDTIbH7mOeXRBwlpru0=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-9ee6p6CVAsjTCqyhe6CXXi2WSm/8aq8HvFPGFRscN1o=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-7Ert6dvVYBC66pFVhavvtdGP+oZTSgkNOUBqjf8kL1E=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -560,8 +560,6 @@
   .reaction-prompt{position:absolute;inset-block-start:10px;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:88%;margin:0;text-align:center;color:#f4e9d6;font-size:.88rem;line-height:1.8;pointer-events:none}
   .reaction-arena .mg-start{position:absolute;inset-block-end:14px;z-index:6}
   @media(prefers-reduced-motion:reduce){.fruit-half{transition-duration:.01ms}.reaction-halo{animation:none}.math-question.is-entering{animation:none}}
-  .focus-selection-status{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 12px;border:1px solid rgba(var(--mg-gold-rgb),.25);border-radius:12px;background:rgba(7,11,19,.64);color:rgba(235,238,244,.72);font-size:.8rem}
-  .focus-selection-status b{color:var(--mg-gold);font-variant-numeric:tabular-nums}
   .focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:center}
   .focus-chip{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;min-height:72px;padding:10px;border:1px solid rgba(237,195,127,.28);border-radius:13px;background:rgba(7,11,19,.76);color:#fff2df;text-align:start;white-space:normal}
   .focus-chip{position:relative;overflow:hidden;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
@@ -1429,7 +1427,6 @@ screensEl.innerHTML = `
       <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/><path d="M16.5 5v3M15 6.5h3"/></svg></span><span class="focus-copy"><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span><span class="focus-check" aria-hidden="true"></span></button>
     </div>
   </div>
-  <div class="focus-selection-status" role="status"><span>انتخاب‌های تو</span><b id="focusSelectedCount">۰ انتخاب</b></div>
   <p class="sr-only" id="focusLiveAnnounce" aria-live="polite" aria-atomic="true"></p>
   <div class="cta-area"><button class="btn btn-primary" id="nextFocus" type="button">ادامهٔ تنظیمات</button></div>
 </section>
@@ -3762,7 +3759,6 @@ function syncFocusSelections(opts) {
     if (chip.hasAttribute("aria-pressed")) chip.removeAttribute("aria-pressed");
   });
   const countText = `${fa(S.focusAreas.length)} انتخاب`;
-  $("#focusSelectedCount").textContent = countText;
   if (focusRadar) {
     focusRadar.update(S.focusAreas, {
       immediate: !!(opts && opts.immediate),

@@ -251,12 +251,12 @@ try {
       await capture(page, 'focus');
       await page.locator('.focus-chip[data-focus="mind"]').click();
       await page.locator('.focus-chip[data-focus="wellbeing"]').click();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 2);
       assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-checked'), 'true');
       assert.equal(await page.locator('.focus-chip[data-focus="health"]').getAttribute('aria-checked'), 'false');
       assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-pressed'), null, 'checkbox chip must not carry conflicting aria-pressed');
       await page.locator('.focus-chip[data-focus="wellbeing"]').click();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۱ انتخاب', 'deselecting a focus chip updates count');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 1, 'deselecting a focus chip updates count');
       const deselectedState = await page.locator('.focus-chip[data-focus="wellbeing"]').evaluate((el) => ({
         selected: el.classList.contains('selected'),
         checked: el.getAttribute('aria-checked'),
@@ -265,7 +265,7 @@ try {
       assert.equal(deselectedState.selected, false, 'deselected focus chip drops .selected');
       assert.equal(deselectedState.checked ?? deselectedState.pressed, 'false', 'deselected focus chip exposes unchecked/unpressed ARIA state');
       await page.locator('.focus-chip[data-focus="wellbeing"]').click();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 2);
       await page.locator('#nextFocus').click();
       await page.waitForSelector('.screen.active[data-screen="optional-gate"]');
       assert.equal(await page.locator('#btnTryMiniGames').count(), 0, 'there is no optional assessment entry point');
@@ -468,7 +468,7 @@ try {
 
       // Select 1 via direct SVG vertex medallion, 2 via hex wedge, 3 via card click
       await page.locator('.gr-medallion[data-gr-node="mind"] .gr-hit').click({ force: true });
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۱ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 1);
       assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-checked'), 'true');
       await page.waitForFunction(
         () => getComputedStyle(document.querySelector('.focus-chip[data-focus="mind"] .focus-icon svg')).stroke === 'rgb(18, 15, 10)',
@@ -477,11 +477,11 @@ try {
       assert.match(await page.locator('#focusLiveAnnounce').textContent(), /ذهن و یادگیری.*انتخاب شد/);
 
       await page.locator('.gr-wedge[data-gr-axis="work"]').click({ force: true });
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 2);
       assert.equal(await page.locator('.focus-chip[data-focus="mind"]').getAttribute('aria-checked'), 'true', 'selecting a second axis keeps the first');
 
       await page.locator('.focus-chip[data-focus="habits"]').click();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۳ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 3);
       const triPts = await page.locator('.gr-polygon').getAttribute('points');
       assert.notEqual(triPts, initialPts, 'polygon morphs when axes are selected');
       // Reduced-motion context snaps immediately with no active RAF loop
@@ -493,15 +493,15 @@ try {
       for (const id of ['health', 'relationships', 'wellbeing']) {
         await page.locator(`.gr-medallion[data-gr-node="${id}"] .gr-hit`).click({ force: true });
       }
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۶ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 6);
       assert.equal(await page.locator('svg.growth-radar-svg.is-full').count(), 1);
 
       // Deselect & reselect
       await page.locator('.gr-medallion[data-gr-node="work"] .gr-hit').click({ force: true });
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۵ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 5);
       assert.match(await page.locator('#focusLiveAnnounce').textContent(), /کار و درآمد.*لغو شد/);
       await page.locator('.focus-chip[data-focus="work"]').click();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۶ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 6);
 
       // Rapid clicks on several axes settle cleanly without corrupting state
       await page.evaluate(() => {
@@ -513,7 +513,7 @@ try {
         document.querySelector('.focus-chip[data-focus="wellbeing"]').click();
       });
       await page.waitForTimeout(80);
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۱ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 1);
       assert.deepEqual(
         await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').focusAreas),
         ['wellbeing'],
@@ -523,18 +523,18 @@ try {
       await page.locator('.focus-chip[data-focus="mind"]').focus();
       assert.equal(await page.locator('svg.growth-radar-svg').getAttribute('data-hover-axis'), 'mind', 'focusing card highlights matching radar axis');
       await page.keyboard.press('Space');
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۲ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 2);
       await page.keyboard.press('ArrowLeft');
       assert.equal(await page.evaluate(() => document.activeElement?.dataset.focus), 'health', 'ArrowLeft advances to next focus chip in RTL');
       await page.keyboard.press('Enter');
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۳ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 3);
 
       // Back -> return preserves selected axes & radar state
       await page.locator('#btnBack').click();
       await page.waitForSelector('.screen.active[data-screen="game-reaction"]');
       await page.evaluate(() => go('game-focus'));
       await page.waitForSelector('.screen.active[data-screen="game-focus"]');
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۳ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 3);
       assert.deepEqual(
         await page.evaluate(() => document.querySelector('#gameFocusRadar')._growthRadar.getState().selected),
         ['mind', 'health', 'wellbeing'],
@@ -557,18 +557,18 @@ try {
           p2.on('pageerror', (error) => pageErrors.push(`radar-reload: ${error.message}`));
           await p2.goto(`${base}/aop-entry.html?r=1#step=game-focus`, { waitUntil: 'domcontentloaded', timeout: 30000 });
           await p2.waitForSelector('#gameFocusRadar.is-mounted svg.growth-radar-svg', { timeout: 6000 });
-          assert.equal(await p2.locator('#focusSelectedCount').textContent(), '۳ انتخاب');
+          assert.equal(await p2.locator('.focus-chip.selected').count(), 3);
           assert.equal(await p2.locator('svg.growth-radar-svg').getAttribute('data-selected'), 'mind,health,wellbeing');
           // Real touch tap on a radar medallion without force, triggering animation and verifying clean settle
           await p2.locator('.gr-medallion[data-gr-node="work"]').tap();
-          assert.equal(await p2.locator('#focusSelectedCount').textContent(), '۴ انتخاب');
+          assert.equal(await p2.locator('.focus-chip.selected').count(), 4);
           const midAnim = await p2.evaluate(() => document.querySelector('#gameFocusRadar')._growthRadar.getState().animating);
           assert.equal(midAnim, true, 'animated motion starts RAF interpolation on toggle');
           await p2.waitForFunction(() => document.querySelector('#gameFocusRadar')._growthRadar.getState().animating === false, { timeout: 2500 });
           // Verify real reload keeps all 4
           await p2.reload({ waitUntil: 'domcontentloaded' });
           await p2.waitForSelector('#gameFocusRadar.is-mounted svg.growth-radar-svg', { timeout: 6000 });
-          assert.equal(await p2.locator('#focusSelectedCount').textContent(), '۴ انتخاب');
+          assert.equal(await p2.locator('.focus-chip.selected').count(), 4);
           assert.equal(await p2.locator('svg.growth-radar-svg').getAttribute('data-selected'), 'mind,health,work,wellbeing');
           // Verify destroy() leaves zero SVG nodes and no active RAF (memory leak guard)
           const afterDestroy = await p2.evaluate(() => {
@@ -614,15 +614,12 @@ try {
             }
           }
           const ovX = document.documentElement.scrollWidth - innerWidth;
-          const st = document.querySelector('.screen[data-screen="game-focus"] .focus-selection-status').getBoundingClientRect();
-          const cta = document.querySelector('.screen[data-screen="game-focus"] .cta-area').getBoundingClientRect();
-          return { overlaps, ovX, radarW: Math.round(radar.width), minH: Math.min(...chips.map((c) => c.r.height)), gapStatusToCta: Math.round(cta.top - st.bottom) };
+          return { overlaps, ovX, radarW: Math.round(radar.width), minH: Math.min(...chips.map((c) => c.r.height)) };
         });
         assert.deepEqual(geo.overlaps, [], `no radar/card overlaps at ${vp.width}×${vp.height}`);
         assert.ok(geo.ovX <= 0, `no horizontal overflow at ${vp.width}×${vp.height} (got ${geo.ovX})`);
         assert.ok(geo.radarW >= 110, `radar stays legible at ${vp.width}×${vp.height} (got ${geo.radarW}px)`);
         assert.ok(geo.minH >= 44, `focus chips remain >=44px tall at ${vp.width}×${vp.height} (got ${geo.minH})`);
-        assert.ok(geo.gapStatusToCta >= 0, `status bar stays clear above sticky CTA at ${vp.width}×${vp.height} (gap=${geo.gapStatusToCta}px)`);
       }
 
       // Advance via #nextFocus -> saves canonical focusAreas & miniGameResults.focus
@@ -647,7 +644,7 @@ try {
       await page.waitForSelector('.screen.active[data-screen="game-focus"]');
       await page.waitForFunction(() => document.querySelector('#gameFocusRadar')?.hidden === true, { timeout: 6000 });
       await page.locator('.focus-chip[data-focus="relationships"]').tap();
-      assert.equal(await page.locator('#focusSelectedCount').textContent(), '۱ انتخاب');
+      assert.equal(await page.locator('.focus-chip.selected').count(), 1);
       assert.deepEqual(
         await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').focusAreas),
         ['relationships'],
