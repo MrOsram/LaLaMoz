@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-M1C+ntrAVSHV6UTQ639viJCOw6KBAIRpQ7dtKfwiDzk=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Auoxj97PkeYOaT2baSYpPg5/xQThHqkQ064nKACYOSE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-HUhsGyxc+gsnS7CDTuCbENn4m0d2Qv8+hUW7di838m0=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Auoxj97PkeYOaT2baSYpPg5/xQThHqkQ064nKACYOSE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
@@ -933,7 +933,7 @@
 <script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=15" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=16" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=7" />
@@ -1136,7 +1136,7 @@ screensEl.innerHTML = `
   </div>
 
   <div class="welcome-copy">
-    <h1 class="welcome-title">مسیرت<br><span>از اینجا شروع می‌شه</span></h1>
+    <h1 class="welcome-title">مسیرت <span>از همین‌جا شروع می‌شه</span></h1>
     <div class="wlc-pills welcome-policies" aria-label="شرایط شروع">
       <span class="wlc-pill wlc-pill--req">۶ سوال اول · الزامی</span>
       <span class="wlc-pill">بقیه · اختیاری</span>

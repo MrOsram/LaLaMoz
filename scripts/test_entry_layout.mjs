@@ -217,9 +217,14 @@ try {
           const installButton = active?.dataset.screen === 'welcome' ? active.querySelector('.aop-entry-install') : null;
           const installBox = box(installButton);
           const brandBox = installButton ? box(active.querySelector('.welcome-brand-lockup')) : null;
-          const welcomeTitle = active?.dataset.screen === 'welcome'
-            ? active.querySelector('.welcome-title')?.innerText.replace(/\s+/g, ' ').trim() || null
-            : null;
+          const titleElement = active?.dataset.screen === 'welcome' ? active.querySelector('.welcome-title') : null;
+          const welcomeTitle = titleElement?.innerText.replace(/\s+/g, ' ').trim() || null;
+          const titleRange = titleElement ? document.createRange() : null;
+          if (titleRange) titleRange.selectNodeContents(titleElement);
+          const titleRects = titleRange ? [...titleRange.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
+          const titleBox = titleElement?.getBoundingClientRect();
+          const titleOneLine = titleRects.length > 0 && titleRects.every(r => Math.abs(r.top - titleRects[0].top) < 2 && r.left >= titleBox.left - 1 && r.right <= titleBox.right + 1);
+
           const welcomeCopyHasRemovedText = active?.dataset.screen === 'welcome'
             ? !!active.querySelector('.welcome-kicker,.welcome-subtitle')
             : false;
@@ -331,6 +336,7 @@ try {
               centerX: (installBox.left + installBox.right) / 2,
               brandBottom: brandBox.bottom,
               title: welcomeTitle,
+              titleOneLine,
               hasRemovedText: welcomeCopyHasRemovedText,
             } : null,
             activityLayout,
@@ -372,7 +378,7 @@ try {
           } else if (Math.abs(install.centerX - width / 2) > 1 || install.top < install.brandBottom - 1) {
             welcomeInstallFailures.push(`${label}: install button is not centered below the brand lockup (${JSON.stringify(install)})`);
           }
-          if (install?.title !== 'مسیرت از اینجا شروع می\u200cشه' || install.hasRemovedText) {
+          if (install?.title !== 'مسیرت از همین‌جا شروع می‌شه' || !install.titleOneLine || install.hasRemovedText) {
             welcomeInstallFailures.push(`${label}: welcome copy does not match the requested text (${JSON.stringify(install)})`);
           }
         }
