@@ -155,14 +155,15 @@ assert.equal(composer.previousSibling?.className, 'aop-fastchat-bar', 'mode bar 
 const modeBar = composer.previousSibling;
 const modeButtons = modeBar.children[0].children;
 assert.deepEqual(modeButtons.map((button) => button.textContent), ['خودکار', 'گفت‌وگو', 'ایجنت']);
-assert.equal(modeBar.children[1].textContent, 'تشخیص هوشمند بین گفت‌وگو و انجام کار');
+assert.equal(modeBar.children.length, 1, 'redundant mode hint caption should not be rendered inside mode bar');
+assert.ok(!source.includes('اقدام با ابزارهای داخلی و تأییدهای امن'), 'agent hint string should be removed');
 assert.equal(modeButtons[0].getAttribute('aria-pressed'), 'true');
 assert.equal(textarea.getAttribute('placeholder'), 'سؤال بپرس یا کاری برای انجام‌دادن بسپار…');
 modeButtons[2].click();
 assert.equal(sandbox.AOPFastChat.getMode(), 'tool', 'agent button must activate the existing tool mode');
 assert.equal(modeButtons[2].getAttribute('aria-pressed'), 'true');
 assert.equal(modeButtons[0].getAttribute('aria-pressed'), 'false');
-assert.equal(modeBar.children[1].textContent, 'اقدام با ابزارهای داخلی و تأییدهای امن');
+assert.equal(modeBar.children.length, 1, 'switching to agent mode should not insert a hint caption');
 assert.equal(textarea.getAttribute('placeholder'), 'کاری که می‌خوای انجام بدم رو بنویس…');
 assert.match(index, /ai-fast-chat\.js\?v=(\d+)/, 'ai-fast-chat must be cache-busted');
 // نسخه نباید به عدد ثابت قفل شود؛ اصل مهم «بالاتر از نسخهٔ باگ‌دار ۱» است
