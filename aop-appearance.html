@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <!-- Security policy — same canonical policy as index.html / aop-entry.html.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-2XQxmupLU8aF3oL+SF9jTv96Ar1GMrPESXX4DonLrMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-mod9KzSds+O4t+XGtn68du8p7TKBNttOhMLsqMa7hMQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <script src="./assets/js/security-guard.js?v=3"></script>
 <meta name="theme-color" content="#0B0D10" />
@@ -181,6 +181,7 @@ body.is-leaving .apg-card{animation-delay:.05s}
      the wrong palette while appearance.js/custom mount in <head> -->
 <script src="./assets/js/appearance.js?v=12"></script>
 <script src="./assets/js/appearance-custom.js?v=4" defer></script>
+<script src="./assets/js/backend-sync.js?v=11" defer></script>
 
 <main class="apg" id="apgMain">
   <header class="apg-head">
@@ -384,6 +385,41 @@ body.is-leaving .apg-card{animation-delay:.05s}
 
   /* a direct visit (bookmark) is fine; after the choice it just continues */
   document.addEventListener("DOMContentLoaded", function () {
+    /* کاربران قدیمی پیش از اضافه شدن دروازهٔ ظاهر ممکن است پیش از اجرای
+       account-sync از index.html به این صفحه بیایند؛ دورهٔ آنبوردینگ را اینجا
+       هم چک می‌کنیم تا یک بار از آنبوردینگ شروع کنند (برای کاربری که همین الان
+       در همین نشست از آنبوردینگ آمده درخواست اضافه فرستاده نمی‌شود). */
+    var skipEntry = false;
+    try { skipEntry = /(?:[?&]|^)(?:skip-entry|skip_entry)(?:=1?)?(?:&|$)/.test(location.search) || location.search.indexOf("skip-entry") >= 0; } catch (e) {}
+    if (!skipEntry && (typeof navigator === "undefined" || navigator.onLine !== false) &&
+        hasOnboarding() && window.fetch && window.AOPSync &&
+        typeof window.AOPSync.ensureOnboardingEpoch === "function") {
+      var doneEpoch = "", verifiedEpoch = "";
+      try { doneEpoch = localStorage.getItem("aop.onboarding.epoch.v1") || ""; } catch (e) {}
+      try { verifiedEpoch = sessionStorage.getItem("aop.onboarding.epochVerified.v1") || ""; } catch (e) {}
+      if (doneEpoch !== "pending-local" && !(doneEpoch && verifiedEpoch === doneEpoch)) {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctrl ? window.setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4000) : 0;
+        window.fetch("/api/v1/health/", {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: ctrl ? ctrl.signal : undefined
+        })
+          .then(function (r) {
+            if (!r || !r.ok) return null;
+            var ct = r.headers && typeof r.headers.get === "function" ? (r.headers.get("content-type") || "") : "";
+            return /json/i.test(ct) ? r.json() : null;
+          })
+          .then(function (h) {
+            if (h && h.status === "ok" && h.onboarding_epoch) {
+              window.AOPSync.ensureOnboardingEpoch(h.onboarding_epoch);
+            }
+          })
+          .catch(function () {})
+          .finally(function () { if (timer) window.clearTimeout(timer); });
+      }
+    }
     if (readDone()) {
       /* already confirmed once: this page is only reachable on purpose, so
          show it normally (it doubles as the "change theme" screen) */

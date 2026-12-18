@@ -146,6 +146,10 @@ NAV_ALLOW = {
         (r"location\.replace\(GATE_URL\)",
          "safety net -> ./aop-appearance.html — same origin, constant"),
     ],
+    "assets/js/backend-sync.js": [
+        (r"location\.replace\(entryUrl\)",
+         "one-time onboarding epoch reset -> ./aop-entry.html (+validated hash) — same origin, constant prefix"),
+    ],
     "assets/js/entry-restore.js": [
         (r"location\.replace\(backTo\)",
          "cancel onboarding -> new URL('./index.html', location.href) — same origin"),

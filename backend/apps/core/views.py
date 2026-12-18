@@ -5,7 +5,7 @@ import secrets
 from pathlib import Path
 
 from django.conf import settings
-from django.db import connection
+from django.db import IntegrityError, connection, transaction
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -92,6 +92,48 @@ def _ai_model_chain():
         return {"preferred": "", "strict": False, "chain": [], "chain_total": 0}
 
 
+def get_onboarding_epoch() -> str:
+    """شناسهٔ یکتای دورهٔ فعلی آنبوردینگ (تغییر آن یعنی یک‌بار شروع دوباره سمت مرورگر)."""
+    env_epoch = str(getattr(settings, "ONBOARDING_EPOCH", "") or "").strip()
+    db_epoch = ""
+    try:
+        from .models import SiteState
+
+        row = SiteState.objects.filter(pk=1).values_list("onboarding_epoch", flat=True).first()
+        if not str(row or "").strip():
+            token = secrets.token_hex(12)
+            try:
+                with transaction.atomic():
+                    obj, created = SiteState.objects.get_or_create(
+                        pk=1, defaults={"onboarding_epoch": token}
+                    )
+                    if not created and not str(obj.onboarding_epoch or "").strip():
+                        updated = SiteState.objects.filter(pk=1, onboarding_epoch="").update(
+                            onboarding_epoch=token
+                        )
+                        row = (
+                            token
+                            if updated
+                            else SiteState.objects.filter(pk=1)
+                            .values_list("onboarding_epoch", flat=True)
+                            .first()
+                        )
+                    else:
+                        row = obj.onboarding_epoch
+            except IntegrityError:
+                row = SiteState.objects.filter(pk=1).values_list("onboarding_epoch", flat=True).first()
+        db_epoch = str(row or "").strip()
+    except Exception:  # noqa: BLE001  (health هرگز نباید ۵۰۰ بدهد)
+        db_epoch = ""
+    # اگر خواندن ردیف دیتابیس شکست خورد، هرگز فقط env_epoch را برنگردان؛
+    # وگرنه قالب «<db>:v2» موقتاً به «v2» تغییر می‌کند و مرورگرهای سالم را پاک می‌کند.
+    if not db_epoch:
+        return ""
+    if env_epoch:
+        return f"{db_epoch}:{env_epoch}"
+    return db_epoch
+
+
 @never_cache
 @require_GET
 def health(request):
@@ -133,6 +175,8 @@ def health(request):
         "registration": bool(getattr(settings, "ALLOW_SIGNUP", True)),
         # برای بازبینی سریع: curl /api/v1/health/ → session_days باید 3650 باشد اگر «ابد» فعال است
         "session_days": round(int(getattr(settings, "SESSION_COOKIE_AGE", 0)) / 86400),
+        # شناسهٔ دورهٔ فعلی آنبوردینگ (عمومی و بدون PII؛ تغییرش مرورگر را یک بار به آنبوردینگ می‌برد)
+        "onboarding_epoch": get_onboarding_epoch() if db_ok else "",
     }
     # /health/ اولین درخواستِ هر بازدید است؛ همان‌جا شناسهٔ بازدیدکننده را
     # می‌نشانیم تا سهمیهٔ AI/صدا از «IP مشترک» جدا شود.

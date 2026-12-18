@@ -92,6 +92,9 @@ SESSION_ENGINE = "django.contrib.sessions.backends.db"
 # ثبت‌نام عمومی: true = باز. اگر روی VPS آن را 0 کنید، صفحهٔ ورود تب «ساخت حساب» را
 # پنهان می‌کند و endpoint ثبت‌نام هم 403 می‌دهد (مثلاً اپ شخصی/تک‌کاربره).
 ALLOW_SIGNUP = env.bool("ALLOW_SIGNUP", default=True)
+# برچسب اختیاری برای آغاز دوبارهٔ یک‌بارهٔ آنبوردینگ بدون پاک‌کردن دیتابیس.
+# در حالت عادی خالی است و هر ریست کامل دیتابیس خودش epoch تازه در SiteState می‌سازد.
+ONBOARDING_EPOCH = env("AOP_ONBOARDING_EPOCH", default="").strip()
 # ۱۴ روز پیش‌فرض. برای «نشست ابدی» در /opt/aop/shared/.env مقدار
 # SESSION_COOKIE_AGE=315360000 بگذارید (۱۰ سال) — از env خوانده می‌شود تا بدون تغییر کد
 # و فقط با ری‌استارت سرویس اعمال شود.
