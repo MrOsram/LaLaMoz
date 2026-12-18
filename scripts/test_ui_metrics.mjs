@@ -121,7 +121,10 @@ const SCAN = (minTouch, fontExempt) => {
   const inExempt = (el) => fontExempt.some((sel) => { try { return el.matches(sel) || el.closest(sel); } catch { return false; } });
   /* محتوای <details> بسته در چیدمان می‌ماند ولی نقاشی/لمس نمی‌شود → کاذب می‌سازد */
   const phantom = (el) => { const d = el.closest('details'); return !!d && !d.open && !el.closest('summary'); };
-  const header = document.querySelector('header.sticky, .aop-topbar');
+  /* The AI chat owns a second fixed panel header inside its scroll surface;
+     use it as the upper safe-area boundary when present so scrolled content
+     tucked beneath that intentional header is not mistaken for reachable space. */
+  const header = document.querySelector('.aop-chat-top') || document.querySelector('header.sticky, .aop-topbar');
   const nav = document.querySelector('nav.fixed.bottom-0');
   const headerB = header && cs(header).display !== 'none' ? header.getBoundingClientRect().bottom : 0;
   const out = { hash: location.hash, vw: innerWidth, touch: [], tiny: [], name: [], clipped: [], unreachable: [], offRight: [] };

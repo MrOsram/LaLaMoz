@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../assets/js/ai-fast-chat.js', import.meta.url), 'utf8');
+const skillsSource = await readFile(new URL('../assets/js/ai-skills.js', import.meta.url), 'utf8');
 const appSource = await readFile(new URL('../assets/js/app.js', import.meta.url), 'utf8');
 
 /* درخواست‌های واقعی مغز قدیمی (بدون احتساب تلاش پل آرمان) */
@@ -77,7 +78,8 @@ function makeEnv({ sse = null, fetchImpl = null } = {}) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(source, sandbox);
+  vm.runInContext(skillsSource, sandbox, { filename: 'ai-skills.js' });
+  vm.runInContext(source, sandbox, { filename: 'ai-fast-chat.js' });
   return { api: sandbox.AOPFastChat, calls, store, sandbox, dom };
 }
 
@@ -89,6 +91,8 @@ assert.match(chatPrompt, /همیشه پاسخ را به فارسی معیار، 
 assert.match(chatPrompt, /نیم‌فاصله‌ها را بازبینی کن/);
 assert.match(appSource, /دستیار هوشمند سایت «لالاموز»/);
 assert.match(appSource, /همیشه پاسخ را به فارسی معیار، درست و روان بنویس/);
+assert.match(appSource, /aop-skill-starter/);
+assert.ok(appSource.includes('skill:selectedSkill?.title'));
 
 // ── طبقه‌بندی: آنی (سلام/ممنون/خداحافظی خالص) ──
 for (const t of ['سلام', 'سلام خوبی؟', 'درود', 'hello', 'hi', 'صبح بخیر', 'سلام سلام']) {
@@ -199,6 +203,28 @@ for (const t of [
   assert.equal(sent.tools.length, 1, 'tool path must keep tools');
   assert.ok(!sent.messages[0].content.includes('"shop"'), 'snapshot must drop shop');
   assert.ok(sent.messages[0].content.includes('بدون فراخوانی ابزار'), 'tool path must allow pure chat replies');
+}
+
+// ── مهارت‌ها: مسیر API اصلی حفظ می‌شود و فقط ابزارهای مجاز مهارت ارسال می‌شوند ──
+{
+  const env = makeEnv();
+  const names = ['read_site_section', 'save_report', 'add_suggestion', 'spend_coins'];
+  const tools = names.map((name) => ({ type: 'function', function: { name, description: name, parameters: { type: 'object', properties: {} } } }));
+  await env.sandbox.fetch('/api/v1/ai/chat/completions', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'configured-main-api-model', max_tokens: 1800, tools,
+      messages: [
+        { role: 'system', content: 'تو هستهٔ LaLaMoz هستی.' },
+        { role: 'user', content: 'مرور هفتگی: عملکرد هفته‌ام رو از داده‌های واقعی بررسی کن، یک گزارش کوتاه ذخیره کن و دو اقدام مشخص برای هفتهٔ بعد پیشنهاد بده.' },
+      ],
+    }),
+  });
+  const sent = JSON.parse(net(env.calls)[0].init.body);
+  assert.equal(sent.model, 'configured-main-api-model', 'skill routing must not replace the configured AI model');
+  assert.deepEqual(sent.tools.map((tool) => tool.function.name), ['read_site_section', 'save_report', 'add_suggestion']);
+  assert.match(sent.messages[0].content, /مهارت فعال: مرورگر هفتگی/);
+  assert.match(sent.messages[0].content, /محدودیت اجرا/);
 }
 
 // ── fetch: درخواست غیر-AI دست‌نخورده می‌ماند ──

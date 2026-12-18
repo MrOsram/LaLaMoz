@@ -81,6 +81,14 @@ python3 scripts/ux.py route "…" # prints the built-in rule summary instead of 
 
 Design without the skills, using these standing rules:
 
+- **Loading = skeleton, not a blank page** (2026-12-09). Every screen starts as a
+  skeleton *of itself* (header buttons + main cards at the measured geometry):
+  `assets/css/skeleton.css` + `assets/js/skeleton.js`, the pre-paint shell inside
+  `#root` in `index.html`, and `AOP.Skeleton.mark/release/template` for regions
+  whose data arrives later (auth check, lazy chunks, workout data). Tokens only
+  (theme-safe), `aria-hidden` geometry, one live sentence, `prefers-reduced-motion`
+  honoured. Contract + limits: `docs/skeleton-loading.md`; test:
+  `node scripts/test_skeleton.mjs`.
 - Persian (fa-IR) RTL; Latin only for small `tech`/`latin` labels. No text under 12px,
   no touch target under 44px, no horizontal scroll down to 320px.
 - One gap token per group; same relationship → same gap; padding ≥ the inner gaps;
@@ -134,33 +142,33 @@ Rules of engagement:
 - Run `cd backend && python manage.py test apps` (real PostgreSQL via `dev_db.py` or CI service)
   plus `node --test scripts/test_api_client.mjs scripts/test_backend_sync.mjs` before claiming done.
 
-## Local dev agents (`scripts/agents/`)
+## Local multi-agent runtime and prompt routing
 
-A stdlib-only multi-agent CLI — **21 roles**: `planner` · `builder` · `reviewer` ·
-`qa` · `tester` · `security` · `architect` · `researcher` · `docs` ·
-`visual-auditor` · `a11y` · `sync-auditor` · `api-contract` · `projection-integrity` ·
-`release-readiness` · `perf-auditor` · `i18n-auditor` · `data-auditor` ·
-`cost-auditor` · `observability` · `dependency-auditor` — that talk to
-the same Coarena gateway as the frontend (default model `gemini-3-8-flash`). The session
-agent orchestrates them: it dispatches, applies output, and still runs the real
-tests itself.
+The developer runtime combines the 9 engineering agents, all **21** `scripts/agents/roles.py` personas, and reusable auto-generated specialists. The local team also uses the Aroman/Api capability catalog: tools are actually executed only when implemented and allowed; unavailable provider/browser/MCP/media capabilities stay clearly disabled.
+
+For every substantive code, API, architecture, security, QA, or documentation request in this repository, consult the local team before making changes and use its skills/tools where relevant:
 
 ```bash
-python3 scripts/agents/run.py doctor   # network + key presence — never prints the key
-python3 scripts/agents/run.py roles
-git diff | python3 scripts/agents/run.py run --role reviewer --stdin
-python3 scripts/agents/test_agents.py  # offline tests against a local mock upstream
-# real brain (sandbox blocks the gateway; Actions does not):
-gh workflow run dev-agents.yml -f role=reviewer -f task="نقد این تغییر" -f include=AGENTS.md
-gh run watch
+python3 multi-agent/scripts/cli.py assist --task "<user's request>" --plan-only  # route/skills/tools without model or file changes
+python3 multi-agent/scripts/cli.py assist --task "<user's request>"                 # real specialists; default is advisory only
+python3 multi-agent/scripts/cli.py tools
+python3 -m unittest discover -s multi-agent/tests -v
 ```
 
-Key: `AGENT_API_KEY` (fallback `AI_UPSTREAM_KEY`), optionally in a gitignored `.env`;
-every error path masks it — never print key literals even when a key is public/free.
-External-agent output is **advisory only**: the session agent still runs the real checks
-(`ux.py check`, QA battery, protected-region hashes) and owns every claim; unrun checks
-are reported as «not verified». Some sandboxes block non-allowlisted hosts — `doctor`
-reports reachability honestly; `--mock` exercises the pipeline offline.
+Do not use `--apply` unless the user explicitly authorizes edits by the local worker. It remains advisory by default; the session agent owns file changes and must run actual project tests. Never merge/publish from this local runtime without explicit human authorization. If credentials or network are blocked, report `BLOCKED`; never substitute mock as real agent work.
+
+The primary model endpoint is `https://ahura.site/v1`, model `puta`; the key is `AI_API_KEY` from the environment/GitHub Secret only. `AI_BASE_URL` / `AI_MODEL` are explicit overrides. Optional `TAVILY_API_KEY` enables external web search. Keys are never printed or stored in repository files. Verify setup with `python3 multi-agent/scripts/cli.py doctor` (the report masks key values).
+
+The separate lightweight CLI remains available for one-off roles:
+
+```bash
+python3 scripts/agents/run.py doctor
+python3 scripts/agents/run.py roles
+git diff | python3 scripts/agents/run.py run --role reviewer --stdin
+python3 scripts/agents/test_agents.py
+```
+
+External-agent results are **advisory only**. The session agent still runs the real checks (`ux.py check`, QA battery, protected-region hashes) and owns every claim; unrun checks are reported as «not verified».
 
 ## Skill environment (`scripts/skillbox/`)
 
@@ -171,7 +179,7 @@ pattern, generalized):
 ```bash
 node scripts/skillbox/run.mjs list                     # what is available
 node scripts/skillbox/run.mjs run <skill> --repo <path> [-- args]
-node scripts/skillbox/serve.mjs                        # UI on 0.0.0.0:4173
+node scripts/skillbox/serve.mjs                        # local UI on 127.0.0.1:4173 (loopback + SameSite token)
 node scripts/skillbox/bootstrap.mjs --check|--repair   # chromium/al2023 runtime
 node scripts/test_skillbox.mjs                         # contracts (CI-wired)
 ```

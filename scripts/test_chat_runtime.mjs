@@ -119,12 +119,12 @@ page.on('request',async req=>{
 await page.evaluate(()=>location.hash='#/ai');
 await page.waitForSelector('.aop-composer textarea');
 await page.waitForFunction(()=>!document.body.innerText.includes('SYSTEM BOOT'));
-const press=async()=>{
- await page.evaluate(()=>{const el=document.querySelector('.aop-composer textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,'برام ماموریت بساز');el.dispatchEvent(new Event('input',{bubbles:true}));});
+const press=async(text='برام ماموریت بساز')=>{
+ await page.evaluate((value)=>{const el=document.querySelector('.aop-composer textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));},text);
  await page.evaluate(()=>document.querySelector('.aop-composer').requestSubmit());
 };
-async function send(){
- await press();
+async function send(text){
+ await press(text);
  await page.waitForFunction(()=>document.querySelectorAll('.aop-msg-ai .aop-copy').length>0);
  await page.waitForFunction(()=>!document.querySelector('.aop-chat-scroll').textContent.includes('در حال اجرای ابزارها'));
 }
@@ -147,7 +147,7 @@ if(count!==1)throw new Error('Mission not created: '+count);
 // aop-chat-refs-patch: پاسخی که ماموریت ساخت باید دکمهٔ «دیدن ماموریت‌ها» داشته باشد
 await page.waitForFunction(()=>document.querySelectorAll('.aop-msg-ai .aop-ref[data-aop-ref="quests"]').length>0);
 for(const next of ['invalid','unknown','read','spend','create']){
- mode=next;await send();
+ mode=next;await send(next==='spend'?'یک مورد را ثبت کن':'برام ماموریت بساز');
  await new Promise(r=>setTimeout(r,900));
  if(await page.evaluate(()=>document.body.innerText.includes('RUNTIME FAULT')))throw new Error('Runtime boundary triggered');
 }

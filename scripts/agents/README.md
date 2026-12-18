@@ -1,10 +1,11 @@
 # ایجنت‌های محلی LaLaMoz (`scripts/agents/`)
 
-یک CLI چند-ایجنتیِ **فقط-stdlib** (بدون هیچ وابستگی جدیدی) که به همان
-gateway کوآرنا که فرانت‌اند استفاده می‌کند وصل می‌شود:
+یک CLI چند-ایجنتیِ **فقط-stdlib** (بدون هیچ وابستگی جدیدی) که از ارائه‌دهندهٔ
+OpenAI-compatible اصلی پروژه استفاده می‌کند:
 
-- پایهٔ پیش‌فرض: `https://coarena.ai/api/v1`
-- مدل پیش‌فرض: `gpt-6-luna` (همان پیش‌فرض `app.js`)
+- پایهٔ پیش‌فرض: `https://ahura.site/v1`
+- مدل پیش‌فرض: `puta`
+- Coarena در صورت نیاز، مقصد/کلید پشتیبان legacy است.
 - سازگار با OpenAI `chat/completions`
 
 ## نقش‌ها (۲۱ ایجنت)
@@ -57,7 +58,7 @@ node scripts/visual_check.mjs --viewports 390x844 --screens gender,done
 
 ## پیکربندی کلید (هرگز چاپ نمی‌شود)
 
-ترتیب جست‌وجو: `AGENT_API_KEY` ← `COARENA_API_KEY` ← `AI_UPSTREAM_KEY`،
+ترتیب جست‌وجو: `AGENT_API_KEY` (override محلی) ← `AI_API_KEY` (کلید اصلی Ahura) ← `AI_UPSTREAM_KEY` ← `COARENA_API_KEY` (کلیدهای پشتیبان legacy)،
 سپس فایل‌های `.env` ریشهٔ ریپو، `backend/.env`، `scripts/agents/.env`
 (همه gitignored). متغیر `AGENT_ENV_FILE` یک فایل دیگر اضافه می‌کند و
 `AGENT_NO_ENV_FILES=1` بارگذاری dotenv را کاملاً غیرفعال می‌کند.
@@ -79,10 +80,10 @@ python3 scripts/agents/test_agents.py -v          # تست‌ها (mock محلی
 
 ## اجرای واقعی از طریق GitHub Actions (مغز ایجنت‌ها)
 
-سندباکس‌های Agent Mode به `coarena.ai` دسترسی ندارند؛ runnerهای Actions دارند.
-پس فراخوانی واقعی با کلیدِ repository secret (`AI_UPSTREAM_KEY`) از این مسیر
-انجام می‌شود — کلید فقط در env همان step می‌نشیند، چاپ/لاگ نمی‌شود (GitHub
-خودش هم مقادیر secret را در لاگ mask می‌کند):
+اجرای واقعی از طریق runnerهای GitHub Actions با Secret مخزن `AI_API_KEY` به
+Ahura (`https://ahura.site/v1`, مدل `puta`) متصل می‌شود. Secret فقط در env همان
+stepِ مورداعتماد قرار می‌گیرد؛ در ref نامورداعتماد تزریق نمی‌شود و هرگز چاپ یا
+در فایل‌ها ذخیره نمی‌شود (GitHub لاگ‌ها را نیز mask می‌کند):
 
 ```bash
 gh workflow run dev-agents.yml -f role=researcher -f task="سؤال دربارهٔ کد"
@@ -101,7 +102,7 @@ gh issue view 65 --comments     # خروجی هر اجرا اینجا ثبت م�
   هرگز در اختیار گامِ نامورداعتماد قرار نمی‌گیرد).
 - `persist-credentials: false` روی checkout؛ `include` فقط فایل داخل مخزن
   (containment در `run.py`؛ cwd فقط وقتی داخل مخزن باشد)؛ `base` فقط
-  `https://coarena.ai` (یا loopback برای تست) وگرنه `AGENT_ALLOW_CUSTOM_BASE=1`؛
+  `https://ahura.site` یا `https://coarena.ai` (یا loopback برای تست)، وگرنه `AGENT_ALLOW_CUSTOM_BASE=1`؛
   userinfo در URL ممنوع؛ پاسخِ **موفق** مدل هم پیش از چاپ با کلید ماسک
   می‌شود؛ خروجی مدل پیش از لاگ از فرمان‌های workflow خنثی می‌شود؛ مقصد
   کامنت، issue #65 پین‌شده.
@@ -118,14 +119,13 @@ gh issue view 65 --comments     # خروجی هر اجرا اینجا ثبت م�
 
 ## محدودیت شبکهٔ سندباکس (صادقانه)
 
-سندباکسِ Agent Mode فقط به `github.com` / `api.github.com` / `registry.npmjs.org`
-/ `pypi.org` / `files.pythonhosted.org` دسترسی خروجی دارد؛ `coarena.ai` و
-هر host دیگری block است. پس:
+محیط توسعه ممکن است دسترسی خروجی به Ahura را محدود کند؛ بنابراین تست‌های این
+مخزن از mock/HTTP محلی استفاده می‌کنند و به API واقعی وابسته نیستند.
 
-- **اینجا** فقط تستِ واقعیِ لولهٔ انتقال ممکن است (mock + `--dry-run`).
-- **اجرا با مدل واقعی** روی VPS یا ماشین خودتان، با همان `AI_UPSTREAM_KEY`
-  که پروژه از قبل دارد: `python3 scripts/agents/run.py doctor` اول صادقانه
-  می‌گوید آیا آماده است.
+- **تست محلی**: `python3 scripts/agents/test_agents.py -v`.
+- **اجرای واقعی**: GitHub Actions با Secret `AI_API_KEY`؛ برای اجرای CLI محلی
+  نیز همان نام env یا فایل `.env` gitignored را به‌کار ببرید. `doctor` فقط
+  وضعیت وجود کلید را بررسی می‌کند و مقدارش را نشان نمی‌دهد.
 
 ## قرارداد مسئولیت
 

@@ -20,15 +20,16 @@ let playwright = null;
 for (const name of ['playwright', 'playwright-core']) {
   try { playwright = require(name); break; } catch {}
 }
+const REQUIRE_BROWSER = process.env.REQUIRE_BROWSER_TESTS === '1';
 if (!playwright?.chromium) {
   console.log('entry ruler: SKIPPED (install Playwright and provide local Chromium)');
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.webp': 'image/png',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4',
   '.webmanifest': 'application/manifest+json',
@@ -65,7 +66,7 @@ try {
 } catch (error) {
   await new Promise((resolve) => server.close(resolve));
   console.log(`entry ruler: SKIPPED (local Chromium could not launch: ${String(error).split('\n')[0]})`);
-  process.exit(0);
+  process.exit(REQUIRE_BROWSER ? 1 : 0);
 }
 
 const pageErrors = [];
@@ -73,7 +74,9 @@ const shotMode = process.env.ENTRY_RULER_SHOTS;
 const shotDir = shotMode ? join(ROOT, '.tmp-shots', 'entry-ruler', shotMode) : null;
 if (shotDir) await mkdir(shotDir, { recursive: true });
 
-async function openScreen(width, height, screen, { mobile = false, reducedMotion = 'reduce' } = {}) {
+async function openScreen(width, height, screen, {
+  mobile = false, reducedMotion = 'reduce', state = null, demo = true,
+} = {}) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 1,
@@ -82,16 +85,22 @@ async function openScreen(width, height, screen, { mobile = false, reducedMotion
     reducedMotion,
     bypassCSP: true,
   });
-  await context.addInitScript(() => sessionStorage.setItem('aop.fullscreen.passed.v1', '1'));
+  await context.addInitScript((seed) => {
+    sessionStorage.setItem('aop.fullscreen.passed.v1', '1');
+    if (seed) localStorage.setItem('aop_onboarding_v1', JSON.stringify(seed));
+  }, state);
   const page = await context.newPage();
   page.on('pageerror', (error) => pageErrors.push(`${width}x${height} ${screen}: ${error.message}`));
-  await page.goto(`${base}/aop-entry.html#step=${screen}&demo=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const demoQuery = demo ? '&demo=1' : '';
+  await page.goto(`${base}/aop-entry.html#step=${screen}${demoQuery}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector(`.screen.active[data-screen="${screen}"]`, { timeout: 12000 });
-  await page.waitForFunction(() => {
-    const ruler = document.querySelector('.screen.active .ruler');
-    const rect = ruler?.getBoundingClientRect();
-    return rect && rect.width > 0 && rect.height > 0;
-  }, null, { timeout: 10000 });
+  if (['height', 'weight', 'target'].includes(screen)) {
+    await page.waitForFunction(() => {
+      const ruler = document.querySelector('.screen.active .ruler');
+      const rect = ruler?.getBoundingClientRect();
+      return rect && rect.width > 0 && rect.height > 0;
+    }, null, { timeout: 10000 });
+  }
   await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; });
   await page.waitForTimeout(180); // let fitScreen and its delayed font re-check settle
   return { context, page };
@@ -300,6 +309,60 @@ try {
     }
   }
 
+  // Gender defaults are normal-proportion baselines, and the slider widens/thins from them.
+  for (const { gender, expected } of [{ gender: 'male', expected: 70 }, { gender: 'female', expected: 50 }]) {
+    const state = { gender, age: 27, height: 170, weight: null, weightEdited: false, step: 'weight' };
+    const { context, page } = await openScreen(390, 844, 'weight', {
+      mobile: true, state, demo: false,
+    });
+    try {
+      const initial = await page.evaluate(() => ({
+        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
+        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
+        src: document.querySelector('#weightMascot').getAttribute('src'),
+      }));
+      assert.equal(initial.value, expected, `${gender} default weight`);
+      assert.ok(Math.abs(initial.width - 1) < 0.0001, `${gender} default figure should use normal width`);
+      assert.ok(initial.src.endsWith(`onboarding-body-${gender}.webp`), `${gender} uses its matching body art`);
+
+      await page.locator('#rulerW').focus();
+      for (let index = 0; index < 10; index++) await page.keyboard.press('PageUp');
+      await page.waitForTimeout(280);
+      const heavier = await page.evaluate(() => ({
+        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
+        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
+      }));
+      assert.equal(heavier.value, expected + 10);
+      assert.ok(heavier.width > initial.width + 0.05, `${gender} figure should visibly widen as weight increases`);
+
+      for (let index = 0; index < 20; index++) await page.keyboard.press('PageDown');
+      await page.waitForTimeout(280);
+      const thinner = await page.evaluate(() => ({
+        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
+        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
+      }));
+      assert.equal(thinner.value, expected - 10);
+      assert.ok(thinner.width < initial.width - 0.05, `${gender} figure should visibly slim as weight decreases`);
+    } finally { await context.close(); }
+  }
+
+  // A stored male default is not mistaken for a manually edited weight when gender changes.
+  {
+    const state = { gender: 'male', age: 27, height: 170, weight: 70, weightEdited: false, step: 'gender' };
+    const { context, page } = await openScreen(390, 844, 'gender', { mobile: true, state, demo: false });
+    try {
+      await page.locator('.gender-card[data-gender="female"]').click();
+      const switched = await page.evaluate(() => ({
+        value: Number(document.querySelector('#rulerW').getAttribute('aria-valuenow')),
+        width: new DOMMatrix(getComputedStyle(document.querySelector('#weightMascot')).transform).a,
+        src: document.querySelector('#weightMascot').getAttribute('src'),
+      }));
+      assert.equal(switched.value, 50, 'changing gender without editing weight selects the female default');
+      assert.ok(Math.abs(switched.width - 1) < 0.0001, 'new gender default remains normal width');
+      assert.ok(switched.src.endsWith('onboarding-body-female.webp'));
+    } finally { await context.close(); }
+  }
+
   // The displayed figures are bound to the same values as the accessible rulers.
   {
     const { context, page } = await openScreen(390, 844, 'height', { mobile: true });
@@ -370,6 +433,21 @@ try {
         const src = await page.locator('#heightMascot').getAttribute('src');
         assert.ok(src.endsWith(`onboarding-body-${expected}.webp`), `${gender} selection loads the matching generated body illustration`);
       }
+    } finally { await context.close(); }
+  }
+
+  // Runtime orientation / resize check on weight ruler
+  {
+    const { context, page } = await openScreen(390, 844, 'weight', { mobile: true });
+    page.on('pageerror', (error) => pageErrors.push(`ruler resize: ${error.message}`));
+    try {
+      const beforeVal = await page.locator('#rulerW').getAttribute('aria-valuenow');
+      await page.setViewportSize({ width: 667, height: 375 });
+      await page.waitForTimeout(260);
+      const afterVal = await page.locator('#rulerW').getAttribute('aria-valuenow');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.equal(afterVal, beforeVal, 'weight ruler preserves selected value across orientation change');
+      assert.ok(overflow <= 1, 'weight ruler introduces no horizontal overflow in landscape');
     } finally { await context.close(); }
   }
 

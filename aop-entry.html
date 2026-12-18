@@ -5,8 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-HUhsGyxc+gsnS7CDTuCbENn4m0d2Qv8+hUW7di838m0=' 'sha256-kKdKsxNq4/gV5f5o7WOXzIZKwYrDAsnvRiAcDxDsKno=' 'sha256-Auoxj97PkeYOaT2baSYpPg5/xQThHqkQ064nKACYOSE=' 'sha256-CPSN16dwK9lH/rLvD+XZ/HknN03By3NMImaCKB1bLg0=' 'sha256-lOjizukJJ3QkRn0leb5vwQv+pPcyxiHoPdmpveNfHh4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-LmBywuUqcxrMcR8J0sO9QRX6U1UQ5KAoGFh7GsDYqzo=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-9ee6p6CVAsjTCqyhe6CXXi2WSm/8aq8HvFPGFRscN1o=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -27,6 +26,7 @@
 <script src="./assets/js/backend-sync.js?v=9" defer></script>
 <script src="./assets/js/fullscreen-gate.js?v=26" defer></script>
 <script src="./assets/js/media-preload.js?v=3" defer></script>
+<script src="./assets/js/growth-radar.js?v=1" defer></script>
 <title>همراه شخصی</title>
 <meta name="description" content="چند سؤال کوتاه جواب بده؛ بعد از ویدئو مستقیم وارد برنامه می‌شی.">
 <link rel="canonical" href="https://lalamoz.ir/">
@@ -495,14 +495,6 @@
   .mini-game .q-title{font-size:clamp(1.2rem,5vw,1.65rem);line-height:1.45;color:#fff4e3}
   .mini-game .q-sub{color:rgba(235,238,244,.78);line-height:1.8}
   .mg-head{text-align:center;display:grid;gap:4px;flex:0 0 auto}
-  .mg-topline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;width:100%;height:36px;min-height:36px;direction:rtl}
-  .mg-topline .mg-kicker{justify-self:center;min-width:0;max-width:100%;margin:0;text-align:center}
-  .mg-audio-toggle{position:static;transform:translateY(-2px);z-index:2;grid-column:2;display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:1px solid rgba(var(--mg-gold-rgb),.3);border-radius:999px;background:rgba(7,11,19,.68);color:#f1d8aa;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
-  .mg-audio-toggle:hover,.mg-audio-toggle:focus-visible{outline:2px solid var(--mg-gold);outline-offset:2px;border-color:var(--mg-gold)}
-  .mg-audio-toggle[aria-pressed="true"]{border-color:rgba(142,226,178,.55);background:rgba(30,104,70,.3);color:#baf4d0}
-  .mg-audio-toggle>span:first-child{font-size:1rem}
-  .mg-kicker{width:max-content;max-width:100%;margin:0 auto 3px;padding:4px 11px;border:1px solid rgba(var(--mg-gold-rgb),.36);border-radius:999px;
-    color:var(--mg-gold);background:rgba(12,17,25,.62);font-size:.75rem;font-weight:800;letter-spacing:.02em}
   .mg-instruction{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid rgba(var(--mg-gold-rgb),.34);border-radius:12px;
     background:rgba(8,13,22,.76);color:#f5ead8;font-size:.86rem;text-align:center}
   .mg-instruction span:first-child{color:var(--mg-gold);font-size:1.1rem}
@@ -578,21 +570,17 @@
   .focus-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid rgba(var(--mg-gold-rgb),.31);border-radius:11px;background:rgba(255,255,255,.04);font-size:1.15rem}
   .focus-chip>span:last-child{display:grid;gap:3px;min-width:0}.focus-chip b{font-size:.78rem;line-height:1.4}.focus-chip small{color:rgba(235,238,244,.64);font-size:.75rem;line-height:1.45}
   .focus-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  @media(max-width:360px){.mini-game{gap:8px}.mg-audio-label{display:none}.mg-audio-toggle{padding:0}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
+  @media(max-width:360px){.mini-game{gap:8px}.mg-instruction{font-size:.78rem}.math-answer{min-height:52px}.focus-grid{gap:6px}.focus-chip{min-height:64px;padding:7px;gap:7px}.focus-icon{flex-basis:32px;height:32px}.focus-chip b{font-size:.75rem}.focus-chip small{font-size:.75rem}}
   @media(max-height:640px){.mini-game{gap:6px;padding-top:4px}.mini-game .mg-head{gap:2px}.mg-head .q-sub{display:none}.mg-instruction{padding:6px 9px}.mg-footnote{display:none}.memory-board{grid-template-columns:repeat(2,clamp(64px,14vh,88px));gap:6px}.memory-pad{width:clamp(64px,14vh,88px);height:clamp(64px,14vh,88px)}.reaction-arena{min-height:150px}.math-hud{gap:5px;padding:6px 9px}.math-question{min-height:70px;padding:6px;font-size:1.8rem}.focus-chip{min-height:58px}}
   @media(max-height:640px) and (orientation:landscape){
     .mini-game{gap:2px;padding:2px 0 0}
     .mini-game .mg-head{gap:2px}
     .mini-game .q-title{font-size:.95rem;line-height:1.1}
-    .mg-topline{min-height:32px}
     .math-hud{gap:3px;padding:3px 8px}
     .math-hud-stats{display:none}
     .math-clock{min-height:24px;font-size:.75rem}
     .math-answers{gap:4px}
     .mg-status{min-height:15px;line-height:1.2}
-    .mg-kicker{margin-bottom:0;padding:2px 9px;font-size:.75rem}
-    .mg-audio-label{display:none}
-    .mg-audio-toggle{padding:0}
     .mg-instruction,.mg-footnote{display:none}
     .math-clock{min-height:28px;padding:3px 8px;gap:6px;font-size:.75rem}
     .math-clock-track{height:5px}
@@ -928,26 +916,49 @@
 </style>
 <link rel="stylesheet" href="./assets/css/browser-guidance.css?v=1" />
 <script src="./assets/js/browser-guidance.js?v=1" defer></script>
-<!-- اعلان «نسخهٔ پیش‌انتشار»: در هر ورود نمایش داده می‌شود -->
-<link rel="stylesheet" href="./assets/css/pre-release-notice.css?v=2" />
-<script src="./assets/js/pre-release-notice.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/calm-controls.css?v=1" />
 <link rel="stylesheet" href="./assets/css/system-shadow.css?v=1" />
-<link rel="stylesheet" href="./assets/css/onboarding.css?v=16" />
+<link rel="stylesheet" href="./assets/css/onboarding.css?v=19" />
+<link rel="stylesheet" href="./assets/css/growth-radar.css?v=1" />
 <link rel="stylesheet" href="./assets/css/site-polish.css?v=1" />
 <script src="./assets/js/site-polish.js?v=1" defer></script>
 <link rel="stylesheet" href="./assets/css/enamad.css?v=7" />
 <script src="./assets/js/enamad-seal.js?v=1" defer></script>
 </head>
 <body data-aop-shell="entry">
+<div id="entryStage" class="entry-stage" aria-hidden="true">
+  <div class="entry-stage-art"></div>
+  <div class="entry-stage-veil"></div>
+  <div class="entry-stage-glow"></div>
+</div>
 <div id="app">
   <header id="masthead">
-    <svg class="rails" viewBox="0 0 852 250" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fc6d8" stop-opacity=".16"/><stop offset=".6" stop-color="#9fc6d8" stop-opacity=".05"/><stop offset="1" stop-color="#9fc6d8" stop-opacity="0"/></linearGradient></defs>
-      <polygon points="0,66 292,66 322,92 852,92 852,203 322,203 282,243 0,243" fill="url(#mhg)"/>
-      <path class="l" d="M0 66H292L322 92H852"/>
-      <path class="l" d="M0 243H282L322 203H852"/>
-      <path class="f" d="M330 97L440 201M0 190L70 243M100 0L160 62M0 8L52 66M690 0L760 70"/>
+    <svg class="rails" viewBox="0 0 852 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="mhg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e4bd82" stop-opacity="0"/>
+          <stop offset=".22" stop-color="#e4bd82" stop-opacity=".28"/>
+          <stop offset=".5" stop-color="#f3d8a8" stop-opacity=".55"/>
+          <stop offset=".78" stop-color="#e4bd82" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#e4bd82" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mhgf" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e4bd82" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#e4bd82" stop-opacity=".2"/>
+          <stop offset="1" stop-color="#e4bd82" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="l" d="M24 62H392 M460 62H828" stroke="url(#mhg)" stroke-width="1.2" fill="none"/>
+      <path class="f" d="M96 72H380 M472 72H756" stroke="url(#mhgf)" stroke-width="1" fill="none"/>
+      <g class="pe-frieze-star" transform="translate(426 62)" fill="none" stroke="#e4bd82" stroke-opacity=".58" stroke-width="1.15">
+        <polygon points="0,-13 4,-4 13,0 4,4 0,13 -4,4 -13,0 -4,-4"/>
+        <polygon points="0,-13 4,-4 13,0 4,4 0,13 -4,4 -13,0 -4,-4" transform="rotate(45)" stroke-opacity=".35"/>
+        <circle cx="0" cy="0" r="2.2" fill="#f3d8a8" fill-opacity=".7" stroke="none"/>
+      </g>
+      <g fill="#e4bd82" fill-opacity=".36">
+        <polygon points="376,62 380,59 384,62 380,65"/>
+        <polygon points="468,62 472,59 476,62 472,65"/>
+      </g>
     </svg>
   </header>
   <div class="sr-only" id="stepLive" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1219,7 +1230,22 @@ screensEl.innerHTML = `
     <p class="q-sub">سن، نیاز بدنت به انرژی رو تغییر می‌ده.</p>
   </div>
   <div class="wheel-wrap">
-    <div class="wheel-band"></div>
+    <svg class="pe-astrolabe" viewBox="0 0 240 240" aria-hidden="true">
+      <g class="astro-ring-outer" fill="none" stroke="currentColor">
+        <circle cx="120" cy="120" r="108" stroke-width="1" stroke-opacity=".34"/>
+        <circle cx="120" cy="120" r="102" stroke-width="1" stroke-dasharray="2 11.35" stroke-opacity=".42"/>
+        <path d="M120 8v10M120 222v10M8 120h10M222 120h10" stroke-width="1.3" stroke-opacity=".55"/>
+        <polygon points="120,6 123,12 117,12" fill="currentColor" fill-opacity=".55" stroke="none"/>
+      </g>
+      <g class="astro-ring-inner" fill="none" stroke="currentColor">
+        <circle cx="120" cy="120" r="82" stroke-width="1" stroke-opacity=".28"/>
+        <circle cx="120" cy="120" r="76" stroke-width=".9" stroke-dasharray="6 9.9" stroke-opacity=".34"/>
+        <circle cx="120" cy="38" r="2.2" fill="currentColor" fill-opacity=".55" stroke="none"/>
+        <circle cx="191" cy="161" r="1.8" fill="currentColor" fill-opacity=".4" stroke="none"/>
+        <circle cx="49" cy="161" r="1.8" fill="currentColor" fill-opacity=".4" stroke="none"/>
+      </g>
+    </svg>
+    <div class="wheel-band" aria-hidden="true"></div>
     <div class="wheel" id="ageWheel" aria-label="انتخاب سن" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="13" aria-valuemax="90" aria-valuenow="20"></div>
     <div class="wheel-fog t"></div><div class="wheel-fog b"></div>
   </div>
@@ -1235,7 +1261,7 @@ screensEl.innerHTML = `
   </div>
   <div class="h-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async"></div>
+    <div class="mascot-wrap"><img id="heightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async"></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="hMinus" aria-label="کم کردن">−</button>
@@ -1255,8 +1281,8 @@ screensEl.innerHTML = `
   </div>
   <div class="w-hero">
     <div class="body-scene" aria-hidden="true"></div>
-    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" loading="lazy" decoding="async">
-    <div class="scale-device" aria-hidden="true"><span class="scale-led"></span><span class="scale-lbl">- · SCALE</span></div>
+    <img id="weightMascot" class="fig fade-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+    <div class="scale-device" aria-hidden="true"><svg class="scale-emblem" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M8 19h8M5 8h14"/><path d="M5 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L5 8Z"/><path d="M19 8l-2.2 5a2.4 2.4 0 0 0 4.4 0L19 8Z"/></svg><span class="scale-lbl"><bdi dir="ltr">LALAMOZ</bdi> · ترازو</span></div>
   </div>
   <div class="stepper-row">
     <button class="step-btn" id="wMinus" aria-label="کم کردن">−</button>
@@ -1276,26 +1302,35 @@ screensEl.innerHTML = `
 </section>
 
 <!-- ۵. تحرک -->
-<section class="screen" data-screen="activity">
+<section class="screen" data-screen="activity" data-level="0">
   <div class="q-head">
     <h1 class="q-title">چقدر فعالی<span class="accent">؟</span></h1>
     <p class="q-sub">تحرک روزانه روی کالری موردنیازت اثر داره.</p>
+    <div class="pe-flame-bar" aria-hidden="true">
+      <svg class="pe-flame-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="fl-outer" d="M12 3c.5 3.6 5 5.4 5 10a5 5 0 0 1-10 0c0-2.6 1.5-4.8 3-6.5.2 1.4 1 2.3 2 2.7-.2-2-.3-4.2 0-6.2Z"/><path class="fl-core" d="M12 11.5c1.2 1.1 1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2.6-2.3 1.8-3.4Z"/></svg>
+      <span class="pe-flame-pips"><i></i><i></i><i></i><i></i></span>
+    </div>
   </div>
   <div class="opt-grid opt-grid-2" id="activityGrid"></div>
   <div class="cta-area"><button class="btn btn-primary" id="nextActivity" disabled>بعدی <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
 </section>
 
-<!-- گذار پس از آزمون‌های اجباری به شخصی‌سازی تکمیلی یا ساخت حساب -->
+<!-- انتخاب ادامهٔ ثبت‌نام: شخصی‌سازی تکمیلی یا ساخت حساب -->
 <section class="screen screen--choice" data-screen="optional-gate" aria-labelledby="optionalGateTitle">
   <div class="choice-panel frame">
-    <span class="choice-mark" aria-hidden="true">${I.spark}</span>
-    <p class="choice-eyebrow">آزمون‌های آنبوردینگ کامل شد</p>
-    <h1 class="q-title" id="optionalGateTitle">آفرین، آزمون‌ها رو تموم کردی</h1>
-    <p class="q-sub">نتیجهٔ بازی‌ها برای شناخت بهتر سبک و علایقت ثبت شد. حالا می‌تونی چند سؤال تکمیلی جواب بدی یا حسابت رو بسازی.</p>
-    <div class="choice-summary" role="group" aria-label="مرحله‌های بعد">
-      <div><b>آزمون‌های انجام‌شده</b><span>محاسبه، حافظهٔ دیداری و سرعت واکنش</span></div>
-      <div><b>شخصی‌سازی تکمیلی</b><span>چند سؤال بیشتر برای پیشنهادهای دقیق‌تر</span></div>
-      <div><b>ساخت حساب</b><span>رفتن مستقیم به مرحلهٔ حساب</span></div>
+    <span class="choice-mark" aria-hidden="true"><svg class="pe-lotus" viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><g transform="translate(32 32)"><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(30)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(60)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(90)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(120)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(150)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(180)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(210)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(240)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(270)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(300)"/><path d="M0-24C4-15 4-6 0 0-4-6-4-15 0-24Z" transform="rotate(330)"/><circle r="4.5" fill="currentColor" fill-opacity=".28"/><circle r="1.8" fill="currentColor" stroke="none"/></g></svg></span>
+    <p class="choice-eyebrow">ثبت‌نامت تا اینجا پیش رفته</p>
+    <h1 class="q-title" id="optionalGateTitle">قدم بعدی را انتخاب کن</h1>
+    <p class="q-sub">پرسش‌های اصلی ثبت‌نام پاسخ داده شدند. بازی‌هایی که انجام دادی به شناخت بهتر سبک و علاقه‌هات کمک می‌کنند؛ بازی‌های ردشده نتیجه‌ای ندارند. می‌تونی چند سؤال تکمیلی برای پیشنهادهای دقیق‌تر جواب بدی یا مستقیم حسابت رو بسازی.</p>
+    <div class="pe-seals" aria-hidden="true">
+      <span class="pe-seal" style="--seal-i:0" title="اطلاعات ثبت‌نام"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-opacity=".85"/></svg><span>اطلاعات</span></span>
+      <span class="pe-seal" style="--seal-i:1" title="شخصی‌سازی"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><polygon points="12,3 16,8 21,12 16,16 12,21 8,16 3,12 8,8"/><circle cx="12" cy="12" r="2.2"/></svg><span>انتخاب</span></span>
+      <span class="pe-seal" style="--seal-i:2" title="حساب کاربری"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13H12l-1 8L18.5 11H12l1-8Z"/></svg><span>حساب</span></span>
+    </div>
+    <div class="choice-summary" role="group" aria-label="مراحل ثبت‌نام و ادامه">
+      <div><b>پرسش‌های اصلی</b><span>اطلاعات لازم برای ثبت‌نام</span></div>
+      <div><b>شخصی‌سازی تکمیلی</b><span>اختیاری؛ برای پیشنهادهای دقیق‌تر</span></div>
+      <div><b>ساخت حساب</b><span>ثبت حساب با نام و شمارهٔ موبایل</span></div>
     </div>
   </div>
   <div class="cta-area choice-actions">
@@ -1308,7 +1343,6 @@ screensEl.innerHTML = `
 <!-- آزمون‌های اجباری آنبوردینگ؛ پس از تکمیل پرسش‌های اصلی -->
 <section class="screen mini-game" data-screen="game-math" aria-labelledby="gameMathTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۱ از ۳ · ریاضی و محاسبات</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMathTitle">یک محاسبهٔ سریع</h1>
     <p class="q-sub">پاسخ درست را انتخاب کن؛ پاسخ سریع‌تر امتیاز بیشتری دارد.</p>
   </div>
@@ -1336,7 +1370,6 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-memory" aria-labelledby="gameMemoryTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۲ از ۳ · حافظهٔ دیداری</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameMemoryTitle">ترتیب رنگ‌ها را به خاطر می‌سپاری؟</h1>
     <p class="q-sub">رنگ‌ها را دقیقاً به همان ترتیب انتخاب کن.</p>
   </div>
@@ -1358,20 +1391,23 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
-    <div class="mg-topline"><span class="mg-kicker">آزمون ۳ از ۳ · سرعت واکنش</span><button class="mg-audio-toggle" type="button" aria-label="فعال‌کردن صدای بازی" aria-pressed="false"><span aria-hidden="true">♫</span><span class="mg-audio-label">صدا خاموش</span></button></div>
     <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
-    <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
+    <p class="q-sub">فقط هندوانه از پایین به بالا می‌آید؛ پیش از افتادن با یک حرکت از وسط نصفش کن. سه فرصت داری.</p>
   </div>
   <div class="reaction-stats" aria-live="polite">
-    <div><span>پرتاب</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
+    <div><span>نوبت</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
     <div><span>بهترین زمان</span><b id="reactionBest">—</b></div>
     <div><span>امتیاز</span><b id="reactionScore">۰</b></div>
   </div>
-  <div class="reaction-arena" id="reactionArena" aria-label="میدان بازی برش میوه">
+  <div class="reaction-arena" id="reactionArena" tabindex="-1" aria-label="میدان بازی برش میوه">
     <div class="reaction-halo" aria-hidden="true"></div>
     <canvas id="bladeCanvas" aria-hidden="true"></canvas>
-    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ سه‌بعدی پرتاب‌شده؛ در لحظهٔ مناسب با کشیدن تیغه از روی آن برش بزن" hidden disabled></button>
-    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع، دکمه را بزن؛ سپس روی میوه بکش.</p>
+    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانه‌ای که از پایین بالا می‌آید؛ با یک حرکت نصفش کن یا Enter بزن" hidden disabled></button>
+    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع دکمه را بزن؛ هندوانه از پایین بالا می‌آید، تا نصفش کنی.</p>
+    <div class="reaction-mesh-bar" id="reactionMeshBar" role="status" aria-live="polite" hidden>
+      <span class="reaction-mesh-text" id="reactionMeshText"></span>
+      <button class="reaction-mesh-retry" id="reactionRetryMesh" type="button" hidden>تلاش مجدد</button>
+    </div>
     <button class="mg-start" id="reactionStart" type="button">شروع آزمون</button>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextReaction" type="button" disabled>دیدن حوزه‌های مورد علاقه</button></div>
@@ -1379,19 +1415,22 @@ screensEl.innerHTML = `
 
 <section class="screen mini-game" data-screen="game-focus" aria-labelledby="gameFocusTitle">
   <div class="mg-head">
-    <span class="mg-kicker">یک قدم آخر · پیشنهادهای شخصی</span>
     <h1 class="q-title" id="gameFocusTitle">دوست داری روی چی کار کنی؟</h1>
     <p class="q-sub">می‌تونی چندتا رو انتخاب کنی؛ بعداً هم قابل تغییره.</p>
   </div>
-  <div class="focus-selection-status" role="status" aria-live="polite"><span>انتخاب‌های شما</span><b id="focusSelectedCount">۰ انتخاب</b></div>
-  <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
-    <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true">🧠</span><span><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true">💪</span><span><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true">💼</span><span><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true">🤝</span><span><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true">📅</span><span><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span></button>
-    <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true">🌙</span><span><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span></button>
+  <div class="focus-workspace" id="gameFocusWorkspace">
+    <div class="focus-radar-host" id="gameFocusRadar" aria-hidden="true"></div>
+    <div class="focus-grid" id="gameFocusGrid" role="group" aria-label="حوزه‌های مورد علاقه">
+      <button class="chip focus-chip" type="button" data-focus="mind"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17h5M10.5 20h3M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.3 2.4h5c.2-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3Z"/><path d="M12 7v3M10.5 8.5h3"/></svg></span><span class="focus-copy"><b>ذهن و یادگیری</b><small>تمرکز و مهارت‌های تازه</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="health"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.4-8.8C2.6 8 4.8 5 8 5c1.8 0 3.2.9 4 2.2C12.8 5.9 14.2 5 16 5c3.2 0 5.4 3 4.4 6.2C19 15.6 12 20 12 20Z"/><path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.4"/></svg></span><span class="focus-copy"><b>بدن و سلامتی</b><small>انرژی و عادت‌های سالم</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="work"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg></span><span class="focus-copy"><b>کار و درآمد</b><small>پیشرفت شغلی و مالی</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="relationships"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="12" r="4.8"/><circle cx="14.8" cy="12" r="4.8"/></svg></span><span class="focus-copy"><b>روابط</b><small>ارتباط بهتر با آدم‌ها</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="habits"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16M9 14.5l2 2 4-4"/></svg></span><span class="focus-copy"><b>عادت‌ها و نظم</b><small>روتین‌های کوچک و پایدار</small></span><span class="focus-check" aria-hidden="true"></span></button>
+      <button class="chip focus-chip" type="button" data-focus="wellbeing"><span class="focus-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/><path d="M16.5 5v3M15 6.5h3"/></svg></span><span class="focus-copy"><b>آرامش و حال خوب</b><small>خواب، انرژی و تعادل</small></span><span class="focus-check" aria-hidden="true"></span></button>
+    </div>
   </div>
+  <div class="focus-selection-status" role="status"><span>انتخاب‌های تو</span><b id="focusSelectedCount">۰ انتخاب</b></div>
+  <p class="sr-only" id="focusLiveAnnounce" aria-live="polite" aria-atomic="true"></p>
   <div class="cta-area"><button class="btn btn-primary" id="nextFocus" type="button">ادامهٔ تنظیمات</button></div>
 </section>
 
@@ -1443,7 +1482,7 @@ screensEl.innerHTML = `
     <div class="chips" id="learnChips"></div>
   </div>
   <div class="opt-section">
-    <p class="sec-lbl">وقت روزانه</p>
+    <p class="sec-lbl"><span>وقت روزانه</span><svg class="pe-mind-ring" id="mindRing" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><circle class="mr-track" cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".22"/><circle class="mr-fill" id="mindRingFill" cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 14 14)"/></svg></p>
     <div class="opt-grid opt-grid-2" id="learnTimeGrid"></div>
   </div>
   <div class="cta-area"><button class="btn btn-primary" id="nextMind">ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></div>
@@ -1457,7 +1496,8 @@ screensEl.innerHTML = `
   </div>
   <div class="opt-section">
     <p class="sec-lbl">خواب شبانه</p>
-    <div class="meter-row">
+    <div class="meter-row pe-sleep-row">
+      <svg class="pe-moon-svg" id="restMoon" viewBox="0 0 28 28" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 16.2A7.8 7.8 0 0 1 11.8 7.5a8 8 0 1 0 8.7 8.7Z"/></svg>
       <button class="meter-btn" id="sMinus" aria-label="کم کردن ساعت خواب">−</button>
       <div class="meter-val"><b id="sNum"></b><span>ساعت</span></div>
       <button class="meter-btn" id="sPlus" aria-label="زیاد کردن ساعت خواب">+</button>
@@ -1465,7 +1505,8 @@ screensEl.innerHTML = `
   </div>
   <div class="opt-section">
     <p class="sec-lbl">آب در روز</p>
-    <div class="meter-row">
+    <div class="meter-row pe-water-row">
+      <span class="pe-water-fill" id="restWaterFill" aria-hidden="true"></span>
       <button class="meter-btn" id="wtMinus" aria-label="کم کردن لیوان آب">−</button>
       <div class="meter-val"><b id="wtNum"></b><span>لیوان</span></div>
       <button class="meter-btn" id="wtPlus" aria-label="زیاد کردن لیوان آب">+</button>
@@ -1484,6 +1525,7 @@ screensEl.innerHTML = `
     <h1 class="q-title">چه عادت‌هایی<span class="accent">؟</span></h1>
     <p class="q-sub">عادت‌های روزانه، ماموریت‌هات رو می‌سازن.</p>
   </div>
+  <div class="pe-mandala-wrap" aria-hidden="true"><svg class="pe-mandala" id="habitMandala" viewBox="0 0 120 120"></svg></div>
   <div class="opt-section">
     <p class="sec-lbl">عادت‌های دلخواهت</p>
     <p class="sec-hint">چند انتخاب</p>
@@ -1522,10 +1564,14 @@ screensEl.innerHTML = `
       <h4>${I.chartline}<span>روند وزن</span></h4>
       <span class="path-axis-title">وزن ↕ · زمان →</span>
     </div>
-    <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
-      <title id="pathTitle">پیش‌نمایش روند وزن</title>
-      <desc id="pathDesc">هدفت رو انتخاب کن تا روند احتمالی رو ببینی.</desc>
-    </svg>
+    <div class="path-stage" id="pathStage">
+      <svg class="chart" viewBox="0 0 320 100" preserveAspectRatio="none" id="pathSvg" role="img" aria-labelledby="pathTitle pathDesc">
+        <title id="pathTitle">پیش‌نمایش روند وزن</title>
+        <desc id="pathDesc">هدفت رو انتخاب کن تا روند احتمالی رو ببینی.</desc>
+      </svg>
+      <span class="path-dot" id="pathDot" aria-hidden="true" hidden></span>
+      <span class="path-star" id="pathStar" aria-hidden="true" hidden><svg viewBox="-9 -9 18 18" width="16" height="16"><circle r="7.5" fill="var(--accent)" opacity=".2"/><polygon points="0,-7.5 1.8,-2 7.2,0 1.8,2 0,7.5 -1.8,2 -7.2,0 -1.8,-2" fill="var(--accent)"/></svg></span>
+    </div>
     <div class="path-time" aria-hidden="true"><span>اکنون</span><span>آینده</span></div>
     <p class="path-caption" id="pathLbl">برای دیدن مسیر، یک هدف انتخاب کن.</p>
   </div>
@@ -1548,6 +1594,16 @@ screensEl.innerHTML = `
     <h1 class="q-title">وزن هدفت چقدره<span class="accent">؟</span></h1>
     <p class="q-sub" id="targetSub"></p>
   </div>
+  <div class="pe-mirror" aria-hidden="true">
+    <div class="pe-mirror-frame">
+      <img id="targetMascot" class="pe-mirror-fig" src="./assets/images/onboarding-body-male.webp" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+    </div>
+    <div class="pe-dist-bar">
+      <span class="pe-dist-node pe-dist-now"></span>
+      <span class="pe-dist-track"><i class="pe-dist-fill" id="targetDistFill"></i></span>
+      <span class="pe-dist-node pe-dist-goal"></span>
+    </div>
+  </div>
   <div class="stepper-row" style="margin-top:18px">
     <button class="step-btn" id="tMinus" aria-label="کم کردن">−</button>
     <div class="big-val" id="tVal"><span class="num" role="button"></span></div>
@@ -1563,7 +1619,7 @@ screensEl.innerHTML = `
 <section class="screen" data-screen="name">
   <div class="q-head">
     <h1 class="q-title">حساب تو</h1>
-    <p class="q-sub">با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.</p>
+    <p class="q-sub" id="nameSub">با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.</p>
   </div>
   <div class="field identity-name-field">
     <label for="fName">نام <span>(الزامی)</span></label>
@@ -1575,9 +1631,18 @@ screensEl.innerHTML = `
     <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" maxlength="16" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="phoneHint" required>
     <p class="field-hint" id="phoneHint">فقط برای شناسایی حساب؛ هیچ پیامک یا کدی فرستاده نمی‌شود.</p>
   </div>
+  <div class="pe-seal-card" id="identitySeal" aria-hidden="true">
+    <svg class="pe-seal-mark" viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><polygon points="14,3 17,10.5 25,14 17,17.5 14,25 11,17.5 3,14 11,10.5"/><circle cx="14" cy="14" r="2.2" fill="currentColor" fill-opacity=".65" stroke="none"/></svg>
+    <div class="pe-seal-txt">
+      <span class="pe-seal-lbl">نشان همراه</span>
+      <b class="pe-seal-name"><bdi id="sealName" dir="auto">مسافر تازه</bdi></b>
+    </div>
+    <span class="pe-seal-dot" id="sealDot"></span>
+  </div>
   <p class="entry-save-status" id="nameSaveError" role="alert" aria-live="polite" hidden></p>
-  <div class="cta-area">
-    <button class="btn btn-primary" id="btnFinishOnboarding">ساخت حساب و ادامه <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  <div class="cta-area account-cta-area">
+    <button class="btn btn-primary" id="btnFinishOnboarding"><span id="btnFinishLabel">ساخت حساب و ادامه</span> <span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="btn btn-ghost account-local-btn" id="btnContinueLocal" type="button" hidden>ادامه فقط با ذخیرهٔ محلی (بدون حساب سروری)</button>
   </div>
 </section>
 
@@ -1731,9 +1796,12 @@ function paintProgress(name) {
   }
 }
 const NOBAR = ["welcome", "gender", "done", "optional-gate"];
-/* «رد کردن» فقط برای گزینه‌های اختیاری؛ سوالات ۱ تا۶ (SKIPPABLE نیستند) و صفحهٔ
-   حساب (الزامی برای ذخیره) همیشه باید پاسخ داده شوند. */
-const SKIPPABLE = { pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1 };
+/* سوال‌های اصلی و ساخت حساب از دکمهٔ رد عبور نمی‌کنند؛ بازی‌ها جداگانه قابل رد هستند
+   و کاربر می‌تواند هر بازی را بدون توقف مسیر رد کند. */
+const SKIPPABLE = {
+  pace: 1, target: 1, diet: 1, work: 1, mind: 1, rest: 1, habits: 1, social: 1,
+  "game-math": 1, "game-memory": 1, "game-reaction": 1, "game-focus": 1,
+};
 let current = null, trail = [];
 const enterHooks = {};
 window.enterHooks = enterHooks;
@@ -1749,6 +1817,8 @@ function go(name, opts = {}) {
     const prev = scr(current); prev.classList.remove("active", "is-settled");
   }
   current = name; window.currentEntryStep = name; S.step = name; save();
+  document.body.dataset.step = name;
+  if (typeof warmNextScene === "function") warmNextScene(name);
   const el = scr(name);
   el.classList.remove("is-settled");
   el.classList.add("active");
@@ -1756,7 +1826,7 @@ function go(name, opts = {}) {
   window.scrollTo(0, 0);
   topbar.classList.toggle("hidden", NOBAR.includes(name));
   btnSkip.classList.toggle("hidden", !SKIPPABLE[name]);
-  btnSkip.textContent = name === "diet" ? "رد شخصی‌سازی" : "رد این بخش";
+  btnSkip.textContent = MINI_GAME_STEPS.includes(name) ? "عبور از بازی" : name === "diet" ? "رد شخصی‌سازی" : "رد این بخش";
   /* دکمهٔ نامرئی نباید در ترتیب تب هم بماند؛ display:none از دیده‌شدن و
      کلیک جلوگیری می‌کند ولی فوکوس‌پذیری را خودکار برنمی‌دارد. */
   btnSkip.setAttribute("aria-hidden", String(!SKIPPABLE[name]));
@@ -1806,7 +1876,7 @@ btnBack.addEventListener("click", () => { const p = trail.pop(); if (p) go(p, { 
 function mascotSrc() { return S.gender === "female" ? MASCOTS.girl : S.gender === "male" ? MASCOTS.boy : MASCOTS.main; }
 function applyGenderImgs() {
   const bodySrc = S.gender === "female" ? "./assets/images/onboarding-body-female.webp" : "./assets/images/onboarding-body-male.webp";
-  ["heightMascot", "weightMascot"].forEach((id) => { const el = document.getElementById(id); if (el) el.src = bodySrc; });
+  ["heightMascot", "weightMascot", "targetMascot"].forEach((id) => { const el = document.getElementById(id); if (el) el.src = bodySrc; });
 }
 
 let toastT;
@@ -1982,7 +2052,12 @@ function paintWheel() {
   wheelEl.setAttribute("aria-valuenow", String(S.age));
   wheelEl.setAttribute("aria-valuetext", fa(S.age) + " سال");
   const msgs = [[17, "الان وقت خوبیه برای ساخت عادت سالم"], [29, "بهترین زمان برای ساختن عادت‌های خوب"], [45, "با برنامه، سوخت‌وسازت رو فعال نگه می‌داریم"], [200, "تغذیهٔ خوب، انرژی و سلامتی بیشتری می‌ده"]];
-  ageBadge.innerHTML = `<b>${fa(S.age)} سال</b> — ` + msgs.find((m) => S.age <= m[0])[1];
+  ageBadge.innerHTML = `<span class="pe-age-dot" aria-hidden="true"></span><b>${fa(S.age)} سال</b> — ` + msgs.find((m) => S.age <= m[0])[1];
+  const ageScr = wheelEl.closest(".wheel-wrap");
+  if (ageScr) {
+    ageScr.style.setProperty("--astro-a", `${(idx * 4.6).toFixed(1)}deg`);
+    ageScr.style.setProperty("--astro-b", `${(-idx * 7.2).toFixed(1)}deg`);
+  }
 }
 let wheelRaf = 0;
 wheelEl.addEventListener("scroll", () => { cancelAnimationFrame(wheelRaf); wheelRaf = requestAnimationFrame(() => { paintWheel(); save(); }); });
@@ -2112,12 +2187,15 @@ $("#nextHeight").addEventListener("click", () => go("weight"));
 /* --- weight --- */
 const wNum = $("#wVal .num");
 function defaultWeightForGender(gender = S.gender) { return gender === "female" ? 50 : gender === "male" ? 70 : 50; }
-let weightUserEdited = !!S.weightEdited || (S.gender && S.weight != null && S.weight !== 50);
+let weightUserEdited = !!S.weightEdited || !!(S.gender && S.weight != null
+  && Math.abs(Number(S.weight) - defaultWeightForGender(S.gender)) > 0.05);
 function paintWeightFigure(weight) {
   const heightM = Math.max(1.2, Number(S.height || 170) / 100);
   const bmi = Number(weight) / (heightM * heightM);
-  // Map plausible BMI values to a clear, smooth silhouette-width change.
-  const width = Math.max(.72, Math.min(1.34, .78 + (bmi - 18) * .028));
+  const referenceBmi = defaultWeightForGender() / (heightM * heightM);
+  // Gender-specific healthy defaults are the neutral, normal-proportion baseline;
+  // changes in weight smoothly widen/narrow the figure from that baseline.
+  const width = Math.max(.72, Math.min(1.34, 1 + (bmi - referenceBmi) * .028));
   document.getElementById("weightMascot").style.setProperty("--figure-width", width.toFixed(4));
 }
 function paintWeight(v) {
@@ -2192,11 +2270,18 @@ $("#nextWeight").addEventListener("click", () => {
 });
 
 /* --- activity --- */
+function syncActivityLevel() {
+  const sc = scr("activity");
+  if (!sc) return;
+  const idx = ACTIVITIES.findIndex((a) => a.id === S.activity);
+  sc.dataset.level = String(idx >= 0 ? idx + 1 : 0);
+}
 $("#activityGrid").innerHTML = ACTIVITIES.map((o) => optTpl(o)).join("");
 $$("#activityGrid .opt").forEach((c) => {
   const pick = () => {
-    $$("#activityGrid .opt").forEach((x) => x.classList.remove("selected"));
-    c.classList.add("selected"); S.activity = c.dataset.v; S.activityAuto = false; save();
+    $$("#activityGrid .opt").forEach((x) => { x.classList.remove("selected"); x.setAttribute("aria-pressed", "false"); });
+    c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); S.activity = c.dataset.v; S.activityAuto = false; save();
+    syncActivityLevel();
     $("#nextActivity").disabled = false;
   };
   c.addEventListener("click", pick);
@@ -2270,27 +2355,91 @@ const SOC_FOCUS = [
 const lifeLab = (list, id) => (list.find((x) => x.id === id) || {}).t || "";
 
 function lifeCards(host, list, key) { return optCards(host, list, key, optTpl); }
-function lifeChips(host, list, key) {
+function lifeChips(host, list, key, onChange) {
   host.innerHTML = list.map((o) => `<button class="chip" data-v="${o.id}" aria-pressed="false">${I[o.ico]}${o.t}</button>`).join("");
   $$(".chip", host).forEach((ch) => ch.addEventListener("click", () => {
     ch.classList.toggle("selected");
-    ch.setAttribute("aria-pressed", ch.classList.contains("selected") ? "true" : "false");
+    const on = ch.classList.contains("selected");
+    ch.setAttribute("aria-pressed", on ? "true" : "false");
     S[key] = $$(".chip.selected", host).map((x) => x.dataset.v); save();
+    if (onChange) onChange(ch, on);
   }));
 }
-optCards($("#workGrid"), WORKS, "work", optTpl);
-lifeChips($("#moneyChips"), MONEY, "moneyFocus");
+function triggerWorkSheen(el) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("is-sheen");
+  void el.offsetWidth;
+  el.classList.add("is-sheen");
+  const clear = () => el.classList.remove("is-sheen");
+  el.addEventListener("animationend", clear, { once: true });
+  setTimeout(clear, 600);
+}
+optCards($("#workGrid"), WORKS, "work", optTpl, (v) => {
+  if (v) triggerWorkSheen($(`#workGrid .opt[data-v="${v}"]`));
+});
+lifeChips($("#moneyChips"), MONEY, "moneyFocus", (ch, on) => { if (on) triggerWorkSheen(ch); });
 lifeChips($("#learnChips"), LEARN, "learnAreas");
-optCards($("#learnTimeGrid"), LEARN_TIMES, "learnTime", optTpl);
-optCards($("#chronoGrid"), CHRONO, "chrono", optTpl);
-lifeChips($("#habitChips"), HABITS, "habits");
+function syncMindRing() {
+  const ring = $("#mindRingFill");
+  const idx = LEARN_TIMES.findIndex((x) => x.id === S.learnTime);
+  const ratio = idx >= 0 && LEARN_TIMES.length ? (idx + 1) / LEARN_TIMES.length : 0;
+  if (ring) ring.style.strokeDashoffset = (1 - ratio).toFixed(3);
+}
+optCards($("#learnTimeGrid"), LEARN_TIMES, "learnTime", optTpl, syncMindRing);
+$$("#learnTimeGrid .opt").forEach((card, i) => {
+  const r = LEARN_TIMES.length ? (i + 1) / LEARN_TIMES.length : 0;
+  card.style.setProperty("--lt-ratio", r.toFixed(3));
+});
+function syncChronoLight() {
+  const val = CHRONO.some((c) => c.id === S.chrono) ? S.chrono : "";
+  document.body.dataset.chrono = val;
+}
+optCards($("#chronoGrid"), CHRONO, "chrono", optTpl, syncChronoLight);
+const mandalaEl = $("#habitMandala");
+if (mandalaEl) {
+  const n = HABITS.length || 6;
+  const petals = HABITS.map((h, i) => {
+    const deg = ((360 / n) * i).toFixed(1);
+    return `<path class="pe-petal" data-habit="${h.id}" d="M0-48 C11-34 11-14 0 0 C-11-14 -11-34 0-48Z" transform="rotate(${deg})"/>`;
+  }).join("");
+  mandalaEl.innerHTML = `<g transform="translate(60 60)"><circle r="52" class="pe-mandala-ring"/>${petals}<circle r="7" class="pe-mandala-core"/></g>`;
+}
+function syncHabitMandala() {
+  if (!mandalaEl) return;
+  const picked = new Set(Array.isArray(S.habits) ? S.habits : []);
+  $$(".pe-petal", mandalaEl).forEach((p) => p.classList.toggle("is-lit", picked.has(p.dataset.habit)));
+  mandalaEl.classList.toggle("has-lit", picked.size > 0);
+}
+lifeChips($("#habitChips"), HABITS, "habits", syncHabitMandala);
+const SOC_MARKS = {
+  intro: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>',
+  balanced: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="9.2" cy="12" r="5"/><circle cx="14.8" cy="12" r="5"/></svg>',
+  extro: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8"/><circle cx="7.8" cy="15.2" r="3.8"/><circle cx="16.2" cy="15.2" r="3.8"/></svg>',
+};
 optCards($("#socialStyleGrid"), SOC_STYLES, "socialStyle", optTpl);
+$$("#socialStyleGrid .opt").forEach((card) => {
+  const ico = card.querySelector(".opt-ico");
+  if (ico && SOC_MARKS[card.dataset.v]) ico.innerHTML = SOC_MARKS[card.dataset.v];
+});
 lifeChips($("#socialChips"), SOC_FOCUS, "socialFocus");
 
 const lifeClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function paintRest() {
-  $("#sNum").textContent = fa(String(+S.sleep).replace(/\.0$/, ""));
-  $("#wtNum").textContent = fa(S.water);
+  const sl = +S.sleep || 7.5;
+  const wt = +S.water || 8;
+  $("#sNum").textContent = fa(String(sl).replace(/\.0$/, ""));
+  $("#wtNum").textContent = fa(wt);
+  const wf = $("#restWaterFill");
+  if (wf) {
+    const pct = 0.1 + Math.max(0, Math.min(1, (wt - 4) / (14 - 4))) * 0.78;
+    wf.style.setProperty("--water-pct", pct.toFixed(3));
+  }
+  const moon = $("#restMoon");
+  if (moon) {
+    const op = 0.35 + Math.max(0, Math.min(1, (sl - 4) / (10 - 4))) * 0.58;
+    moon.style.setProperty("--moon-op", op.toFixed(2));
+  }
+  syncChronoLight();
 }
 $("#sMinus").addEventListener("click", () => { S.sleep = lifeClamp(Math.round(((+S.sleep || 7.5) - 0.5) * 2) / 2, 4, 10); S.restSet = true; save(); paintRest(); });
 $("#sPlus").addEventListener("click", () => { S.sleep = lifeClamp(Math.round(((+S.sleep || 7.5) + 0.5) * 2) / 2, 4, 10); S.restSet = true; save(); paintRest(); });
@@ -2308,6 +2457,8 @@ function paintLife() {
   mark($("#chronoGrid"), [S.chrono]); mark($("#habitChips"), S.habits || []);
   mark($("#socialStyleGrid"), [S.socialStyle]); mark($("#socialChips"), S.socialFocus || []);
   paintRest();
+  syncMindRing();
+  syncHabitMandala();
 }
 const LIFE_NEXT = { work: "mind", mind: "rest", rest: "habits", habits: "social", social: "name" };
 $("#nextWork").addEventListener("click", () => go("mind"));
@@ -2323,15 +2474,19 @@ const PATHS = {
   gain: { d: "M8,82 C72,79 111,63 158,49 S247,23 312,18", startY: 82, endY: 18, label: "افزایش تدریجی" },
   fitness: { d: "M8,50 C48,43 73,57 112,50 S174,44 210,51 S274,55 312,46", startY: 50, endY: 46, label: "تناسب اندام · پایدار" },
 };
-const PATH_GRID = '<path class="path-grid" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
+const PATH_GRID = '<path class="path-grid" vector-effect="non-scaling-stroke" d="M8 18H312 M8 50H312 M8 82H312 M8 18V82 M160 18V82 M312 18V82"/>';
 function paintPath() {
   const svg = $("#pathSvg");
+  const dot = $("#pathDot");
+  const star = $("#pathStar");
   const title = '<title id="pathTitle">پیش‌نمایش روند وزن</title>';
   const p = PATHS[S.goal];
   if (!p) {
     const description = "محور افقی زمان و محور عمودی روند وزن رو نشون می‌ده. برای دیدنش هدفت رو انتخاب کن.";
     $("#pathLbl").textContent = "برای دیدن مسیر، یک هدف انتخاب کن.";
-    svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" d="M8 50H312"/>`;
+    svg.innerHTML = `${title}<desc id="pathDesc">${description}</desc>${PATH_GRID}<path class="path-pending" vector-effect="non-scaling-stroke" d="M8 50H312"/>`;
+    if (dot) dot.hidden = true;
+    if (star) star.hidden = true;
     return;
   }
   const description = `${p.label}. نمودار، روند احتمالی رو نشون می‌ده؛ نه مقدار یا زمان دقیق رو.`;
@@ -2341,10 +2496,15 @@ function paintPath() {
     <defs><linearGradient id="pathFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${PATH_GRID}
     <path class="path-area" d="${p.d} L312 92 L8 92 Z" fill="url(#pathFill)"/>
-    <path class="path-line" d="${p.d}"/>
-    <circle cx="8" cy="${p.startY}" r="4.5" fill="var(--blue)"/>
-    <circle cx="312" cy="${p.endY}" r="5" fill="var(--accent)"/>
-    <circle cx="312" cy="${p.endY}" r="9" fill="var(--accent)" opacity=".18"/>`;
+    <path class="path-line is-drawing" vector-effect="non-scaling-stroke" d="${p.d}" pathLength="1"/>`;
+  if (dot) { dot.style.top = `${p.startY}%`; dot.hidden = false; }
+  if (star) {
+    star.style.top = `${p.endY}%`;
+    star.hidden = false;
+    star.classList.remove("is-popping");
+    void star.offsetWidth;
+    star.classList.add("is-popping");
+  }
 }
 $("#goalList").innerHTML = GOALS.map((g) => `
   <div class="choice-card goal-card" data-goal="${g.id}" role="button" tabindex="0">
@@ -2371,14 +2531,16 @@ function applyGoalGate() {
       card.classList.add("is-goal-blocked");
       card.setAttribute("aria-disabled", "true");
       card.removeAttribute("tabindex");
-      card.style.cssText += ";opacity:.45;cursor:not-allowed";
+      card.style.opacity = ".45";
+      card.style.cursor = "not-allowed";
       if (sub) sub.textContent = reason;
       if (S.goal === id) { S.goal = ""; card.classList.remove("selected"); const ng = $("#nextGoal"); if (ng) ng.disabled = true; }
     } else {
       card.classList.remove("is-goal-blocked");
       card.removeAttribute("aria-disabled");
       card.setAttribute("tabindex", "0");
-      card.style.cssText = card.style.cssText.replace(/;?opacity:\.45;?cursor:not-allowed;?/g, "");
+      card.style.removeProperty("opacity");
+      card.style.removeProperty("cursor");
       if (sub) sub.textContent = GOAL_SUBS[id] || sub.textContent;
     }
   });
@@ -2458,44 +2620,14 @@ function setMiniStatus(element, message, kind = "") {
   element.classList.toggle("is-bad", kind === "bad");
 }
 
-const miniGameAudioButtons = $$(".mg-audio-toggle");
-let miniGameSoundEnabled = false, miniGameAudioContext = null;
-function setMiniGameSound(enabled) {
-  miniGameSoundEnabled = Boolean(enabled);
-  try { sessionStorage.setItem("aop.minigame.sound", miniGameSoundEnabled ? "on" : "off"); } catch {}
-  miniGameAudioButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(miniGameSoundEnabled));
-    button.setAttribute("aria-label", miniGameSoundEnabled ? "خاموش‌کردن صدای بازی" : "فعال‌کردن صدای بازی");
-    const label = button.querySelector(".mg-audio-label");
-    if (label) label.textContent = miniGameSoundEnabled ? "صدا روشن" : "صدا خاموش";
-  });
-}
-function playMiniGameTone(frequency, duration = .12, waveform = "sine") {
-  if (!miniGameSoundEnabled) return;
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  try {
-    miniGameAudioContext ||= new AudioContextClass();
-    if (miniGameAudioContext.state === "suspended") miniGameAudioContext.resume();
-    const oscillator = miniGameAudioContext.createOscillator();
-    const volume = miniGameAudioContext.createGain();
-    const now = miniGameAudioContext.currentTime;
-    oscillator.type = waveform;
-    oscillator.frequency.setValueAtTime(frequency, now);
-    volume.gain.setValueAtTime(.0001, now);
-    volume.gain.exponentialRampToValueAtTime(.055, now + .012);
-    volume.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    oscillator.connect(volume);
-    volume.connect(miniGameAudioContext.destination);
-    oscillator.start(now);
-    oscillator.stop(now + duration + .015);
-  } catch {}
-}
-miniGameAudioButtons.forEach((button) => button.addEventListener("click", () => setMiniGameSound(!miniGameSoundEnabled)));
-try { setMiniGameSound(sessionStorage.getItem("aop.minigame.sound") === "on"); } catch { setMiniGameSound(false); }
+/* Audio controls were removed from the mini-games; old sound-enabled session state
+   must not start producing sound with no visible way to turn it off. */
+function playMiniGameTone() {}
 
 let mathFinished = false, mathRemaining = 28, mathStartedAt = 0;
 let mathQuestions = [], mathIndex = 0, mathPoints = 0, mathStreak = 0, mathMaxStreak = 0, mathCorrectCount = 0, mathMistakes = 0;
+let mathSessionToken = 0, mathQuestionToken = 0, mathLocked = false, mathPausedAt = 0;
+const MATH_OP_SPEECH = { "×": "ضربدر", "+": "به‌علاوه", "−": "منهای" };
 const mathAnswers = $$("#mathAnswers .math-answer");
 const mathQuestion = $("#mathQuestion");
 function makeMathQuestion(index) {
@@ -2507,6 +2639,16 @@ function makeMathQuestion(index) {
   if (op === "−" && b > a) [a, b] = [b, a];
   return { a, b, op, answer: op === "×" ? a * b : op === "+" ? a + b : a - b };
 }
+function buildMathRound(count = 5) {
+  const seen = new Set(), items = [];
+  for (let index = 0; index < count; index += 1) {
+    let q = makeMathQuestion(index), tries = 0;
+    while (tries < 12 && seen.has(`${q.a}${q.op}${q.b}`)) { q = makeMathQuestion(index); tries += 1; }
+    seen.add(`${q.a}${q.op}${q.b}`);
+    items.push(q);
+  }
+  return items;
+}
 function shuffleMathChoices(items) {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -2517,11 +2659,19 @@ function shuffleMathChoices(items) {
 }
 function mathChoices(question, index) {
   if (index === 0) return [42, 36, 48, 40];
-  const offsets = [1, -1, 2, -2, 5, -5, 10, -10, 3, -3].map((offset) => question.answer + offset).filter((value) => value >= 0);
+  const offsets = [1, -1, 2, -2, 5, -5, 10, -10, 3, -3].map((offset) => question.answer + offset).filter((value) => value >= 0 && value !== question.answer);
   const distractors = shuffleMathChoices([...new Set(offsets)]).slice(0, 3);
+  let extra = 4;
+  while (distractors.length < 3) {
+    const candidate = question.answer + extra;
+    if (!distractors.includes(candidate)) distractors.push(candidate);
+    extra += 1;
+  }
   return shuffleMathChoices([question.answer, ...distractors]);
 }
 function renderMathQuestion() {
+  mathQuestionToken += 1;
+  mathLocked = false;
   const question = mathQuestions[mathIndex];
   mathQuestion.classList.remove("is-entering");
   void mathQuestion.offsetWidth;
@@ -2529,7 +2679,7 @@ function renderMathQuestion() {
   $("#mathLeft").textContent = fa(question.a);
   $("#mathOperator").textContent = question.op;
   $("#mathRight").textContent = fa(question.b);
-  mathQuestion.setAttribute("aria-label", `${fa(question.a)} ${question.op} ${fa(question.b)} چند می‌شود؟`);
+  mathQuestion.setAttribute("aria-label", `${fa(question.a)} ${MATH_OP_SPEECH[question.op] || question.op} ${fa(question.b)} چند می‌شود؟`);
   $("#mathProgressText").textContent = `${fa(mathIndex + 1)} از ${fa(mathQuestions.length)}`;
   const progress = Math.round((mathIndex / mathQuestions.length) * 100);
   $("#mathProgress").style.width = `${progress}%`;
@@ -2547,24 +2697,43 @@ function renderMathQuestion() {
 function finishMathQuestion(message, kind = "") {
   if (mathFinished) return;
   mathFinished = true;
+  mathLocked = true;
+  mathQuestionToken += 1;
+  mathPausedAt = 0;
   stopMiniGameTasks();
-  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
-  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  const completedQuestions = Math.min(mathQuestions.length, mathIndex + 1);
+  $("#mathProgress").style.width = `${Math.round((completedQuestions / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completedQuestions));
   setMiniGameResult("math", {
     rounds: mathQuestions.length, correct: mathCorrectCount, mistakes: mathMistakes,
     maxStreak: mathMaxStreak, points: mathPoints,
-    seconds: Math.max(0, Math.round((performance.now() - mathStartedAt) / 1000)),
+    seconds: Math.max(0, Math.min(28, Math.round((performance.now() - mathStartedAt) / 1000))),
   });
   mathAnswers.forEach((button) => { button.disabled = true; });
   $("#nextMath").disabled = false;
   setMiniStatus($("#mathStatus"), message, kind);
 }
+function advanceMathQuestion() {
+  if (mathIndex + 1 >= mathQuestions.length) {
+    finishMathQuestion(`آزمون تمام شد؛ ${fa(mathCorrectCount)} پاسخ درست ثبت شد.`, mathCorrectCount ? "good" : "bad");
+    return;
+  }
+  mathLocked = false;
+  mathQuestionToken += 1;
+  mathIndex += 1;
+  renderMathQuestion();
+  setMiniStatus($("#mathStatus"), "پرسش بعدی؛ تمرکزت را حفظ کن.");
+}
 window.enterHooks["game-math"] = () => {
   stopMiniGameTasks();
+  mathSessionToken += 1;
+  mathQuestionToken += 1;
   mathFinished = false;
+  mathLocked = false;
+  mathPausedAt = 0;
   mathRemaining = 28;
   mathStartedAt = performance.now();
-  mathQuestions = Array.from({ length: 5 }, (_, index) => makeMathQuestion(index));
+  mathQuestions = buildMathRound(5);
   mathIndex = 0;
   mathPoints = 0;
   mathStreak = 0;
@@ -2579,35 +2748,49 @@ window.enterHooks["game-math"] = () => {
   $("#mathTimeBar").style.transform = "scaleX(1)";
   setMiniStatus($("#mathStatus"), "پنج پرسش؛ تمرکزت را حفظ کن.");
   renderMathQuestion();
+  const sToken = mathSessionToken;
   gameInterval = window.setInterval(() => {
+    if (sToken !== mathSessionToken || mathFinished || document.hidden || mathPausedAt) return;
     mathRemaining = Math.max(0, 28 - Math.floor((performance.now() - mathStartedAt) / 1000));
-  $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
-  $(".math-clock").classList.toggle("is-urgent", mathRemaining <= 6);
-  $("#mathTimeBar").style.transform = `scaleX(${mathRemaining / 28})`;
+    $("#mathTime").textContent = `${fa(mathRemaining)} ثانیه`;
+    $(".math-clock").classList.toggle("is-urgent", mathRemaining <= 6);
+    $("#mathTimeBar").style.transform = `scaleX(${mathRemaining / 28})`;
     if (!mathRemaining) finishMathQuestion(`آزمون تمام شد؛ ${fa(mathCorrectCount)} پاسخ درست ثبت شد.`, mathCorrectCount ? "good" : "bad");
   }, 200);
-  window.setEntryScreenCleanup(stopMiniGameTasks);
+  window.setEntryScreenCleanup(() => {
+    mathSessionToken += 1;
+    mathQuestionToken += 1;
+    mathLocked = false;
+    mathPausedAt = 0;
+    stopMiniGameTasks();
+  });
 };
 mathAnswers.forEach((button) => button.addEventListener("click", () => {
-  if (mathFinished || button.disabled) return;
+  if (mathFinished || mathLocked || button.disabled) return;
   const correct = Number(button.dataset.answer) === mathQuestions[mathIndex]?.answer;
   button.setAttribute("aria-pressed", "true");
   button.classList.add(correct ? "is-correct" : "is-wrong");
   if (!correct) {
-    playMiniGameTone(196, .16, "triangle");
     mathMistakes += 1;
     mathStreak = 0;
     $("#mathStreak").textContent = fa(0);
-    button.disabled = true;
-    setMiniStatus($("#mathStatus"), "این گزینه درست نیست؛ پاسخ دیگری انتخاب کن.", "bad");
+    mathLocked = true;
+    mathQuestionToken += 1;
+    mathAnswers.forEach((option) => { option.disabled = true; });
+    const completed = mathIndex + 1;
+    $("#mathProgressText").textContent = `${fa(completed)} از ${fa(mathQuestions.length)}`;
+    $("#mathProgress").style.width = `${Math.round((completed / mathQuestions.length) * 100)}%`;
+    $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completed));
+    setMiniStatus($("#mathStatus"), "اشتباه بود؛ می‌ریم سراغ پرسش بعدی.", "bad");
+    const advanceSessionToken = mathSessionToken, advanceQuestionToken = mathQuestionToken;
     gameTimeout(() => {
-      button.classList.remove("is-wrong");
-      button.setAttribute("aria-pressed", "false");
-      button.disabled = false;
-      setMiniStatus($("#mathStatus"), "هنوز فرصت داری؛ با آرامش انتخاب کن.");
-    }, 600);
+      if (mathFinished || advanceSessionToken !== mathSessionToken || advanceQuestionToken !== mathQuestionToken || window.currentEntryStep !== "game-math") return;
+      advanceMathQuestion();
+    }, 420);
     return;
   }
+  mathLocked = true;
+  mathQuestionToken += 1;
   playMiniGameTone(659.25, .14, "sine");
   mathCorrectCount += 1;
   mathStreak += 1;
@@ -2616,32 +2799,40 @@ mathAnswers.forEach((button) => button.addEventListener("click", () => {
   $("#mathScore").textContent = fa(mathPoints);
   $("#mathStreak").textContent = fa(mathStreak);
   mathAnswers.forEach((option) => { option.disabled = true; });
-  $("#mathProgressText").textContent = `${fa(mathCorrectCount)} از ${fa(mathQuestions.length)}`;
-  $("#mathProgress").style.width = `${Math.round((mathCorrectCount / mathQuestions.length) * 100)}%`;
-  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(mathCorrectCount));
+  const completed = mathIndex + 1;
+  $("#mathProgressText").textContent = `${fa(completed)} از ${fa(mathQuestions.length)}`;
+  $("#mathProgress").style.width = `${Math.round((completed / mathQuestions.length) * 100)}%`;
+  $("#mathProgress").parentElement.setAttribute("aria-valuenow", String(completed));
   if (mathIndex + 1 >= mathQuestions.length) {
     finishMathQuestion(`عالی بود؛ ${fa(mathCorrectCount)} پرسش را با ${fa(mathPoints)} امتیاز تمام کردی.`, "good");
     return;
   }
   setMiniStatus($("#mathStatus"), mathStreak > 1 ? `درست است؛ زنجیرهٔ ${fa(mathStreak)}تایی!` : "درست است؛ پرسش بعدی آماده می‌شود.", "good");
+  const advanceSessionToken = mathSessionToken, advanceQuestionToken = mathQuestionToken;
   gameTimeout(() => {
-    mathIndex += 1;
-    renderMathQuestion();
-    setMiniStatus($("#mathStatus"), "پرسش بعدی؛ تمرکزت را حفظ کن.");
+    if (mathFinished || advanceSessionToken !== mathSessionToken || advanceQuestionToken !== mathQuestionToken || window.currentEntryStep !== "game-math") return;
+    advanceMathQuestion();
   }, 480);
 }));
 $("#nextMath").addEventListener("click", () => { if (!$("#nextMath").disabled) go("game-memory"); });
 
 let memorySequence = [], memoryRound = 0, memoryInput = 0, memoryShowing = false, memoryDone = false, memoryMistakes = 0, memoryStartedAt = 0;
+let memorySessionToken = 0, memoryPausedForReplay = false;
 const memoryPads = $$("#memoryBoard .memory-pad");
 function setMemoryPadsEnabled(enabled) { memoryPads.forEach((pad) => { pad.disabled = !enabled; }); }
+function clearMemoryPadClasses() { memoryPads.forEach((pad) => pad.classList.remove("active", "is-lit")); }
 function playMemorySequence() {
+  const sToken = memorySessionToken;
+  if (window.currentEntryStep !== "game-memory" || memoryDone) return;
+  if (document.hidden) { memoryPausedForReplay = true; memoryShowing = false; setMemoryPadsEnabled(false); clearMemoryPadClasses(); return; }
+  memoryPausedForReplay = false;
   memoryShowing = true;
   setMemoryPadsEnabled(false);
+  clearMemoryPadClasses();
   setMiniStatus($("#memoryStatus"), "ترتیب رو خوب نگاه کن…");
   let index = 0;
   const flashNext = () => {
-    if (window.currentEntryStep !== "game-memory") return;
+    if (window.currentEntryStep !== "game-memory" || sToken !== memorySessionToken || memoryDone || document.hidden) return;
     if (index >= memorySequence.length) {
       memoryShowing = false;
       memoryInput = 0;
@@ -2654,14 +2845,41 @@ function playMemorySequence() {
     pad.classList.add("active");
     gameTimeout(() => {
       pad.classList.remove("active");
+      if (sToken !== memorySessionToken || memoryDone || document.hidden) return;
       index += 1;
       gameTimeout(flashNext, 170);
     }, 430);
   };
   gameTimeout(flashNext, 420);
 }
+function finishMemoryGame(message, kind = "good") {
+  memoryDone = true;
+  setMemoryPadsEnabled(false);
+  $("#nextMemory").disabled = false;
+  $("#memoryProgress").style.width = "100%";
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "3");
+  setMiniGameResult("memory", {
+    rounds: 3, sequenceLength: Math.max(3, memorySequence.length), mistakes: memoryMistakes,
+    seconds: Math.max(0, Math.round((performance.now() - memoryStartedAt) / 1000)),
+  });
+  setMiniStatus($("#memoryStatus"), message, kind);
+}
+function advanceMemoryRound() {
+  if (memoryRound >= 3) {
+    finishMemoryGame("این بازی تموم شد؛ می‌تونی ادامه بدی.", memoryMistakes ? "bad" : "good");
+    return;
+  }
+  memoryRound += 1;
+  memorySequence.push(Math.floor(Math.random() * 4));
+  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
+  $("#memoryLength").textContent = fa(memorySequence.length);
+  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
+  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
+  gameTimeout(playMemorySequence, 420);
+}
 function startMemoryGame() {
   stopMiniGameTasks();
+  memorySessionToken += 1;
   memorySequence = Array.from({ length: 3 }, () => Math.floor(Math.random() * 4));
   memoryRound = 1;
   memoryMistakes = 0;
@@ -2669,6 +2887,8 @@ function startMemoryGame() {
   memoryInput = 0;
   memoryShowing = false;
   memoryDone = false;
+  memoryPausedForReplay = false;
+  clearMemoryPadClasses();
   $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
   $("#memoryLength").textContent = fa(memorySequence.length);
   $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
@@ -2679,6 +2899,7 @@ function startMemoryGame() {
 }
 window.enterHooks["game-memory"] = () => {
   stopMiniGameTasks();
+  memorySessionToken += 1;
   memorySequence = [];
   memoryRound = 0;
   memoryInput = 0;
@@ -2686,7 +2907,8 @@ window.enterHooks["game-memory"] = () => {
   memoryDone = false;
   memoryMistakes = 0;
   memoryStartedAt = 0;
-  memoryPads.forEach((pad) => pad.classList.remove("active"));
+  memoryPausedForReplay = false;
+  clearMemoryPadClasses();
   setMemoryPadsEnabled(false);
   $("#memoryRound").textContent = `${fa(0)} / ${fa(3)}`;
   $("#memoryLength").textContent = "—";
@@ -2696,19 +2918,26 @@ window.enterHooks["game-memory"] = () => {
   $("#memoryStart").disabled = false;
   $("#nextMemory").disabled = true;
   setMiniStatus($("#memoryStatus"), "برای شروع آماده‌ای؟");
-  window.setEntryScreenCleanup(stopMiniGameTasks);
+  window.setEntryScreenCleanup(() => {
+    memorySessionToken += 1;
+    memoryShowing = false;
+    memoryPausedForReplay = false;
+    clearMemoryPadClasses();
+    stopMiniGameTasks();
+  });
 };
 $("#memoryStart").addEventListener("click", startMemoryGame);
 memoryPads.forEach((pad) => pad.addEventListener("click", () => {
-  if (memoryShowing || memoryDone || !memorySequence.length) return;
+  if (memoryShowing || memoryDone || !memorySequence.length || pad.disabled) return;
+  const sToken = memorySessionToken;
   const selected = Number(pad.dataset.pad);
   playMiniGameTone([261.63, 329.63, 392, 523.25][selected], .15, "sine");
   if (selected !== memorySequence[memoryInput]) {
     memoryMistakes += 1;
     memoryInput = 0;
     setMemoryPadsEnabled(false);
-    setMiniStatus($("#memoryStatus"), "نزدیک بود؛ دوباره ترتیب رو ببین.", "bad");
-    gameTimeout(playMemorySequence, 650);
+    setMiniStatus($("#memoryStatus"), "اشتباه بود؛ می‌ریم سراغ دور بعدی.", "bad");
+    gameTimeout(() => { if (sToken === memorySessionToken && !memoryDone) advanceMemoryRound(); }, 420);
     return;
   }
   pad.classList.add("is-lit");
@@ -2717,41 +2946,95 @@ memoryPads.forEach((pad) => pad.addEventListener("click", () => {
   if (memoryInput !== memorySequence.length) return;
   setMemoryPadsEnabled(false);
   if (memoryRound >= 3) {
-    memoryDone = true;
-    setMemoryPadsEnabled(false);
-    $("#nextMemory").disabled = false;
-    $("#memoryProgress").style.width = "100%";
-    $("#memoryProgress").parentElement.setAttribute("aria-valuenow", "3");
-    setMiniGameResult("memory", { rounds: 3, sequenceLength: memorySequence.length, mistakes: memoryMistakes, seconds: Math.max(0, Math.round((performance.now() - memoryStartedAt) / 1000)) });
-    setMiniStatus($("#memoryStatus"), `درخشان بود؛ دنبالهٔ ${fa(memorySequence.length)}رنگی را کامل کردی.`, "good");
+    finishMemoryGame(`درخشان بود؛ دنبالهٔ ${fa(memorySequence.length)}رنگی را کامل کردی.`, "good");
     return;
   }
-  memoryRound += 1;
-  memorySequence.push(Math.floor(Math.random() * 4));
-  $("#memoryRound").textContent = `${fa(memoryRound)} / ${fa(3)}`;
-  $("#memoryLength").textContent = fa(memorySequence.length);
-  $("#memoryProgress").style.width = `${Math.round(((memoryRound - 1) / 3) * 100)}%`;
-  $("#memoryProgress").parentElement.setAttribute("aria-valuenow", String(memoryRound - 1));
-  gameTimeout(playMemorySequence, 520);
+  gameTimeout(() => { if (sToken === memorySessionToken && !memoryDone) advanceMemoryRound(); }, 420);
 }));
 $("#nextMemory").addEventListener("click", () => { if (!$("#nextMemory").disabled) go("game-reaction"); });
 
 let reactionPhase = "idle", reactionAttempt = 0, reactionTimes = [], reactionResults = [], reactionStartedAt = 0, reactionScore = 0;
 let reactionFrame = 0, reactionLastFrame = 0, fruitMotion = null, slicingPointer = null, previousBladePoint = null;
-const reactionReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reactionSessionToken = 0, reactionKeyboardMode = false, reactionPausedWhileHidden = false;
+const reactionMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+const isReducedMotion = () => !!(reactionMotionQuery && reactionMotionQuery.matches);
+if (reactionMotionQuery) {
+  const onMotionChange = () => { if (window.currentEntryStep === "game-reaction") ensureReactionAnimation(); };
+  if (typeof reactionMotionQuery.addEventListener === "function") reactionMotionQuery.addEventListener("change", onMotionChange);
+}
 let bladeTrail = [], juiceDrops = [], melonPieces = [];
 const reactionTarget = $("#reactionTarget"), reactionArena = $("#reactionArena"), bladeCanvas = $("#bladeCanvas");
+const reactionMeshBar = $("#reactionMeshBar"), reactionMeshText = $("#reactionMeshText"), reactionRetryMesh = $("#reactionRetryMesh");
 const bladeContext = bladeCanvas.getContext("2d");
-let fruitNinjaMeshes = null;
-fetch("assets/games/fruit-ninja-replica/web-meshes.json")
-  .then((response) => { if (!response.ok) throw new Error(`Mesh data unavailable (${response.status})`); return response.json(); })
-  .then((meshes) => {
-    if (!meshes.whole?.triangles?.length || meshes.sliced?.length !== 2) throw new Error("Invalid fruit mesh data");
-    fruitNinjaMeshes = meshes;
-    window.__fruitNinjaMeshLoaded = true;
-    if (window.currentEntryStep === "game-reaction") ensureReactionAnimation();
-  })
-  .catch((error) => { console.error("Could not load the copied Fruit Ninja Blender meshes", error); });
+const FRUIT_MESH_URL = "./assets/games/fruit-ninja-replica/web-meshes.json";
+let fruitNinjaMeshes = null, fruitMeshPromise = null, fruitMeshState = "idle", fruitMeshAbort = null;
+window.__fruitNinjaMeshLoaded = false;
+window.__fruitNinjaMeshState = "idle";
+function paintFruitMeshState() {
+  window.__fruitNinjaMeshState = fruitMeshState;
+  window.__fruitNinjaMeshLoaded = fruitMeshState === "ready" && !!fruitNinjaMeshes;
+  if (!reactionMeshBar || !reactionMeshText || !reactionRetryMesh) return;
+  const live = reactionArena.classList.contains("is-live");
+  if (fruitMeshState === "loading" && !live) {
+    reactionMeshBar.hidden = false;
+    reactionMeshBar.dataset.state = "loading";
+    reactionMeshText.textContent = "در حال آماده‌سازی مدل سه‌بعدی هندوانه…";
+    reactionRetryMesh.hidden = true;
+    reactionRetryMesh.disabled = true;
+  } else if (fruitMeshState === "fallback" && !live) {
+    reactionMeshBar.hidden = false;
+    reactionMeshBar.dataset.state = "fallback";
+    reactionMeshText.textContent = "مدل اصلی بارگذاری نشد؛ بازی با مدل گرافیکی جایگزین فعال است.";
+    reactionRetryMesh.hidden = false;
+    reactionRetryMesh.disabled = false;
+  } else {
+    reactionMeshBar.hidden = true;
+    reactionMeshBar.dataset.state = fruitMeshState;
+    reactionRetryMesh.hidden = true;
+    reactionRetryMesh.disabled = true;
+  }
+}
+function loadFruitNinjaMeshes(force = false) {
+  if (fruitNinjaMeshes && !force) {
+    fruitMeshState = "ready";
+    paintFruitMeshState();
+    return Promise.resolve(fruitNinjaMeshes);
+  }
+  if (fruitMeshPromise && !force) return fruitMeshPromise;
+  if (fruitMeshAbort) { try { fruitMeshAbort.abort(); } catch (e) {} }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  fruitMeshAbort = controller;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : 0;
+  fruitMeshState = "loading";
+  paintFruitMeshState();
+  fruitMeshPromise = fetch(FRUIT_MESH_URL, { signal: controller ? controller.signal : undefined })
+    .then((response) => {
+      if (!response.ok) throw new Error(`Mesh HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((meshes) => {
+      if (!meshes || !meshes.whole?.positions?.length || !meshes.whole?.triangles?.length || !Array.isArray(meshes.sliced) || meshes.sliced.length !== 2) {
+        throw new Error("Invalid fruit mesh");
+      }
+      fruitNinjaMeshes = meshes;
+      fruitMeshState = "ready";
+      paintFruitMeshState();
+      if (window.currentEntryStep === "game-reaction") ensureReactionAnimation();
+      return meshes;
+    })
+    .catch(() => {
+      fruitMeshPromise = null;
+      if (!fruitNinjaMeshes) fruitMeshState = "fallback";
+      paintFruitMeshState();
+      if (window.currentEntryStep === "game-reaction") ensureReactionAnimation();
+      return null;
+    })
+    .finally(() => {
+      if (timer) window.clearTimeout(timer);
+      if (fruitMeshAbort === controller) fruitMeshAbort = null;
+    });
+  return fruitMeshPromise;
+}
 function resizeBladeCanvas() {
   const rect = reactionArena.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   bladeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
@@ -2885,41 +3168,131 @@ function drawFruitMesh(ctx, mesh, x, y, width, height, rotation, alpha = 1) {
   }
   ctx.restore();
 }
+function drawProceduralWatermelon(ctx, x, y, width, height, rotation = 0, alpha = 1) {
+  const rx = Math.max(18, width * .43), ry = Math.max(18, height * .43);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  const rind = ctx.createRadialGradient(-rx * .28, -ry * .28, rx * .12, 0, 0, Math.max(rx, ry) * 1.08);
+  rind.addColorStop(0, "#5ad152");
+  rind.addColorStop(.52, "#2e9637");
+  rind.addColorStop(1, "#165220");
+  ctx.fillStyle = rind;
+  ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.strokeStyle = "rgba(15, 62, 24, 0.72)";
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.max(2.6, rx * .14);
+  for (const offset of [-.66, -.33, 0, .33, .66]) {
+    ctx.beginPath();
+    ctx.moveTo(offset * rx * .45, -ry * 1.05);
+    ctx.quadraticCurveTo(offset * rx * 1.32, 0, offset * rx * .45, ry * 1.05);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = "#5c4a26";
+  ctx.beginPath(); ctx.ellipse(0, -ry * .98, Math.max(2.2, rx * .11), Math.max(3.2, ry * .08), .15, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha)) * .28;
+  ctx.strokeStyle = "rgba(240, 255, 224, 0.92)";
+  ctx.lineWidth = Math.max(1.8, rx * .07);
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.ellipse(-rx * .26, -ry * .3, rx * .36, ry * .42, -.5, Math.PI * 1.08, Math.PI * 1.62); ctx.stroke();
+  ctx.restore();
+}
+function drawProceduralWatermelonHalf(ctx, piece, alpha = 1) {
+  const rx = Math.max(16, piece.width * .56), ry = Math.max(16, piece.height * .56);
+  const startA = piece.side < 0 ? 0 : Math.PI;
+  const endA = piece.side < 0 ? Math.PI : Math.PI * 2;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(piece.x, piece.y);
+  ctx.rotate(piece.angle);
+  ctx.fillStyle = "#268230";
+  ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, startA, endA); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f2dfb3";
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * .88, ry * .88, 0, startA, endA); ctx.closePath(); ctx.fill();
+  const flesh = ctx.createRadialGradient(0, piece.side < 0 ? ry * .12 : -ry * .12, rx * .08, 0, 0, Math.max(rx, ry) * .84);
+  flesh.addColorStop(0, "#ff6870");
+  flesh.addColorStop(.62, "#e52d42");
+  flesh.addColorStop(1, "#ad182f");
+  ctx.fillStyle = flesh;
+  ctx.beginPath(); ctx.ellipse(0, 0, rx * .80, ry * .80, 0, startA, endA); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 6; i += 1) {
+    const t = .18 + (i / 5) * .64;
+    const ang = startA + Math.PI * t;
+    const dist = i % 2 === 0 ? .48 : .34;
+    const sx = Math.cos(ang) * rx * dist, sy = Math.sin(ang) * ry * dist;
+    ctx.fillStyle = i % 3 === 0 ? "#f7dfb0" : "#4a141d";
+    ctx.beginPath(); ctx.ellipse(sx, sy, Math.max(1.2, rx * .035), Math.max(2, ry * .065), ang + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawGameFruit(ctx, now) {
-  if (fruitNinjaMeshes && !fruitMotion && ["idle", "waiting", "false-start"].includes(reactionPhase)) {
+  const reduced = isReducedMotion();
+  if (!fruitMotion && ["idle", "waiting", "false-start"].includes(reactionPhase)) {
     const arenaWidth = reactionArena.clientWidth, arenaHeight = reactionArena.clientHeight;
+    if (arenaWidth < 20 || arenaHeight < 20) return;
     const size = Math.min(112, arenaWidth * .32, arenaHeight * .68);
-    const age = reactionReducedMotion ? 0 : now / 1000;
-    drawFruitMesh(ctx, fruitNinjaMeshes.whole, arenaWidth / 2, arenaHeight * .55 + Math.sin(age * 1.5) * 3,
-      size * .9, size, [Math.PI / 2 + Math.sin(age * 1.1) * .06, age * .18, Math.sin(age * .8) * .08], .94);
-  } else if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying" && fruitNinjaMeshes) {
-    const size = reactionTarget.getBoundingClientRect(), age = (now - reactionStartedAt) / 1000;
-    drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, size.width, size.height,
-      [Math.PI / 2 + Math.sin(age * 2.2) * .12, age * .85, fruitMotion.angle]);
+    const age = reduced ? 0 : now / 1000;
+    const cx = arenaWidth / 2, cy = arenaHeight * .52 + Math.sin(age * 1.5) * (reduced ? 0 : 3);
+    if (fruitNinjaMeshes) {
+      drawFruitMesh(ctx, fruitNinjaMeshes.whole, cx, cy, size * .9, size,
+        [Math.PI / 2 + Math.sin(age * 1.1) * .06, age * .18, Math.sin(age * .8) * .08], .94);
+    } else if (fruitMeshState === "fallback") {
+      drawProceduralWatermelon(ctx, cx, cy, size * .9, size, Math.sin(age * .9) * .08, .96);
+    } else if (fruitMeshState === "loading") {
+      drawProceduralWatermelon(ctx, cx, cy, size * .86, size * .94, Math.sin(age * .9) * .04, .58);
+    }
+  } else if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying") {
+    const size = reactionTarget.getBoundingClientRect();
+    const w = size.width || 80, h = size.height || 88;
+    const age = reduced ? 0 : (now - reactionStartedAt) / 1000;
+    if (fruitNinjaMeshes) {
+      drawFruitMesh(ctx, fruitNinjaMeshes.whole, fruitMotion.x, fruitMotion.y, w, h,
+        [Math.PI / 2 + Math.sin(age * 2.2) * .12, age * .85, fruitMotion.angle]);
+    } else {
+      drawProceduralWatermelon(ctx, fruitMotion.x, fruitMotion.y, w, h, fruitMotion.angle, 1);
+    }
   }
   melonPieces.forEach((piece) => {
+    const alpha = Math.max(0, 1 - (now - piece.born) / piece.life);
     const model = fruitNinjaMeshes?.sliced?.[piece.meshIndex];
-    if (!model) return;
-    const rotation = model.rotation || [0, 0, 0];
-    drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
-      [Math.PI / 2 + rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], Math.max(0, 1 - (now - piece.born) / piece.life));
+    if (model) {
+      const rotation = model.rotation || [0, 0, 0];
+      drawFruitMesh(ctx, model, piece.x, piece.y, piece.width, piece.height,
+        [Math.PI / 2 + rotation[0] + piece.pitch, rotation[1] + piece.yaw, piece.angle], alpha);
+    } else {
+      drawProceduralWatermelonHalf(ctx, piece, alpha);
+    }
   });
 }
 function addJuiceBurst(x, y, direction) {
-  for (let i = 0; i < 16; i++) {
+  const count = isReducedMotion() ? 4 : 16;
+  for (let i = 0; i < count; i++) {
     const angle = direction + (Math.random() - .5) * 2.8;
-    const speed = 75 + Math.random() * 250;
+    const speed = (isReducedMotion() ? 45 : 75) + Math.random() * (isReducedMotion() ? 110 : 250);
     juiceDrops.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      radius: 2 + Math.random() * 5, born: performance.now(), life: 380 + Math.random() * 380,
+      radius: 2 + Math.random() * 5, born: performance.now(), life: 360 + Math.random() * 340,
       color: ["#ff5268", "#ff8790", "#7cdb72", "#f6d48d"][Math.floor(Math.random() * 4)] });
   }
   bladeTrail.push({ x, y, born: performance.now(), life: 190, forcePoint: true });
 }
+function clampFruitToArena() {
+  if (!fruitMotion || fruitMotion.sliced) return;
+  const w = reactionArena.clientWidth, h = reactionArena.clientHeight;
+  if (w < 20 || h < 20) return;
+  fruitMotion.x = Math.max(36, Math.min(w - 36, fruitMotion.x));
+  fruitMotion.y = Math.max(24, Math.min(h - 18, fruitMotion.y));
+  positionFruit();
+}
 function animateReaction(timestamp) {
-  if (window.currentEntryStep !== "game-reaction") { reactionFrame = 0; return; }
+  if (window.currentEntryStep !== "game-reaction" || document.hidden) { reactionFrame = 0; return; }
   const now = timestamp || performance.now();
   const dt = Math.min(.035, reactionLastFrame ? (now - reactionLastFrame) / 1000 : .016);
   reactionLastFrame = now;
+  const reduced = isReducedMotion();
   const bounds = reactionArena.getBoundingClientRect(), width = bounds.width, height = bounds.height;
   bladeTrail = bladeTrail.filter((point) => now - point.born < point.life);
   juiceDrops = juiceDrops.filter((drop) => now - drop.born < drop.life);
@@ -2944,11 +3317,14 @@ function animateReaction(timestamp) {
       bladeContext.save();
       bladeContext.lineCap = "round";
       bladeContext.lineJoin = "round";
-      bladeContext.lineWidth = 7;
-      bladeContext.shadowColor = "rgba(238,250,255,.9)";
-      bladeContext.shadowBlur = 18;
+      bladeContext.lineWidth = reduced ? 5 : 7;
+      if (!reduced) {
+        bladeContext.shadowColor = "rgba(238,250,255,.9)";
+        bladeContext.shadowBlur = 14;
+      }
       for (let i = 1; i < bladeTrail.length; i++) {
         const from = bladeTrail[i - 1], to = bladeTrail[i];
+        if (to.forcePoint) continue;
         const alpha = Math.max(0, 1 - (now - to.born) / to.life);
         bladeContext.strokeStyle = `rgba(225,245,255,${alpha})`;
         bladeContext.beginPath(); bladeContext.moveTo(from.x, from.y); bladeContext.lineTo(to.x, to.y); bladeContext.stroke();
@@ -2965,75 +3341,101 @@ function animateReaction(timestamp) {
     bladeContext.globalAlpha = 1;
   }
   const hasEffects = bladeTrail.length > 1 || juiceDrops.length > 0 || melonPieces.length > 0;
-  if (reactionPhase !== "done" || hasEffects || (fruitMotion && fruitMotion.sliced && now - fruitMotion.slicedAt < 520)) {
+  const isIdleResting = reduced && (reactionPhase === "idle" || reactionPhase === "done" || reactionPhase === "waiting") && !fruitMotion;
+  if (!isIdleResting && (reactionPhase !== "done" || hasEffects || (fruitMotion && fruitMotion.sliced && now - fruitMotion.slicedAt < 520))) {
     reactionFrame = requestAnimationFrame(animateReaction);
   } else reactionFrame = 0;
 }
 function ensureReactionAnimation() {
+  if (document.hidden || window.currentEntryStep !== "game-reaction") return;
   if (!reactionFrame) { reactionLastFrame = 0; reactionFrame = requestAnimationFrame(animateReaction); }
 }
-function launchReactionFruit() {
-  if (window.currentEntryStep !== "game-reaction" || reactionPhase !== "waiting") return;
-  const width = reactionArena.clientWidth, height = reactionArena.clientHeight;
+function launchReactionFruit(token = reactionSessionToken) {
+  if (window.currentEntryStep !== "game-reaction" || token !== reactionSessionToken || reactionPhase !== "waiting" || document.hidden) return;
   resizeBladeCanvas();
+  const width = Math.max(180, reactionArena.clientWidth), height = Math.max(100, reactionArena.clientHeight);
   reactionAttempt += 1;
   reactionStartedAt = performance.now();
   reactionPhase = "flying";
-  const startX = width * (.34 + Math.random() * .32);
-  const startY = height - 52;
-  const initialVelocity = Math.max(280, height * 1.32);
-  const gravity = Math.max(420, height * 1.7);
-  fruitMotion = { x: startX, y: startY, vx: (Math.random() - .5) * 150,
-    vy: -initialVelocity, gravity, angle: (Math.random() - .5) * .25,
-    spin: (Math.random() - .5) * 2.1, sliced: false, slicedAt: 0 };
   reactionTarget.hidden = false;
   reactionTarget.disabled = false;
   reactionTarget.classList.remove("is-sliced");
+  const targetH = reactionTarget.getBoundingClientRect().height || 88;
+  const startX = width * (.34 + Math.random() * .32);
+  const startY = Math.max(targetH * .48, height - Math.min(48, Math.max(20, height * .22)));
+  const apex = Math.max(Math.min(height * .26, 48), Math.min(targetH * .38, height * .36));
+  const rise = Math.max(28, startY - apex);
+  const gravity = Math.max(190, Math.min(540, height * 1.45));
+  const initialVelocity = Math.sqrt(2 * gravity * rise);
+  const maxVx = Math.min(130, width * .30);
+  const reduced = isReducedMotion();
+  fruitMotion = { x: startX, y: startY, vx: (Math.random() - .5) * maxVx * (reduced ? .45 : 1),
+    vy: -initialVelocity, gravity, angle: (Math.random() - .5) * .22,
+    spin: (Math.random() - .5) * (reduced ? .45 : 2.1), sliced: false, slicedAt: 0 };
   positionFruit();
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "میوه را برش بزن؛ انگشت یا نشانگر را حرکت بده.");
+  setMiniStatus($("#reactionPrompt"), reactionKeyboardMode
+    ? "هندوانه از پایین بالا می‌آید؛ با Enter یا Space نصفش کن."
+    : "هندوانه را پیش از افتادن، با یک حرکت نصف کن.");
+  if (reactionKeyboardMode) { try { reactionTarget.focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
 }
-function armReactionTrial() {
-  if (window.currentEntryStep !== "game-reaction" || reactionPhase === "done") return;
+function armReactionTrial(token = reactionSessionToken) {
+  if (window.currentEntryStep !== "game-reaction" || token !== reactionSessionToken || reactionPhase === "done") return;
+  if (document.hidden) { reactionPausedWhileHidden = true; return; }
   reactionPhase = "waiting";
   fruitMotion = null;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionTarget.classList.remove("is-sliced");
-  setMiniStatus($("#reactionPrompt"), "آماده باش؛ میوه در راه است.");
+  setMiniStatus($("#reactionPrompt"), "آماده باش؛ هندوانه از پایین بالا می‌آید.");
   const wait = 650 + Math.floor(Math.random() * 800);
-  gameTimeout(launchReactionFruit, wait);
+  gameTimeout(() => launchReactionFruit(token), wait);
 }
 function finishReactionGame() {
+  if (reactionPhase === "done") return;
   reactionPhase = "done";
+  reactionPausedWhileHidden = false;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionArena.classList.remove("is-live");
+  paintFruitMeshState();
   const best = reactionTimes.length ? Math.min(...reactionTimes) : null;
   const average = reactionTimes.length ? Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length) : null;
   const hits = reactionTimes.length;
   setMiniGameResult("reaction", { attempts: reactionResults.length, hits, misses: reactionResults.filter((result) => !result.hit).length, precisionPct: Math.round((hits / Math.max(1, reactionResults.length)) * 100), bestMs: best, averageMs: average, points: reactionScore });
   $("#nextReaction").disabled = false;
   setMiniStatus($("#reactionPrompt"), best == null
-    ? "آزمون به پایان رسید؛ دفعهٔ بعد میوه‌ها را برش بزن."
-    : `پایان آزمون؛ ${fa(reactionTimes.length)} از ${fa(3)} میوه را زدی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
+    ? "آزمون به پایان رسید؛ دفعهٔ بعد هندوانه‌ها را پیش از افتادن نصف کن."
+    : `پایان آزمون؛ ${fa(reactionTimes.length)} از ${fa(3)} هندوانه را نصف کردی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
+  if (reactionKeyboardMode) { try { $("#nextReaction").focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
 }
-function advanceReactionTrial() {
-  if (reactionAttempt >= 3) finishReactionGame();
-  else armReactionTrial();
+function advanceReactionTrial(token = reactionSessionToken) {
+  if (token !== reactionSessionToken || window.currentEntryStep !== "game-reaction") return;
+  if (reactionAttempt >= 3 || reactionResults.length >= 3) finishReactionGame();
+  else armReactionTrial(token);
 }
 function missReactionFruit() {
   if (reactionPhase !== "flying" || !fruitMotion || fruitMotion.sliced) return;
+  const token = reactionSessionToken;
   fruitMotion = null;
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionResults.push({ hit: false });
   reactionPhase = "miss";
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "میوه از دست رفت؛ برای فرصت بعد آماده شو.", "bad");
-  gameTimeout(advanceReactionTrial, 500);
+  setMiniStatus($("#reactionPrompt"), "هندوانه افتاد؛ فرصت بعدی آماده می‌شه.", "bad");
+  if (reactionKeyboardMode) { try { reactionArena.focus({ preventScroll: true }); } catch (e) {} }
+  gameTimeout(() => advanceReactionTrial(token), 500);
+}
+function triggerReactionFalseStart() {
+  if (reactionPhase !== "waiting") return;
+  const token = reactionSessionToken;
+  stopMiniGameTasks();
+  reactionPhase = "false-start";
+  setMiniStatus($("#reactionPrompt"), "زودتر از موعد! صبر کن تا هندوانه از پایین بیاد بالا.", "bad");
+  gameTimeout(() => armReactionTrial(token), 650);
 }
 function pointInArena(event) {
   const rect = reactionArena.getBoundingClientRect();
@@ -3052,7 +3454,8 @@ function segmentHitsFruit(from, to) {
   return x * x + y * y <= 1.12;
 }
 function sliceReactionFruit(from, to) {
-  if (reactionPhase !== "flying" || !fruitMotion || fruitMotion.sliced) return;
+  if (reactionPhase !== "flying" || !fruitMotion || fruitMotion.sliced || reactionResults.length >= 3) return;
+  const token = reactionSessionToken;
   const reactionMs = Math.max(1, Math.round(performance.now() - reactionStartedAt));
   const direction = Math.atan2(to.y - from.y, to.x - from.x);
   fruitMotion.sliced = true;
@@ -3067,39 +3470,47 @@ function sliceReactionFruit(from, to) {
   const cutLength = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y));
   const normalX = -(to.y - from.y) / cutLength, normalY = (to.x - from.x) / cutLength;
   const targetSize = reactionTarget.getBoundingClientRect();
+  const tw = targetSize.width || 80, th = targetSize.height || 88;
+  const reduced = isReducedMotion();
   [-1, 1].forEach((side) => melonPieces.push({
     meshIndex: side < 0 ? 0 : 1,
-    x: fruitMotion.x + normalX * side * 18, y: fruitMotion.y + normalY * side * 18,
+    x: fruitMotion.x + normalX * side * 16, y: fruitMotion.y + normalY * side * 16,
     pitch: 0, yaw: 0,
-    vx: fruitMotion.vx + normalX * side * 140, vy: fruitMotion.vy + normalY * side * 130 - 45,
-    gravity: 860, angle: fruitMotion.angle, spin: fruitMotion.spin + side * 4.8,
-    side, width: targetSize.width * .78, height: targetSize.height * .78,
-    born: performance.now(), life: 730,
+    vx: fruitMotion.vx * .6 + normalX * side * (reduced ? 75 : 135),
+    vy: fruitMotion.vy * .5 + normalY * side * (reduced ? 65 : 120) - 40,
+    gravity: reduced ? 520 : 820, angle: direction, spin: fruitMotion.spin + side * (reduced ? 1.2 : 4.2),
+    side, width: tw * .78, height: th * .78,
+    born: performance.now(), life: reduced ? 520 : 730,
   }));
   addJuiceBurst(fruitMotion.x, fruitMotion.y, direction);
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "برش موفق! میوهٔ بعدی در راه است.", "good");
+  setMiniStatus($("#reactionPrompt"), reactionResults.length >= 3 ? "هندوانه نصف شد! در حال ثبت نتیجه…" : "نصف‌کردن موفق بود؛ هندوانهٔ بعدی آماده می‌شه.", "good");
+  if (reactionKeyboardMode) { try { reactionArena.focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
   gameTimeout(() => {
+    if (token !== reactionSessionToken) return;
     reactionTarget.hidden = true;
     fruitMotion = null;
-    advanceReactionTrial();
+    advanceReactionTrial(token);
   }, 480);
 }
+function releaseReactionPointer(pointerId) {
+  if (pointerId != null) { try { reactionArena.releasePointerCapture(pointerId); } catch (e) {} }
+  slicingPointer = null;
+  previousBladePoint = null;
+}
 function beginBlade(event) {
-  if (window.currentEntryStep !== "game-reaction" || event.target.closest(".mg-start")) return;
+  if (window.currentEntryStep !== "game-reaction" || event.target.closest(".mg-start, .reaction-mesh-retry")) return;
+  reactionKeyboardMode = false;
   if (reactionPhase === "waiting") {
-    stopMiniGameTasks();
-    reactionPhase = "false-start";
-    setMiniStatus($("#reactionPrompt"), "زودتر از موعد! صبر کن تا میوه پرتاب شود.", "bad");
-    gameTimeout(armReactionTrial, 650);
+    triggerReactionFalseStart();
     return;
   }
   if (reactionPhase !== "flying") return;
   event.preventDefault();
   slicingPointer = event.pointerId;
   previousBladePoint = pointInArena(event);
-  bladeTrail.push({ ...previousBladePoint, born: performance.now(), life: 210 });
+  bladeTrail.push({ ...previousBladePoint, born: performance.now(), life: 210, forcePoint: true });
   try { reactionArena.setPointerCapture(event.pointerId); } catch {}
   ensureReactionAnimation();
 }
@@ -3115,11 +3526,20 @@ function moveBlade(event) {
 }
 function endBlade(event) {
   if (slicingPointer !== event.pointerId) return;
-  slicingPointer = null;
-  previousBladePoint = null;
+  releaseReactionPointer(event.pointerId);
 }
-function startReactionGame() {
+function handleReactionResize() {
+  if (window.currentEntryStep !== "game-reaction") return;
+  resizeBladeCanvas();
+  clampFruitToArena();
+  ensureReactionAnimation();
+}
+function startReactionGame(event) {
   stopMiniGameTasks();
+  reactionSessionToken += 1;
+  const token = reactionSessionToken;
+  reactionKeyboardMode = !!(event && event.detail === 0);
+  reactionPausedWhileHidden = false;
   reactionPhase = "idle";
   reactionAttempt = 0;
   reactionTimes = [];
@@ -3130,22 +3550,27 @@ function startReactionGame() {
   bladeTrail = [];
   juiceDrops = [];
   melonPieces = [];
-  slicingPointer = null;
+  releaseReactionPointer(slicingPointer);
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionArena.classList.add("is-live");
+  paintFruitMeshState();
   resizeBladeCanvas();
   ensureReactionAnimation();
   updateReactionStats();
   $("#nextReaction").disabled = true;
   $("#reactionStart").hidden = true;
   setMiniStatus($("#reactionPrompt"), "آماده‌سازی آزمون…");
-  gameTimeout(armReactionTrial, 300);
+  if (reactionKeyboardMode) { try { reactionArena.focus({ preventScroll: true }); } catch (e) {} }
+  gameTimeout(() => armReactionTrial(token), 300);
 }
 window.enterHooks["game-reaction"] = () => {
   stopMiniGameTasks();
   if (reactionFrame) cancelAnimationFrame(reactionFrame);
   reactionFrame = 0;
+  reactionSessionToken += 1;
+  reactionKeyboardMode = false;
+  reactionPausedWhileHidden = false;
   reactionPhase = "idle";
   reactionAttempt = 0;
   reactionTimes = [];
@@ -3155,8 +3580,7 @@ window.enterHooks["game-reaction"] = () => {
   bladeTrail = [];
   juiceDrops = [];
   melonPieces = [];
-  slicingPointer = null;
-  previousBladePoint = null;
+  releaseReactionPointer(slicingPointer);
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionTarget.classList.remove("is-sliced");
@@ -3167,56 +3591,262 @@ window.enterHooks["game-reaction"] = () => {
   $("#nextReaction").disabled = true;
   updateReactionStats();
   resizeBladeCanvas();
+  loadFruitNinjaMeshes();
+  paintFruitMeshState();
   ensureReactionAnimation();
   setMiniStatus($("#reactionPrompt"), "برای شروع، دکمه را بزن؛ سپس روی میوه بکش.");
+  let ro = null;
+  if (typeof ResizeObserver === "function") {
+    ro = new ResizeObserver(handleReactionResize);
+    ro.observe(reactionArena);
+  }
+  window.addEventListener("resize", handleReactionResize);
+  window.addEventListener("orientationchange", handleReactionResize);
   window.setEntryScreenCleanup(() => {
+    reactionSessionToken += 1;
+    reactionPausedWhileHidden = false;
     stopMiniGameTasks();
     if (reactionFrame) cancelAnimationFrame(reactionFrame);
     reactionFrame = 0;
-    slicingPointer = null;
+    releaseReactionPointer(slicingPointer);
+    if (ro) ro.disconnect();
+    window.removeEventListener("resize", handleReactionResize);
+    window.removeEventListener("orientationchange", handleReactionResize);
   });
 };
+function handleReactionKeySlice(event) {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  if (window.currentEntryStep !== "game-reaction") return;
+  if (reactionPhase === "waiting") {
+    event.preventDefault();
+    reactionKeyboardMode = true;
+    triggerReactionFalseStart();
+  } else if (reactionPhase === "flying" && fruitMotion && !fruitMotion.sliced) {
+    event.preventDefault();
+    reactionKeyboardMode = true;
+    const center = { x: fruitMotion.x, y: fruitMotion.y };
+    sliceReactionFruit({ x: center.x - 45, y: center.y + 42 }, { x: center.x + 45, y: center.y - 42 });
+  }
+}
 $("#reactionStart").addEventListener("click", startReactionGame);
+if (reactionRetryMesh) {
+  reactionRetryMesh.addEventListener("click", () => {
+    loadFruitNinjaMeshes(true);
+  });
+}
 reactionArena.addEventListener("pointerdown", beginBlade);
 reactionArena.addEventListener("pointermove", moveBlade);
 reactionArena.addEventListener("pointerup", endBlade);
 reactionArena.addEventListener("pointercancel", endBlade);
-reactionTarget.addEventListener("keydown", (event) => {
-  if ((event.key === "Enter" || event.key === " ") && reactionPhase === "flying" && fruitMotion) {
-    event.preventDefault();
-    const center = { x: fruitMotion.x, y: fruitMotion.y };
-    sliceReactionFruit({ x: center.x - 45, y: center.y + 42 }, { x: center.x + 45, y: center.y - 42 });
+reactionArena.addEventListener("lostpointercapture", () => { slicingPointer = null; previousBladePoint = null; });
+reactionArena.addEventListener("keydown", handleReactionKeySlice);
+reactionTarget.addEventListener("keydown", handleReactionKeySlice);
+document.addEventListener("visibilitychange", () => {
+  const step = window.currentEntryStep;
+  if (document.hidden) {
+    if (step === "game-math" && !mathFinished && !mathPausedAt) {
+      mathPausedAt = performance.now();
+    } else if (step === "game-memory" && memoryShowing && !memoryDone) {
+      stopMiniGameTasks();
+      memoryShowing = false;
+      memoryPausedForReplay = true;
+      clearMemoryPadClasses();
+      setMemoryPadsEnabled(false);
+    } else if (step === "game-reaction" && ["waiting", "flying", "false-start"].includes(reactionPhase)) {
+      stopMiniGameTasks();
+      if (reactionFrame) { cancelAnimationFrame(reactionFrame); reactionFrame = 0; }
+      if (reactionPhase === "flying" && reactionAttempt > reactionResults.length) reactionAttempt -= 1;
+      fruitMotion = null;
+      reactionTarget.hidden = true;
+      reactionTarget.disabled = true;
+      releaseReactionPointer(slicingPointer);
+      reactionPausedWhileHidden = true;
+      updateReactionStats();
+    }
+    return;
+  }
+  if (step === "game-math" && !mathFinished && mathPausedAt) {
+    mathStartedAt += Math.max(0, performance.now() - mathPausedAt);
+    mathPausedAt = 0;
+  } else if (step === "game-memory" && memoryPausedForReplay && !memoryDone) {
+    memoryPausedForReplay = false;
+    setMiniStatus($("#memoryStatus"), "برگشتی؛ ترتیب دوباره نمایش داده می‌شود.");
+    gameTimeout(playMemorySequence, 350);
+  } else if (step === "game-reaction" && reactionPausedWhileHidden && reactionPhase !== "done") {
+    reactionPausedWhileHidden = false;
+    const token = reactionSessionToken;
+    resizeBladeCanvas();
+    setMiniStatus($("#reactionPrompt"), "برگشتی؛ فرصت فعلی دوباره آماده می‌شود.");
+    gameTimeout(() => armReactionTrial(token), 450);
+    ensureReactionAnimation();
   }
 });
 $("#nextReaction").addEventListener("click", () => { if (!$("#nextReaction").disabled) go("game-focus"); });
 
 const focusChips = $$("#gameFocusGrid .focus-chip");
-function syncFocusSelections() {
-  S.focusAreas = focusChips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.focus);
-  focusChips.forEach((chip) => chip.setAttribute("aria-pressed", chip.classList.contains("selected") ? "true" : "false"));
-  $("#focusSelectedCount").textContent = `${fa(S.focusAreas.length)} انتخاب`;
+const focusGridEl = $("#gameFocusGrid");
+const focusWorkspaceEl = $("#gameFocusWorkspace");
+const focusRadarHost = $("#gameFocusRadar");
+const focusLiveEl = $("#focusLiveAnnounce");
+const focusAxisIds = focusChips.map((chip) => chip.dataset.focus);
+let focusRadar = null;
+
+function setFocusRadarUnavailable() {
+  if (focusRadarHost) focusRadarHost.hidden = true;
+  if (focusWorkspaceEl) focusWorkspaceEl.classList.add("is-radar-unavailable");
+}
+
+function setFocusCardHover(id) {
+  focusChips.forEach((chip) => chip.classList.toggle("is-radar-hover", !!id && chip.dataset.focus === id));
+}
+
+function toggleFocusAxis(id, opts) {
+  const chip = focusChips.find((c) => c.dataset.focus === id);
+  if (!chip) return;
+  const mod = window.AOPGrowthRadar;
+  const next = mod && typeof mod.toggleSelection === "function"
+    ? mod.toggleSelection(S.focusAreas, id, focusAxisIds)
+    : (() => {
+        const cur = Array.isArray(S.focusAreas) ? S.focusAreas.slice() : [];
+        const i = cur.indexOf(id);
+        if (i >= 0) cur.splice(i, 1); else cur.push(id);
+        return focusAxisIds.filter((k) => cur.includes(k));
+      })();
+  const wasSelected = chip.classList.contains("selected");
+  focusChips.forEach((c) => c.classList.toggle("selected", next.includes(c.dataset.focus)));
+  syncFocusSelections({ pulseId: !wasSelected ? id : null, announceId: id, selectedNow: !wasSelected });
+  if (opts && opts.pointerType === "touch" && navigator.vibrate) {
+    try { navigator.vibrate(8); } catch (e) {}
+  }
+}
+
+function ensureFocusRadar(allowFallback) {
+  if (focusRadar || !focusRadarHost) return focusRadar;
+  const mod = window.AOPGrowthRadar;
+  if (!mod || typeof mod.mount !== "function") {
+    if (allowFallback) setFocusRadarUnavailable();
+    return null;
+  }
+  try {
+    const axes = focusChips.map((chip) => ({
+      id: chip.dataset.focus,
+      label: (chip.querySelector("b")?.textContent || "").trim(),
+      subtitle: (chip.querySelector("small")?.textContent || "").trim(),
+      iconEl: chip.querySelector(".focus-icon svg"),
+    }));
+    focusRadar = mod.mount(focusRadarHost, {
+      axes,
+      initialSelected: Array.isArray(S.focusAreas) ? S.focusAreas : [],
+      onToggle: (id, meta) => toggleFocusAxis(id, meta),
+      onHover: (id) => setFocusCardHover(id),
+    });
+    focusRadarHost.hidden = false;
+    if (focusWorkspaceEl) focusWorkspaceEl.classList.remove("is-radar-unavailable");
+    focusRadarHost._growthRadar = focusRadar;
+    return focusRadar;
+  } catch (e) {
+    setFocusRadarUnavailable();
+    return null;
+  }
+}
+
+function syncFocusSelections(opts) {
+  const mod = window.AOPGrowthRadar;
+  const raw = focusChips.filter((chip) => chip.classList.contains("selected")).map((chip) => chip.dataset.focus);
+  S.focusAreas = mod && typeof mod.normalizeSelection === "function" ? mod.normalizeSelection(raw, focusAxisIds) : raw;
+  focusChips.forEach((chip) => {
+    const on = S.focusAreas.includes(chip.dataset.focus);
+    chip.classList.toggle("selected", on);
+    chip.setAttribute("role", "checkbox");
+    chip.setAttribute("aria-checked", on ? "true" : "false");
+    if (chip.hasAttribute("aria-pressed")) chip.removeAttribute("aria-pressed");
+  });
+  const countText = `${fa(S.focusAreas.length)} انتخاب`;
+  $("#focusSelectedCount").textContent = countText;
+  if (focusRadar) {
+    focusRadar.update(S.focusAreas, {
+      immediate: !!(opts && opts.immediate),
+      pulseId: opts && opts.pulseId ? opts.pulseId : null,
+    });
+  }
+  if (focusLiveEl && opts && opts.announceId) {
+    const chip = focusChips.find((c) => c.dataset.focus === opts.announceId);
+    const label = (chip?.querySelector("b")?.textContent || "").trim();
+    if (label) focusLiveEl.textContent = `${label} ${opts.selectedNow ? "انتخاب شد" : "لغو شد"}؛ ${countText}`;
+  }
   save();
 }
+
 window.enterHooks["game-focus"] = () => {
-  focusChips.forEach((chip) => chip.classList.toggle("selected", Array.isArray(S.focusAreas) && S.focusAreas.includes(chip.dataset.focus)));
-  syncFocusSelections();
+  const saved = Array.isArray(S.focusAreas) ? S.focusAreas : [];
+  focusChips.forEach((chip) => chip.classList.toggle("selected", saved.includes(chip.dataset.focus)));
+  ensureFocusRadar(document.readyState !== "loading");
+  syncFocusSelections({ immediate: true });
 };
-focusChips.forEach((chip) => chip.addEventListener("click", () => {
-  chip.classList.toggle("selected");
-  syncFocusSelections();
-}));
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const prevHidden = focusRadarHost ? focusRadarHost.hidden : false;
+    ensureFocusRadar(true);
+    if (focusRadar) focusRadar.update(Array.isArray(S.focusAreas) ? S.focusAreas : [], { immediate: true });
+    if (window.currentEntryStep === "game-focus" && focusRadarHost && focusRadarHost.hidden !== prevHidden) {
+      window.dispatchEvent(new Event("resize"));
+    }
+  }, { once: true });
+} else {
+  ensureFocusRadar(true);
+}
+
+focusChips.forEach((chip, idx) => {
+  let lastPointer = "mouse";
+  chip.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType || "mouse"; }, { passive: true });
+  chip.addEventListener("click", () => {
+    const pt = lastPointer;
+    lastPointer = "mouse";
+    toggleFocusAxis(chip.dataset.focus, { pointerType: pt });
+  });
+  chip.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch" && focusRadar) focusRadar.setHovered(chip.dataset.focus); });
+  chip.addEventListener("pointerleave", () => { if (focusRadar) focusRadar.setHovered(null); });
+  chip.addEventListener("focus", () => { if (focusRadar) focusRadar.setHovered(chip.dataset.focus); });
+  chip.addEventListener("blur", (e) => { if (focusRadar && !focusGridEl?.contains(e.relatedTarget)) focusRadar.setHovered(null); });
+  chip.addEventListener("keydown", (e) => {
+    if (e.key === " " || e.key === "Enter") { lastPointer = "keyboard"; return; }
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    let nextIdx = idx;
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") nextIdx = (idx + 1) % focusChips.length;
+    else if (e.key === "ArrowRight" || e.key === "ArrowUp") nextIdx = (idx - 1 + focusChips.length) % focusChips.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = focusChips.length - 1;
+    focusChips[nextIdx].focus();
+  });
+});
+
 $("#nextFocus").addEventListener("click", () => {
-  syncFocusSelections();
+  syncFocusSelections({ immediate: true });
   setMiniGameResult("focus", { areas: [...S.focusAreas] });
   openOptionalGate();
 });
+window.markMiniGameSkipped = (screen) => {
+  if (screen === "game-math") {
+    setMiniGameResult("math", { rounds: mathQuestions.length ? Math.min(mathIndex + 1, mathQuestions.length) : 0, correct: mathCorrectCount, mistakes: mathMistakes, maxStreak: mathMaxStreak, points: mathPoints, skipped: true });
+  } else if (screen === "game-memory") {
+    setMiniGameResult("memory", { rounds: memoryRound, sequenceLength: memorySequence.length, mistakes: memoryMistakes, skipped: true });
+  } else if (screen === "game-reaction") {
+    const hits = reactionTimes.length;
+    setMiniGameResult("reaction", { attempts: reactionResults.length, hits, misses: reactionResults.filter((result) => !result.hit).length, points: reactionScore, skipped: true });
+  } else if (screen === "game-focus") {
+    syncFocusSelections();
+    setMiniGameResult("focus", { areas: [...S.focusAreas], skipped: true });
+  }
+};
 
 /* --- pace --- */
 function buildPace() {
   $("#paceSub").textContent = S.goal === "lose" ? "سرعت کاهش وزن رو انتخاب کن؛ قابل تغییره" : "سرعت افزایش وزن رو انتخاب کن؛ قابل تغییره";
   $("#paceList").innerHTML = PACES.map((p) => `
     <div class="choice-card pace-card" data-pace="${p.id}" role="button" tabindex="0" >
-      ${p.reco ? '<span class="reco-row"><span class="reco">پیشنهاد متخصص</span></span>' : ""}
+      ${p.reco ? '<span class="reco-row"><span class="reco">گزینهٔ پیشنهادی</span></span>' : ""}
       <span class="check">${I.check}</span>
       <span class="g-txt"><span class="c-title">${p.t}</span><br><span class="c-sub">${p.s}</span></span>
       <span class="pace-kg" style="direction:rtl">${fa(p.kg)} کیلوگرم در هفته</span>
@@ -3255,12 +3885,23 @@ function paintTarget(v) {
   const realRate = plan.realRate || 0;
   const weeks = realRate > 0.02 ? Math.max(1, Math.ceil(Math.abs(S.weight - S.targetWeight) / realRate)) : null;
   const months = weeks ? weeks / 4.345 : null;
+  const isMinor = (S.age || 20) < 18;
+  const distFill = $("#targetDistFill");
+  if (distFill) {
+    const b = targetBounds();
+    const span = Math.max(0.1, b.max - b.min);
+    const norm = S.goal === "lose" ? (b.max - S.targetWeight) / span : (S.targetWeight - b.min) / span;
+    distFill.style.setProperty("--dist-p", Math.max(0.06, Math.min(1, norm)).toFixed(3));
+  }
   $("#targetInfo").innerHTML = `
     <span class="t-chip">تغییر وزن: <b>${faW(Math.abs(S.weight - S.targetWeight), true)} کیلوگرم</b></span>
     <span class="t-chip">مدت تقریبی: <b>${weeks ? `${fa(weeks)} هفته` : "نامشخص"}</b></span>
-    <span class="t-chip">BMI هدف: <b>${fa(bmi.toFixed(1))}</b></span>`;
+    ${isMinor
+      ? '<span class="t-chip">بازهٔ سنی: <b>ملایم و تدریجی</b></span>'
+      : `<span class="t-chip">BMI هدف: <b>${fa(bmi.toFixed(1))}</b></span>`}`;
   const warn = $("#targetWarn");
-  if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۱۸٫۵) کمتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
+  if (isMinor) { warn.textContent = "در سنین رشد، محدودهٔ BMI بزرگسالان معیار نیست؛ هدف رو ملایم انتخاب کن."; warn.classList.add("show"); }
+  else if (S.goal === "lose" && bmi < 18.5) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۱۸٫۵) کمتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
   else if (S.goal === "gain" && bmi > 30) { warn.textContent = "این وزن از محدودهٔ سالم (BMI ۳۰) بیشتره؛ هدف ملایم‌تری انتخاب کن."; warn.classList.add("show"); }
   else warn.classList.remove("show");
 }
@@ -3281,6 +3922,12 @@ $("#nextTarget").addEventListener("click", () => {
 });
 
 /* --- skip --- */
+const MINI_GAME_NEXT = {
+  "game-math": "game-memory",
+  "game-memory": "game-reaction",
+  "game-reaction": "game-focus",
+  "game-focus": "optional-gate",
+};
 btnSkip.addEventListener("click", () => {
   if (current === "diet") {
     /* «رد کردن» مراحل اختیاری نباید صفحهٔ حساب (الزامی) را دور بزند. */
@@ -3296,22 +3943,29 @@ btnSkip.addEventListener("click", () => {
   } else if (current === "target") {
     if (S.optionalStarted) go("diet");
     else openOptionalGate();
+  } else if (MINI_GAME_NEXT[current]) {
+    window.markMiniGameSkipped?.(current);
+    go(MINI_GAME_NEXT[current]);
   } else if (LIFE_NEXT[current]) go(LIFE_NEXT[current]);
 });
 
 /* =============== Calculation =============== */
 function compute() {
   const w = S.weight, h = S.height, a = S.age || 20;
+  const isMinor = a < 18;
   const bmr = S.gender === "female" ? 10 * w + 6.25 * h - 5 * a - 161 : 10 * w + 6.25 * h - 5 * a + 5;
   const act = (ACTIVITIES.find((x) => x.id === S.activity) || ACTIVITIES[1]).f;
   const tdee = bmr * act;
   const pace = (PACES.find((p) => p.id === S.pace) || { kg: 0 }).kg;
-  const delta = S.goal === "lose" ? (-pace * 7700) / 7 : S.goal === "gain" ? (pace * 7700) / 7 : 0;
+  /* در سنین رشد (۱۳ تا ۱۷ سال)، کسری/مازاد کالری بزرگسالان اعمال نمی‌شود تا
+     حتی با دادهٔ ذخیرهٔ قدیمی هم هدف کاهش وزن تهاجمی تولید نشود. */
+  const effectiveGoal = isMinor && (S.goal === "lose" || S.goal === "gain") ? "maintain" : S.goal;
+  const delta = effectiveGoal === "lose" ? (-pace * 7700) / 7 : effectiveGoal === "gain" ? (pace * 7700) / 7 : 0;
   let cal = tdee + delta;
   const minCal = S.gender === "female" ? 1200 : 1500;
   cal = Math.max(cal, minCal);
   cal = Math.round(cal / 10) * 10;
-  const pFac = S.goal === "lose" ? 1.8 : S.goal === "gain" ? 1.9 : 1.5;
+  const pFac = effectiveGoal === "lose" ? 1.8 : effectiveGoal === "gain" ? 1.9 : 1.5;
   /* پروتئین بر پایهٔ وزن تعدیل‌شده (برای اضافه‌وزن) + سقف ۳۵٪ کالری */
   const hM2 = h / 100, bmiCur = w / (hM2 * hM2), ibw = 22 * hM2 * hM2;
   const adjW = bmiCur >= 25 ? ibw + 0.4 * (w - ibw) : w;
@@ -3324,8 +3978,8 @@ function compute() {
   const bmi = bmiCur;
   /* مدت واقعی مسیر بر پایهٔ کسری/مازاد واقعی (بعد از اعمال کف کالری) */
   const realRate = (Math.abs(cal - tdee) * 7) / 7700;
-  const weeks = S.targetWeight && realRate > 0.02 ? Math.max(1, Math.ceil(Math.abs(w - S.targetWeight) / realRate)) : null;
-  return { bmr: Math.round(bmr), tdee: Math.round(tdee), cal, protein, fat, carb, bmi, weeks, realRate: Math.round(realRate * 100) / 100, proteinAdjusted: adjW !== w };
+  const weeks = !isMinor && S.targetWeight && realRate > 0.02 ? Math.max(1, Math.ceil(Math.abs(w - S.targetWeight) / realRate)) : null;
+  return { bmr: Math.round(bmr), tdee: Math.round(tdee), cal, protein, fat, carb, bmi, weeks, realRate: Math.round(realRate * 100) / 100, proteinAdjusted: adjW !== w, isMinor };
 }
 
 </script>
@@ -3343,11 +3997,114 @@ function captureOptionalName() {
 function accountReady() {
   return !!(String(S.firstName || "").trim() && normalizePhone(S.phone));
 }
-function identityStatus(message) {
+function setIdentityInvalid(field) {
+  if (fNameIn) {
+    const bad = field === "name";
+    fNameIn.toggleAttribute("aria-invalid", bad);
+    if (bad) fNameIn.setAttribute("aria-invalid", "true");
+    fNameIn.setAttribute("aria-describedby", bad ? "nameHint nameSaveError" : "nameHint");
+  }
+  if (fPhoneIn) {
+    const bad = field === "phone";
+    fPhoneIn.toggleAttribute("aria-invalid", bad);
+    if (bad) fPhoneIn.setAttribute("aria-invalid", "true");
+    fPhoneIn.setAttribute("aria-describedby", bad ? "phoneHint nameSaveError" : "phoneHint");
+  }
+}
+const ACCOUNT_MODE_KEY = "aop.account.mode.v1";
+const NAME_SUB_SERVER = "با نام و شمارهٔ موبایل، حسابِ خودت ساخته می‌شود و برنامه‌ات روی همین مرورگر می‌ماند.";
+const NAME_SUB_LOCAL = "در این نسخه سرور حساب فعال نیست؛ اطلاعاتت فقط به‌صورت محلی روی همین مرورگر ذخیره می‌شود و حساب سروری ساخته نمی‌شود.";
+let accountSubmitInFlight = false;
+let accountBackendProbe = null;
+let accountBackendState = "unknown"; /* unknown | ok | closed | static | unreachable */
+
+function recordAccountOutcome(outcome) {
+  window.__lastAccountOutcome = outcome;
+  try { sessionStorage.setItem(ACCOUNT_MODE_KEY, JSON.stringify({ ...outcome, at: Date.now() })); } catch (e) {}
+}
+function announceAccountLive(message) {
+  const live = $("#stepLive");
+  if (!live || !message) return;
+  live.textContent = "";
+  window.setTimeout(() => { live.textContent = message; }, 20);
+}
+function setFinishBusy(busy) {
+  accountSubmitInFlight = !!busy;
+  const btn = $("#btnFinishOnboarding");
+  const localBtn = $("#btnContinueLocal");
+  if (btn) {
+    btn.disabled = !!busy;
+    btn.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+  if (localBtn) localBtn.disabled = !!busy;
+}
+function setAccountActions({ label, showLocalFallback = false } = {}) {
+  const lbl = $("#btnFinishLabel");
+  const localBtn = $("#btnContinueLocal");
+  if (lbl && label) lbl.textContent = label;
+  if (localBtn) {
+    const wasHidden = localBtn.hidden;
+    localBtn.hidden = !showLocalFallback;
+    if (wasHidden !== localBtn.hidden && typeof fitScreen === "function" && current === "name") fitScreen();
+  }
+}
+function identityStatus(message, invalidField = "", tone = "error") {
   const box = $("#nameSaveError");
   if (!box) return;
+  const wasHidden = box.hidden;
   box.textContent = message || "";
   box.hidden = !message;
+  box.dataset.tone = tone || "error";
+  box.setAttribute("role", tone === "error" ? "alert" : "status");
+  box.setAttribute("aria-live", tone === "error" ? "assertive" : "polite");
+  setIdentityInvalid(message ? invalidField : "");
+  if (wasHidden !== box.hidden && typeof fitScreen === "function" && current === "name") fitScreen();
+}
+function isStaticNoBackend(err) {
+  return !!(err && (err.status === 404 || err.status === 405 || err.status === 501));
+}
+async function checkAccountBackend(force = false) {
+  const api = window.AOPApi;
+  if (!api || typeof api.loginByPhone !== "function") return (accountBackendState = "static");
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return (accountBackendState = "unreachable");
+  if (!force && accountBackendProbe) return accountBackendProbe;
+  accountBackendProbe = api.health(3500)
+    .then((health) => {
+      if (!health || health.status !== "ok") return (accountBackendState = "unreachable");
+      if (health.registration === false) return (accountBackendState = "closed");
+      return (accountBackendState = "ok");
+    })
+    .catch((err) => {
+      if (isStaticNoBackend(err)) return (accountBackendState = "static");
+      return (accountBackendState = "unreachable");
+    })
+    .finally(() => { accountBackendProbe = null; });
+  return accountBackendProbe;
+}
+function paintAccountModeHint() {
+  const sub = $("#nameSub");
+  if (!sub) return;
+  if (accountBackendState === "static") {
+    sub.textContent = NAME_SUB_LOCAL;
+    setAccountActions({ label: "ذخیرهٔ محلی و ادامه", showLocalFallback: false });
+  } else {
+    sub.textContent = NAME_SUB_SERVER;
+    const localBtn = $("#btnContinueLocal");
+    if (!localBtn || localBtn.hidden) setAccountActions({ label: "ساخت حساب و ادامه", showLocalFallback: false });
+  }
+}
+function canRetryWithLocal(err) {
+  if (!err) return true;
+  if (err.network || err.status === 0 || err.code === "network") return true;
+  if (typeof err.status === "number" && err.status >= 500) return true;
+  if (err.code === "bad_json") return true;
+  return false;
+}
+function isPhoneOrNameValid() {
+  const name = String(fNameIn?.value || "").trim().slice(0, 40) || String(S.firstName || "").trim();
+  const phoneRaw = String(fPhoneIn?.value || "").trim() || String(S.phone || "").trim();
+  const phone = normalizePhone(phoneRaw);
+  return { name, phone };
 }
 /* ارقام فارسی/عربی → لاتین و یکدست‌سازی پیشوندها؛ همان قاعدهٔ سرور. */
 function toLatinDigits(value) {
@@ -3363,29 +4120,50 @@ function normalizePhone(input) {
   return digits.length === 10 && digits.startsWith("9") ? "+98" + digits : "";
 }
 async function ensureAccount() {
-  const name = String(fNameIn?.value || "").trim().slice(0, 40) || String(S.firstName || "").trim();
-  const phoneRaw = String(fPhoneIn?.value || "").trim() || String(S.phone || "").trim();
-  const phone = normalizePhone(phoneRaw);
-  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه."); try { fNameIn.focus(); } catch (e) {} return false; }
-  if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹)."); try { fPhoneIn.focus(); } catch (e) {} return false; }
+  const { name, phone } = isPhoneOrNameValid();
+  if (!name) { identityStatus("نامت رو وارد کن؛ با همین نام حساب ساخته می‌شه.", "name", "error"); try { fNameIn.focus(); } catch (e) {} return false; }
+  if (!phone) { identityStatus("شمارهٔ موبایل رو کامل و درست وارد کن (مثل ۰۹۱۲۳۴۵۶۷۸۹).", "phone", "error"); try { fPhoneIn.focus(); } catch (e) {} return false; }
   S.firstName = name; S.phone = phone; save();
+  setAccountActions({ label: "در حال بررسی…", showLocalFallback: false });
   const api = window.AOPApi;
-  /* بدون بک‌اند (میزبان استاتیک/آفلاین): روی همین مرورگر ادامه می‌دهیم و داده محلی
-     می‌ماند؛ حساب سروری فقط با API ساخته می‌شود. */
-  if (!api || typeof api.loginByPhone !== "function") return true;
-  try {
-    const health = await api.health(4000);
-    if (!health || health.status !== "ok") return true;
-    if (health.registration === false) {
-      identityStatus("ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.");
-      return false;
-    }
-  } catch (e) { return true; }
-  identityStatus("در حال ساخت حساب…");
+  if (!api || typeof api.loginByPhone !== "function") {
+    accountBackendState = "static";
+    paintAccountModeHint();
+    const msg = "اطلاعاتت فقط به‌صورت محلی روی همین مرورگر ذخیره شد؛ حساب سروری ساخته نشد.";
+    recordAccountOutcome({ state: "local", created: false, reason: "no_api" });
+    identityStatus(msg, "", "local");
+    announceAccountLive(msg);
+    return true;
+  }
+  const backend = await checkAccountBackend(true);
+  paintAccountModeHint();
+  if (backend === "static") {
+    const msg = "اطلاعاتت فقط به‌صورت محلی روی همین مرورگر ذخیره شد؛ حساب سروری ساخته نشد.";
+    recordAccountOutcome({ state: "local", created: false, reason: "no_backend" });
+    identityStatus(msg, "", "local");
+    announceAccountLive(msg);
+    return true;
+  }
+  if (backend === "closed") {
+    recordAccountOutcome({ state: "error", created: false, reason: "signup_closed" });
+    identityStatus("ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.", "", "error");
+    setAccountActions({ label: "ساخت حساب و ادامه", showLocalFallback: false });
+    return false;
+  }
+  if (backend === "unreachable") {
+    recordAccountOutcome({ state: "local", created: false, reason: "unreachable" });
+    identityStatus("اتصال به سرور برقرار نشد؛ اطلاعاتت به‌صورت محلی ذخیره شد، اما حساب سروری ساخته نشد.", "", "local");
+    setAccountActions({ label: "تلاش مجدد برای ساخت حساب", showLocalFallback: true });
+    return false;
+  }
+  identityStatus("در حال ساخت حساب…", "", "pending");
   try {
     const session = await api.loginByPhone({ display_name: name, phone_number: phone });
     const created = !!(session && session.user && session.created === true);
-    identityStatus("");
+    const doneMsg = created ? "حساب سروری تو با موفقیت ساخته شد." : "با موفقیت وارد حساب قبلی خودت شدی.";
+    recordAccountOutcome({ state: "server", created, reason: created ? "created" : "signed_in" });
+    identityStatus(doneMsg, "", "server");
+    announceAccountLive(doneMsg);
     /* ثبت‌نام تازه تمام شد (created:true): مودال نصب PWA ۳۰ ثانیه بعد از همین
        لحظه پیشنهاد می‌شود (install-prompt.js). ورود حساب موجود بهانهٔ نصب نیست و
        هیچ نام/شماره‌ای در رخداد یا حافظه ذخیره نمی‌شود؛ فقط زمان. */
@@ -3393,7 +4171,11 @@ async function ensureAccount() {
     if (created) { try { window.dispatchEvent(new Event("aop:auth-signed-in")); } catch (e) {} }
     return true;
   } catch (err) {
-    identityStatus(accountErrorText(err));
+    const code = (err && (err.code || (err.data && err.data.code))) || "request_failed";
+    const localAllowed = canRetryWithLocal(err);
+    recordAccountOutcome({ state: "error", created: false, reason: String(code), localSaved: true });
+    identityStatus(accountErrorText(err), "", "error");
+    setAccountActions({ label: "تلاش مجدد برای ساخت حساب", showLocalFallback: localAllowed });
     return false;
   }
 }
@@ -3401,16 +4183,74 @@ function accountErrorText(err) {
   const data = (err && err.data) || {};
   if (data.code === "name_mismatch") return "این شماره با نام دیگری ثبت شده؛ همان نام قبلی رو وارد کن.";
   if (data.code === "signup_closed") return "ساخت حساب روی این سرور بسته است؛ با مدیر تماس بگیر.";
+  if (err && (err.network || err.status === 0)) return "اتصال به سرور قطع شد؛ اطلاعاتت روی همین مرورگر ذخیره شد اما حساب سروری ساخته نشد.";
+  if (err && typeof err.status === "number" && err.status >= 500) return "سرور موقتاً پاسخ نداد؛ اطلاعاتت محلی ذخیره شد. دوباره تلاش کن یا فعلاً محلی ادامه بده.";
   const phoneErr = data.phone_number && data.phone_number[0];
-  if (phoneErr) return phoneErr;
+  if (phoneErr) return "شمارهٔ موبایل معتبر نیست؛ دوباره بررسی کن.";
   const nameErr = data.display_name && data.display_name[0];
   return nameErr || (typeof data.detail === "string" && data.detail) || "ساخت حساب انجام نشد؛ اتصال رو بررسی کن و دوباره بزن.";
+}
+const SCENE_NEXT_MAP = {
+  gender: "./assets/images/onboarding-scene-age.webp?v=1",
+  height: "./assets/images/onboarding-scene-activity.webp?v=2",
+  weight: "./assets/images/onboarding-scene-activity.webp?v=2",
+  activity: "./assets/images/onboarding-scene-road.webp?v=1",
+  "game-focus": "./assets/images/onboarding-scene-gate.webp?v=1",
+  "optional-gate": "./assets/images/onboarding-scene-diet.webp?v=1",
+  target: "./assets/images/onboarding-scene-diet.webp?v=1",
+  diet: "./assets/images/onboarding-scene-work.webp?v=1",
+  work: "./assets/images/onboarding-scene-mind.webp?v=1",
+  mind: "./assets/images/onboarding-scene-rest.webp?v=2",
+  rest: "./assets/images/onboarding-scene-habits.webp?v=1",
+  habits: "./assets/images/onboarding-scene-social.webp?v=2",
+  social: "./assets/images/onboarding-scene-gate.webp?v=1",
+};
+const warmedScenes = new Set();
+function warmNextScene(step) {
+  const url = SCENE_NEXT_MAP[step];
+  if (!url || warmedScenes.has(url)) return;
+  warmedScenes.add(url);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = url;
+}
+function paintIdentitySeal() {
+  const nm = $("#sealName");
+  const card = $("#identitySeal");
+  if (!nm || !card) return;
+  const val = String(fNameIn?.value || S.firstName || "").trim();
+  nm.textContent = val || "مسافر تازه";
+  const ready = !!(val && normalizePhone(fPhoneIn?.value || S.phone));
+  card.classList.toggle("is-named", !!val);
+  card.classList.toggle("is-ready", ready);
+}
+enterHooks.name = () => {
+  paintIdentitySeal();
+  setAccountActions({ label: accountBackendState === "static" ? "ذخیرهٔ محلی و ادامه" : "ساخت حساب و ادامه", showLocalFallback: false });
+  paintAccountModeHint();
+  checkAccountBackend(false).then(() => { if (current === "name" && !accountSubmitInFlight) paintAccountModeHint(); });
+};
+const btnContinueLocal = $("#btnContinueLocal");
+if (btnContinueLocal) {
+  btnContinueLocal.addEventListener("click", () => {
+    if (accountSubmitInFlight) return;
+    captureOptionalName();
+    const { name, phone } = isPhoneOrNameValid();
+    if (!name || !phone) { ensureAccount(); return; }
+    S.firstName = name; S.phone = phone; save();
+    const msg = "اطلاعاتت فقط به‌صورت محلی ذخیره شد؛ حساب سروری ساخته نشد.";
+    recordAccountOutcome({ state: "local", created: false, reason: "user_local_continue" });
+    announceAccountLive(msg);
+    identityStatus("");
+    go("done");
+  });
 }
 if (fNameIn) {
   fNameIn.addEventListener("input", () => {
     S.firstName = String(fNameIn.value || "").slice(0, 40);
     save();
     identityStatus("");
+    paintIdentitySeal();
   });
 }
 if (fPhoneIn) {
@@ -3418,6 +4258,7 @@ if (fPhoneIn) {
     S.phone = String(fPhoneIn.value || "").slice(0, 24);
     save();
     identityStatus("");
+    paintIdentitySeal();
   });
 }
 $("#btnFinishOnboarding").addEventListener("click", () => { finishOnboarding(); });
@@ -3461,7 +4302,9 @@ function syncToApp(R) {
     if (socT) prefs.push(`انرژی اجتماعی: ${socT}`);
 
     const NOTE_TAG = "پروفایل بدن (از ورود AOP):", LIFE_TAG = "پروفایل زندگی (از ورود AOP):";
-    const note = `${NOTE_TAG} سن ${fa(S.age)}، قد ${fa(S.height)} سانتی‌متر، وزن ${faW(S.weight, true)} کیلوگرم، تحرک: ${actT}. هدف کالری روزانه ${faSep(R.cal)}، پروتئین ${fa(R.protein)}g، چربی ${fa(R.fat)}g، کربوهیدرات ${fa(R.carb)}g.`;
+    const note = R.isMinor
+      ? `${NOTE_TAG} سن ${fa(S.age)} (در سنین رشد)، قد ${fa(S.height)} سانتی‌متر، وزن ${faW(S.weight, true)} کیلوگرم، تحرک: ${actT}. برآورد عمومی انرژی روزانه ${faSep(R.cal)} کالری است و جایگزین توصیهٔ تخصصی تغذیه یا رشد نیست.`
+      : `${NOTE_TAG} سن ${fa(S.age)}، قد ${fa(S.height)} سانتی‌متر، وزن ${faW(S.weight, true)} کیلوگرم، تحرک: ${actT}. هدف کالری روزانه ${faSep(R.cal)}، پروتئین ${fa(R.protein)}g، چربی ${fa(R.fat)}g، کربوهیدرات ${fa(R.carb)}g.`;
     const lifeParts = [];
     if (workT) lifeParts.push(`مرحلهٔ کاری: ${workT}`);
     if (S.restSet) lifeParts.push(`هدف خواب ${fa(String(+S.sleep).replace(/\.0$/, ""))} ساعت و ${fa(S.water)} لیوان آب`);
@@ -3664,13 +4507,12 @@ doneVideoContinue.addEventListener("click", () => { doneEnter(); });
 enterHooks.done = enterDoneScreen;
 
 async function finishOnboarding() {
+  if (accountSubmitInFlight) return;
   captureOptionalName();
-  const btn = $("#btnFinishOnboarding");
-  if (btn) btn.disabled = true;
+  setFinishBusy(true);
   let ok = false;
-  try { ok = await ensureAccount(); } finally { if (btn) btn.disabled = false; }
-  if (!ok) return; /* پیام خطا در همان صفحه می‌ماند؛ جواب‌ها ذخیره‌اند */
-  identityStatus("");
+  try { ok = await ensureAccount(); } finally { setFinishBusy(false); }
+  if (!ok) return;
   go("done");
 }
 
@@ -3678,14 +4520,16 @@ async function finishOnboarding() {
 function restoreUI() {
   paintLife();
   if (S.gender) { const c = $(`.gender-card[data-gender="${S.gender}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#nextGender").disabled = false; } applyGenderImgs(); }
-  if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); $("#nextActivity").disabled = false; } }
-  if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) c.classList.add("selected"); }
+  if (S.activity) { const c = $(`#activityGrid .opt[data-v="${S.activity}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); $("#nextActivity").disabled = false; } }
+  syncActivityLevel();
+  if (S.diet) { const c = $(`#dietGrid .opt[data-v="${S.diet}"]`); if (c) { c.classList.add("selected"); c.setAttribute("aria-pressed", "true"); } }
   (S.restrictions || []).forEach((r) => { const c = $(`#restrictChips .chip[data-res="${r}"]`); if (c) c.classList.add("selected"); });
   if (S.goal) { const c = $(`#goalList .goal-card[data-goal="${S.goal}"]`); if (c) { c.classList.add("selected"); $("#nextGoal").disabled = false; } }
   (Array.isArray(S.focusAreas) ? S.focusAreas : []).forEach((id) => { const c = $(`#gameFocusGrid .focus-chip[data-focus="${id}"]`); if (c) c.classList.add("selected"); });
   paintPath();
   if (S.firstName) fNameIn.value = S.firstName;
   if (fPhoneIn && S.phone) fPhoneIn.value = S.phone;
+  paintIdentitySeal();
   if (S.height) rulerH.set(S.height, true);
   if (S.weight) rulerW.set(S.weight, true);
 }

@@ -7,16 +7,18 @@ import { mkdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
 
 const ROOT = process.cwd();
-const OUT = join(ROOT, ".tmp-shots", "entry");
+const OUT = process.env.SHOT_OUT || join(ROOT, ".tmp-shots", "entry");
 mkdirSync(OUT, { recursive: true });
 const require = createRequire(join(ROOT, "package.json"));
 const VIEWPORTS = (process.env.SHOT_VIEWPORTS || "390x844,1280x800").split(",").map((v) => {
   const [w, h] = v.split("x").map(Number); return { w, h, tag: `${w}x${h}` };
 });
 const ONLY = process.env.SHOT_ONLY ? process.env.SHOT_ONLY.split(",").map((s) => s.trim()) : null;
-const SCREENS = ["welcome", "gender", "age", "height", "weight", "activity", "goal", "pace",
-  "target", "diet", "work", "mind", "rest", "habits", "social", "name", "done"]
-  .filter((s) => !ONLY || ONLY.includes(s));
+const SCREENS = [
+  "welcome", "gender", "age", "height", "weight", "activity", "goal",
+  "game-math", "game-memory", "game-reaction", "game-focus", "optional-gate",
+  "pace", "target", "diet", "work", "mind", "rest", "habits", "social", "name", "done",
+].filter((s) => !ONLY || ONLY.includes(s));
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
@@ -78,8 +80,21 @@ for (const vp of VIEWPORTS) {
   for (const screen of SCREENS) {
     await dismiss();
     await page.evaluate((s) => {
+      if (typeof S === "object" && S) {
+        S.gender = S.gender || "female";
+        S.age = 27;
+        S.height = 170;
+        S.weight = 68;
+        S.goal = "lose";
+        S.pace = "mid";
+        S.targetWeight = 62;
+        if (["game-math", "game-memory", "game-reaction", "game-focus"].includes(s)) S.gamesStarted = true;
+        if (["pace", "target", "diet", "work", "mind", "rest", "habits", "social"].includes(s)) S.optionalStarted = true;
+      }
+      if (typeof restoreUI === "function") restoreUI();
+      if (s === "done") location.hash = "#step=done&demo=1&qaHold=1";
       if (typeof go === "function") go(s);
-      else location.hash = "#/" + s;
+      else location.hash = "#step=" + s + "&demo=1";
     }, screen);
     if (screen === "done") {
       // The final video starts with opacity:0 and reveals itself only on the

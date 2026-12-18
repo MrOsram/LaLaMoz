@@ -231,10 +231,14 @@ async function runBrowserAgents() {
             const fit = Number(document.getElementById("app").dataset.fit || 0);
             if (s.classList.contains("is-long")) out.longScreens.push(sc);
             if ((window.innerWidth >= 390 && window.innerHeight >= 800) && fit >= 3) out.fit3OnRoomy.push(`${sc}(fit=${fit})`);
-            const prog = document.getElementById("progress");
-            const pw = prog ? prog.getBoundingClientRect().width : 0;
-            const minPw = window.innerWidth <= 340 ? 44 : 80;
-            if (pw < minPw) out.narrowProgress.push(`${sc}(${Math.round(pw)}px)`);
+            const topbar = document.getElementById("topbar");
+            const topbarVisible = topbar && !topbar.classList.contains("hidden") && getComputedStyle(topbar).display !== "none";
+            if (topbarVisible) {
+              const prog = document.getElementById("progress");
+              const pw = prog ? prog.getBoundingClientRect().width : 0;
+              const minPw = window.innerWidth <= 340 ? 44 : 80;
+              if (pw < minPw) out.narrowProgress.push(`${sc}(${Math.round(pw)}px)`);
+            }
             if (sc === "name") {
               const sk = document.getElementById("btnSkip");
               const cs = sk ? getComputedStyle(sk) : null;

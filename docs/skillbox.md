@@ -10,7 +10,7 @@
 node scripts/skillbox/run.mjs list                     # فهرست مهارت‌ها
 node scripts/skillbox/run.mjs run repo-health --repo . # اجرا روی ریپوی جاری
 node scripts/skillbox/bootstrap.mjs --repair           # آماده‌سازی chromium/al2023
-node scripts/skillbox/serve.mjs                        # رابط وب: http://0.0.0.0:4173
+node scripts/skillbox/serve.mjs                        # رابط وب محلی: http://127.0.0.1:4173
 ```
 
 ## معماری
@@ -19,7 +19,7 @@ node scripts/skillbox/serve.mjs                        # رابط وب: http://0
 | --- | --- |
 | `scripts/skillbox/skills.mjs` | کشف و اعتبارسنجی `skill.json` |
 | `scripts/skillbox/run.mjs` | CLI: `list` · `run` · `scaffold` |
-| `scripts/skillbox/serve.mjs` | UI محلی (SSE برای لاگ زنده، bind روی `0.0.0.0`) |
+| `scripts/skillbox/serve.mjs` | UI محلی (SSE برای لاگ زنده، loopback-only، cookie `HttpOnly/SameSite=Strict`) |
 | `scripts/skillbox/bootstrap.mjs` | بررسی/ترمیم محیط اجرا (chromium، کتابخانه‌ها) |
 | `scripts/skills/<name>/` | مهارت‌های داخلی (built-in) |
 | `<repo>/.skills/<name>/` | مهارت‌های هر ریپو (روی هم‌نامِ built-in می‌نشیند) |
@@ -83,7 +83,7 @@ node scripts/skillbox/run.mjs run my-skill --repo .
 
 ## ریسک‌های شناخته‌شده
 
-- `serve.mjs` روی `0.0.0.0` bind می‌شود (الزام پیش‌نمایش) — فقط برای محیط محلی/سندباکس.
+- skillbox UI فقط روی loopback bind می‌شود؛ API نیازمند cookie امن SameSite و Origin همان میزبان است. برای دسترسی از LAN عمداً proxy عمومی ارائه نشده است.
 - `site-e2e` به `python3` + وابستگی‌های Django و chromium نیاز دارد؛ در نبودشان
   پیام واضح می‌دهد (کد ۱)، نه crash.
 - `/tmp` بین نوبت‌ها پاک می‌شود → `bootstrap.mjs --repair` را قبل اجرا اجرا کن.
