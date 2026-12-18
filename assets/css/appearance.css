@@ -1593,3 +1593,27 @@ body.aop-enter-quiet main { opacity: .01; transition: opacity .22s ease; }
   body.aop-enter-play main,
   body.aop-enter-play header.sticky { animation: none; }
 }
+
+/* A pointer-transparent visual veil changes the displayed page brightness
+   without changing palette tokens, hit testing, fixed positioning or data. */
+html[data-aop-brightness="adjusted"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: var(--aop-brightness-veil, #000);
+  opacity: var(--aop-brightness-opacity, 0);
+}
+.aop-brightness { margin: 18px 0 8px; padding: 14px; border: 1px solid var(--t-line); background: var(--t-s2); }
+.aop-brightness-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.aop-brightness-label { color: var(--t-ink); font-size: 14px; font-weight: 800; }
+.aop-brightness-value { color: var(--t-ink); font-size: 14px; font-weight: 700; direction: rtl; }
+.aop-brightness-range { display: block; width: 100%; min-height: 44px; margin: 4px 0; accent-color: var(--accent); cursor: pointer; }
+.aop-brightness-range:focus-visible, .aop-brightness-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.aop-brightness-foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.aop-brightness-hint { flex: 1 1 240px; margin: 0; font-size: 12px; line-height: 1.8; color: var(--t-mute); }
+.aop-brightness-reset { min-height: 44px; padding: 8px 12px; color: var(--t-ink); background: var(--t-s3); border: 1px solid var(--t-line); cursor: pointer; font: inherit; font-size: 13px; }
+@media (forced-colors: active) {
+  html[data-aop-brightness="adjusted"]::after { display: none; }
+}
