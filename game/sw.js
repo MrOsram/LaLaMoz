@@ -83,7 +83,7 @@ self.addEventListener('message', (e) => {
   if (e.data === 'aop-precache') {
     e.waitUntil(
       caches.open(CACHE).then((c) =>
-        c.addAll(['./assets/index-nwcvPJdm.js', './assets/three-5UVHem51.js', './assets/CrusaderGame-BGbZywua.js', './assets/index-4Wu_MslE.css']).catch(() => {})
+        c.addAll(['./assets/index-DoVaXmI7.js', './assets/three-5UVHem51.js', './assets/CrusaderGame-BebnkMKy.js', './assets/index-V1C8sAeE.css']).catch(() => {})
       )
     );
   }
