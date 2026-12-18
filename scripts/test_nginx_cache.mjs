@@ -88,4 +88,16 @@ assert.match(update, /systemctl reload nginx/, 'update.sh does not reload nginx'
 const mp4Locations = [...conf.matchAll(/location\s+~\*\s*\\\.\(mp4\|webm\|opus\|mp3\)\$/g)].length;
 assert.equal(mp4Locations, 1, `expected exactly one video/mp4 location, found ${mp4Locations}`);
 
+/* 10) streaming STT WebSocket باید پورت جدا از webhook receiver (8766) داشته باشد */
+const webhookLoc = conf.match(/location\s+=\s+\/\.well-known\/aop-deploy\s*\{([^}]*)\}/);
+const wsLoc = conf.match(/location\s+=\s+\/api\/v1\/ai\/transcribe\/ws\s*\{([^}]*)\}/);
+assert.ok(webhookLoc && wsLoc, 'both webhook and transcribe/ws locations must exist');
+const webhookPort = webhookLoc[1].match(/127\.0\.0\.1:(\d+)/)?.[1];
+const wsPort = wsLoc[1].match(/127\.0\.0\.1:(\d+)/)?.[1];
+assert.ok(webhookPort && wsPort, 'both webhook and transcribe/ws must target loopback ports');
+assert.notEqual(wsPort, webhookPort, `transcribe/ws port (${wsPort}) collides with deploy webhook (${webhookPort})`);
+const speechUnit = await readFile(new URL('../deploy/systemd/aop-arman-speech.service', import.meta.url), 'utf8');
+assert.equal(speechUnit.match(/ARMAN_STT_WS_PORT=(\d+)/)?.[1], wsPort,
+  'aop-arman-speech.service ARMAN_STT_WS_PORT must match nginx proxy_pass port');
+
 console.log('PASS — nginx: versioned assets immutable, un-versioned revalidate, images/media cached without revalidation, html always fresh');

@@ -11864,6 +11864,12 @@
       ]
     },
     {
+      "text": "گفتاری تشخیص داده نشد؛ واضح‌تر صحبت کن.",
+      "sources": [
+        "assets/js/voice-control.js"
+      ]
+    },
+    {
       "text": "گفتن شرح خوراک",
       "sources": [
         "assets/js/app.js"

@@ -438,7 +438,7 @@
           else headers.delete('Authorization'); /* کلید جاسازی‌شدهٔ باندل وجود ندارد */
           var method = (opts.method || 'GET').toUpperCase();
           if (method !== 'GET' && method !== 'HEAD') {
-            var token = root.AOPApi.getCsrf();
+            var token = headers.get('X-CSRFToken') || root.AOPApi.getCsrf();
             if (!token) { try { await root.AOPApi.ensureCsrf(); token = root.AOPApi.getCsrf(); } catch (_) {} }
             if (!token) {
               /* P0 (بررسی api-contract): بدون توکن، ارسال = 403 قطعی. درخواست را

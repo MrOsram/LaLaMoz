@@ -45,6 +45,7 @@ assert(voice.includes('role="dialog" aria-modal="true" aria-labelledby="vc-panel
 assert(tts.includes('forceAudio: opts.forceAudio === true'));
 assert(tts.includes('this.muted && !item.forceAudio'));
 assert(tts.includes('decodeAudioData') && tts.includes('createBufferSource'),'Piper audio should use the unlocked Web Audio context');
+assert(tts.includes('blob.arrayBuffer') && tts.includes('this.playUrl(url, item, audioBytes)'),'Piper Web Audio should pass decoded bytes directly without fetch(blob:) under connect-src self');
 assert(tts.includes('this.requestController.abort()')&&tts.includes('signal: controller.signal'),'stopping a reply should cancel stale local TTS network work');
 assert(chatTts.includes('speakVoiceReply:') && chatTts.includes('forceAudio: true'));
 assert(chatTts.includes('tts.stop();'),'new AI voice replies should cancel stale queued speech');

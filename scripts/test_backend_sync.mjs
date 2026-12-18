@@ -386,6 +386,23 @@ test('csrf_failed403 → token refreshed and the request retried once', async (t
   assert.equal(ensured, 1, 'ensureCsrf با force فقط یک بار');
 });
 
+test('explicit caller X-CSRFToken is preserved instead of overwritten with stale cached token', async (t) => {
+  const { sync } = setup(t);
+  const calls = [];
+  globalThis.AOPApi.getCsrf = () => 'stale-cached-token';
+  globalThis.fetch = async (url, opts) => {
+    calls.push({ url, csrf: new Headers(opts.headers).get('X-CSRFToken') });
+    return { ok: true, status: 200 };
+  };
+  sync.configure({ backend: true, aiProxy: true });
+  await globalThis.fetch('/api/v1/ai/transcribe/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': 'fresh-cookie-token' },
+    body: new FormData(),
+  });
+  assert.equal(calls[0].csrf, 'fresh-cookie-token');
+});
+
 test('non-csrf 403 passes through untouched (no infinite retry)', async (t) => {
   const { sync } = setup(t);
   const calls = [];
