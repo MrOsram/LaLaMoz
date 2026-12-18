@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-mc2Uhzk6o97r00welfQk3tYpbDCV1wV/4ol/CdFRtR8=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-yZGaxSyrf93km9LI4UAawvkQjvIQo5bSdmwNZ4BhqyA=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-hGHlC+BUHYCz9C8/lgVXG3UeB1LNN8GToyeHiyTIOso=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-6nhN80/DkJzUI+rTDZ46fvJIHoSM3ERQ7uFdUWBSzDM=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-A217GEWQE/ISs4FgpNAMLIYZTLOU5mhA6fuhUiWLbGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -1393,18 +1393,18 @@ screensEl.innerHTML = `
 <section class="screen mini-game" data-screen="game-reaction" aria-labelledby="gameReactionTitle">
   <div class="mg-head">
     <h1 class="q-title" id="gameReactionTitle">با یک حرکت، هندوانه را برش بزن</h1>
-    <p class="q-sub">پس از پرتاب میوه، انگشت یا نشانگر را روی آن بکش؛ سه فرصت داری.</p>
+    <p class="q-sub">هندوانه در میدان ثابت می‌ماند؛ با یک حرکت از وسط نصفش کن. سه فرصت داری.</p>
   </div>
   <div class="reaction-stats" aria-live="polite">
-    <div><span>پرتاب</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
+    <div><span>نوبت</span><b id="reactionRound" dir="ltr">۰ / ۳</b></div>
     <div><span>بهترین زمان</span><b id="reactionBest">—</b></div>
     <div><span>امتیاز</span><b id="reactionScore">۰</b></div>
   </div>
   <div class="reaction-arena" id="reactionArena" tabindex="-1" aria-label="میدان بازی برش میوه">
     <div class="reaction-halo" aria-hidden="true"></div>
     <canvas id="bladeCanvas" aria-hidden="true"></canvas>
-    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ پرتاب‌شده؛ برای برش روی آن بکش یا Enter بزن" hidden disabled></button>
-    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع، دکمه را بزن؛ سپس روی میوه بکش.</p>
+    <button class="fruit-target" id="reactionTarget" type="button" aria-label="هندوانهٔ کامل؛ با یک حرکت از وسط نصفش کن یا Enter بزن" hidden disabled></button>
+    <p class="reaction-prompt" id="reactionPrompt" role="status" aria-live="polite">برای شروع دکمه را بزن؛ سپس هندوانه را با یک حرکت نصف کن.</p>
     <div class="reaction-mesh-bar" id="reactionMeshBar" role="status" aria-live="polite" hidden>
       <span class="reaction-mesh-text" id="reactionMeshText"></span>
       <button class="reaction-mesh-retry" id="reactionRetryMesh" type="button" hidden>تلاش مجدد</button>
@@ -3294,13 +3294,15 @@ function animateReaction(timestamp) {
   bladeTrail = bladeTrail.filter((point) => now - point.born < point.life);
   juiceDrops = juiceDrops.filter((drop) => now - drop.born < drop.life);
   if (fruitMotion && !fruitMotion.sliced && reactionPhase === "flying") {
-    fruitMotion.vy += fruitMotion.gravity * dt;
-    fruitMotion.x += fruitMotion.vx * dt;
-    fruitMotion.y += fruitMotion.vy * dt;
-    fruitMotion.angle += fruitMotion.spin * dt;
+    if (!fruitMotion.stationary) {
+      fruitMotion.vy += fruitMotion.gravity * dt;
+      fruitMotion.x += fruitMotion.vx * dt;
+      fruitMotion.y += fruitMotion.vy * dt;
+      fruitMotion.angle += fruitMotion.spin * dt;
+      const size = reactionTarget.getBoundingClientRect();
+      if (fruitMotion.y > height + size.height || fruitMotion.x < -size.width || fruitMotion.x > width + size.width) missReactionFruit();
+    }
     positionFruit();
-    const size = reactionTarget.getBoundingClientRect();
-    if (fruitMotion.y > height + size.height || fruitMotion.x < -size.width || fruitMotion.x > width + size.width) missReactionFruit();
   }
   melonPieces = melonPieces.filter((piece) => now - piece.born < piece.life);
   melonPieces.forEach((piece) => {
@@ -3357,23 +3359,21 @@ function launchReactionFruit(token = reactionSessionToken) {
   reactionTarget.hidden = false;
   reactionTarget.disabled = false;
   reactionTarget.classList.remove("is-sliced");
-  const targetH = reactionTarget.getBoundingClientRect().height || 84;
-  const startX = width * (.34 + Math.random() * .32);
-  const startY = Math.max(targetH * .48, height - Math.min(48, Math.max(20, height * .22)));
-  const apex = Math.max(Math.min(height * .26, 48), Math.min(targetH * .38, height * .36));
-  const rise = Math.max(28, startY - apex);
-  const gravity = Math.max(190, Math.min(540, height * 1.45));
-  const initialVelocity = Math.sqrt(2 * gravity * rise);
-  const maxVx = Math.min(130, width * .30);
-  const reduced = isReducedMotion();
-  fruitMotion = { x: startX, y: startY, vx: (Math.random() - .5) * maxVx * (reduced ? .45 : 1),
-    vy: -initialVelocity, gravity, angle: (Math.random() - .5) * .22,
-    spin: (Math.random() - .5) * (reduced ? .45 : 2.1), sliced: false, slicedAt: 0 };
+  const targetRect = reactionTarget.getBoundingClientRect();
+  const targetW = targetRect.width || 84, targetH = targetRect.height || 88;
+  const startX = Math.max(targetW * .7, Math.min(width - targetW * .7, width * (.36 + Math.random() * .28)));
+  const startY = Math.max(targetH * .7, Math.min(height - targetH * .7, height * (.4 + Math.random() * .12)));
+  fruitMotion = { x: startX, y: startY, vx: 0, vy: 0, gravity: 0,
+    angle: (Math.random() - .5) * .08, spin: 0, sliced: false, slicedAt: 0, stationary: true };
   positionFruit();
   updateReactionStats();
   setMiniStatus($("#reactionPrompt"), reactionKeyboardMode
-    ? "میوه پرتاب شد؛ برای برش، Enter یا Space بزن."
-    : "میوه را برش بزن؛ انگشت یا نشانگر را حرکت بده.");
+    ? "هندوانه ظاهر شد؛ با Enter یا Space از وسط نصفش کن."
+    : "هندوانه را با یک حرکت از وسط نصف کن.");
+  const attempt = reactionAttempt;
+  gameTimeout(() => {
+    if (token === reactionSessionToken && attempt === reactionAttempt && reactionPhase === "flying" && fruitMotion && !fruitMotion.sliced) missReactionFruit();
+  }, 4500);
   if (reactionKeyboardMode) { try { reactionTarget.focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
 }
@@ -3385,7 +3385,7 @@ function armReactionTrial(token = reactionSessionToken) {
   reactionTarget.hidden = true;
   reactionTarget.disabled = true;
   reactionTarget.classList.remove("is-sliced");
-  setMiniStatus($("#reactionPrompt"), "آماده باش؛ میوه در راه است.");
+  setMiniStatus($("#reactionPrompt"), "آماده باش؛ هندوانه روی میدان ظاهر می‌شه.");
   const wait = 650 + Math.floor(Math.random() * 800);
   gameTimeout(() => launchReactionFruit(token), wait);
 }
@@ -3403,7 +3403,7 @@ function finishReactionGame() {
   setMiniGameResult("reaction", { attempts: reactionResults.length, hits, misses: reactionResults.filter((result) => !result.hit).length, precisionPct: Math.round((hits / Math.max(1, reactionResults.length)) * 100), bestMs: best, averageMs: average, points: reactionScore });
   $("#nextReaction").disabled = false;
   setMiniStatus($("#reactionPrompt"), best == null
-    ? "آزمون به پایان رسید؛ دفعهٔ بعد میوه‌ها را برش بزن."
+    ? "آزمون به پایان رسید؛ دفعهٔ بعد هندوانه‌ها را نصف کن."
     : `پایان آزمون؛ ${fa(reactionTimes.length)} از ${fa(3)} میوه را زدی. بهترین زمان: ${fa(best)} میلی‌ثانیه.`, reactionTimes.length ? "good" : "bad");
   if (reactionKeyboardMode) { try { $("#nextReaction").focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
@@ -3422,7 +3422,7 @@ function missReactionFruit() {
   reactionResults.push({ hit: false });
   reactionPhase = "miss";
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), "میوه از دست رفت؛ برای فرصت بعد آماده شو.", "bad");
+  setMiniStatus($("#reactionPrompt"), "فرصت تموم شد؛ هندوانهٔ بعدی آماده می‌شه.", "bad");
   if (reactionKeyboardMode) { try { reactionArena.focus({ preventScroll: true }); } catch (e) {} }
   gameTimeout(() => advanceReactionTrial(token), 500);
 }
@@ -3431,7 +3431,7 @@ function triggerReactionFalseStart() {
   const token = reactionSessionToken;
   stopMiniGameTasks();
   reactionPhase = "false-start";
-  setMiniStatus($("#reactionPrompt"), "زودتر از موعد! صبر کن تا میوه پرتاب شود.", "bad");
+  setMiniStatus($("#reactionPrompt"), "زودتر از موعد! صبر کن تا هندوانه ظاهر بشه.", "bad");
   gameTimeout(() => armReactionTrial(token), 650);
 }
 function pointInArena(event) {
@@ -3481,7 +3481,7 @@ function sliceReactionFruit(from, to) {
   }));
   addJuiceBurst(fruitMotion.x, fruitMotion.y, direction);
   updateReactionStats();
-  setMiniStatus($("#reactionPrompt"), reactionResults.length >= 3 ? "برش موفق! در حال ثبت نتیجه…" : "برش موفق! میوهٔ بعدی در راه است.", "good");
+  setMiniStatus($("#reactionPrompt"), reactionResults.length >= 3 ? "هندوانه نصف شد! در حال ثبت نتیجه…" : "نصف‌کردن موفق بود؛ هندوانهٔ بعدی آماده می‌شه.", "good");
   if (reactionKeyboardMode) { try { reactionArena.focus({ preventScroll: true }); } catch (e) {} }
   ensureReactionAnimation();
   gameTimeout(() => {

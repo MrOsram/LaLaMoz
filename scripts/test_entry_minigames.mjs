@@ -179,13 +179,13 @@ try {
       }, null, { timeout: 5000 });
       await capture(page, 'reaction');
       await page.locator('#reactionStart').click();
-      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('میوه در راه است'));
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('هندوانه روی میدان ظاهر می‌شه'));
       const arena = await page.locator('#reactionArena').boundingBox();
       await page.mouse.click(arena.x + arena.width / 2, arena.y + arena.height / 2);
       await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('زودتر از موعد'));
       assert.match(await page.locator('#reactionRound').textContent(), /^۰\s*\//, 'false start does not consume one of three attempts');
       await page.waitForFunction(() => document.querySelector('#reactionTarget') && !document.querySelector('#reactionTarget').hidden, null, { timeout: 5000 });
-      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('میوه از دست رفت'), null, { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('#reactionPrompt')?.textContent.includes('فرصت تموم شد'), null, { timeout: 5000 });
       assert.match(await page.locator('#reactionRound').textContent(), /^۱\s*\//, 'an untouched fruit is recorded as a miss and advances the round');
       for (let attempt = 0; attempt < 2; attempt++) {
         await page.waitForFunction(() => {
@@ -194,16 +194,19 @@ try {
         }, null, { timeout: 5000 });
         if (attempt === 0) await capture(page, 'reaction-ready');
         let fruit = await page.locator('#reactionTarget').boundingBox();
-        assert.ok(fruit && fruit.width > 70, 'a whole fruit is launched into the play area');
+        assert.ok(fruit && fruit.width > 70, 'a whole watermelon appears inside the play area');
         if (attempt === 0) {
-          await page.waitForFunction((initial) => {
-            const target = document.querySelector('#reactionTarget');
-            if (!target || target.hidden) return false;
-            const current = target.getBoundingClientRect();
-            return Math.abs(current.y - initial.y) > 5;
-          }, fruit, { timeout: 900 });
-          const fruitInMotion = await page.locator('#reactionTarget').boundingBox();
-          assert.ok(fruitInMotion && Math.abs(fruitInMotion.y - fruit.y) > 5, 'the fruit follows a live throw arc rather than staying static');
+          const relativeYAtStart = await page.locator('#reactionTarget').evaluate((target) => target.getBoundingClientRect().top - document.querySelector('#reactionArena').getBoundingClientRect().top);
+          const motionAtStart = await page.evaluate(() => ({ stationary: fruitMotion?.stationary, y: fruitMotion?.y }));
+          await page.waitForTimeout(900);
+          const fruitAtRest = await page.locator('#reactionTarget').boundingBox();
+          const relativeYAtRest = await page.locator('#reactionTarget').evaluate((target) => target.getBoundingClientRect().top - document.querySelector('#reactionArena').getBoundingClientRect().top);
+          const motionAtRest = await page.evaluate(() => ({ stationary: fruitMotion?.stationary, y: fruitMotion?.y }));
+          assert.equal(motionAtStart.stationary, true, 'the whole watermelon uses the stationary target mode');
+          assert.ok(fruitAtRest && motionAtRest.stationary === true && Math.abs(motionAtRest.y - motionAtStart.y) < 1, 'the whole watermelon stays in place instead of rising from the bottom');
+          const arenaBox = await page.locator('#reactionArena').boundingBox();
+          const relativeY = relativeYAtRest + fruitAtRest.height / 2;
+          assert.ok(relativeY < arenaBox.height * .7, 'the target appears around the middle of the play area, not at its bottom edge');
           const meshPixels = await page.locator('#bladeCanvas').evaluate((canvas) => {
             const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
             let visible = 0;
@@ -217,7 +220,7 @@ try {
             return green;
           });
           assert.ok(meshPixels > 20 && rindPixels > 20, 'the copied low-poly Blender rind is visibly drawn on Canvas');
-          await page.mouse.click(fruitInMotion.x + fruitInMotion.width / 2, fruitInMotion.y + fruitInMotion.height / 2);
+          await page.mouse.click(fruitAtRest.x + fruitAtRest.width / 2, fruitAtRest.y + fruitAtRest.height / 2);
           assert.equal(await page.locator('#reactionTarget').evaluate((node) => node.classList.contains('is-sliced')), false, 'a tap alone does not count as a fruit slice');
           fruit = await page.locator('#reactionTarget').boundingBox();
         }
@@ -244,8 +247,8 @@ try {
       assert.match(await page.locator('#reactionBest').textContent(), /میلی‌ثانیه/);
       const reactionResult = await page.evaluate(() => JSON.parse(localStorage.getItem('aop_onboarding_v1') || '{}').miniGameResults?.reaction);
       assert.equal(reactionResult?.attempts, 3);
-      assert.equal(reactionResult?.hits, 2, 'only a swipe through the moving fruit, not a tap or missed throw, scores a slice');
-      assert.equal(reactionResult?.misses, 1, 'the untouched throw is recorded as a miss');
+      assert.equal(reactionResult?.hits, 2, 'only a swipe through the whole watermelon, not a tap or missed turn, scores a slice');
+      assert.equal(reactionResult?.misses, 1, 'the untouched stationary watermelon is recorded as a miss');
       assert.equal(reactionResult?.precisionPct, 67);
       assert.ok(reactionResult?.points > 0, 'successful slices award a recorded performance score');
       await page.locator('#nextReaction').click();
