@@ -143,6 +143,11 @@ html.aop-skel-exit
   --aop-skel-a: 0;
   animation: none;
   transition: --aop-skel-a 240ms ease-out;
+  /* لایهٔ در حال محو شدن هم نباید لمس را برباید: در فاز خروج کلاس «وضعیت»
+     برداشته می‌شود و pointer-events به auto برمی‌گشت، پس تا ۴۰۰ms پس از هر
+     تعویض صفحه کارتِ اسکلت روی محتوای واقعی hit-test می‌گرفت و دکمه‌های
+     زیرش (مثلاً skill-starter در #/ai) «بدون پاسخ» می‌شدند. */
+  pointer-events: none;
 }
 
 /* ظاهر شدن نرم محتوا: محتوای کارت‌ها و خودِ دکمه‌های هدر (۳۶۰ms).

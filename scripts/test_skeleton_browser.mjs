@@ -263,6 +263,20 @@ try {
   }
   await page.keyboard.press('Escape');
 
+  /* در فازِ خروج (aop-skel-exit) لایهٔ اسکلت هنوز نقاشی می‌شود ولی نباید لمس را
+     برباید؛ وگرنه تا ۴۰۰ms بعد از هر تعویض صفحه، کارتِ اسکلت روی محتوای واقعی
+     hit-test می‌گیرد و دکمه‌های زیرش بی‌پاسخ می‌شوند (پیمانه: test_ui_metrics). */
+  await page.waitForFunction(() => document.documentElement.classList.contains('aop-skel-exit'), { timeout: 5000, polling: 25 });
+  const exitPE = await page.evaluate(() => {
+    const card = document.querySelector('main#aop-main-content .aop-skel-card');
+    const btn = document.querySelector('#root header button:not([role="dialog"] *)');
+    const of = (el) => (el ? getComputedStyle(el).pointerEvents : 'missing');
+    return { card: of(card), button: of(btn) };
+  });
+  assert(exitPE.card === 'none', `fading skeleton card must not capture taps (got pointer-events: ${exitPE.card})`);
+  assert(exitPE.button === 'none' || exitPE.button === 'missing',
+    `fading header button stand-in must not capture taps (got ${exitPE.button})`);
+
   /* خروجِ تمیز: محتوا برگردد، مارک‌ها پاک شوند، هیچ کلاس اسکلتی نماند. */
   /* تا پایداری کامل صبر می‌کنیم: هیچ کلاس اسکلتی، مارکِ باقی‌مانده، و filter
      کارت که تا 240ms پس از endExit معکوس می‌شود باید به none برسد. */
