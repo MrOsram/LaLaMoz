@@ -1,5 +1,30 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۱۸ — حذف کامل مودال «نسخهٔ پیش‌انتشار» (این PR)
+
+**گزارش مالک:** «کاملاً مودال هشدار پیش‌انتشار حذف شود؛ دیگر هرگز به کاربر
+نشان داده نشود.» مودالِ ورودیِ هر بار (`pre-release-notice.js/css`، API
+`AOPPreReleaseNotice`، کلاس‌های `aop-prerelease-dialog/fallback`) از هر دو نقطهٔ
+ورود حذف شد.
+
+**دامنه:** `index.html` و `aop-entry.html` (کامنت + لینک CSS + تگ script)،
+حذف فایل‌های `assets/js/pre-release-notice.js`، `assets/css/pre-release-notice.css`
+و تست اختصاصی `scripts/test_pre_release_notice.mjs`، حذف helper
+`dismissNotice` و سه فراخوانی‌اش در `test_appearance_themes_browser.mjs`
+(فقط همین تستِ مرورگری با مودال کار داشت)، و بازتولید `voice-inventory.json`
+(ورودی «بستن اعلان» که منبعش فایل حذف‌شده بود). پرچم‌های `?skipNotice` /
+`?skipPrerelease` هم حذف شدند — نه به‌عنوان workaround، بلکه چون کل مودال رفت.
+متادیتای `meta[name="aop-release"]` دست‌نخورده ماند چون `install-prompt.js` و
+`platform-updates.js` مستقل از مودال از آن استفاده می‌کنند. ورودی‌های تاریخی
+همین لاگ که به مودال اشاره دارند (ردیف‌های قدیمیِ Escape/سنجهٔ ۵/CI) عمداً به‌عنوان
+سابقهٔ تاریخی حفظ شدند؛ پرسش بازِ «تصمیم محصول دربارهٔ مودال در تست‌ها» با حذف
+کاملِ خودِ مودال بسته شد.
+
+**اجراشده و پاس (محلی):** `ux.py check` · `update_voice_inventory.py --check`
+(۱۹۹۳/۳۴/۶۸) · `audit_security.py` · کل باتری ESM (با `package.json` موقت
+`type:module`) و CommonJS · `node --check` فایل تغییریافته · sweep کامل مخزن
+برای همهٔ شناسه‌ها = صفر ارجاع باقی‌مانده.
+
 ## ۲۰۲۶-۱۲-۱۷ — تغییر نام «آینده‌نگری» به «مینی اکسل» (این PR)
 
 **گزارش مالک:** «اسم " آینده نگری " رو بکن " مینی اکسل "». تغییر نامِ نمایشیِ
