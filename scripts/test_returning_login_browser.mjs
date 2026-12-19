@@ -115,10 +115,10 @@ async function freshPage(browser, baseUrl, mockUrl) {
   page.setDefaultNavigationTimeout(30000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  const skipUntil = new Date(Date.now() + 5 * 60 * 1000).toISOString();
-  await page.evaluateOnNewDocument((sk) => {
-    try { localStorage.setItem('aop.gate.skipUntil.v1', sk); } catch {}
-  }, skipUntil);
+  // کلید و قالبِ واقعیِ گیت fullscreen (همان تست account_restore): عددِ میلی‌ثانیه.
+  await page.evaluateOnNewDocument(() => {
+    try { localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 30 * 864e5)); } catch {}
+  });
   await page.setRequestInterception(true);
   page.on('request', (req) => {
     const url = req.url();
@@ -148,7 +148,9 @@ async function runDialogLogin(page, baseUrl) {
   await page.goto(`${baseUrl}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#btnExistingLogin');
   await page.click('#btnExistingLogin');
-  await page.waitForSelector('#returningLoginPhone');
+  // دیالوگ باید واقعاً باز شده باشد (showModal ← [open]) تا خطای بعدی گویا باشد.
+  await page.waitForSelector('#returningLogin[open]', { timeout: 10000 });
+  await page.waitForSelector('#returningLoginPhone', { visible: true });
   await page.evaluate(() => {
     const set = (sel, value) => {
       const el = document.querySelector(sel);
