@@ -3,16 +3,17 @@
  * گزارش کاربر: دکمه هیچ کاری نمی‌کرد و بعد از ورود به همان صفحهٔ معرفی برمی‌گشت.
  * ریشهٔ بازمانده: index.html با state خالی/ناتمام (سندِ سرور null یا pull
  * ناموفق) همان دیالوگ را نشان می‌دهد — حلقهٔ بی‌صدا. این تست دو سناریو را با
- * مرورگر واقعی و سرور مِک‌شدهٔ /api/v1 می‌سنجد:
+ * مرورگر واقعی و سرورِ ترکیبی (استاتیک + مِکِ /api/v1 — همان الگوی
+ * test_account_restore_browser) می‌سنجد:
  *   A) سند آنبوردینگ‌شده  → ورود باید به پوستهٔ index برسد و همان‌جا بماند.
  *   B) سند null            → باید در همان دیالوگ خطای صادقانه ببیند؛ نه ریدایرکت،
  *                            نه برگشتِ بی‌صدا به صفحهٔ معرفی.
  * اجرا:  node scripts/test_returning_login_browser.mjs
- * CI:    REQUIRE_BROWSER_TESTS=1 CHROME_PATH=... node scripts/test_returning_login_browser.mjs
+ * CI:    REQUIRE_BROWSER_TESTS=1 node scripts/test_returning_login_browser.mjs
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -46,21 +47,10 @@ const MIME = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2',
 };
 
-function startStaticServer() {
-  const server = createServer((req, res) => {
-    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-    let filePath = join(root, urlPath === '/' ? 'index.html' : urlPath);
-    if (!filePath.startsWith(root)) { res.writeHead(403); res.end(); return; }
-    if (existsSync(filePath) && filePath.endsWith('/')) filePath = join(filePath, 'index.html');
-    if (!existsSync(filePath)) { res.writeHead(404); res.end('not found'); return; }
-    const type = MIME[filePath.slice(filePath.lastIndexOf('.'))] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
-    res.end(readFileSync(filePath));
-  });
-  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
-}
-
-function startMockApi(scenario) {
+/* سرور واحد: API مِک‌شده + فایل‌های استاتیک — همان origin، بدون interception
+   (الگوی test_account_restore_browser؛ interception با هدر origin باعث می‌شد
+   درخواست‌های API به سرور استاتیک بخورند و 404 بدهند). */
+function startServer(scenario) {
   const stateDoc = scenario === 'onboarded' ? ONBOARDED_DOC : null;
   const server = createServer((req, res) => {
     const send = (status, body) => {
@@ -74,50 +64,55 @@ function startMockApi(scenario) {
       });
       res.end(JSON.stringify(body));
     };
-    const url = req.url || '';
-    if (req.method === 'OPTIONS') return send(200, {});
-    if (url.startsWith('/api/v1/auth/csrf/')) return send(200, { csrf: 'csrf-token' });
-    if (url.startsWith('/api/v1/auth/me/')) return send(200, { user: USER, display_name: USER.display_name, created: false, account_ref: USER.account_ref });
-    if (url.startsWith('/api/v1/auth/login-phone/')) {
-      // همان شکل پاسخ واقعی (و مِکِ test_account_restore_browser): user تو در تو.
-      return send(200, {
-        user: USER,
-        display_name: USER.display_name,
-        created: false,
-        account_ref: USER.account_ref,
+    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+
+    if (urlPath.startsWith('/api/v1/')) {
+      if (req.method === 'OPTIONS') return send(200, {});
+      if (urlPath.startsWith('/api/v1/auth/csrf/')) return send(200, { csrf: 'csrf-token' });
+      if (urlPath.startsWith('/api/v1/auth/me/')) return send(200, { user: USER, display_name: USER.display_name, created: false, account_ref: USER.account_ref });
+      if (urlPath.startsWith('/api/v1/auth/login-phone/')) {
+        // همان شکل پاسخ واقعی: user تو در تو.
+        return send(200, { user: USER, display_name: USER.display_name, created: false, account_ref: USER.account_ref });
+      }
+      if (urlPath.startsWith('/api/v1/state/revision/')) return send(200, { revision: 41, updated_at: null });
+      if (urlPath.startsWith('/api/v1/state/save/')) {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          try {
+            const body = JSON.parse(Buffer.concat(chunks).toString() || '{}');
+            send(200, { revision: 42, updated_at: '2026-12-15T00:00:00Z', data: body.data || null });
+          } catch { send(400, { detail: 'bad payload' }); }
+        });
+        return;
+      }
+      if (urlPath.startsWith('/api/v1/state')) return send(200, { revision: 41, updated_at: null, data: stateDoc });
+      if (urlPath.startsWith('/api/v1/health/')) return send(200, {
+        status: 'ok', ai_keys: '9/9', tts_keys: '1/1', speech_unit: 'active',
+        model_chain: 34, ai_proxy_origin: null, coarena: true, ws8767: true,
+        tts: 'ok', tts_endpoint: '/api/v1/tts/', ws_health: true, ws_status: 'up',
+        onboarding_epoch: epoch,
       });
-    }
-    if (url.startsWith('/api/v1/state/revision/')) return send(200, { revision: 41, updated_at: null });
-    if (url.startsWith('/api/v1/state/save/')) {
-      const chunks = [];
-      req.on('data', (c) => chunks.push(c));
-      req.on('end', () => {
-        try {
-          const body = JSON.parse(Buffer.concat(chunks).toString() || '{}');
-          send(200, { revision: 42, updated_at: '2026-12-15T00:00:00Z', data: body.data || null });
-        } catch { send(400, { detail: 'bad payload' }); }
+      if (urlPath.startsWith('/api/v1/ai/keys')) return send(200, {
+        keys: ['coarena', 'copilot', 'coapi', 'openrouter', 'openai', 'mistral', 'groq', 'tavily', 'deepseek'],
+        origin: null,
       });
-      return;
+      return send(200, {});
     }
-    if (url.startsWith('/api/v1/state')) return send(200, { revision: 41, updated_at: null, data: stateDoc });
-    if (url.startsWith('/api/v1/health/')) return send(200, {
-      status: 'ok', ai_keys: '9/9', tts_keys: '1/1', speech_unit: 'active',
-      model_chain: 34, ai_proxy_origin: null, coarena: true, ws8767: true,
-      tts: 'ok', tts_endpoint: '/api/v1/tts/', ws_health: true, ws_status: 'up',
-      onboarding_epoch: epoch,
-    });
-    if (url.startsWith('/api/v1/ai/keys')) return send(200, {
-      keys: ['coarena', 'copilot', 'coapi', 'openrouter', 'openai', 'mistral', 'groq', 'tavily', 'deepseek'],
-      origin: null,
-    });
-    send(200, {});
+
+    let filePath = join(root, urlPath === '/' ? 'index.html' : urlPath);
+    if (!filePath.startsWith(root + sep) && filePath !== root) { res.writeHead(403); res.end(); return; }
+    if (!existsSync(filePath)) { res.writeHead(404); res.end('not found'); return; }
+    const type = MIME[filePath.slice(filePath.lastIndexOf('.'))] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+    res.end(readFileSync(filePath));
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function freshPage(browser, baseUrl, mockUrl) {
+async function freshPage(browser) {
   const page = await browser.newPage();
   page.setDefaultTimeout(25000);
   page.setDefaultNavigationTimeout(30000);
@@ -126,16 +121,6 @@ async function freshPage(browser, baseUrl, mockUrl) {
   // کلید و قالبِ واقعیِ گیت fullscreen (همان تست account_restore): عددِ میلی‌ثانیه.
   await page.evaluateOnNewDocument(() => {
     try { localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 30 * 864e5)); } catch {}
-  });
-  await page.setRequestInterception(true);
-  page.on('request', (req) => {
-    const url = req.url();
-    if (url.startsWith(`${mockUrl}/api/`)) {
-      const headers = { ...req.headers(), origin: baseUrl };
-      req.continue({ headers });
-    } else {
-      req.continue();
-    }
   });
   // تاریچهٔ ناوبری: تشخیص «هرگز رفت» از «رفت و bounce خورد».
   const navs = [];
@@ -198,10 +183,8 @@ async function runDialogLogin(page, baseUrl) {
 }
 
 async function testScenario(scenario) {
-  const staticServer = await startStaticServer();
-  const mockServer = await startMockApi(scenario);
-  const baseUrl = `http://127.0.0.1:${staticServer.address().port}`;
-  const mockUrl = `http://127.0.0.1:${mockServer.address().port}`;
+  const server = await startServer(scenario);
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
   const executablePath = process.env.CHROME_PATH || process.env.PUPPETEER_EXECUTABLE_PATH;
   const browser = await puppeteer.launch({
     headless: true,
@@ -209,7 +192,7 @@ async function testScenario(scenario) {
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
   try {
-    const { page, navs, errors } = await freshPage(browser, baseUrl, mockUrl);
+    const { page, navs, errors } = await freshPage(browser);
     await runDialogLogin(page, baseUrl);
 
     if (scenario === 'onboarded') {
@@ -243,7 +226,7 @@ async function testScenario(scenario) {
       }
       await sleep(1200);
       const path = new URL(page.url()).pathname;
-      if (path !== '/aop-entry.html') throw new Error(`unexpected navigation to ${path} (silent bounce)`);
+      if (path !== '/aop-entry.html') throw new Error(`unexpected navigation to ${path} (silent bounce) | diag=${JSON.stringify(await diag(page, navs, errors))}`);
       const dialogOpen = await page.evaluate(() => {
         const d = document.querySelector('#returningLogin');
         return !!d && typeof d.open === 'boolean' ? d.open : false;
@@ -255,8 +238,7 @@ async function testScenario(scenario) {
     await page.close();
   } finally {
     await browser.close();
-    staticServer.close();
-    mockServer.close();
+    server.close();
   }
 }
 
