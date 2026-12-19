@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 const root = resolve(new URL('..', import.meta.url).pathname);
 const entry = await readFile(resolve(root, 'aop-entry.html'), 'utf8');
 const installCss = await readFile(resolve(root, 'assets/css/enamad.css'), 'utf8');
+const onboardingCss = await readFile(resolve(root, 'assets/css/onboarding.css'), 'utf8');
 const manifest = JSON.parse(await readFile(resolve(root, 'manifest.webmanifest'), 'utf8'));
 const loginSerializer = await readFile(resolve(root, 'backend/apps/accounts/serializers.py'), 'utf8');
 const phoneAccounts = await readFile(resolve(root, 'backend/apps/accounts/phone_accounts.py'), 'utf8');
@@ -25,6 +26,10 @@ assert.match(entry, /aop-returning-login-mark/,
   'the login dialog uses its branded visual header');
 assert.match(entry, /aop-returning-login-control--phone/,
   'the phone field has a dedicated visual treatment');
+assert.match(onboardingCss, /\.aop-returning-login\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*50% auto auto 50%;[^}]*transform:\s*translate\(-50%,\s*-50%\)/s,
+  'the login dialog is centered in the viewport');
+assert.match(onboardingCss, /from\s*\{\s*opacity:\s*0;\s*transform:\s*translate\(-50%,\s*-46%\)/,
+  'dialog entrance animation keeps its viewport centering');
 assert.match(loginSerializer, /preserve_display_name\s*=\s*serializers\.BooleanField/,
   'API recognizes the no-mutation login mode');
 assert.match(phoneAccounts, /def authenticate_phone_profile\([\s\S]*?raise PhoneProfileBadCredentials/,

@@ -3343,6 +3343,10 @@ body[data-aop-shell="entry"] :is(#app[data-fit="2"], #app[data-fit="3"]) .pe-ast
 
 /* Existing-account recovery: calm, premium glass panel aligned with the entry theme. */
 .aop-returning-login {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
   box-sizing: border-box;
   width: min(100% - 32px, 438px);
   max-width: 438px;
@@ -3366,8 +3370,8 @@ body[data-aop-shell="entry"] :is(#app[data-fit="2"], #app[data-fit="3"]) .pe-ast
   backdrop-filter: blur(9px) saturate(.75);
 }
 @keyframes aop-returning-login-in {
-  from { opacity: 0; transform: translateY(12px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate(-50%, -46%) scale(.985); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 .aop-returning-login-form { position: relative; display: grid; gap: 17px; padding: 30px; }
 .aop-returning-login-header { display: flex; align-items: center; gap: 14px; padding-inline-end: 42px; }
