@@ -122,12 +122,30 @@ async function freshPage(browser) {
   await page.evaluateOnNewDocument(() => {
     try { localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 30 * 864e5)); } catch {}
   });
+  // breadcrumb هر سند، پیش از اجرای هر اسکریپتی: state/epoch در لحظهٔ شروع هر صفحه.
+  await page.evaluateOnNewDocument(() => {
+    try {
+      const log = JSON.parse(localStorage.getItem('__diag.nav') || '[]');
+      log.push({
+        t: Date.now(),
+        href: location.href,
+        state: (localStorage.getItem('aop.state.v1') || '').slice(0, 48),
+        epoch: localStorage.getItem('aop.onboarding.epoch.v1'),
+        guard: sessionStorage.getItem('aop.gate.guard.v1'),
+        redirecting: sessionStorage.getItem('aop.onboarding.redirecting.v1'),
+      });
+      localStorage.setItem('__diag.nav', JSON.stringify(log));
+    } catch {}
+  });
+  const consoles = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') consoles.push(`${m.type()}: ${m.text().slice(0, 160)}`); });
+  page._consoles = consoles;
   // تاریچهٔ ناوبری: تشخیص «هرگز رفت» از «رفت و bounce خورد».
   const navs = [];
   page.on('framenavigated', (frame) => {
     if (frame === page.mainFrame()) navs.push(frame.url());
   });
-  return { page, navs, errors };
+  return { page, navs, errors, consoles };
 }
 
 /* diagnostics برای شکست در CI (لاگها قابل دانلود نیستند — پیام خطا باید همه‌چیز را بگوید). */
@@ -136,6 +154,8 @@ async function diag(page, navs, errors) {
     const err = document.querySelector('#returningLoginError');
     const dlg = document.querySelector('#returningLogin');
     const sub = document.querySelector('#returningLoginSubmit');
+    let crumbs = [];
+    try { crumbs = JSON.parse(localStorage.getItem('__diag.nav') || '[]'); } catch {}
     return {
       url: location.href,
       errorText: err ? err.textContent : null,
@@ -144,9 +164,10 @@ async function diag(page, navs, errors) {
       submitText: sub ? sub.textContent : null,
       state: localStorage.getItem('aop.state.v1'),
       epoch: localStorage.getItem('aop.onboarding.epoch.v1'),
+      crumbs,
     };
   }).catch((e) => ({ evaluateFailed: String(e) }));
-  return { ...d, navs: navs.slice(-8), pageErrors: errors.slice(-5) };
+  return { ...d, navs: navs.slice(-8), pageErrors: errors.slice(-5), consoles: (page._consoles || []).slice(-6) };
 }
 
 async function waitForPath(page, matcher, timeoutMs = 25000) {
