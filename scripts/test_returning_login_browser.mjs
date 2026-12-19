@@ -121,6 +121,15 @@ async function freshPage(browser) {
   // کلید و قالبِ واقعیِ گیت fullscreen (همان تست account_restore): عددِ میلی‌ثانیه.
   await page.evaluateOnNewDocument(() => {
     try { localStorage.setItem('aop.fullscreen.skipUntil.v1', String(Date.now() + 30 * 864e5)); } catch {}
+    // entry-restore پس از ثبت listenerهایش fetch می‌زند؛ با dispatchِ ممتد
+    // (پیش از هر اسکریپتی شروع می‌شود) پرچم interacted تا قبل از resolve
+    // شدن fetch سریعِ محلی زده می‌شود — مسابقهٔ «خودش زودتر ناوبری کند» بسته
+    // می‌شود و دیالوگ همیشه روی سندِ خودش باز می‌ماند.
+    const fire = () => {
+      try { document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); } catch {}
+    };
+    const iv = setInterval(fire, 2);
+    setTimeout(() => clearInterval(iv), 3000);
   });
   // breadcrumb هر سند، پیش از اجرای هر اسکریپتی: state/epoch در لحظهٔ شروع هر صفحه.
   await page.evaluateOnNewDocument(() => {
