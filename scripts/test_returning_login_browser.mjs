@@ -78,7 +78,15 @@ function startMockApi(scenario) {
     if (req.method === 'OPTIONS') return send(200, {});
     if (url.startsWith('/api/v1/auth/csrf/')) return send(200, { csrf_token: 'csrf-token' });
     if (url.startsWith('/api/v1/auth/me/')) return send(200, { user: USER, display_name: USER.display_name, created: false, account_ref: USER.account_ref });
-    if (url.startsWith('/api/v1/auth/login-phone/')) return send(200, USER);
+    if (url.startsWith('/api/v1/auth/login-phone/')) {
+      // همان شکل پاسخ واقعی (و مِکِ test_account_restore_browser): user تو در تو.
+      return send(200, {
+        user: USER,
+        display_name: USER.display_name,
+        created: false,
+        account_ref: USER.account_ref,
+      });
+    }
     if (url.startsWith('/api/v1/state/revision/')) return send(200, { revision: 41, updated_at: null });
     if (url.startsWith('/api/v1/state/save/')) {
       const chunks = [];
