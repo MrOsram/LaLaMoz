@@ -2831,6 +2831,7 @@
     {
       "text": "بستن",
       "sources": [
+        "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/arman.js",
@@ -5075,6 +5076,12 @@
       ]
     },
     {
+      "text": "در حال بازیابی…",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "در حال برآورد ارزش غذایی…",
       "sources": [
         "assets/js/app.js"
@@ -5235,6 +5242,12 @@
       "text": "درصد",
       "sources": [
         "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "دروازهٔ حساب در دسترس نیست؛ اتصال اینترنت را بررسی و دوباره تلاش کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -7066,6 +7079,12 @@
       "text": "شمارهٔ موبایل",
       "sources": [
         "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "شمارهٔ موبایل را کامل و درست وارد کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -10093,6 +10112,12 @@
       ]
     },
     {
+      "text": "ورود انجام نشد؛ شماره و رمز حساب را بررسی کن و دوباره تلاش کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ورود به برنامه",
       "sources": [
         "aop-appearance.html"
@@ -10105,9 +10130,21 @@
       ]
     },
     {
+      "text": "ورود ناموفق بود؛ شماره و رمز را بررسی کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ورود ناموفق؛ دوباره تلاش کنید.",
       "sources": [
         "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ورود و بازیابی اطلاعات",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {

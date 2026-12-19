@@ -3341,6 +3341,31 @@ body[data-aop-shell="entry"] :is(#app[data-fit="2"], #app[data-fit="3"]) .pe-ast
 }
 
 
+/* Existing-account recovery is available directly from the welcome screen. */
+.aop-returning-login {
+  box-sizing: border-box;
+  width: min(100% - 28px, 420px);
+  max-height: min(90dvh, 680px);
+  padding: 0;
+  border: 1px solid rgba(226, 233, 241, .24);
+  border-radius: 16px;
+  background: #10161e;
+  color: #f2f5f8;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+}
+.aop-returning-login::backdrop { background: rgba(0, 0, 0, .76); backdrop-filter: blur(5px); }
+.aop-returning-login-form { position: relative; display: grid; gap: 10px; padding: 24px; }
+.aop-returning-login-form h2 { margin: 0; color: #f2d6a6; font-size: 1.25rem; }
+.aop-returning-login-form p { margin: 0 0 4px; color: #c3ccd5; line-height: 1.8; }
+.aop-returning-login-form label { margin-top: 4px; font-weight: 700; }
+.aop-returning-login-form input { box-sizing: border-box; width: 100%; min-height: 50px; padding: 10px 12px; border: 1px solid #435262; border-radius: 8px; background: #090d12; color: #fff; font: inherit; }
+.aop-returning-login-form input:focus-visible { outline: 2px solid #f2d6a6; outline-offset: 2px; }
+.aop-returning-login-form #returningLoginPhone { direction: ltr; text-align: left; }
+.aop-returning-login-close { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #fff; font: inherit; font-size: 28px; cursor: pointer; }
+.aop-returning-login-error { color: #ff9d9d !important; }
+.aop-returning-login-form [hidden] { display: none !important; }
+@media (max-width: 380px) { .aop-returning-login-form { padding: 20px 16px; } }
+
 /* Preserve readable reflow at extreme zoom or exceptionally narrow widths. */
 @media (max-width: 280px) {
   body[data-aop-shell="entry"] .welcome-title { white-space: normal; }

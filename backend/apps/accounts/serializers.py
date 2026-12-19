@@ -85,11 +85,12 @@ class LoginSerializer(serializers.Serializer):
 
 
 class LoginByPhoneSerializer(serializers.Serializer):
-    """نام + شماره + رمز؛ creates accounts or authenticates existing phone profiles."""
+    """Onboarding account creation/login or non-mutating returning-user login."""
 
-    display_name = serializers.CharField(max_length=80)
+    display_name = serializers.CharField(max_length=80, required=False)
     phone_number = serializers.CharField(max_length=24)
     password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False)
+    preserve_display_name = serializers.BooleanField(required=False, default=False)
 
     def validate_display_name(self, value):
         value = (value or "").strip()
@@ -99,6 +100,11 @@ class LoginByPhoneSerializer(serializers.Serializer):
 
     def validate_phone_number(self, value):
         return normalize_phone(value)
+
+    def validate(self, attrs):
+        if not attrs.get("preserve_display_name") and not attrs.get("display_name"):
+            raise serializers.ValidationError({"display_name": "نام را وارد کن."})
+        return attrs
 
 
 class PasswordChangeSerializer(serializers.Serializer):

@@ -266,6 +266,32 @@ class PhoneAccountTests(TestCase):
         self.assertEqual(response.json()["code"], "bad_credentials")
         self.assertEqual(User.objects.get(phone_number="+989123456789").display_name, "آرمان")
 
+    def test_returning_user_login_preserves_profile_and_never_creates(self):
+        created = self._login_by_phone(name="پروفایل اصلی")
+        user = User.objects.get(username=created.json()["user"]["username"])
+        self.client.post("/api/v1/auth/logout/")
+
+        response = self.client.post(
+            "/api/v1/auth/login-phone/",
+            {"phone_number": "۰۹۱۲ ۳۴۵ ۶۷۸۹", "password": "S3cure-pass!", "preserve_display_name": True},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["created"])
+        self.assertEqual(response.json()["user"]["display_name"], "پروفایل اصلی")
+        user.refresh_from_db()
+        self.assertEqual(user.display_name, "پروفایل اصلی")
+
+        self.client.post("/api/v1/auth/logout/")
+        unknown = self.client.post(
+            "/api/v1/auth/login-phone/",
+            {"phone_number": "09121110000", "password": "S3cure-pass!", "preserve_display_name": True},
+            format="json",
+        )
+        self.assertEqual(unknown.status_code, 400)
+        self.assertEqual(unknown.json()["code"], "bad_credentials")
+        self.assertFalse(User.objects.filter(phone_number="+989121110000").exists())
+
     def test_password_selects_the_matching_profile_for_a_shared_phone(self):
         first = User.objects.create_user(
             username="duplicate-name-first", password="First-password-88!",
