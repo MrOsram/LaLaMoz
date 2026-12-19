@@ -682,6 +682,7 @@
     {
       "text": "آنلاین",
       "sources": [
+        "assets/js/ai-fast-chat.js",
         "assets/js/arman.js"
       ]
     },
@@ -1873,6 +1874,12 @@
       ]
     },
     {
+      "text": "اینترنت",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "اینجا بگو جدول چه بسازد؛ مثلاً «A2 تا A5 نام درس‌ها، B خالی». فرمول‌ها زنده محاسبه می‌شوند.",
       "sources": [
         "assets/js/site-tour.js"
@@ -2800,6 +2807,7 @@
     {
       "text": "بستن",
       "sources": [
+        "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/arman.js",
@@ -3851,6 +3859,12 @@
       ]
     },
     {
+      "text": "توی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "تکرار",
       "sources": [
         "assets/js/aop-workout.js",
@@ -4094,6 +4108,12 @@
       ]
     },
     {
+      "text": "جست و جوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جستجو",
       "sources": [
         "assets/js/ai-fast-chat.js",
@@ -4114,6 +4134,12 @@
       ]
     },
     {
+      "text": "جستجوی وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "جست‌وجو",
       "sources": [
         "assets/js/ai-fast-chat.js"
@@ -4127,6 +4153,18 @@
     },
     {
       "text": "جست‌وجوی خالی",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
+      "text": "جست‌وجوی وب:",
       "sources": [
         "assets/js/app.js"
       ]
@@ -4662,6 +4700,12 @@
       ]
     },
     {
+      "text": "خطا: عبارت جست‌وجو خالی است.",
+      "sources": [
+        "assets/js/app.js"
+      ]
+    },
+    {
       "text": "خطای ابزار",
       "sources": [
         "assets/js/aop-chat-refs-patch.js"
@@ -5008,6 +5052,12 @@
       ]
     },
     {
+      "text": "در حال بازیابی…",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "در حال برآورد ارزش غذایی…",
       "sources": [
         "assets/js/app.js"
@@ -5104,6 +5154,12 @@
       ]
     },
     {
+      "text": "در وب",
+      "sources": [
+        "assets/js/ai-fast-chat.js"
+      ]
+    },
+    {
       "text": "درخواست ثبت ماموریت تأیید شد.",
       "sources": [
         "assets/js/voice-control.js"
@@ -5161,6 +5217,12 @@
       "text": "درصد",
       "sources": [
         "assets/js/appearance.js"
+      ]
+    },
+    {
+      "text": "دروازهٔ حساب در دسترس نیست؛ اتصال اینترنت را بررسی و دوباره تلاش کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -6992,6 +7054,12 @@
       "text": "شمارهٔ موبایل",
       "sources": [
         "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "شمارهٔ موبایل را کامل و درست وارد کن.",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -10019,6 +10087,12 @@
       ]
     },
     {
+      "text": "ورود انجام نشد؛ شماره و رمز حساب را بررسی کن و دوباره تلاش کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ورود به برنامه",
       "sources": [
         "aop-appearance.html"
@@ -10031,9 +10105,21 @@
       ]
     },
     {
+      "text": "ورود ناموفق بود؛ شماره و رمز را بررسی کن.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "ورود ناموفق؛ دوباره تلاش کنید.",
       "sources": [
         "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "ورود و بازیابی اطلاعات",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
