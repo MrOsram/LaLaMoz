@@ -390,11 +390,10 @@ body[data-aop-shell="entry"] .screen--welcome > .aop-entry-install {
 }
 
 @media (max-width: 380px) {
-  body[data-aop-shell="entry"] #screens > section.active > .aop-entry-install span {
-    display: none;
-  }
-  body[data-aop-shell="entry"] #screens > section.active > .aop-entry-install {
-    width: 44px;
-    padding: 0;
+  body[data-aop-shell="entry"] .screen--welcome > .aop-entry-install {
+    min-height: 44px;
+    max-width: calc(100% - 24px);
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }

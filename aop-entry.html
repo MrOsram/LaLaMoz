@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-HL5ApH58NhBj53/DLFfjhfwJG6fQkbChRXR5oXRpkYQ=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-L9PIXLAU4jK8NXYNMq6pII0yZKXyXB7GjyeJnDdh2s8=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-3em2MQgNCx9m78TWVpGJJr2nloB7VUctUymPKzHUr5A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-BsDRAqEw1hzXJ8DYRr2T1jt1X6pD4HQ0l2r5lFrrQ/w=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-UyatO8yBF7zEJuEQvd1sSvD2On+RJyabRhUAxA5eg/Y=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-3em2MQgNCx9m78TWVpGJJr2nloB7VUctUymPKzHUr5A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -1159,7 +1159,22 @@ screensEl.innerHTML = `
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
     </button>
     <button class="btn btn-ghost" id="btnResume" hidden>ادامه از قبل</button>
+    <button class="btn btn-ghost wlc-login" id="btnExistingLogin" type="button">ورود به حساب قبلی</button>
   </div>
+
+  <dialog class="aop-returning-login" id="returningLogin" aria-labelledby="returningLoginTitle" dir="rtl">
+    <form class="aop-returning-login-form" id="returningLoginForm">
+      <button class="aop-returning-login-close" id="closeReturningLogin" type="button" aria-label="بستن">×</button>
+      <h2 id="returningLoginTitle">ورود به حساب قبلی</h2>
+      <p>شمارهٔ موبایل و رمز همان حساب را وارد کن. اطلاعات پروفایلت تغییر نمی‌کند.</p>
+      <label for="returningLoginPhone">شمارهٔ موبایل</label>
+      <input id="returningLoginPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required>
+      <label for="returningLoginPassword">رمز حساب</label>
+      <input id="returningLoginPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>
+      <p class="aop-returning-login-error" id="returningLoginError" role="alert" hidden></p>
+      <button class="btn btn-primary" id="returningLoginSubmit" type="submit">ورود و بازیابی اطلاعات</button>
+    </form>
+  </dialog>
 
   <dialog class="wlc-dialog" id="welcomeMore" aria-labelledby="welcomeMoreTitle">
     <div class="wlc-dialog-head">
@@ -2087,6 +2102,65 @@ enterHooks.age = () => { fitWheel(); wheelEl.scrollTop = ((S.age || 20) - AGE_MI
 /* =============== Screen wiring =============== */
 /* --- welcome --- */
 $("#btnStart").addEventListener("click", () => { trail = []; go("gender"); });
+$("#btnExistingLogin").addEventListener("click", () => {
+  const dialog = $("#returningLogin");
+  $("#returningLoginError").hidden = true;
+  dialog.showModal();
+  $("#returningLoginPhone").focus();
+});
+$("#closeReturningLogin").addEventListener("click", () => $("#returningLogin").close());
+$("#returningLoginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const phoneField = $("#returningLoginPhone");
+  const passwordField = $("#returningLoginPassword");
+  const error = $("#returningLoginError");
+  const submit = $("#returningLoginSubmit");
+  const phone = String(phoneField.value || "")
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[^0-9]/g, "");
+  const normalizedPhone = phone.startsWith("0098") ? phone.slice(4)
+    : phone.startsWith("98") && phone.length === 12 ? phone.slice(2)
+    : phone.startsWith("0") ? phone.slice(1) : phone;
+  const phoneNumber = normalizedPhone.length === 10 && normalizedPhone.startsWith("9")
+    ? "+98" + normalizedPhone : "";
+  if (!phoneNumber) {
+    error.textContent = "شمارهٔ موبایل را کامل و درست وارد کن.";
+    error.hidden = false;
+    phoneField.focus();
+    return;
+  }
+  if (!window.AOPApi || typeof window.AOPApi.loginByPhone !== "function") {
+    error.textContent = "دروازهٔ حساب در دسترس نیست؛ اتصال اینترنت را بررسی و دوباره تلاش کن.";
+    error.hidden = false;
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "در حال بازیابی…";
+  error.hidden = true;
+  try {
+    const session = await window.AOPApi.loginByPhone({
+      phone_number: phoneNumber,
+      password: passwordField.value,
+      preserve_display_name: true
+    });
+    passwordField.value = "";
+    if (!session || !session.user) throw new Error("ورود ناموفق بود؛ شماره و رمز را بررسی کن.");
+    if (window.AOPSync && typeof window.AOPSync.start === "function") {
+      await window.AOPSync.start(session.user);
+    }
+    $("#returningLogin").close();
+    window.location.replace("./index.html");
+  } catch (err) {
+    const detail = err && err.data && typeof err.data.detail === "string" ? err.data.detail : "ورود انجام نشد؛ شماره و رمز حساب را بررسی کن و دوباره تلاش کن.";
+    error.textContent = detail;
+    error.hidden = false;
+    passwordField.focus();
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "ورود و بازیابی اطلاعات";
+  }
+});
 (() => {
   const btn = $("#btnMore");
   const dialog = $("#welcomeMore");

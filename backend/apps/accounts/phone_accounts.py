@@ -120,6 +120,20 @@ def get_or_create_phone_profile(
         return user, True
 
 
+def authenticate_phone_profile(phone: str, password: str) -> User:
+    """Authenticate an existing phone-linked profile without changing its data.
+
+    Unlike the onboarding login-or-create endpoint, this path never creates a
+    profile and never writes a display name. It is safe for returning users who
+    only need to restore a session after reinstalling the app.
+    """
+    profiles = User.objects.filter(phone_number=phone, is_active=True).order_by("pk")
+    for profile in profiles:
+        if profile.has_usable_password() and profile.check_password(password):
+            return profile
+    raise PhoneProfileBadCredentials
+
+
 def create_registered_profile(validated: dict) -> User:
     """Create a standard registration, sharing the same per-phone ceiling."""
     phone = validated.get("phone_number") or ""
