@@ -76,7 +76,7 @@ function startMockApi(scenario) {
     };
     const url = req.url || '';
     if (req.method === 'OPTIONS') return send(200, {});
-    if (url.startsWith('/api/v1/auth/csrf/')) return send(200, { csrf_token: 'csrf-token' });
+    if (url.startsWith('/api/v1/auth/csrf/')) return send(200, { csrf: 'csrf-token' });
     if (url.startsWith('/api/v1/auth/me/')) return send(200, { user: USER, display_name: USER.display_name, created: false, account_ref: USER.account_ref });
     if (url.startsWith('/api/v1/auth/login-phone/')) {
       // همان شکل پاسخ واقعی (و مِکِ test_account_restore_browser): user تو در تو.
@@ -137,7 +137,31 @@ async function freshPage(browser, baseUrl, mockUrl) {
       req.continue();
     }
   });
-  return page;
+  // تاریچهٔ ناوبری: تشخیص «هرگز رفت» از «رفت و bounce خورد».
+  const navs = [];
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) navs.push(frame.url());
+  });
+  return { page, navs, errors };
+}
+
+/* diagnostics برای شکست در CI (لاگها قابل دانلود نیستند — پیام خطا باید همه‌چیز را بگوید). */
+async function diag(page, navs, errors) {
+  const d = await page.evaluate(() => {
+    const err = document.querySelector('#returningLoginError');
+    const dlg = document.querySelector('#returningLogin');
+    const sub = document.querySelector('#returningLoginSubmit');
+    return {
+      url: location.href,
+      errorText: err ? err.textContent : null,
+      errorHidden: err ? err.hidden : null,
+      dialogOpen: dlg ? !!dlg.open : null,
+      submitText: sub ? sub.textContent : null,
+      state: localStorage.getItem('aop.state.v1'),
+      epoch: localStorage.getItem('aop.onboarding.epoch.v1'),
+    };
+  }).catch((e) => ({ evaluateFailed: String(e) }));
+  return { ...d, navs: navs.slice(-8), pageErrors: errors.slice(-5) };
 }
 
 async function waitForPath(page, matcher, timeoutMs = 25000) {
@@ -185,29 +209,38 @@ async function testScenario(scenario) {
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
   try {
-    const page = await freshPage(browser, baseUrl, mockUrl);
+    const { page, navs, errors } = await freshPage(browser, baseUrl, mockUrl);
     await runDialogLogin(page, baseUrl);
 
     if (scenario === 'onboarded') {
-      const landed = await waitForPath(page, /\/index\.html/, 25000);
+      let landed;
+      try {
+        landed = await waitForPath(page, /\/index\.html/, 25000);
+      } catch (e) {
+        throw new Error(`${e.message} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
+      }
       if (!landed.endsWith('/index.html')) throw new Error(`landed at ${landed}`);
       // گیتِ بوت نباید بلافاصله برگرداند: ۱٫۵ ثانیه روی index می‌ماند.
       await sleep(1500);
       const here = new URL(page.url()).pathname;
-      if (here !== '/index.html') throw new Error(`boot gate bounced back to ${here}`);
+      if (here !== '/index.html') throw new Error(`boot gate bounced back to ${here} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
       const store = await page.evaluate(() => ({
         state: localStorage.getItem('aop.state.v1'),
         epoch: localStorage.getItem('aop.onboarding.epoch.v1'),
       }));
-      if (!store.state || !JSON.parse(store.state).profile?.name) throw new Error('restored state missing profile name');
-      if (store.epoch !== epoch) throw new Error(`epoch marker not written: ${store.epoch}`);
+      if (!store.state || !JSON.parse(store.state).profile?.name) throw new Error(`restored state missing profile name | diag=${JSON.stringify(await diag(page, navs, errors))}`);
+      if (store.epoch !== epoch) throw new Error(`epoch marker not written: ${store.epoch} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
       console.log(`PASS scenario ${scenario}: dialog login landed on the shell and stayed (state + epoch restored)`);
     } else {
       // سند null: نباید ریدایرکت شود؛ باید خطای صادقانه در خود دیالوگ ببیند.
-      await page.waitForFunction(() => {
-        const el = document.querySelector('#returningLoginError');
-        return !!el && !el.hidden && el.textContent.includes('بازیابی انجام نشد');
-      }, { timeout: 20000 });
+      try {
+        await page.waitForFunction(() => {
+          const el = document.querySelector('#returningLoginError');
+          return !!el && !el.hidden && el.textContent.includes('بازیابی انجام نشد');
+        }, { timeout: 20000 });
+      } catch (e) {
+        throw new Error(`expected honest in-dialog error never appeared: ${e.message} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
+      }
       await sleep(1200);
       const path = new URL(page.url()).pathname;
       if (path !== '/aop-entry.html') throw new Error(`unexpected navigation to ${path} (silent bounce)`);
@@ -219,8 +252,6 @@ async function testScenario(scenario) {
       console.log(`PASS scenario ${scenario}: honest in-dialog error, no redirect, no silent bounce`);
     }
 
-    const jsErrors = await page.evaluate(() => window.__pageErrors || []);
-    void jsErrors;
     await page.close();
   } finally {
     await browser.close();
