@@ -2831,7 +2831,6 @@
     {
       "text": "بستن",
       "sources": [
-        "aop-entry.html",
         "assets/js/aop-workout.js",
         "assets/js/app.js",
         "assets/js/arman.js",
@@ -2903,6 +2902,12 @@
       "text": "بستن پاسخ",
       "sources": [
         "assets/js/voice-control.js"
+      ]
+    },
+    {
+      "text": "بستن پنجرهٔ ورود",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -5916,6 +5921,12 @@
       "text": "رمز حساب باید حداقل ۸ نویسه باشد.",
       "sources": [
         "assets/js/auth-ui.js"
+      ]
+    },
+    {
+      "text": "رمز عبورت را وارد کن",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {
@@ -12205,6 +12216,12 @@
         "assets/js/site-tour.js",
         "assets/js/voice-control.js",
         "assets/js/voice-dictation.js"
+      ]
+    },
+    {
+      "text": "۰۹۱۲ ۳۴۵ ۶۷۸۹",
+      "sources": [
+        "aop-entry.html"
       ]
     },
     {

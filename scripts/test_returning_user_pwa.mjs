@@ -19,8 +19,12 @@ assert.match(entry, /await window\.AOPSync\.start\(session\.user\)/,
   'server profile state is hydrated before routing back to the main app');
 assert.match(entry, /window\.location\.replace\("\.\/index\.html"\)/,
   'successful login returns to the main app without restarting onboarding');
-assert.match(entry, /اطلاعات پروفایلت تغییر نمی‌کند/,
+assert.match(entry, /اطلاعات پروفایلت امن و بدون تغییر می‌ماند/,
   'the recovery form explains that profile data is preserved');
+assert.match(entry, /aop-returning-login-mark/,
+  'the login dialog uses its branded visual header');
+assert.match(entry, /aop-returning-login-control--phone/,
+  'the phone field has a dedicated visual treatment');
 assert.match(loginSerializer, /preserve_display_name\s*=\s*serializers\.BooleanField/,
   'API recognizes the no-mutation login mode');
 assert.match(phoneAccounts, /def authenticate_phone_profile\([\s\S]*?raise PhoneProfileBadCredentials/,
