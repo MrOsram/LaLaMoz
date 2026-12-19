@@ -107,6 +107,19 @@ jobs:
       - name: Browser test — current account gate
         run: REQUIRE_BROWSER_TESTS=1 node scripts/test_auth_ui.mjs
 
+      # گزارش کاربر: دیالوگ «ورود و بازیابی اطلاعات» بعد از pull با state خالی
+      # (سندِ سرور null) بی‌صدا به همان صفحهٔ معرفی برمی‌گشت — گیتِ بوت index.html
+      # اولین دروازه است و بدون state آنبوردینگ‌شده هیچ ریدایرکتی را رد نمی‌کند.
+      # دو سناریو با مرورگر واقعی: سند آنبوردینگ‌شده باید به پوسته برسد و همان‌جا
+      # بماند؛ سند null باید خطای صادقانه در خود دیالوگ ببیند — بدون ریدایرکت.
+      - name: Browser test — returning login (restore vs empty server doc)
+        run: |
+          mkdir -p /tmp/browser-logs
+          REQUIRE_BROWSER_TESTS=1 node scripts/test_returning_login_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_returning_login_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_returning_login_browser.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_returning_login_browser.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_returning_login_browser.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       # این دو گارد *عمداً بعد از* نصب‌اند: در آن نقطه puppeteer/Chromium نصب
       # شده، پس SKIPPED یعنی محیطِ مرورگر شکسته است (نه «مرورگر نداشتیم») و
       # grepِ پایین آن را قرمز می‌کند — همان قراردادِ test_updates_browser.
