@@ -18,8 +18,20 @@ assert.match(entry, /preserve_display_name:\s*true/,
   'the returning-user route explicitly requests a non-mutating login');
 assert.match(entry, /await window\.AOPSync\.start\(session\.user\)/,
   'server profile state is hydrated before routing back to the main app');
-assert.match(entry, /preserve_display_name:\s*true[\s\S]{0,1600}?aop\.onboarding\.epoch\.v1/,
+assert.match(entry, /preserve_display_name:\s*true[\s\S]{0,2400}?aop\.onboarding\.epoch\.v1/,
   'returning login marks the onboarding epoch before redirect so index keeps the restored session');
+assert.match(entry, /preserve_display_name:\s*true[\s\S]{0,2400}?if \(!restored\)/,
+  'returning login verifies the restored state is actually onboarded before routing back');
+assert.match(entry, /localStorage\.getItem\("aop\.state\.v1"\)[\s\S]{0,400}?restored = !!\(s &&/,
+  'the pre-redirect guard reads aop.state.v1 exactly like the index boot gate');
+assert.match(entry, /if \(!restored\) \{[\s\S]{0,400}?throw new Error\("بازیابی انجام نشد/,
+  'an unrestored login fails loudly in the dialog instead of silently bouncing');
+assert.ok(entry.indexOf('if (!restored)') < entry.indexOf('window.location.replace("./index.html")'),
+  'the restore guard runs before the redirect (no silent loop through the welcome screen)');
+assert.ok(entry.indexOf('passwordField.value = ""') > entry.indexOf('if (!restored)'),
+  'the password is kept until restore is verified so a retry does not need retyping');
+assert.match(entry, /err\.data[\s\S]{0,160}?err\.message/,
+  'the dialog shows its own precise restore error instead of the generic credential hint');
 assert.match(entry, /window\.location\.replace\("\.\/index\.html"\)/,
   'successful login returns to the main app without restarting onboarding');
 assert.match(entry, /اطلاعات پروفایلت امن و بدون تغییر می‌ماند/,

@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-I5INjstgKi2KpG5U/Th9byWxxvT5k5N4Pg3WahYf7Uc=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-ptEaypWBGP7QDueJb0pu0JANBfv7ykvoLpIyHeAZcKw=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-G2MdLCKfiMpQv0Fl9K524qdmB8j+d2E4Pe7Vubu2ZAo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-I5INjstgKi2KpG5U/Th9byWxxvT5k5N4Pg3WahYf7Uc=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-WkPP1LdunkulsIZq8zkFkrPIINFpo5YlF1ud5PDEuPA=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-s8+HaF3s34lB+/XKgZI/r26x5gTBD5qzsb7dkWNJKM0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -20,7 +20,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="./assets/js/entry-restore.js?v=6"></script>
+<script src="./assets/js/entry-restore.js?v=7"></script>
 <script src="./assets/js/api-client.js?v=5" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=11" defer></script>
@@ -2165,11 +2165,29 @@ $("#returningLoginForm").addEventListener("submit", async (event) => {
       password: passwordField.value,
       preserve_display_name: true
     });
-    passwordField.value = "";
     if (!session || !session.user) throw new Error("ورود ناموفق بود؛ شماره و رمز را بررسی کن.");
     if (window.AOPSync && typeof window.AOPSync.start === "function") {
       await window.AOPSync.start(session.user);
     }
+    /* بازیابی باید واقعاً اتفاق افتاده باشد: index.html با state خالی یا ناتمام
+       (سندِ سرور ندارد، pull شکست خورده، یا حساب نیمه‌کاره است) بلافاصله همین
+       صفحه را نشان می‌دهد — همان حلقهٔ «دکمه هیچ کاری نمی‌کند». تا سندِ
+       آنبوردینگ‌شده در حافظه نیست، ریدایرکت نمی‌کنیم و صادقانه می‌گوییم. */
+    let restored = false;
+    try {
+      const raw = localStorage.getItem("aop.state.v1");
+      const s = raw ? JSON.parse(raw) : null;
+      restored = !!(s && ((s.settings && s.settings.onboarded) || (s.profile && s.profile.name)));
+    } catch (e) { restored = false; }
+    if (!restored) {
+      throw new Error("بازیابی انجام نشد؛ اطلاعات این حساب روی سرور در دسترس نیست یا اتصال قطع بود. دوباره تلاش کن، یا اگر حساب تازه‌ای داری از «شروع مسیر» وارد شو.");
+    }
+    /* بیمهٔ زودهنگام: تا نشانهٔ واقعیِ سرور نیامده، همین‌جا pending-local
+       بگذار تا گیتِ epoch در پوسته state را «ریست» تلقی و پاک نکند (خودِ
+       index آن را به epoch سرور تازه می‌کند). اگر health قطع شود یا صفحه
+       زودتر بسته شود، حلقهٔ «state بدون نشانه → پاک‌شدن → برگشت به معرفی»
+       هرگز ساخته نمی‌شود. */
+    try { localStorage.setItem("aop.onboarding.epoch.v1", "pending-local"); } catch (e) { /* حبس/خصوصی */ }
     /* پروفایل تازه (دستگاه جدید یا localStorage پاک‌شده — دقیقاً حالتِ همین دیالوگ)
        نشانهٔ epoch آنبوردینگ را ندارد. بدون آن، index.html ورود را «ریست» تلقی می‌کند،
        state محلی را پاک می‌کند و کاربر را همین‌جا برمی‌گرداند؛ یعنی دکمهٔ ورود عملاً
@@ -2188,10 +2206,15 @@ $("#returningLoginForm").addEventListener("submit", async (event) => {
         localStorage.setItem("aop.onboarding.epoch.v1", "pending-local");
       }
     } catch (e) { /* خطا در نوشتن نشانه نباید ورودِ موفق را خراب کند */ }
+    passwordField.value = "";
     $("#returningLogin").close();
     window.location.replace("./index.html");
   } catch (err) {
-    const detail = err && err.data && typeof err.data.detail === "string" ? err.data.detail : "ورود انجام نشد؛ شماره و رمز حساب را بررسی کن و دوباره تلاش کن.";
+    /* پیامِ خطای خودِ این تابع (Errorهای ساده) نباید در پیام عمومی گم شود؛
+       پاسخِ سرور (ApiError با data.detail) همچنان اولویت دارد. */
+    const detail = err && err.data && typeof err.data.detail === "string" ? err.data.detail
+      : (err && typeof err.message === "string" && err.message.trim() ? err.message
+        : "ورود انجام نشد؛ شماره و رمز حساب را بررسی کن و دوباره تلاش کن.");
     error.textContent = detail;
     error.hidden = false;
     passwordField.focus();
@@ -4271,6 +4294,10 @@ async function restoreExistingAccount() {
        همان سند یک‌بار دیگر به سرور push می‌شد. */
     localStorage.removeItem("aop.onboarding.pendingPush.v1");
     localStorage.removeItem(KEY);              /* پیش‌نویسِ نیمه‌کارهٔ همین دستگاه */
+    /* بدون نشانهٔ epoch، گیتِ epochِ پوسته همین state تازه را پاک می‌کند و
+       کاربر را به صفحهٔ معرفی برمی‌گرداند؛ pending-local را خودِ index به
+       epoch سرور تازه می‌کند. */
+    localStorage.setItem("aop.onboarding.epoch.v1", "pending-local");
   } catch (e) { return false; }
   accountRestored = true;
   recordAccountOutcome({ state: "server", created: false, reason: "restored" });

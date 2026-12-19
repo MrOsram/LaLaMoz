@@ -204,7 +204,8 @@ test('aop-entry.html: ورود به حساب موجود، سند سرور را �
   assert.match(entryHtml, /localStorage\.setItem\(STATE_KEY, JSON\.stringify\(data\)\)/);
 });
 test('aop-entry.html: نسخهٔ entry-restore برای شکستن کش بالا رفته', () => {
-  assert.match(entryHtml, /assets\/js\/entry-restore\.js\?v=6/);
+  /* v=7: نشانهٔ epoch (pending-local) هنگام بازیابیِ خودکار اضافه شد. */
+  assert.match(entryHtml, /assets\/js\/entry-restore\.js\?v=7/);
 });
 test('entry-restore.js: نشانهٔ push آنبوردینگ پس از بازیابی پاک نمی‌شود مگر لازم', () => {
   /* بازیابی فقط می‌خواند؛ هیچ state/save یا POST ای در این فایل نیست. */
