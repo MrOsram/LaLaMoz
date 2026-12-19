@@ -276,6 +276,17 @@ jobs:
           if [ "$rc" -ne 0 ]; then echo "::error::test_skeleton_browser.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_skeleton_browser.mjs.log' | tr '\n' ' | ')"; fi
           exit $rc
 
+      # باگِ «بعد از نصبِ برنامه، اطلاعاتم ریست شد»: کاربرِ صاحبِ حساب با
+      # حافظهٔ محلیِ خالی (نصب PWA / دستگاه دیگر) نباید در آنبوردینگ بیفتد.
+      # این تست بک‌اند قلابی دارد و هر سه مسیر را در مرورگر واقعی می‌سنجد.
+      - name: Browser test — account restore (install must not reset data)
+        run: |
+          mkdir -p /tmp/browser-logs
+          node scripts/test_account_restore_browser.mjs 2>&1 | tee "/tmp/browser-logs/test_account_restore_browser.mjs.log"; rc=${PIPESTATUS[0]}
+          grep -qE 'SKIPPED|^SKIP ' "/tmp/browser-logs/test_account_restore_browser.mjs.log" && rc=1
+          if [ "$rc" -ne 0 ]; then echo "::error::test_account_restore_browser.mjs failed: $(tail -n 25 '/tmp/browser-logs/test_account_restore_browser.mjs.log' | tr '\n' ' | ')"; fi
+          exit $rc
+
       # لاگ اکشن‌ها روی این ریپو قابل دانلود نیست؛ لاگ تست‌های مرورگری را به‌عنوان
       # artifact می‌گذاریم تا در شکست، علت واقعی قابل خواندن باشد.
       # چهار تست مرورگری به Playwright نیاز داشتند. چون playwright در CI نصب
