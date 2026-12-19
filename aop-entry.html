@@ -5,7 +5,7 @@
 <!-- Security policy (GitHub Pages cannot send headers; meta CSP is the equivalent).
      Harden/redirect policy: docs/reports/security-hardening.md.
      Regenerate the inline-script hashes with: python3 scripts/audit_security.py --write-csp -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-I5INjstgKi2KpG5U/Th9byWxxvT5k5N4Pg3WahYf7Uc=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-ptEaypWBGP7QDueJb0pu0JANBfv7ykvoLpIyHeAZcKw=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-3em2MQgNCx9m78TWVpGJJr2nloB7VUctUymPKzHUr5A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self'; form-action 'self'; script-src 'self' 'sha256-k7DfAiyG3b+6K/HjZ5OONwlUnqFIjkmyNrO5lR1zb2Y=' 'sha256-I5INjstgKi2KpG5U/Th9byWxxvT5k5N4Pg3WahYf7Uc=' 'sha256-CLQHGeRfyT+cdxqum9aufwCbHQi+HMwSHZxf31VFjyg=' 'sha256-ptEaypWBGP7QDueJb0pu0JANBfv7ykvoLpIyHeAZcKw=' 'sha256-RqD1eQm9BAifWYPleaH9IdEQ9n3SGFjQRaDuxCjOjBw=' 'sha256-G2MdLCKfiMpQv0Fl9K524qdmB8j+d2E4Pe7Vubu2ZAo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trustseal.enamad.ir; font-src 'self'; media-src 'self' blob:; connect-src 'self'; manifest-src 'self' blob:; worker-src 'self' blob:"><meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- First script on purpose: blocks pop-ups, off-origin navigation and injected
      frames/scripts before any app code runs. It is same-origin and synchronous. -->
 <script src="./assets/js/security-guard.js?v=3"></script>
@@ -20,7 +20,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="./assets/js/entry-restore.js?v=5"></script>
+<script src="./assets/js/entry-restore.js?v=6"></script>
 <script src="./assets/js/api-client.js?v=5" defer></script>
 <script src="./assets/js/ai-key-store.js?v=1" defer></script>
 <script src="./assets/js/backend-sync.js?v=11" defer></script>
@@ -4249,6 +4249,37 @@ function normalizePhone(input) {
   else if (digits.startsWith("0")) digits = digits.slice(1);
   return digits.length === 10 && digits.startsWith("9") ? "+98" + digits : "";
 }
+/* حسابِ موجود یعنی دادهٔ موجود. اگر این دستگاه در حافظهٔ محلی چیزی ندارد ولی
+   کاربر با «ورود» به حساب قبلی‌اش رسید (نصب PWA روی iOS که حافظه/کوکی جدا دارد،
+   «پاک‌کردن داده‌های سایت»، دستگاه دیگر)، سندِ سرور را برمی‌گردانیم و مستقیم وارد
+   برنامه می‌شویم. پیش از این، بعد از ورود دوباره از «مرحلهٔ ۱ از ۱۱» شروع می‌شد و
+   آنبوردینگِ تازه روی دادهٔ واقعی می‌نشست — همان «اطلاعاتم ریست شد» کاربر. */
+let accountRestored = false;
+async function restoreExistingAccount() {
+  const api = window.AOPApi;
+  if (!api || typeof api.getState !== "function") return false;
+  if (appOnboarded()) return false;            /* این دستگاه داده دارد؛ دست نزن */
+  let doc = null;
+  try { doc = await api.getState(); } catch (e) { return false; }
+  const data = doc && doc.data;
+  if (!data || typeof data !== "object") return false;
+  const done = !!((data.settings && data.settings.onboarded) || (data.profile && data.profile.name));
+  if (!done) return false;                     /* حسابِ نیمه‌کاره → همان آنبوردینگ */
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(data));
+    /* نشانهٔ «آنبوردینگ محلی را بالا بفرست» دیگر معنا ندارد؛ وگرنه بعد از بازیابی
+       همان سند یک‌بار دیگر به سرور push می‌شد. */
+    localStorage.removeItem("aop.onboarding.pendingPush.v1");
+    localStorage.removeItem(KEY);              /* پیش‌نویسِ نیمه‌کارهٔ همین دستگاه */
+  } catch (e) { return false; }
+  accountRestored = true;
+  recordAccountOutcome({ state: "server", created: false, reason: "restored" });
+  const msg = "خوش برگشتی! اطلاعات حسابت روی این دستگاه بازیابی شد.";
+  identityStatus(msg, "", "server");
+  announceAccountLive(msg);
+  location.replace(APP_URL);
+  return true;
+}
 async function ensureAccount() {
   const { name, phone } = isPhoneOrNameValid();
   if (!name) { identityStatus("نامت رو وارد کن.", "name", "error"); try { fNameIn.focus(); } catch (e) {} return false; }
@@ -4287,6 +4318,9 @@ async function ensureAccount() {
     const session = await api.loginByPhone({ display_name: name, phone_number: phone, password });
     if (fPasswordIn) fPasswordIn.value = "";
     const created = !!(session && session.user && session.created === true);
+    /* ورود (نه ساخت): اگر سندِ سرور از قبل آنبوردینگ‌شده است، بازیابی و ورود به
+       برنامه — بدون تکرار آنبوردینگ. */
+    if (!created && (await restoreExistingAccount())) return true;
     const doneMsg = created ? "حساب سروری تو با موفقیت ساخته شد." : "با موفقیت وارد حساب قبلی خودت شدی؛ نام حساب به‌روز شد.";
     recordAccountOutcome({ state: "server", created, reason: created ? "created" : "signed_in" });
     identityStatus(doneMsg, "", "server");
@@ -4662,6 +4696,7 @@ async function finishOnboarding() {
   let ok = false;
   try { ok = await ensureAccount(); } finally { setFinishBusy(false); }
   if (!ok) return;
+  if (accountRestored) return; /* حساب قبلی بازیابی شد و به داشبورد رفتیم */
   go("done");
 }
 

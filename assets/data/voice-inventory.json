@@ -4880,6 +4880,12 @@
       ]
     },
     {
+      "text": "خوش برگشتی! اطلاعات حسابت روی این دستگاه بازیابی شد.",
+      "sources": [
+        "aop-entry.html"
+      ]
+    },
+    {
       "text": "خوشحال",
       "sources": [
         "assets/js/ai-fast-chat.js"
