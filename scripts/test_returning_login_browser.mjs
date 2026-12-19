@@ -184,6 +184,12 @@ async function waitForPath(page, matcher, timeoutMs = 25000) {
 
 async function runDialogLogin(page, baseUrl) {
   await page.goto(`${baseUrl}/aop-entry.html`, { waitUntil: 'domcontentloaded' });
+  // entry-restore با اولین تعامل متوقف می‌شود؛ بدون این، fetch سریعِ محلی از
+  // کلیکِ تست جلو می‌زند، خودش state را می‌نویسد و بدون نشانهٔ epoch به index
+  // می‌رود — مسابقهٔ تست، نه باگِ محصول. یک pointerdown زودهنگام پرچم را می‌زند.
+  await page.evaluate(() => {
+    document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  });
   await page.waitForSelector('#btnExistingLogin');
   await page.click('#btnExistingLogin');
   // دیالوگ باید واقعاً باز شده باشد (showModal ← [open]) تا خطای بعدی گویا باشد.
@@ -224,10 +230,14 @@ async function testScenario(scenario) {
         throw new Error(`${e.message} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
       }
       if (!landed.endsWith('/index.html')) throw new Error(`landed at ${landed}`);
-      // گیتِ بوت نباید بلافاصله برگرداند: ۱٫۵ ثانیه روی index می‌ماند.
+      // ۱٫۵ ثانیه فرصتِ bounce: مقصدِ مجاز پوستهٔ اصلی است — index.html یا
+      // aop-appearance.html (دروازهٔ تم برای دستگاهِ تازه، طراحیِ عادی)؛
+      // برگشت به aop-entry.html ممنوع.
       await sleep(1500);
       const here = new URL(page.url()).pathname;
-      if (here !== '/index.html') throw new Error(`boot gate bounced back to ${here} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
+      if (here !== '/index.html' && here !== '/aop-appearance.html') {
+        throw new Error(`bounced back out of the shell to ${here} | diag=${JSON.stringify(await diag(page, navs, errors))}`);
+      }
       const store = await page.evaluate(() => ({
         state: localStorage.getItem('aop.state.v1'),
         epoch: localStorage.getItem('aop.onboarding.epoch.v1'),

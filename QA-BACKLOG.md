@@ -38,10 +38,26 @@
   همان شرطِ گیت، throw قبل از `location.replace`، نگه‌داشتن رمز، ترجیح
   `err.message`) + پنجرهٔ assertionِ epoch از 1600 به 2400 باز شد.
 
-**اجراشده و پاس (محلی):** حلقهٔ کاملِ `scripts/test_*.mjs` (117 تست، 0 شکست) ·
+**تکمیلِ بعد از e2e مرورگری (یافتهٔ مهم):** اولین اجرای مرورگریِ CI با مِکِ
+ترکیبی، زنجیرهٔ کاملِ بازگشت را با breadcrumb هر سند نشان داد: state✅ ولی
+**`epoch=null`** روی index → گیتِ epoch در `aop-appearance` state را پاک کرد و
+به `aop-entry` فرستاد («state بدون نشانه → پاک‌شدن → برگشت به معرفی») →
+entry-restore بازیابی کرد و پوسته سالم شد. ریشهٔ آن حلقهٔ کوچک: **هر مسیری که
+state را می‌نویسد و بدون نشانهٔ epoch به پوسته می‌رود** (نه دیالوگ — دیالوگ
+در مسابقهٔ تست با entry-restore باخت و وسط کار قطع شد). سخت‌سازی:
+* دیالوگ: `pending-local` **بلافاصله بعد از گارد** (پیش از health)؛ بعد به
+  epoch سرور ارتقا می‌یابد — قطع شدن health یا بسته شدن صفحه دیگر حلقه نمی‌سازد.
+* `restoreExistingAccount` و `entry-restore.js` (v=6→v=7): نوشتن state با
+  نشانهٔ `pending-local` قبل از ریدایرکت — همان residual risk شناخته‌شدهٔ #325.
+* تست: `test_returning_login_gates.mjs` این سه مسیر را قفل می‌کند؛ e2e با
+  pointerdown زودهنگام مسابقهٔ entry-restore را می‌بندد و `aop-appearance.html`
+  را مقصدِ مجازِ پوسته می‌پذیرد (دروازهٔ تم برای دستگاهِ تازه طراحیِ عادی است).
+
+**اجراشده و پاس (محلی):** حلقهٔ کاملِ `scripts/test_*.mjs` (119 تست، 0 شکست) ·
 `ux.py check` · `audit_security.py` · `update_voice_inventory.py --check` ·
-هارنس سفر entry→index (سناریو onboarded → ورود + هر دو دروازه سالم؛ سناریو
-null → خطای درون‌دیالوگ، بدون ریدایرکت).
+هارنس سفر entry→index با مرحلهٔ ۳ (بارگذاری واقعی index با state برداشته‌شده:
+فقط appearance-gate، بدون bounce به entry) — سناریو onboarded → ورود سالم؛
+سناریو null → خطای درون‌دیالوگ، بدون ریدایرکت.
 
 ## ۲۰۲۶-۱۲-۱۹ — باگ «دکمهٔ ورود و بازیابی اطلاعات هیچ کاری نمی‌کند» (این PR)
 

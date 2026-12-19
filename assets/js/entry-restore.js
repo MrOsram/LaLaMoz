@@ -75,6 +75,11 @@
         if (read(STATE_KEY) !== null) return;       /* در این فاصله چیزی ساخته شد */
         write(STATE_KEY, JSON.stringify(data));
         try { window.__aopRestoredFromSession = true; } catch (e) { /* ignore */ }
+        /* نشانهٔ epoch: بدون آن، گیتِ epochِ پوسته همین state تازه را «ریست»
+           تلقی می‌کند، پاک می‌کند و کاربر را به صفحهٔ معرفی برمی‌گرداند —
+           همان بازگشتِ گزارش‌شده. pending-local را خودِ index به epoch سرور
+           تازه می‌کند؛ نیازی به درخواست health اینجا نیست. */
+        try { write('aop.onboarding.epoch.v1', 'pending-local'); } catch (e) { /* ignore */ }
         location.replace(backTo);
       })
       .catch(function () { /* شبکه قطع/تایم‌اوت → همان آنبوردینگ */ })

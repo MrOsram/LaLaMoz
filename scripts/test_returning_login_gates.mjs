@@ -133,4 +133,19 @@ assert.ok(h.indexOf('passwordField.value = ""') > guardIdx, 'password kept until
 assert.match(h, /aop\.onboarding\.epoch\.v1/, 'dialog still marks the epoch before entering the shell');
 assert.match(h, /err\.data[\s\S]{0,160}?err\.message/, 'dialog surfaces its precise restore error');
 
+// ۸) سخت‌سازیِ «state بدون نشانه»: هر مسیری که state را می‌نویسد و به پوسته
+//    می‌رود، باید همان‌جا pending-local بگذارد تا گیتِ epoch دست‌نخورده را
+//    پاک نکند و کاربر را به معرفی برنگرداند (بازگشتِ گزارش‌شده در CI دیده شد:
+//    state✅ + epoch=null → appearance → پاک‌شدن → entry).
+const pendingWrite = 'localStorage.setItem("aop.onboarding.epoch.v1", "pending-local")';
+assert.ok(entryHtml.indexOf(pendingWrite) > -1, 'dialog writes the early pending-local insurance');
+assert.ok(entryHtml.indexOf(pendingWrite) < entryHtml.indexOf('window.AOPApi.health(3000)'),
+  'insurance is written before the health round-trip can fail or the page close');
+assert.match(entryHtml, /localStorage\.setItem\(STATE_KEY, JSON\.stringify\(data\)\)[\s\S]{0,500}?aop\.onboarding\.epoch\.v1/,
+  'restoreExistingAccount marks the epoch before routing into the shell');
+const entryRestore = readFileSync(resolve(root, 'assets/js/entry-restore.js'), 'utf8');
+assert.match(entryRestore, /write\(STATE_KEY, JSON\.stringify\(data\)\)[\s\S]{0,600}?aop\.onboarding\.epoch\.v1/,
+  'entry-restore marks the epoch before its auto-restore redirect');
+assert.match(entryHtml, /entry-restore\.js\?v=(\d+)/, 'entry-restore cache-busted version present');
+
 console.log('PASS returning-login gates: boot gate + epoch gate behave as documented, dialog guard precedes redirect');
