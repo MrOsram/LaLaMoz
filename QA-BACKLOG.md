@@ -1,5 +1,32 @@
 # QA-BACKLOG — کارهای باقی‌ماندهٔ تست (قبل از ادعای production-ready)
 
+## ۲۰۲۶-۱۲-۱۹ — باگ «دکمهٔ ورود و بازیابی اطلاعات هیچ کاری نمی‌کند» (این PR)
+
+**گزارش مالک:** «دکمه "ورود و بازیابی اطلاعات" را که می‌زنم اتفاقی نمی‌افتد و
+اطلاعات بازیابی نمی‌شود و وارد صفحهٔ اصلی پلتفرم نمی‌شوم.»
+
+**ریشه:** کاربرِ برگشته روی پروفایل تازه (دستگاه جدید یا localStorage پاک‌شده) از
+دیالوگ ورود می‌رود؛ در این مسیر هیچ‌کدام از کلیدهای `aop.onboarding.epoch.v1`
+نوشته نمی‌شد (فقط `markOnboardingComplete` در پایان آنبوردینگ آن را می‌نویسد). در
+`index.html`، `account-sync` پیش از `me()` صدا می‌زند و `AOPSync.ensureOnboardingEpoch`
+با `done=null` وارد شاخهٔ ریست می‌شود که `STALE_LOCAL_KEYS` (شامل `aop.state.v1`) را
+پاک می‌کند و کاربر را با `location.replace("./aop-entry.html")` به صفحهٔ خوشامد
+برمی‌گرداند — یعنی ورودِ موفق، state کشیده‌شده از سرور پاک می‌شد و کاربر در حلقهٔ
+«دکمه هیچ کاری نمی‌کند» می‌ماند. گارد `lsGet(KEY) !== null` هم عملاً مرده بود چون
+همان حلقه پیش از بررسی، `KEY` را حذف می‌کند. باگ با هارنس jsdom بازتولید شد
+(`ensureOnboardingEpoch` → redirect=true و پاک‌شدن state).
+
+**دامنه:** در handler ورودِ `aop-entry.html`، بین `AOPSync.start` و
+`location.replace`، نشانهٔ epoch سرور با `AOPApi.health` نوشته می‌شود
+(`aop.onboarding.epoch.v1` + `aop.onboarding.resetEpoch.v1`) و در نبودِ پاسخ سلامت،
+`pending-local` (که خودِ `index.html` آن را به epoch سرور تازه می‌کند). هش‌های CSP با
+`audit_security.py --write-csp` بازتولید شد و assertion تازه در
+`test_returning_user_pwa.mjs` روی همان نوشتن در همان لنگر می‌شود.
+
+**اجراشده و پاس (محلی):** `test_returning_user_pwa` · `test_csp_hashes` ·
+`audit_security.py` · `ux.py check` · `update_voice_inventory.py --check` ·
+هارنس jsdom (ورود کامل با stub سرور + اثبات bounce قبل/بعد از فیکس).
+
 ## ۲۰۲۶-۱۲-۱۸ — حذف کارت «انتخاب‌های تو» از صفحهٔ «دوست داری روی چی کار کنی؟» (این PR)
 
 **گزارش مالک:** «کارت "انتخاب های تو" که اون پایین صفحه "دوست داری روی چی کار

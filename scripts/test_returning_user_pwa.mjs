@@ -18,6 +18,8 @@ assert.match(entry, /preserve_display_name:\s*true/,
   'the returning-user route explicitly requests a non-mutating login');
 assert.match(entry, /await window\.AOPSync\.start\(session\.user\)/,
   'server profile state is hydrated before routing back to the main app');
+assert.match(entry, /preserve_display_name:\s*true[\s\S]{0,1600}?aop\.onboarding\.epoch\.v1/,
+  'returning login marks the onboarding epoch before redirect so index keeps the restored session');
 assert.match(entry, /window\.location\.replace\("\.\/index\.html"\)/,
   'successful login returns to the main app without restarting onboarding');
 assert.match(entry, /اطلاعات پروفایلت امن و بدون تغییر می‌ماند/,
