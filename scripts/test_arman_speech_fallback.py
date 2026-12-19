@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Dependency-free checks for Persian GGML priority and faster-whisper fallback."""
+import asyncio
 import importlib.util
+import json
 import pathlib
 import sys
 import tempfile
+import threading
+import time
 import types
 import unittest
 from unittest.mock import patch
@@ -108,6 +112,111 @@ class PersianSTTFallbackTests(unittest.TestCase):
         SERVICE._ws_rate_buckets.clear()
         self.assertTrue(all(SERVICE._ws_rate_allowed("192.0.2.1") for _ in range(20)))
         self.assertFalse(SERVICE._ws_rate_allowed("192.0.2.1"))
+
+    def test_ws_port_avoids_deploy_webhook_port(self):
+        self.assertNotEqual(SERVICE.WS_PORT, 8766)
+        self.assertEqual(SERVICE.WS_PORT, 8767)
+
+    def test_clean_transcript_strips_replacement_char(self):
+        self.assertEqual(SERVICE._clean_transcript("\ufffdسلام   آرمان\ufffd"), "سلام آرمان")
+        self.assertEqual(SERVICE._clean_transcript("\ufffd"), "")
+
+    def test_ws_reset_short_commit_overflow_and_nonblocking_sem(self):
+        SERVICE._ws_rate_buckets.clear()
+
+        class FakeConn:
+            def __init__(self, incoming):
+                self.request_headers = {
+                    "Origin": "https://app.example.test",
+                    "Host": "app.example.test",
+                    "X-Forwarded-Proto": "https",
+                    "Cookie": "csrftoken=tok123",
+                    "X-Real-IP": "198.51.100.7",
+                }
+                self._incoming = list(incoming)
+                self.sent = []
+                self.closed = []
+
+            async def recv(self):
+                if not self._incoming:
+                    raise RuntimeError("eof")
+                return self._incoming.pop(0)
+
+            async def send(self, data):
+                self.sent.append(json.loads(data))
+
+            async def close(self, code=1000, reason=""):
+                self.closed.append((code, reason))
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                if not self._incoming:
+                    raise StopAsyncIteration
+                item = self._incoming.pop(0)
+                if callable(item):
+                    return item()
+                return item
+
+        seen_audio = []
+        loop_ticks = 0
+
+        def fake_transcribe(audio, _mime):
+            seen_audio.append(audio)
+            time.sleep(0.08)
+            return "\ufffdخانه" if audio.startswith(b"GOOD") else "BAD"
+
+        def hold_sem_briefly():
+            SERVICE._stt_sem.acquire()
+            threading.Timer(0.08, SERVICE._stt_sem.release).start()
+            return json.dumps({"action": "commit", "id": 2})
+
+        incoming = [
+            json.dumps({"action": "auth", "csrf": "tok123"}),
+            b"STALE" * 100,
+            json.dumps({"action": "reset"}),
+            b"GOOD" * 64,  # 256 bytes (< 4096, >= 128)
+            json.dumps({"action": "commit", "id": 1}),
+            b"GOOD" * 80,
+            hold_sem_briefly,
+            b"X" * 2000,  # exceeds patched tiny cap
+            json.dumps({"action": "commit", "id": 3}),
+        ]
+        conn = FakeConn(incoming)
+
+        async def run():
+            nonlocal loop_ticks
+            done = asyncio.Event()
+
+            async def ticker():
+                nonlocal loop_ticks
+                while not done.is_set():
+                    loop_ticks += 1
+                    await asyncio.sleep(0.01)
+
+            task = asyncio.create_task(ticker())
+            try:
+                await SERVICE._ws_handler(conn)
+            finally:
+                done.set()
+                await task
+
+        with patch.object(SERVICE, "stt_transcribe", side_effect=fake_transcribe), \
+             patch.object(SERVICE, "_WS_ROLLING_SECONDS", 1.0), \
+             patch.object(SERVICE, "_WS_BYTES_PER_SEC", 1024), \
+             patch.object(SERVICE, "_WS_PARTIAL_EVERY", 99.0):
+            asyncio.run(run())
+
+        self.assertEqual(conn.closed, [])
+        self.assertEqual(seen_audio, [b"GOOD" * 64, b"GOOD" * 80])
+        finals = [m for m in conn.sent if m.get("type") == "final"]
+        self.assertEqual(len(finals), 3)
+        self.assertEqual((finals[0]["id"], finals[0]["complete"], finals[0]["text"]), (1, True, "\ufffdخانه"))
+        self.assertEqual((finals[1]["id"], finals[1]["complete"]), (2, True))
+        self.assertEqual((finals[2]["id"], finals[2]["complete"]), (3, False))
+        # Event loop kept ticking while executor waited for semaphore and ran stt_transcribe.
+        self.assertGreaterEqual(loop_ticks, 4)
 
 
 if __name__ == "__main__":

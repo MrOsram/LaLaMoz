@@ -20,7 +20,7 @@
 |---|---|---|---|
 | POST | `/auth/register/` | `{username, password, email?, display_name?, phone_number?}` | `201 {user}` + نشست |
 | POST | `/auth/login/` | `{username, password}` | `200 {user}` (خطا: `400 bad_credentials`) |
-| POST | `/auth/login-phone/` | `{display_name, phone_number, password}` — ساخت حساب یا ورود با شماره و رمز، بدون کد یک‌بارمصرف. شماره به E.164 نرمال می‌شود. حساب جدید با رمز معتبر ساخته می‌شود؛ اگر شماره قبلاً حساب داشته باشد، رمز باید با یکی از حساب‌های آن شماره تطبیق کند و نام ورودی روی همان حساب به‌روز می‌شود. | `201 {user, created:true}` (حساب تازه) · `200 {user, created:false}` (حساب موجود) · `400 phone_number` (شمارهٔ نامعتبر) · `400 bad_credentials` (شماره/رمز تطبیق ندارد) · `400 weak_password` (رمز اولیه نامعتبر است) · `403 signup_closed` (وقتی `ALLOW_SIGNUP=false`) |
+| POST | `/auth/login-phone/` | `{display_name, phone_number, password}` — ساخت حساب یا ورود با شماره و رمز، بدون کد یک‌بارمصرف. شماره به E.164 نرمال می‌شود. حساب جدید با رمز معتبر ساخته می‌شود؛ اگر شماره قبلاً حساب داشته باشد، رمز باید با یکی از حساب‌های آن شماره تطبیق کند و نام ورودی روی همان حساب به‌روز می‌شود. برای ورود بی‌تغییرِ کاربر بازگشتی، `{phone_number, password, preserve_display_name:true}` بفرست؛ فقط حساب موجود احراز می‌شود، نام و سایر داده‌ها دست‌نخورده می‌مانند و حساب جدید ساخته نمی‌شود. | `201 {user, created:true}` (حساب تازه) · `200 {user, created:false}` (حساب موجود) · `400 phone_number` (شمارهٔ نامعتبر) · `400 bad_credentials` (شماره/رمز تطبیق ندارد) · `400 weak_password` (رمز اولیه نامعتبر است) · `403 signup_closed` (وقتی `ALLOW_SIGNUP=false`) |
 | POST | `/auth/logout/` | — | `200` |
 | GET | `/auth/me/` | — | `{user}` |
 | PATCH | `/auth/me/` | `{email?, display_name?, phone_number?}` | `{user}` |

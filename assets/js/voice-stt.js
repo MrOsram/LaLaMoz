@@ -46,6 +46,10 @@ function fileExtension(mime) {
   return 'webm';
 }
 
+function sanitizeTranscript(text) {
+  return String(text || '').replace(/\ufffd/g, '').replace(/\s+/g, ' ').trim().slice(0, 2000);
+}
+
 export function createLocalVoiceRecognizer({
   onTranscript = () => {},
   onStatus = () => {},
@@ -72,13 +76,19 @@ export function createLocalVoiceRecognizer({
   let streamingSocket = null;
   let streamingReady = false;
   let streamingCommit = null;
+  let streamingSeq = 0;
 
   function current(token) {
     return started && !stopped && token === generation;
   }
 
-  function connectStreaming(token) {
-    if (typeof WebSocket === 'undefined' || !secureOrigin()) return;
+  function resetStreamingSegment(socket) {
+    if (!socket || socket !== streamingSocket || !streamingReady || socket.readyState !== WebSocket.OPEN) return;
+    try { socket.send(JSON.stringify({ action: 'reset' })); } catch (_) {}
+  }
+
+  function openStreamingSocket(token, csrf) {
+    if (!current(token) || !csrf || typeof WebSocket === 'undefined' || !secureOrigin()) return;
     const scheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     let socket;
     try { socket = new WebSocket(scheme + '//' + window.location.host + '/api/v1/ai/transcribe/ws'); }
@@ -89,14 +99,15 @@ export function createLocalVoiceRecognizer({
       let message;
       try { message = JSON.parse(event.data); } catch (_) { return; }
       if (message.type === 'ready') streamingReady = true;
-      if (message.type === 'partial' && String(message.text || '').trim()) {
+      if (message.type === 'partial' && sanitizeTranscript(message.text)) {
         onStatus('هوش مصنوعی در حال پردازش گفتار است…');
       }
       if (message.type === 'final' && streamingCommit) {
+        if (streamingCommit.id && message.id != null && message.id !== streamingCommit.id) return;
         const commit = streamingCommit;
         streamingCommit = null;
         clearTimeout(commit.timer);
-        commit.resolve(message.complete === true ? String(message.text || '').trim().slice(0, 2000) : '');
+        commit.resolve(message.complete === true ? sanitizeTranscript(message.text) : '');
       }
     });
     const close = () => {
@@ -112,31 +123,44 @@ export function createLocalVoiceRecognizer({
     };
     socket.addEventListener('close', close);
     socket.addEventListener('error', close);
-    void getCsrf(false).then(() => {
-      const csrf = cookieToken();
-      if (!csrf || socket !== streamingSocket) return socket.close();
-      const authorize = () => {
-        if (socket !== streamingSocket || socket.readyState !== WebSocket.OPEN) return;
-        try { socket.send(JSON.stringify({ action: 'auth', csrf })); }
-        catch (_) { socket.close(); }
-      };
-      if (socket.readyState === WebSocket.OPEN) authorize();
-      else socket.addEventListener('open', authorize, { once: true });
-    }).catch(() => { try { socket.close(); } catch (_) {} });
+    const authorize = () => {
+      if (!current(token) || socket !== streamingSocket || socket.readyState !== WebSocket.OPEN) return;
+      try { socket.send(JSON.stringify({ action: 'auth', csrf })); }
+      catch (_) { try { socket.close(); } catch (__) {} }
+    };
+    if (socket.readyState === WebSocket.OPEN) authorize();
+    else socket.addEventListener('open', authorize, { once: true });
   }
 
-  function commitStreamingSegment() {
-    const socket = streamingSocket;
-    if (!streamingReady || !socket || socket.readyState !== WebSocket.OPEN || streamingCommit) {
+  function connectStreaming(token) {
+    if (typeof WebSocket === 'undefined' || !secureOrigin()) return;
+    // Ensure the csrftoken cookie exists before opening the WebSocket upgrade
+    // handshake so the server receives the cookie alongside the auth message.
+    const existingCsrf = cookieToken();
+    if (existingCsrf) {
+      openStreamingSocket(token, existingCsrf);
+      return;
+    }
+    void getCsrf(false).then(() => {
+      if (!current(token)) return;
+      const csrf = cookieToken();
+      if (csrf) openStreamingSocket(token, csrf);
+    }).catch(() => {});
+  }
+
+  function commitStreamingSegment(targetSocket) {
+    const socket = targetSocket || streamingSocket;
+    if (!streamingReady || !socket || socket !== streamingSocket || socket.readyState !== WebSocket.OPEN || streamingCommit) {
       return Promise.resolve('');
     }
+    const id = ++streamingSeq;
     return new Promise(resolve => {
       const timer = window.setTimeout(() => {
         if (streamingCommit && streamingCommit.resolve === resolve) streamingCommit = null;
         resolve('');
       }, 12_000);
-      streamingCommit = { resolve, timer };
-      try { socket.send(JSON.stringify({ action: 'commit' })); }
+      streamingCommit = { id, resolve, timer };
+      try { socket.send(JSON.stringify({ action: 'commit', id })); }
       catch (_) {
         clearTimeout(timer);
         streamingCommit = null;
@@ -161,6 +185,9 @@ export function createLocalVoiceRecognizer({
     const data = await response.json();
     const token = data && data.csrf ? String(data.csrf) : cookieToken();
     if (!token) throw new Error('csrf_unavailable');
+    try {
+      if (window.AOPApi && typeof window.AOPApi.setCsrf === 'function') window.AOPApi.setCsrf(token);
+    } catch (_) {}
     return token;
   }
 
@@ -189,6 +216,7 @@ export function createLocalVoiceRecognizer({
         response = await send(await getCsrf(true, controller.signal));
       }
       if (!response.ok) {
+        if (response.status === 422) throw new Error('empty_transcript');
         if (response.status === 429) throw new Error('speech_capacity');
         if (response.status === 413) throw new Error('audio_too_large');
         if (response.status === 503) throw new Error('local_stt_unavailable');
@@ -197,7 +225,7 @@ export function createLocalVoiceRecognizer({
       }
       const data = await response.json();
       if (!data || typeof data.text !== 'string') throw new Error('bad_transcript');
-      return data.text.trim().slice(0, 2000);
+      return sanitizeTranscript(data.text);
     } finally {
       if (activeRequest === controller) activeRequest = null;
     }
@@ -205,32 +233,44 @@ export function createLocalVoiceRecognizer({
 
   async function drainSegments() {
     if (processingQueue) return;
+    const drainToken = generation;
     processingQueue = true;
+    let lastOutcome = 'empty';
     while (segmentQueue.length) {
       const item = segmentQueue.shift();
       if (!current(item.token)) continue;
       busy = true;
       onStatus('هوش مصنوعی در حال پردازش گفتار است…');
       try {
-        const streamed = item.streamed ? await commitStreamingSegment() : '';
-        const transcript = streamed || await upload(item.blob, item.token);
-        if (transcript && current(item.token)) onTranscript(transcript);
+        const streamed = item.streamed ? await commitStreamingSegment(item.socket) : '';
+        if (!current(item.token)) continue;
+        const transcript = sanitizeTranscript(streamed || await upload(item.blob, item.token));
+        if (transcript && current(item.token)) {
+          lastOutcome = 'transcript';
+          onTranscript(transcript);
+        } else {
+          lastOutcome = 'empty';
+        }
       } catch (error) {
+        lastOutcome = 'error';
         if (current(item.token)) onError(error && error.message ? error.message : 'local_stt_failed');
       }
     }
-    processingQueue = false;
-    busy = false;
-    if (started && !stopped) onStatus('در حال شنیدن فرمان فارسی…');
+    if (drainToken === generation) {
+      processingQueue = false;
+      busy = false;
+      if (current(drainToken) && lastOutcome === 'empty') onStatus('در حال شنیدن فرمان فارسی…');
+    }
   }
 
   function enqueueSegment(blob, token, streamed = false) {
     if (!current(token)) return;
     if (segmentQueue.length >= MAX_QUEUED_SEGMENTS) {
+      if (streamed) resetStreamingSegment(streamingSocket);
       onError('speech_queue_full');
       return;
     }
-    segmentQueue.push({ blob, token, streamed });
+    segmentQueue.push({ blob, token, streamed, socket: streamed ? streamingSocket : null });
     void drainSegments();
   }
 
@@ -246,18 +286,20 @@ export function createLocalVoiceRecognizer({
     const chunks = [];
     const token = generation;
     const streamThisSegment = streamingReady && !processingQueue && !segmentQueue.length && !streamingCommit;
+    const segmentSocket = streamThisSegment ? streamingSocket : null;
     recorder = instance;
     recorderStartedAt = Date.now();
     lastVoiceAt = recorderStartedAt;
     instance.addEventListener('dataavailable', event => {
       if (!event.data || !event.data.size) return;
       chunks.push(event.data);
-      if (streamThisSegment && streamingReady && streamingSocket?.readyState === WebSocket.OPEN) {
-        try { streamingSocket.send(event.data); } catch (_) {}
+      if (streamThisSegment && streamingReady && segmentSocket && segmentSocket === streamingSocket && segmentSocket.readyState === WebSocket.OPEN) {
+        try { segmentSocket.send(event.data); } catch (_) {}
       }
     });
     instance.addEventListener('error', () => {
       if (recorder === instance) recorder = null;
+      if (streamThisSegment) resetStreamingSegment(segmentSocket);
       if (current(token)) onError('media_recording_failed');
     });
     instance.addEventListener('stop', () => {
@@ -265,7 +307,10 @@ export function createLocalVoiceRecognizer({
       if (!current(token)) return;
       const blob = new Blob(chunks, { type: instance.mimeType || mimeType || 'audio/webm' });
       chunks.length = 0;
-      if (Date.now() - recorderStartedAt < MIN_SEGMENT_MS || blob.size < 128) return;
+      if (Date.now() - recorderStartedAt < MIN_SEGMENT_MS || blob.size < 128) {
+        if (streamThisSegment) resetStreamingSegment(segmentSocket);
+        return;
+      }
       enqueueSegment(blob, token, streamThisSegment);
     });
     try {
@@ -297,6 +342,7 @@ export function createLocalVoiceRecognizer({
     // microphone-specific threshold. Start recording on the first voiced frame;
     // waiting for a long confirmation window used to clip the first syllable.
     const threshold = Math.min(VAD_CEILING, Math.max(VAD_FLOOR, noiseFloor * 2.8 + 0.003));
+    const releaseThreshold = Math.max(threshold * 0.72, Math.min(threshold, noiseFloor * 1.35 + 0.001));
 
     if (rms >= threshold) {
       onActivity();
@@ -304,8 +350,10 @@ export function createLocalVoiceRecognizer({
       if (!recorder) beginSegment();
     } else {
       if (!recorder) noiseFloor = noiseFloor * 0.94 + rms * 0.06;
-      if (recorder && rms < threshold * 0.72 && now - lastVoiceAt >= SILENCE_MS &&
-          now - recorderStartedAt >= MIN_SEGMENT_MS) {
+      const quietLongEnough = rms < releaseThreshold
+        ? now - lastVoiceAt >= SILENCE_MS
+        : now - lastVoiceAt >= SILENCE_MS * 2;
+      if (recorder && quietLongEnough && now - recorderStartedAt >= MIN_SEGMENT_MS) {
         finishSegment();
       }
     }
@@ -324,6 +372,8 @@ export function createLocalVoiceRecognizer({
 
     stopped = false;
     started = true;
+    busy = false;
+    processingQueue = false;
     segmentQueue = [];
     noiseFloor = 0.0025;
     generation += 1;
@@ -364,6 +414,7 @@ export function createLocalVoiceRecognizer({
     stopped = true;
     started = false;
     busy = false;
+    processingQueue = false;
     segmentQueue = [];
     if (activeRequest) { try { activeRequest.abort(); } catch (_) {} }
     activeRequest = null;
@@ -395,7 +446,6 @@ export function createLocalVoiceRecognizer({
       try { void audioContext.close(); } catch (_) {}
     }
     audioContext = null;
-    speechCandidateAt = 0;
     lastVoiceAt = 0;
   }
 

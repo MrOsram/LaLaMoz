@@ -5,7 +5,7 @@ import {canDictate, insertDictation} from './voice-dictation.js?v=2';
 import {safeSpeechAlternative} from './voice-alternatives.js?v=9';
 import {isDuplicateVoiceResult} from './voice-timing.js?v=3';
 import './reply-lang.js?v=1';
-import {createLocalVoiceRecognizer} from './voice-stt.js?v=4';
+import {createLocalVoiceRecognizer} from './voice-stt.js?v=5';
 
 /* ضبط صدا با اجازهٔ صریح کاربر؛ STT فقط با Whisper خودمیزبان LaLaMoz انجام می‌شود. */
 const root=document.createElement('div');root.id='aop-voice-control';root.dir='rtl';
@@ -148,10 +148,12 @@ function hasArmanBridge(){
 }
 function runArman(phrase){
   if(!hasArmanBridge()){armanBusy=false;feedback('آرمان هنوز آماده نیست؛ صفحه را تازه‌سازی کنید.');return;}
+  const reqToken=generation;
   armanBusy=true;
   feedback('هوش مصنوعی آرمان در حال پردازش درخواست است…');
   try{
     window.AOPArman.ask(String(phrase).slice(0,400),function(err,data){
+      if(reqToken!==generation)return;
       armanBusy=false;
       if(err||!data||typeof data.reply!=='string'||!data.reply){
         feedback(armanErrText(err));
@@ -181,6 +183,7 @@ function askArman(phrase){
   if(armanBusy){feedback('آرمان هنوز پاسخ قبلی را نداده؛ لحظه‌ای صبر کنید.');return;}
   if(hasArmanBridge()){runArman(phrase);return;}
   /* voice-control یک ES module است؛ ممکن است پیش از اسکریپت defer آرمان اجرا شود. */
+  const reqToken=generation;
   armanBusy=true;
   feedback('در حال آماده‌سازی آرمان…');
   let timer=0, settled=false;
@@ -193,6 +196,7 @@ function askArman(phrase){
   const onReady=()=>{
     if(!hasArmanBridge())return;
     cleanup();
+    if(reqToken!==generation)return;
     armanBusy=false;
     runArman(phrase);
   };
@@ -200,6 +204,7 @@ function askArman(phrase){
   if(hasArmanBridge()){onReady();return;}
   timer=window.setTimeout(()=>{
     cleanup();
+    if(reqToken!==generation)return;
     armanBusy=false;
     feedback('ماژول آرمان بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
   },10000);
@@ -296,7 +301,7 @@ window.addEventListener('aop:dictation-toggle',event=>{const el=document.getElem
 document.addEventListener('focusout',event=>{if(dictation?.el===event.target)setTimeout(()=>{if(dictation&&document.activeElement!==dictation.el)endDictation('دیکته متوقف شد؛ کادر انتخابی دیگر فعال نیست.');},0);});
 function toggleFullscreen(activeValue){window.AOPControlState=window.AOPControlState||{};window.AOPControlState.voice=activeValue;window.dispatchEvent(new CustomEvent('aop:voice-control',{detail:{active:activeValue}}));}
 function stop(message='میکروفون خاموش است.'){
-  generation++;active=false;manualMode=false;endDictation('دیکته به همراه میکروفون متوقف شد.');closeTarget();tutorialStep='';$('.vc-tutorial-layer').hidden=true;clearTimeout(tutorialTimer);if(tutorialObserver){tutorialObserver.disconnect();tutorialObserver=null;}delete window.AOPVoiceQuestDraft;clearTimeout(startupTimer);clearInterval(heartbeatTimer);startupTimer=0;heartbeatTimer=0;
+  generation++;active=false;manualMode=false;armanBusy=false;endDictation('دیکته به همراه میکروفون متوقف شد.');closeTarget();tutorialStep='';$('.vc-tutorial-layer').hidden=true;clearTimeout(tutorialTimer);if(tutorialObserver){tutorialObserver.disconnect();tutorialObserver=null;}delete window.AOPVoiceQuestDraft;clearTimeout(startupTimer);clearInterval(heartbeatTimer);startupTimer=0;heartbeatTimer=0;
   const recognizer=localRecognizer;localRecognizer=null;
   if(recognizer)try{recognizer.stop();}catch(_){}
   toggleFullscreen(false);startButton.disabled=false;stopButton.disabled=true;closeVoicePanel();setStatus(message);
@@ -402,6 +407,7 @@ function errorMessage(error){
   if(error==='speech_queue_full')return 'چند گفتار پشت سر هم رسید؛ کمی مکث کن تا Whisper محلی آن‌ها را پردازش کند.';
   if(error==='audio_too_large')return 'بخش صوتی طولانی بود؛ کوتاه‌تر و در چند جمله صحبت کن.';
   if(error==='csrf_forbidden'||error==='csrf_unavailable')return 'تأیید امنیتی درخواست برقرار نشد؛ صفحه را تازه‌سازی کن.';
+  if(error==='empty_transcript')return 'گفتاری تشخیص داده نشد؛ واضح‌تر صحبت کن.';
   if(error==='local_stt_unavailable')return 'Whisper محلی روی سرور موقتاً در دسترس نیست.';
   if(error==='media_recording_failed')return 'ضبط صدا ناموفق بود؛ مجوز میکروفون و تنظیمات دستگاه را بررسی کن.';
   return 'تبدیل گفتار با Whisper محلی ناموفق بود؛ دوباره واضح صحبت کن یا فرمان را بنویس.';

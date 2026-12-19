@@ -20,6 +20,7 @@ from .models import User
 from .phone_accounts import (
     PhoneProfileInactive,
     PhoneProfileBadCredentials,
+    authenticate_phone_profile,
     PhoneProfileSignupClosed,
     PhoneProfileWeakPassword,
     get_or_create_phone_profile,
@@ -161,19 +162,28 @@ def login_by_phone(request):
     ser = LoginByPhoneSerializer(data=request.data)
     ser.is_valid(raise_exception=True)
     phone = ser.validated_data["phone_number"]
-    name = ser.validated_data["display_name"]
+    password = ser.validated_data["password"]
+    preserve_name = ser.validated_data.get("preserve_display_name", False)
 
     try:
-        user, created = get_or_create_phone_profile(
-            phone,
-            name,
-            ser.validated_data["password"],
-            allow_create=settings.ALLOW_SIGNUP,
-        )
+        if preserve_name:
+            user = authenticate_phone_profile(phone, password)
+            created = False
+        else:
+            user, created = get_or_create_phone_profile(
+                phone,
+                ser.validated_data["display_name"],
+                password,
+                allow_create=settings.ALLOW_SIGNUP,
+            )
     except PhoneProfileBadCredentials:
         return Response(
             {
-                "detail": "شماره یا رمز درست نیست. اگر حساب قدیمی داری، نام قبلی را وارد کن و یک رمز بگذار.",
+                "detail": (
+                    "شماره یا رمز درست نیست."
+                    if preserve_name else
+                    "شماره یا رمز درست نیست. اگر حساب قدیمی داری، نام قبلی را وارد کن و یک رمز بگذار."
+                ),
                 "code": "bad_credentials",
             },
             status=status.HTTP_400_BAD_REQUEST,

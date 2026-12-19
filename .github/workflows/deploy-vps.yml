@@ -484,6 +484,7 @@ jobs:
           echo "py=$(python3 --version 2>&1)"
           echo "np=$(PYTHONPATH=/opt/aop/shared/arman-pkgs python3 -c 'import numpy;print(numpy.__version__)' 2>/dev/null || echo na)"
           echo "av=$(PYTHONPATH=/opt/aop/shared/arman-pkgs python3 -c 'import av;print(av.__version__)' 2>/dev/null || echo na)"
+          echo "ws=$(PYTHONPATH=/opt/aop/shared/arman-pkgs python3 -c 'import websockets;print(websockets.__version__)' 2>/dev/null || echo na) ws8767=$(python3 -c 'import socket;s=socket.socket();s.settimeout(1);print("up" if s.connect_ex(("127.0.0.1",8767))==0 else "down")' 2>/dev/null || echo na)"
           REMOTE
           )
           # annotation فقط یک خط می‌پذیرد؛ خطوط را به « | » تبدیل می‌کنیم

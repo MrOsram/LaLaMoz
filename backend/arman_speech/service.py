@@ -158,6 +158,11 @@ def _decode_audio_16k_mono(audio: bytes):
     return np.concatenate([frame.to_ndarray().reshape(-1) for frame in frames]).astype(np.float32, copy=False)
 
 
+def _clean_transcript(text: str) -> str:
+    """Strip UTF-8 replacement chars emitted by split byte-level BPE tokens."""
+    return " ".join(str(text or "").replace("\ufffd", "").split()).strip()
+
+
 def stt_transcribe(audio: bytes, mime: str) -> str:
     stt = _load_stt()
     if stt["model"] is None:
@@ -192,7 +197,7 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
             ),
         )
         parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
-        return " ".join(parts).strip()
+        return _clean_transcript(" ".join(parts))
     # whisper.cpp accepts float32 PCM; PyAV safely decodes WebM/Ogg/MP4 sent by browsers.
     result = stt["model"].transcribe(_decode_audio_16k_mono(audio))
     texts = []
@@ -200,7 +205,7 @@ def stt_transcribe(audio: bytes, mime: str) -> str:
         t = (getattr(seg, "text", "") or "").strip()
         if t:
             texts.append(t)
-    return " ".join(texts).strip()
+    return _clean_transcript(" ".join(texts))
 
 
 # ── TTS ──────────────────────────────────────────────────────────────
@@ -501,7 +506,8 @@ class Handler(BaseHTTPRequestHandler):
 # نمایش متنِ زندهٔ جاری (partial) در حین صحبت است؛ همچنان از همان Whisper محلی
 # استفاده می‌کند و صدا از سرور خارج نمی‌شود.
 WS_HOST = os.environ.get("ARMAN_STT_WS_HOST", HOST)
-WS_PORT = int(os.environ.get("ARMAN_STT_WS_PORT", "8766"))
+# 8766 is reserved for deploy/systemd/aop-deploy-webhook.service.
+WS_PORT = int(os.environ.get("ARMAN_STT_WS_PORT", "8767"))
 _WS_ROLLING_SECONDS = 12.0
 _WS_PARTIAL_EVERY = 0.7
 _WS_BYTES_PER_SEC = 125000  # گنجایش ۱۲ ثانیه‌ای هم‌راستا با سقف ۱٫۵ مگابایت کلاینت
@@ -540,32 +546,52 @@ def _ws_partial_loop(state):
     """هر چند دهم ثانیه یک‌بار پنجرهٔ لغزان را رونویسی می‌کند و فرضیهٔ زنده می‌فرستد."""
     import time as _time
     last = 0.0
+    last_epoch = -1
+    last_len = 0
     while state["running"]:
         _time.sleep(0.15)
         now = _time.time()
         if now - last < _WS_PARTIAL_EVERY:
             continue
-        buf = state["buffer"]
-        if len(buf) < 4096:
-            continue
+        with state["lock"]:
+            if not state["running"] or state["committing"] or state["overflowed"]:
+                continue
+            buf_len = len(state["buffer"])
+            epoch = state["epoch"]
+            if buf_len < 4096 or (epoch == last_epoch and buf_len == last_len):
+                continue
+            snapshot = bytes(state["buffer"])
         # اجازه نده با درخواست‌های دسته‌ای تداخل کند؛ اگر مشغول بود، این دور را رد کن
         if not _stt_sem.acquire(blocking=False):
             continue
         try:
             last = now
-            text = stt_transcribe(bytes(buf), "audio/webm")
+            last_epoch = epoch
+            last_len = len(snapshot)
+            text = stt_transcribe(snapshot, "audio/webm")
         except Exception:  # noqa: BLE001
             continue
         finally:
             _stt_sem.release()
         if text:
-            state["last_partial"] = text
+            with state["lock"]:
+                if not state["running"] or state["epoch"] != epoch:
+                    continue
+                state["last_partial"] = text
             _ws_emit(state, {"type": "partial", "text": text})
+
+
+def _ws_headers(conn):
+    headers = getattr(conn, "request_headers", None)
+    if headers is not None:
+        return headers
+    request = getattr(conn, "request", None)
+    return getattr(request, "headers", None) or {}
 
 
 def _ws_auth_valid(conn, token: str) -> bool:
     """Require same-origin plus the browser's CSRF cookie's unmasked secret."""
-    headers = conn.request_headers
+    headers = _ws_headers(conn)
     origin = str(headers.get("Origin") or "")
     host = str(headers.get("X-Forwarded-Host") or headers.get("Host") or "").split(",", 1)[0].strip()
     scheme = str(headers.get("X-Forwarded-Proto") or "http").split(",", 1)[0].strip().lower()
@@ -585,7 +611,7 @@ async def _ws_handler(conn):
     try:
         auth_message = await asyncio.wait_for(conn.recv(), timeout=5)
         auth = json.loads(auth_message) if isinstance(auth_message, str) else {}
-        if auth.get("action") != "auth" or not _ws_auth_valid(conn, str(auth.get("csrf") or "")):
+        if not isinstance(auth, dict) or auth.get("action") != "auth" or not _ws_auth_valid(conn, str(auth.get("csrf") or "")):
             await conn.close(code=1008, reason="same-origin CSRF check failed")
             return
     except Exception:  # noqa: BLE001 — malformed or missing first-message auth
@@ -594,42 +620,93 @@ async def _ws_handler(conn):
         except Exception:
             pass
         return
-    ip = str(conn.request_headers.get("X-Real-IP") or "unknown").split(",", 1)[0].strip()
+    ip = str(_ws_headers(conn).get("X-Real-IP") or "unknown").split(",", 1)[0].strip()
     if not _ws_rate_allowed(ip) or not _ws_connection_slots.acquire(blocking=False):
         await conn.close(code=1013, reason="speech capacity reached")
         return
-    loop = asyncio.get_event_loop()
-    state = {"buffer": bytearray(), "running": True, "conn": conn, "loop": loop, "last_partial": ""}
+    loop = asyncio.get_running_loop()
+    state = {
+        "buffer": bytearray(),
+        "running": True,
+        "conn": conn,
+        "loop": loop,
+        "last_partial": "",
+        "overflowed": False,
+        "committing": False,
+        "epoch": 0,
+        "lock": threading.Lock(),
+    }
     threading.Thread(target=_ws_partial_loop, args=(state,), daemon=True).start()
+    cap = int(_WS_ROLLING_SECONDS * _WS_BYTES_PER_SEC)
+
+    def _decode_commit(audio: bytes) -> str:
+        # Wait briefly for an in-flight partial decode rather than skipping commit.
+        if not _stt_sem.acquire(timeout=8.0):
+            return ""
+        try:
+            return stt_transcribe(audio, "audio/webm")
+        except Exception:  # noqa: BLE001
+            return ""
+        finally:
+            _stt_sem.release()
+
     try:
         await conn.send(json.dumps({"type": "ready"}))
         async for message in conn:
             if isinstance(message, (bytes, bytearray)):
-                state["buffer"].extend(message)
-                cap = int(_WS_ROLLING_SECONDS * _WS_BYTES_PER_SEC)
-                if len(state["buffer"]) > cap:
-                    del state["buffer"][: len(state["buffer"]) - cap]
+                with state["lock"]:
+                    # Preserve the container header at byte 0; front-trimming breaks decoding.
+                    if not state["overflowed"]:
+                        if len(state["buffer"]) + len(message) <= cap:
+                            state["buffer"].extend(message)
+                        else:
+                            state["overflowed"] = True
             elif isinstance(message, str):
                 try:
                     cmd = json.loads(message)
                 except Exception:
                     continue
-                if cmd.get("action") == "commit":
-                    audio = bytes(state["buffer"])
-                    state["buffer"] = bytearray()
+                if not isinstance(cmd, dict):
+                    continue
+                action = cmd.get("action")
+                if action == "reset":
+                    with state["lock"]:
+                        state["buffer"].clear()
+                        state["last_partial"] = ""
+                        state["overflowed"] = False
+                        state["epoch"] += 1
+                elif action == "commit":
+                    req_id = cmd.get("id")
+                    with state["lock"]:
+                        audio = bytes(state["buffer"])
+                        overflowed = state["overflowed"]
+                        fallback_partial = "" if overflowed else state["last_partial"]
+                        state["buffer"].clear()
+                        state["last_partial"] = ""
+                        state["overflowed"] = False
+                        state["epoch"] += 1
+                        state["committing"] = True
                     text = ""
                     started_at = time.monotonic()
-                    if len(audio) >= 4096 and _stt_sem.acquire(blocking=False):
-                        try:
-                            text = stt_transcribe(audio, "audio/webm")
-                        except Exception:  # noqa: BLE001
-                            text = ""
-                        finally:
-                            _stt_sem.release()
+                    try:
+                        # Match client/HTTP minimum (128 bytes) so short 1-word Opus commands decode over WS.
+                        if not overflowed and len(audio) >= 128:
+                            text = await loop.run_in_executor(None, _decode_commit, audio)
+                    finally:
+                        with state["lock"]:
+                            state["committing"] = False
                     logger.info("streaming stt final in %.2fs (%d bytes)", time.monotonic() - started_at, len(audio))
-                    _ws_emit(state, {"type": "final", "text": text or state["last_partial"], "complete": bool(text)})
+                    payload = {"type": "final", "text": text or fallback_partial, "complete": bool(text)}
+                    if isinstance(req_id, (int, str)):
+                        payload["id"] = req_id
+                    try:
+                        await conn.send(json.dumps(payload))
+                    except Exception:  # noqa: BLE001 — connection already closed
+                        break
     finally:
-        state["running"] = False
+        with state["lock"]:
+            state["running"] = False
+            state["epoch"] += 1
         _ws_connection_slots.release()
 
 

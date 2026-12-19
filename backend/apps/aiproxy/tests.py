@@ -545,6 +545,7 @@ class AiProxyTests(TestCase):
                 format="multipart",
             )
             self.assertEqual(denied.status_code, 403)
+            self.assertEqual(denied.json()["code"], "csrf_failed")
             token = strict.get("/api/v1/auth/csrf/").json()["csrf"]
             allowed = strict.post(
                 "/api/v1/ai/transcribe/",
@@ -682,6 +683,7 @@ class AiProxyTests(TestCase):
                 "/api/v1/ai/speech/", {"text": "سلام"}, format="json"
             )
             self.assertEqual(denied.status_code, 403)
+            self.assertEqual(denied.json()["code"], "csrf_failed")
             token = strict.get("/api/v1/auth/csrf/").json()["csrf"]
             allowed = strict.post(
                 "/api/v1/ai/speech/",
